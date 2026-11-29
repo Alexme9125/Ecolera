@@ -1,0 +1,98 @@
+{
+  "id": "solar_panels",
+  "category": "solar",
+  "order": 10,
+  "title": "Advanced Solar Panels & Solar Helmets",
+  "summary": "Tier comparison for all four Advanced Solar Panels plus three Solar Helmets with full NanoSuit and QuantumSuit armor integration.",
+  "icon": "ecera:ultimate_hybrid_solar_panel",
+  "tags": ["solar", "advanced_solar", "hybrid", "quantum", "helmet", "power"],
+  "item_bindings": [
+    "ecera:advanced_solar_panel",
+    "ecera:hybrid_solar_panel",
+    "ecera:ultimate_hybrid_solar_panel",
+    "ecera:quantum_solar_panel",
+    "ecera:quantum_generator",
+    "ecera:advanced_solar_helmet",
+    "ecera:hybrid_solar_helmet",
+    "ecera:ultimate_hybrid_solar_helmet",
+    "ecera:sunnarium",
+    "ecera:sunnarium_part",
+    "ecera:sunnarium_alloy",
+    "ecera:enriched_sunnarium",
+    "ecera:enriched_sunnarium_alloy",
+    "ecera:irradiant_uranium",
+    "ecera:irradiant_glass_pane",
+    "ecera:quantum_core"
+  ],
+  "sections": [
+    {
+      "id": "panel_comparison",
+      "title": "Advanced Solar Panel Tier Comparison",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Ecolera introduces four progressive solar generators, each outputting on all six faces with day/night/rain sky indicators and 4 charging slots (capable of charging Solar Helmets and matching-tier electric gear). With clear sky access, they operate continuously around the clock."
+        },
+        {
+          "type": "table",
+          "headers": ["Generator", "Day (EU/t)", "Night/Rain (EU/t)", "Storage (EU)", "Output Tier"],
+          "rows": [
+            ["Advanced Solar Panel", "8", "1", "32,000", "LV (Tier 1, 32)"],
+            ["Hybrid Solar Panel", "64", "8", "100,000", "MV (Tier 2, 128)"],
+            ["Ultimate Hybrid Solar Panel", "512", "64", "1,000,000", "HV (Tier 3, 512)"],
+            ["Quantum Solar Panel", "4,096", "2,048", "10,000,000", "IV (Tier 5, 8,192)"]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "Watch Output Voltage on Higher Panels",
+          "text": "Hybrid, Ultimate Hybrid, and Quantum Solar Panels output MV, HV, and IV packets respectively. Always step voltage down with §<link;mhera:power_grid#storage_transformers;Transformers> or install Transformer Upgrades before wiring lower-tier machines. A creative-only Quantum Generator is also available with configurable output and Tier 1–5 / MAX."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:advanced_solar_panel",
+          "title": "Advanced Solar Panel Recipe"
+        },
+        {
+          "type": "item_showcase",
+          "title": "Four Solar Panel Tiers",
+          "items": [
+            { "item": "ecera:advanced_solar_panel", "label": "Advanced Solar" },
+            { "item": "ecera:hybrid_solar_panel", "label": "Hybrid Solar" },
+            { "item": "ecera:ultimate_hybrid_solar_panel", "label": "Ultimate Hybrid" },
+            { "item": "ecera:quantum_solar_panel", "label": "Quantum Solar" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solar_helmets",
+      "title": "Solar Helmets & Armor Suit Integration",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Wearing a Solar Helmet under open sky automatically recharges your gear in priority order (Boots → Leggings → Chestplate → Offhand → Inventory → Self) while participating fully in Machinera's NanoSuit and QuantumSuit damage absorption."
+        },
+        {
+          "type": "table",
+          "headers": ["Helmet", "Day/Night (EU/t)", "Capacity / Tier", "Suit Integration & Abilities"],
+          "rows": [
+            ["Advanced Solar Helmet", "8 / 1", "1,000,000 · Tier 3", "Acts as NanoSuit Helmet for full-set protection (not dyeable)"],
+            ["Hybrid Solar Helmet", "64 / 8", "10,000,000 · Tier 4", "Acts as QuantumSuit Helmet (underwater air, toxin/radiation cure, auto-feed, dyeable)"],
+            ["Ultimate Hybrid Solar Helmet", "512 / 64", "10,000,000 · Tier 4", "Full QuantumSuit abilities + 8× charging speed; preserves dye color on upgrade"]
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "Three Solar Helmets",
+          "items": [
+            { "item": "ecera:advanced_solar_helmet", "label": "Advanced Helmet" },
+            { "item": "ecera:hybrid_solar_helmet", "label": "Hybrid Helmet" },
+            { "item": "ecera:ultimate_hybrid_solar_helmet", "label": "Ultimate Helmet" }
+          ]
+        }
+      ]
+    }
+  ]
+}

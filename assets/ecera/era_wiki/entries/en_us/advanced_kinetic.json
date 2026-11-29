@@ -1,0 +1,83 @@
+{
+  "id": "advanced_kinetic",
+  "category": "kinetic",
+  "order": 10,
+  "title": "Advanced Wind/Water Kinetic Generators & Rotors",
+  "summary": "Stats for Durable, Overclocked, and Precision kinetic generators alongside classic rotor lifespan and over-wind wear mechanics.",
+  "icon": "ecera:precision_wind_kinetic_generator",
+  "tags": ["kinetic", "wind", "water", "rotor", "durable", "overclocked", "precision"],
+  "item_bindings": [
+    "ecera:durable_wind_kinetic_generator",
+    "ecera:overclocked_wind_kinetic_generator",
+    "ecera:precision_wind_kinetic_generator",
+    "ecera:durable_water_kinetic_generator",
+    "ecera:overclocked_water_kinetic_generator",
+    "ecera:precision_water_kinetic_generator",
+    "mhera:wooden_rotor",
+    "mhera:bronze_rotor",
+    "mhera:iron_rotor",
+    "mhera:steel_rotor",
+    "mhera:carbon_rotor"
+  ],
+  "sections": [
+    {
+      "id": "generator_tiers",
+      "title": "Durable, Overclocked & Precision Tiers",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Ecolera adds three upgraded tiers for both Wind and Water Kinetic Generators. They follow Machinera's clearance, wind, and natural water-channel rules and attach directly to a §<item;mhera:kinetic_generator> Kinetic Generator (§e4 KU = 1 EU§r)."
+        },
+        {
+          "type": "table",
+          "headers": ["Tier", "Kinetic Output", "Rotor Wear", "Recommended Role"],
+          "rows": [
+            ["Standard (Machinera)", "100%", "100%", "Early wind/water setups"],
+            ["Durable", "80% (-20%)", "50% (-50%)", "Mid-game low-maintenance; doubles rotor life"],
+            ["Overclocked", "220% (+120%)", "200% (+100%)", "Mid-game burst output with cheap replaceable rotors"],
+            ["Precision", "240% (+140%)", "50% (-50%)", "Late-game peak efficiency: highest KU at half wear"]
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "Six Advanced Kinetic Generators",
+          "items": [
+            { "item": "ecera:durable_wind_kinetic_generator", "label": "Durable Wind" },
+            { "item": "ecera:overclocked_wind_kinetic_generator", "label": "Overclocked Wind" },
+            { "item": "ecera:precision_wind_kinetic_generator", "label": "Precision Wind" },
+            { "item": "ecera:durable_water_kinetic_generator", "label": "Durable Water" },
+            { "item": "ecera:overclocked_water_kinetic_generator", "label": "Overclocked Water" },
+            { "item": "ecera:precision_water_kinetic_generator", "label": "Precision Water" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rotor_wear",
+      "title": "Classic Rotor Lifespan & Wear Mechanics",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "All five rotors match classic durability (1 point per 20 ticks of active output). A fractional wear accumulator ensures §a0.5×§r wear on Durable and Precision tiers loses zero precision. Wear only accumulates while producing KU > 0."
+        },
+        {
+          "type": "table",
+          "headers": ["Rotor", "Durability (at 1.0×)", "Safe Wind Limit", "Compatibility"],
+          "rows": [
+            ["Wood Rotor", "10,800 (~3 hours)", "60 MCW", "Wind Kinetic Generators only"],
+            ["Bronze Rotor", "86,400 (~24 hours)", "75 MCW", "Wind & Water"],
+            ["Iron Rotor", "86,400 (~24 hours)", "75 MCW", "Wind & Water"],
+            ["Steel Rotor", "172,800 (~48 hours)", "90 MCW", "Wind & Water"],
+            ["Carbon Rotor", "604,800 (~168 hours / 7d)", "110 MCW", "Wind & Water"]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "Over-Wind 4× Wear Warning",
+          "text": "When wind speed exceeds a rotor's safe MCW rating, base wear jumps to 4× (reaching 8× on an Overclocked generator!). Use Steel or Carbon rotors on tall wind towers and pair them with Precision bearings."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": "advanced_kinetic",
+  "category": "kinetic",
+  "order": 10,
+  "title": "高级风力/水力动能发生器与转子磨损",
+  "summary": "耐用型、超频型与精密型六台高级风/水动能发生器参数对比，以及五种经典转子的耐久与超风速磨损规则。",
+  "icon": "ecera:precision_wind_kinetic_generator",
+  "tags": ["kinetic", "wind", "water", "rotor", "durable", "overclocked", "precision", "动能", "风力", "水力", "转子", "磨损"],
+  "item_bindings": [
+    "ecera:durable_wind_kinetic_generator",
+    "ecera:overclocked_wind_kinetic_generator",
+    "ecera:precision_wind_kinetic_generator",
+    "ecera:durable_water_kinetic_generator",
+    "ecera:overclocked_water_kinetic_generator",
+    "ecera:precision_water_kinetic_generator",
+    "mhera:wooden_rotor",
+    "mhera:bronze_rotor",
+    "mhera:iron_rotor",
+    "mhera:steel_rotor",
+    "mhera:carbon_rotor"
+  ],
+  "sections": [
+    {
+      "id": "generator_tiers",
+      "title": "耐用 / 超频 / 精密动能发生器参数表",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "环保纪元为风力与水力动能发电体系各新增三个进阶档位。所有高级动能机均沿用《机电纪元》的净空、风况与天然水体连通规则，直接将背对叶轮的一面贴紧 §<item;mhera:kinetic_generator> 动能发电机即可按 §e4 KU = 1 EU§r 发电。"
+        },
+        {
+          "type": "table",
+          "headers": ["系列档位", "动能输出系数", "转子磨损倍率", "定位与推荐场景"],
+          "rows": [
+            ["原版基准（机电纪元）", "100%", "100%", "早期入门风电/水电"],
+            ["耐用型（Durable）", "80% (-20%)", "50% (-50%)", "中期挂机省转子，寿命翻倍"],
+            ["超频型（Overclocked）", "220% (+120%)", "200% (+100%)", "中期高功率爆发，适合搭配易量产转子"],
+            ["精密型（Precision）", "240% (+140%)", "50% (-50%)", "后期终极高效轴承，最高产能且半倍磨损"]
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "六台高级风力 / 水力动能发生器",
+          "items": [
+            { "item": "ecera:durable_wind_kinetic_generator", "label": "耐用风力机" },
+            { "item": "ecera:overclocked_wind_kinetic_generator", "label": "超频风力机" },
+            { "item": "ecera:precision_wind_kinetic_generator", "label": "精密风力机" },
+            { "item": "ecera:durable_water_kinetic_generator", "label": "耐用流体机" },
+            { "item": "ecera:overclocked_water_kinetic_generator", "label": "超频流体机" },
+            { "item": "ecera:precision_water_kinetic_generator", "label": "精密流体机" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rotor_wear",
+      "title": "经典转子耐久与磨损规则",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "五种动能转子均对齐经典耐久度（每 20 刻正常运行扣 1 点，内部使用浮点累计器，确保耐用/精密型的 §a0.5×§r 磨损精确无舍入损失）。仅在有有效动能输出（KU > 0 且转子旋转）时累计磨损。"
+        },
+        {
+          "type": "table",
+          "headers": ["转子类型", "经典耐久（1.0× 寿命）", "风力安全上限", "适用机器"],
+          "rows": [
+            ["木转子", "10,800（约 3 小时）", "60 MCW", "仅风力动能发生机"],
+            ["青铜转子", "86,400（约 24 小时）", "75 MCW", "风力 / 水力通用"],
+            ["铁转子", "86,400（约 24 小时）", "75 MCW", "风力 / 水力通用"],
+            ["钢转子", "172,800（约 48 小时）", "90 MCW", "风力 / 水力通用"],
+            ["碳转子", "604,800（约 168 小时 / 7 天）", "110 MCW", "风力 / 水力通用"]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "超风速 4× 磨损警告",
+          "text": "当高空风速超过当前转子的安全上限（MCW）时，基准磨损会飙升至 4 倍！若再配合超频型机器（2×），实际磨损高达 8 倍。高空塔建建议优先选用钢转子或碳转子，并搭配精密型动能发生器。"
+        }
+      ]
+    }
+  ]
+}
