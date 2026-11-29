@@ -1,0 +1,10 @@
+{
+  "id": "mega_machines",
+  "parent": "",
+  "order": 30,
+  "icon": "ecera:giant_macerator_unit",
+  "title": {
+    "zh_cn": "3×3×3 巨型机器",
+    "en_us": "3×3×3 Giant Machines"
+  }
+}

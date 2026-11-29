@@ -1,0 +1,91 @@
+{
+  "id": "giant_machines",
+  "category": "mega_machines",
+  "order": 10,
+  "title": "3×3×3 Giant Machines: Parallel Processing & Corner Ports",
+  "summary": "Assembly rules for all 5 Giant Machines, 9-lane × 3-batch parallel processing with Auto-Spread, and 8 lower-corner I/O port permissions.",
+  "icon": "ecera:giant_macerator_unit",
+  "tags": ["giant", "multiblock", "mega", "macerator", "compressor", "recycler", "extractor", "ore_washer", "parallel"],
+  "item_bindings": [
+    "ecera:megastructure_component",
+    "ecera:giant_macerator_unit",
+    "ecera:giant_compressor_unit",
+    "ecera:giant_recycler_unit",
+    "ecera:giant_extractor_unit",
+    "ecera:giant_ore_washer_unit"
+  ],
+  "sections": [
+    {
+      "id": "assembly",
+      "title": "5 Giant Machines & 3×3×3 Assembly",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Shapelessly combine a base Machinera machine with 1 §<item;ecera:megastructure_component> §lMegastructure Component§r to craft a Giant Machine Unit. Stack §e27 matching units§r into a solid §b3×3×3 cube§r to form the multiblock automatically. Right-click any block to open the shared GUI; breaking any block disassembles it safely and drops all items and upgrades."
+        },
+        {
+          "type": "table",
+          "headers": ["Giant Machine", "Base Job (Time / EU/t)", "Full 27-Op Draw", "Special Behavior"],
+          "rows": [
+            ["Giant Macerator", "300t / 2 EU/t", "54 EU/t", "Reuses all live Macerator recipes"],
+            ["Giant Compressor", "300t / 2 EU/t", "54 EU/t", "Reuses Compressor recipes (incl. Iridium/Uranium)"],
+            ["Giant Recycler", "45t / 1 EU/t", "27 EU/t", "Independent 1/8 Scrap roll per item"],
+            ["Giant Extractor", "300t / 2 EU/t", "54 EU/t", "Reuses all live Extractor recipes"],
+            ["Giant Ore Washing Plant", "500t / 16 EU/t", "432 EU/t", "64,000 mB internal water tank; smart multi-output stacking"]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:megastructure_component",
+          "title": "Megastructure Component Recipe"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:giant_macerator_unit",
+          "title": "Giant Macerator Unit Recipe"
+        }
+      ]
+    },
+    {
+      "id": "parallel_spread",
+      "title": "9-Lane Parallel, ×3 Batching & Auto-Spread Toggle",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "§b9 Lanes × 3 Batch Parallelism§r: each slot in the 3×3 input grid tracks its own progress bar and processes up to 3 items per batch (or 1–2 if fewer are present), reaching §e27 concurrent operations§r.",
+            "§bOne-Click Auto-Spread§r: toggle the Auto-Spread Inputs button in the GUI to distribute manually placed or piped items evenly across all 9 input slots automatically.",
+            "§bVoltage & Upgrades§r: base power tier is §eHV (Tier 3, 512 EU/t)§r with full support for Machinera Overclocker, Energy Storage, Transformer, Ejector/Pulling, and Redstone Inverter upgrades."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "corner_ports",
+      "title": "8 Lower-Corner I/O Ports & Power Access",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The 4 bottom-layer corner blocks each expose 2 outward horizontal faces, forming §e8 Lower-Corner I/O Ports§r (Front-Left/Right, Back-Left/Right, Left-Front/Back, Right-Front/Back). Click the Port Access tab in the GUI to set each port independently to §bFull, Input Only, Output Only, or Blocked§r; external indicator lamps match the selected mode."
+        },
+        {
+          "type": "callout",
+          "style": "tip",
+          "title": "Connect EU Cables on Any Outer Face",
+          "text": "Item pipes, fluid pipes, and hoppers interact strictly through the 8 lower-corner ports (respecting port permissions and pipe nozzles), while EU power cables can attach to any outer face of the 3×3×3 structure."
+        },
+        {
+          "type": "item_showcase",
+          "title": "All Five Giant Machine Units",
+          "items": [
+            { "item": "ecera:giant_macerator_unit", "label": "Giant Macerator" },
+            { "item": "ecera:giant_compressor_unit", "label": "Giant Compressor" },
+            { "item": "ecera:giant_recycler_unit", "label": "Giant Recycler" },
+            { "item": "ecera:giant_extractor_unit", "label": "Giant Extractor" },
+            { "item": "ecera:giant_ore_washer_unit", "label": "Giant Ore Washer" }
+          ]
+        }
+      ]
+    }
+  ]
+}

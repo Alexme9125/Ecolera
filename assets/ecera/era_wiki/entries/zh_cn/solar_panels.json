@@ -1,0 +1,98 @@
+{
+  "id": "solar_panels",
+  "category": "solar",
+  "order": 10,
+  "title": "高级太阳能发电机与太阳能头盔",
+  "summary": "四级高级太阳能发电机的昼夜功率、储能与电压等级对比，以及三顶可联动纳米/量子套装的太阳能头盔。",
+  "icon": "ecera:ultimate_hybrid_solar_panel",
+  "tags": ["solar", "advanced_solar", "hybrid", "quantum", "helmet", "太阳能", "高级太阳能", "混合太阳能", "量子太阳能", "太阳能头盔"],
+  "item_bindings": [
+    "ecera:advanced_solar_panel",
+    "ecera:hybrid_solar_panel",
+    "ecera:ultimate_hybrid_solar_panel",
+    "ecera:quantum_solar_panel",
+    "ecera:quantum_generator",
+    "ecera:advanced_solar_helmet",
+    "ecera:hybrid_solar_helmet",
+    "ecera:ultimate_hybrid_solar_helmet",
+    "ecera:sunnarium",
+    "ecera:sunnarium_part",
+    "ecera:sunnarium_alloy",
+    "ecera:enriched_sunnarium",
+    "ecera:enriched_sunnarium_alloy",
+    "ecera:irradiant_uranium",
+    "ecera:irradiant_glass_pane",
+    "ecera:quantum_core"
+  ],
+  "sections": [
+    {
+      "id": "panel_comparison",
+      "title": "四级高级太阳能参数对比",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "环保纪元提供四级渐进式太阳能发电机，均支持六面输出、晴/夜/雨三态监测与 4 格充电槽（可直接为自家太阳能头盔及同级电动装备充电）。露天无遮挡即可全天候发电，夜晚与雨天按低速档运行。"
+        },
+        {
+          "type": "table",
+          "headers": ["发电机", "白天 (EU/t)", "夜晚/雨天 (EU/t)", "内置储能 (EU)", "输出等级"],
+          "rows": [
+            ["高级太阳能发电机", "8", "1", "32,000", "LV (Tier 1, 32)"],
+            ["混合太阳能发电机", "64", "8", "100,000", "MV (Tier 2, 128)"],
+            ["终极混合太阳能发电机", "512", "64", "1,000,000", "HV (Tier 3, 512)"],
+            ["量子太阳能发电机", "4,096", "2,048", "10,000,000", "IV (Tier 5, 8,192)"]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "注意高等级太阳能的输出电压",
+          "text": "混合、终极混合与量子太阳能发电机分别输出 MV、HV 与 IV 能量包，接入低压机器前请务必经由 §<link;mhera:power_grid#storage_transformers;变压器降压> 或安装高压升级。另有仅限创造模式的「量子发电机」，支持自由调节功率与 Tier 1–5 / MAX。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:advanced_solar_panel",
+          "title": "高级太阳能发电机合成"
+        },
+        {
+          "type": "item_showcase",
+          "title": "四级高级太阳能发电机",
+          "items": [
+            { "item": "ecera:advanced_solar_panel", "label": "高级太阳能" },
+            { "item": "ecera:hybrid_solar_panel", "label": "混合太阳能" },
+            { "item": "ecera:ultimate_hybrid_solar_panel", "label": "终极混合太阳能" },
+            { "item": "ecera:quantum_solar_panel", "label": "量子太阳能" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solar_helmets",
+      "title": "太阳能头盔与纳米/量子套装联动",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "佩戴太阳能头盔后，露天移动即可按「靴 → 腿 → 胸 → 副手 → 背包 → 自身」顺序自动为随身电动装备补电，且完整融入《机电纪元》的纳米/量子整套减伤机制。"
+        },
+        {
+          "type": "table",
+          "headers": ["头盔", "昼/夜充能 (EU/t)", "容量 (EU) / 等级", "套装兼容与专属能力"],
+          "rows": [
+            ["高级太阳能头盔", "8 / 1", "1,000,000 · Tier 3", "等效纳米头盔（参与纳米套减伤，不可染色）"],
+            ["混合太阳能头盔", "64 / 8", "10,000,000 · Tier 4", "等效量子头盔（水下供氧、清毒去辐、自动食用罐头、可染色）"],
+            ["终极混合太阳能头盔", "512 / 64", "10,000,000 · Tier 4", "完整量子头盔能力 + 8 倍充能速率，由混合头盔升级时保留染色"]
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "三顶太阳能头盔",
+          "items": [
+            { "item": "ecera:advanced_solar_helmet", "label": "高级太阳能头盔" },
+            { "item": "ecera:hybrid_solar_helmet", "label": "混合太阳能头盔" },
+            { "item": "ecera:ultimate_hybrid_solar_helmet", "label": "终极混合太阳能头盔" }
+          ]
+        }
+      ]
+    }
+  ]
+}

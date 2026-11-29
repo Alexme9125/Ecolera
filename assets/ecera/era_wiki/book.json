@@ -1,0 +1,16 @@
+{
+  "id": "ecera",
+  "required_mod": "ecera",
+  "order": 20,
+  "icon": "ecera:ultimate_hybrid_solar_panel",
+  "accent_color": "#10B981",
+  "title": {
+    "zh_cn": "环保纪元",
+    "en_us": "Ecolera"
+  },
+  "subtitle": {
+    "zh_cn": "高级太阳能、高效动能、巨型机器与清洁燃气指南",
+    "en_us": "Advanced Solar, Kinetic Power, Giant Machines & Clean Gas Guide"
+  },
+  "landing_entry": "ecera:solar_panels"
+}
