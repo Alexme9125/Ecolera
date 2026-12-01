@@ -4,7 +4,7 @@
 
 ![Ecolera Project Cover](assets/brand/cover.jpg)
 
-A clean-energy and megastructure industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `ecera`, requires **Machinera (`mhera`) v2.0.1+**). Building on faithful support for high-tier photovoltaic generation and molecular transmutation, Ecolera introduces original precision wind/water kinetic turbines, 3×3×3 giant multiblock processing machines, and a complete water gas / natural gas / biogas clean-fuel industry.
+A clean-energy and megastructure industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `ecera`, requires **Machinera (`mhera`) v2.1.0+**). Building on faithful support for high-tier photovoltaic generation and molecular transmutation, Ecolera introduces original precision wind/water kinetic turbines, 3×3×3 giant multiblock processing machines, and a complete water gas / natural gas / biogas clean-fuel industry.
 
 ## Key Features
 
@@ -33,14 +33,14 @@ A clean-energy and megastructure industrial expansion for the **Era Tech Mod Eco
 | 26.2 | NeoForge 26.2.0.95 | 25 | `./gradlew :neoforge:26.2:jar` |
 | 1.19.2 | Forge 43.5.0 | 17 | `cd forge-1.19.2 && ./gradlew :forge:1.19.2:build` |
 
-## Official Release (v2.0.1)
+## Official Release (v2.1.0)
 
-Download platform JARs from [GitHub Releases (`v2.0.1`)](https://github.com/Alexme9125/Ecolera/releases/tag/v2.0.1) (requires **Machinera (`mhera`) v2.0.1+**):
+Download platform JARs from [GitHub Releases (`v2.1.0`)](https://github.com/Alexme9125/Ecolera/releases/tag/v2.1.0) (requires **Machinera (`mhera`) v2.1.0+**):
 
-- `ecera-neoforge-1.21.1-2.0.1.jar`
-- `ecera-neoforge-26.1.2-2.0.1.jar`
-- `ecera-neoforge-26.2-2.0.1.jar`
-- `ecera-forge-1.19.2-2.0.1.jar`
+- `ecera-neoforge-1.21.1-2.1.0.jar`
+- `ecera-neoforge-26.1.2-2.1.0.jar`
+- `ecera-neoforge-26.2-2.1.0.jar`
+- `ecera-forge-1.19.2-2.1.0.jar`
 
 ## License
 

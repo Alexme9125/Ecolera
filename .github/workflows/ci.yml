@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  MOD_VERSION: "2.0.1"
+  MOD_VERSION: "2.1.0"
   MHERA_VERSION: "2.1.0"
   MHERA_RELEASE_URL: "https://github.com/spectrum527/Machinera/releases/download/v2.1.0"
 
