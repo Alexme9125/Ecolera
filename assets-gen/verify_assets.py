@@ -17,6 +17,7 @@ from PIL import Image
 
 from generate_data import (
     ALL_PLACEABLE_BLOCKS,
+    BUCKETS,
     DYEABLE_HELMETS,
     FLUID_BLOCKS,
     GIANT_KINDS,
@@ -280,6 +281,14 @@ class Verifier:
                     tpath = TEX_ROOT / f"{tex_rel}.png"
                     if not tpath.exists():
                         self.fail(f"[{target}] Model {mp.relative_to(assets_dir)} references missing texture {tval}")
+
+        # Each bucket PNG contains only its fluid. A model with just that
+        # valid PNG would pass the texture lookup above and show a floating patch.
+        for bucket in BUCKETS:
+            model = assets_dir / "models" / "item" / f"{bucket}.json"
+            layers = json.loads(model.read_text(encoding="utf-8")).get("textures", {}) if model.is_file() else {}
+            if layers.get("layer0") != "minecraft:item/bucket" or layers.get("layer1") != f"ecera:item/{bucket}":
+                self.fail(f"[{target}] {bucket} must render its fluid over the iron bucket")
 
         # 3. Check 26.x items/*.json and 1.21+/26.x equipment/*.json
         if cfg.is_26x:

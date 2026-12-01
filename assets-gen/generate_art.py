@@ -367,36 +367,53 @@ def gen_entity_textures() -> None:
 # 3. SOLAR CRAFTING ITEMS + SOLAR HELMETS + ARMOR LAYERS
 # =============================================================================
 
-def draw_ingot_sprite(base: RGBA, hi: RGBA, lo: RGBA, glow: RGBA | None = None, seed: int = 1) -> Image.Image:
-    """16x16 isometric Machinera-style beveled ingot."""
+def item_pixels(rows: tuple[str, ...], palette: dict[str, RGBA], x0: int, y0: int) -> Image.Image:
+    """Place hard-edged pixel clusters on a transparent inventory sprite."""
     img = Image.new("RGBA", (16, 16), PAL["transparent"])
-    # Classic clean diagonal ingot silhouette
-    top_poly = [
-        (5, 4), (6, 4), (7, 4), (8, 4), (9, 4), (10, 4),
-        (4, 5), (5, 5), (6, 5), (7, 5), (8, 5), (9, 5), (10, 5), (11, 5),
-        (3, 6), (4, 6), (5, 6), (6, 6), (7, 6), (8, 6), (9, 6), (10, 6), (11, 6), (12, 6),
-        (3, 7), (4, 7), (5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (10, 7), (11, 7), (12, 7),
-        (2, 8), (3, 8), (4, 8), (5, 8), (6, 8), (7, 8), (8, 8), (9, 8), (10, 8), (11, 8), (12, 8), (13, 8),
-    ]
-    side_poly = [
-        (2, 9), (3, 9), (4, 9), (5, 9), (6, 9), (7, 9), (8, 9), (9, 9), (10, 9), (11, 9), (12, 9), (13, 9),
-        (2, 10), (3, 10), (4, 10), (5, 10), (6, 10), (7, 10), (8, 10), (9, 10), (10, 10), (11, 10), (12, 10), (13, 10),
-        (3, 11), (4, 11), (5, 11), (6, 11), (7, 11), (8, 11), (9, 11), (10, 11), (11, 11), (12, 11),
-    ]
-    for x, y in top_poly:
-        t = (x + (y - 4) * 2) / 20.0
-        n = (det_hash(x, y, seed) - 0.5) * 0.12
-        px(img, x, y, lerp_color(hi, base, max(0.0, min(1.0, t + n))))
-    for x, y in side_poly:
-        t = (x - 2) / 11.0
-        px(img, x, y, lerp_color(base, lo, t))
-    # Specular glint on top-left ridge
-    for x in (5, 6, 7):
-        px(img, x, 5, lerp_color(hi, PAL["bevel_white"], 0.6))
-    if glow is not None:
-        for gx, gy in [(5, 7), (6, 7), (9, 7), (10, 7), (7, 9), (8, 9)]:
-            px(img, gx, gy, glow)
-    return add_item_outline(img)
+    for y, row in enumerate(rows, y0):
+        for x, key in enumerate(row, x0):
+            if key != ".":
+                img.putpixel((x, y), palette[key])
+    return img
+
+
+def draw_ingot_sprite(palette: dict[str, RGBA]) -> Image.Image:
+    # Match the stepped outline of Machinera's tin casting, including the
+    # squared end at lower left. Keep the broad top and the long side distinct.
+    return item_pixels((
+        "..........oo....",
+        ".......ooobbo...",
+        "....ooobltttbo..",
+        ".ooobltttttttbo.",
+        "ohltttttttttllmo",
+        "omllttttttllmsmo",
+        "ommlltttllssdsmo",
+        "osmmllllssdsmmmo",
+        "odsmlsssddsmsoo.",
+        ".odslsdsmmooo...",
+        "..odbsdooo......",
+        "...oooo.........",
+    ), palette, 0, 2)
+
+
+def save_irradiant_ingot(path: Path) -> None:
+    base = draw_ingot_sprite({
+        "o": (44, 58, 38, 255), "d": (48, 77, 48, 255), "s": (67, 106, 57, 255),
+        "m": (90, 136, 69, 255), "b": (131, 171, 78, 255), "t": (163, 205, 95, 255),
+        "l": (196, 227, 124, 255), "h": (228, 242, 163, 255),
+    })
+    glimmer = base.copy()
+    glimmer.putpixel((8, 6), (245, 221, 117, 255))
+    sparkle = glimmer.copy()
+    for pixel in ((7, 6), (9, 6), (8, 5), (8, 7)):
+        sparkle.putpixel(pixel, (255, 225, 124, 255))
+    sparkle.putpixel((8, 6), (255, 251, 205, 255))
+
+    strip = Image.new("RGBA", (16, 48))
+    for index, frame in enumerate((base, glimmer, sparkle)):
+        strip.paste(frame, (0, index * 16))
+    save_png(strip, path)
+    save_mcmeta(path, frametime=3, interpolate=False, frames=[0] * 12 + [1, 2, 1])
 
 
 def draw_plate_sprite(base: RGBA, hi: RGBA, lo: RGBA, core: RGBA | None = None, corner: RGBA | None = None, seed: int = 2) -> Image.Image:
@@ -561,8 +578,7 @@ def gen_asp_items_and_armor() -> None:
              TEX_ROOT / "item" / "sunnarium_part.png")
     save_png(draw_plate_sprite((66, 76, 90, 255), (138, 152, 168, 255), (36, 42, 52, 255), core=PAL["gold_hi"], corner=PAL["gold_mid"], seed=301),
              TEX_ROOT / "item" / "sunnarium_alloy.png")
-    save_png(draw_ingot_sprite((46, 156, 76, 255), (146, 255, 168, 255), (20, 74, 38, 255), glow=PAL["gold_hi"], seed=302),
-             TEX_ROOT / "item" / "irradiant_uranium.png")
+    save_irradiant_ingot(TEX_ROOT / "item" / "irradiant_uranium.png")
     save_png(draw_orb_sprite((54, 186, 108, 255), PAL["gold_hi"], (255, 255, 240, 255), radius=5.8, sparkles=True),
              TEX_ROOT / "item" / "enriched_sunnarium.png")
     save_png(draw_plate_sprite((46, 56, 70, 255), (126, 148, 168, 255), (24, 30, 40, 255), core=PAL["emerald_hi"], corner=PAL["gold_hi"], seed=303),
@@ -585,8 +601,11 @@ def gen_asp_items_and_armor() -> None:
              TEX_ROOT / "item" / "reinforced_iridium_iron_plate.png")
     save_png(draw_plate_sprite((84, 96, 114, 255), (198, 214, 232, 255), (42, 50, 64, 255), core=PAL["cyan_glow"], corner=PAL["gold_hi"], seed=306),
              TEX_ROOT / "item" / "irradiant_reinforced_plate.png")
-    save_png(draw_ingot_sprite((196, 210, 224, 255), (242, 250, 255, 255), (118, 134, 154, 255), glow=(224, 252, 255, 255), seed=307),
-             TEX_ROOT / "item" / "iridium_ingot.png")
+    save_png(draw_ingot_sprite({
+        "o": (63, 65, 77, 255), "d": (87, 89, 110, 255), "s": (110, 115, 141, 255),
+        "m": (139, 149, 171, 255), "b": (196, 207, 222, 255), "t": (218, 225, 234, 255),
+        "l": (232, 240, 245, 255), "h": (247, 253, 255, 255),
+    }), TEX_ROOT / "item" / "iridium_ingot.png")
 
     # MT Core (octagonal dark-steel cage + glowing cyan plasma sphere)
     mtc = Image.new("RGBA", (16, 16), PAL["transparent"])
@@ -1582,14 +1601,18 @@ def gen_gas_and_bio_blocks() -> None:
     save_png(make_casing_tile(PAL["slate_dark"], PAL["slate_light"], PAL["shadow_deep"], seed=653), TEX_ROOT / "block" / "organic_fermenter_bottom.png")
 
 
+# Low and high sprite colors, vertical flow direction, and rendered RGB tint
+# (the RGB channels of the corresponding EceraIds *_TINT_ARGB).
+FLUID_ART = {
+    "water_gas": ((178, 224, 232, 220), (235, 252, 255, 240), -1, (155, 208, 214)),
+    "natural_gas": ((156, 218, 255, 210), (228, 248, 255, 235), -1, (136, 212, 255)),
+    "culture_medium": ((98, 218, 146, 240), (186, 255, 206, 250), 1, (76, 199, 122)),
+}
+
+
 def gen_fluid_textures() -> None:
     """Generate bright, seamlessly looping animated still (16x256) and flow (32x512) fluid strips."""
-    fluids = {
-        "water_gas": ((178, 224, 232, 220), (235, 252, 255, 240), -1),
-        "natural_gas": ((156, 218, 255, 210), (228, 248, 255, 235), -1),
-        "culture_medium": ((98, 218, 146, 240), (186, 255, 206, 250), 1),
-    }
-    for fname, (c_lo, c_hi, direction) in fluids.items():
+    for fname, (c_lo, c_hi, direction, _) in FLUID_ART.items():
         # Still: 16x16 x 16 frames = 16x256
         still = Image.new("RGBA", (16, 256), PAL["transparent"])
         for f in range(16):
@@ -1687,29 +1710,22 @@ def draw_cell_sprite(
     return img
 
 
-def draw_bucket_sprite(fluid_lo: RGBA, fluid_hi: RGBA) -> Image.Image:
-    """16x16 crisp iron bucket filled with glowing fluid/gas."""
-    img = Image.new("RGBA", (16, 16), PAL["transparent"])
-    # Rim & bucket trapezoid
-    for y in range(5, 14):
-        half = 5 if y < 7 else (4 if y < 11 else 3)
-        for x in range(8 - half, 8 + half):
-            t = (x - (8 - half)) / max(1, (2 * half - 1))
-            c = lerp_color((226, 232, 240, 255), (104, 114, 128, 255), t)
-            if y in (6, 13):
-                c = shade(c, 0.85)
-            px(img, x, y, c)
-    # Brimming fluid ellipse inside bucket mouth (y=4..7, x=4..11)
-    for y in range(4, 8):
-        for x in range(4, 12):
-            if (y in (4, 7) and x in (4, 11)):
-                continue
-            t = (x - 4) / 7.0
-            px(img, x, y, lerp_color(fluid_hi, fluid_lo, t))
-    # Subtle handle arc
-    for hx, hy in [(3, 5), (3, 6), (12, 5), (12, 6), (4, 4), (11, 4)]:
-        px(img, hx, hy, (192, 200, 210, 255))
-    return add_item_outline(img)
+def draw_bucket_contents(fluid_lo: RGBA, fluid_hi: RGBA, tint: tuple[int, int, int]) -> Image.Image:
+    """Paint the fluid surface inside the vanilla bucket model's rim."""
+    def tinted(color: RGBA) -> RGBA:
+        r, g, b = (round(channel * multiplier / 255) for channel, multiplier in zip(color, tint))
+        return r, g, b, 255
+
+    low, high = tinted(fluid_lo), tinted(fluid_hi)
+    return item_pixels((
+        "..sssdds..",
+        "smmhhlmmss",
+        "mhhllmmlld",
+        "..mllmms..",
+    ), {
+        "d": shade(low, 0.70), "s": low, "m": lerp_color(low, high, 0.55),
+        "l": high, "h": lerp_color(high, PAL["bevel_white"], 0.42),
+    }, 3, 2)
 
 
 def gen_gas_and_bio_items() -> None:
@@ -1806,10 +1822,8 @@ def gen_gas_and_bio_items() -> None:
         TEX_ROOT / "item" / "basic_culture_medium_cell.png",
     )
 
-    # 3 Buckets
-    save_png(draw_bucket_sprite((112, 184, 198, 255), (218, 248, 252, 255)), TEX_ROOT / "item" / "water_gas_bucket.png")
-    save_png(draw_bucket_sprite((74, 174, 244, 255), (206, 242, 255, 255)), TEX_ROOT / "item" / "natural_gas_bucket.png")
-    save_png(draw_bucket_sprite((46, 176, 98, 255), (146, 252, 182, 255)), TEX_ROOT / "item" / "culture_medium_bucket.png")
+    for name, (low, high, _, tint) in FLUID_ART.items():
+        save_png(draw_bucket_contents(low, high, tint), TEX_ROOT / "item" / f"{name}_bucket.png")
 
     # PV Panel Power Upgrade (Machinera-aligned 16x16 upgrade cartridge: metallic bevel casing,
     # 2 solar-gold top corner LEDs, 3 bottom gold pins, blue PV cell grid + gold sun/boost motif)

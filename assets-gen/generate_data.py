@@ -513,25 +513,13 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
 
     # --- 1.9 Standalone Item Models (26) ---
     for item_id in STANDALONE_ITEMS:
-        if item_id in DYEABLE_HELMETS:
-            emit(
-                f"models/item/{item_id}.json",
-                {
-                    "parent": "minecraft:item/generated",
-                    "textures": {
-                        "layer0": f"{MOD_ID}:item/{item_id}",
-                        "layer1": f"{MOD_ID}:item/{item_id}_overlay",
-                    },
-                },
-            )
-        else:
-            emit(
-                f"models/item/{item_id}.json",
-                {
-                    "parent": "minecraft:item/generated",
-                    "textures": {"layer0": f"{MOD_ID}:item/{item_id}"},
-                },
-            )
+        sprite = f"{MOD_ID}:item/{item_id}"
+        layers = {"layer0": sprite}
+        if item_id in BUCKETS:
+            layers = {"layer0": "minecraft:item/bucket", "layer1": sprite}
+        elif item_id in DYEABLE_HELMETS:
+            layers["layer1"] = f"{sprite}_overlay"
+        emit(f"models/item/{item_id}.json", {"parent": "minecraft:item/generated", "textures": layers})
 
     # --- 1.10 Armor Equipment JSONs (1.21.1+ & 26.x) ---
     if not cfg.is_1192:
