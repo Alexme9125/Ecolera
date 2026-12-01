@@ -3,7 +3,7 @@ plugins {
 }
 
 allprojects {
-    group = 'com.ecocraft2'
+    group = 'com.ecolera.ecera'
     version = rootProject.property('mod_version')
     repositories {
         mavenCentral()

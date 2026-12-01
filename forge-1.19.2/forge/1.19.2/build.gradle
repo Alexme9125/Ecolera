@@ -64,7 +64,7 @@ dependencies {
     implementation project(':common')
 
     // Compile against deobfuscated Machinera (mhera) and load in dev runs, NEVER bundle inside ecera JAR.
-    def mheraDeobf = fg.deobf("com.industrialage.ia2:mhera-forge-${minecraft_version}:${mhera_version}")
+    def mheraDeobf = fg.deobf("com.machinera.mhera:mhera-forge-${minecraft_version}:${mhera_version}")
     compileOnly mheraDeobf
     localRuntime mheraDeobf
 

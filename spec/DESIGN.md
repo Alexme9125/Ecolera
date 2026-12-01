@@ -1,7 +1,7 @@
-# 绿能纪元（Ecolera）设计规格与实施计划
+# 环保纪元（Ecolera）设计规格与实施计划
 
-> **项目定位**：机电纪元（[Machinera](https://github.com/spectrum527/IndustrialCraft2-The-New-Era)，本地 `rebuild/` v1.0.6）的独立开源附属模组（[EcoCraft2-The-New-Era](https://github.com/Alexme9125/EcoCraft2-The-New-Era)）。  
-> **洁净室纪律**：全部代码洁净室独立编写（不抄录任何外部反编译源码或私有参考）；全部美术按 Machinera 工业蓝灰风格 100% 原创重绘；任何第三方二进制与研究资料严格隔离在本仓库目录之外，不纳入 Git 仓库。
+> **项目定位**：面向纪元（Era）科技模组生态的新能源与巨型工业扩展模组（[Ecolera](https://github.com/Alexme9125/Ecolera)，硬前置 [Machinera](https://github.com/spectrum527/Machinera) `mhera` v2.0.1+）。  
+> **创作原则**：全部代码与程序化美术均由项目贡献者独立原创编写，风格对齐机电纪元工业蓝灰视觉体系；任何外部二进制依赖均隔离在仓库目录之外，不纳入 Git 仓库。
 
 ---
 
@@ -9,11 +9,11 @@
 
 | 项目 | 约定 |
 | --- | --- |
-| 正式名称 | 绿能纪元（Ecolera） |
+| 正式名称 | 环保纪元（Ecolera） |
 | Mod ID / 资源命名空间 | `ecera` |
-| Java 包名 / Maven Group | `com.ecocraft2` |
-| 开源许可 | 代码 `LGPL-3.0-only`；原创重绘游戏美术 `CC BY-SA 4.0` |
-| 依赖宿主 | `mhera`（Machinera 2.0.0+，**不修改 Machinera 本体任何文件**） |
+| Java 包名 / Maven Group | `com.ecolera.ecera` |
+| 开源许可 | 代码 `LGPL-3.0-only`；原创游戏美术 `CC BY-SA 4.0` |
+| 依赖宿主 | `mhera`（Machinera 2.0.1+，**不修改 Machinera 本体任何文件**） |
 | 同步发行目标（四平台） | **NeoForge 1.21.1**（Java 21）· **NeoForge 26.1.2**（Java 25）· **NeoForge 26.2**（Java 25）· **Forge 1.19.2**（Java 17） |
 | 联动模组 | **JEI** · **EMI** · **Jade** · **WTHIT** · **The One Probe (TOP)** · 通用标签（`c:` / `forge:`）与 `FoodProperties` 食物自动兼容 |
 
@@ -22,10 +22,10 @@
 采用与 Machinera 同构的**逻辑核心与平台适配分层**，最大化共享代码并把 1.19.2 / 1.21.1 / 26.1.2 / 26.2 差异收束在薄适配层：
 
 ```text
-ecocraft2/
-├── spec/                         # 洁净室行为规格与数值总表
-├── assets-gen/                   # Python/Pillow 程序化像素美术与数据生成器（可复现重绘）
-├── assets/ecera/                  # 重绘产出（textures / lang / sounds / gui）
+ecolera/
+├── spec/                         # 行为规格与数值总表
+├── assets-gen/                   # Python/Pillow 程序化像素美术与数据生成器
+├── assets/ecera/                 # 原创美术产出（textures / lang / sounds / gui / era_wiki）
 ├── src/
 │   ├── common/                   # 纯 Java 17 领域逻辑（无 MC/Loader 依赖，可全量 JUnit 单测）
 │   │   ├── solar/                # 太阳能板状态机、量子发电机多包数学、分子重组仪进度机
@@ -45,39 +45,39 @@ ecocraft2/
 └── gradle/                       # NeoForge 主工程 + 可选联动依赖定义
 ```
 
-> **构建策略说明**：NeoForge 三目标（1.21.1 / 26.1.2 / 26.2）使用 ModDevGradle 2.0.148 在同一主 Gradle 工程构建；Forge 1.19.2 因使用 ForgeGradle 6 + Java 17，作为独立子 Gradle 工程（`forge-1.19.2/`，复用 `src/common`、`src/minecraft/shared`、`assets/ecera`）实现同仓一键构建，彻底避免插件冲突。编译期直接引用从本地 `rebuild/` 打出的 Machinera 2.0.0 对应版本 JAR（不改 `rebuild/` 源码）。
+> **构建策略说明**：NeoForge 三目标（1.21.1 / 26.1.2 / 26.2）使用 ModDevGradle 2.0.148 在同一主 Gradle 工程构建；Forge 1.19.2 因使用 ForgeGradle 6 + Java 17，作为独立子 Gradle 工程（`forge-1.19.2/`，复用 `src/common`、`src/minecraft/shared`、`assets/ecera`）实现同仓一键构建，彻底避免插件冲突。编译期引用外部 `../.mhera-libs/` 中对应版本的 Machinera 2.0.1 JAR（包名 `com.machinera.mhera`）。
 
 ---
 
-## 2. 不修改 Machinera 2.0.0 本体的 Mixin 无缝对接层
+## 2. 不修改 Machinera 2.0.1 本体的 Mixin 无缝对接层
 
-通过 6 组精准、低侵入的 Mixin + 公共桥接接口，让 Ecolera 与现行 Machinera 2.0.0 完全原生融合：
+通过 6 组精准、低侵入的 Mixin + 公共桥接接口，让 Ecolera 与现行 Machinera 2.0.1（`com.machinera.mhera`）完全原生融合：
 
-| # | 桥接目标（Machinera 2.0.0） | 桥接接口 / 注入点 | 达成效果 |
+| # | 桥接目标（Machinera 2.0.1） | 桥接接口 / 注入点 | 达成效果 |
 | --- | --- | --- | --- |
-| M1 | `CableBlock`（NeoForge `gameplay.CableBlock` / Forge `forge.content.CableBlock`） | `Ecc2PowerConnectable` 标记接口注入 `updateConnection` / `connects` | Ecolera 所有发电/用电方块（含巨大机器 3×3×3 外表面）与 IC2 全部线缆视觉+物理无缝连线；BE 直接实现 `WorldPowerPort`、`EuBuffer`、`MachineAccessTarget` 并走 `WorldEnergy.connect/disconnect` |
-| M2 | `WorkshopKinetic` | `Ecc2KineticSource` 接口注入 `WorkshopKinetic.convert` | `mhera:kinetic_generator` 原生抽取 6 台高级风/水动能机输出的 KU（Machinera 本体已原生实现 5 种转子的经典耐久度、原版风/水机磨损与 Tooltip，EcC2 仅维护 6 台高级动能机的倍率磨损） |
+| M1 | `CableBlock`（NeoForge `gameplay.CableBlock` / Forge `forge.content.CableBlock`） | `EceraPowerConnectable` 标记接口注入 `updateConnection` / `connects` | Ecolera 所有发电/用电方块（含巨大机器 3×3×3 外表面）与机电纪元全部线缆视觉+物理无缝连线；BE 直接实现 `WorldPowerPort`、`EuBuffer`、`MachineAccessTarget` 并走 `WorldEnergy.connect/disconnect` |
+| M2 | `WorkshopKinetic` | `EceraKineticSource` 接口注入 `WorkshopKinetic.convert` | `mhera:kinetic_generator` 原生抽取 6 台高级风/水动能机输出的 KU（Machinera 本体已原生实现 5 种转子的标准耐久度、风/水机磨损与 Tooltip，Ecolera 维护 6 台高级动能机的倍率磨损） |
 | M3 | `CellFamily` + `TransportPlatform` + `WorkshopCells` | 流体单元扩展表注入 `admits`、`resultingPath`、`readCellFluid`、`withCellContents` | ① `mhera:empty_cell`（基本液体单元）接纳 `ecera:culture_medium`，满 1000 mB 自动转为 `ecera:basic_culture_medium_cell`；② `mhera:fluid_cell`（通用流体单元）满 1000 mB 水煤气/天然气/培养液自动转为对应命名单元（沼气直接复用 `mhera:biogas_cell`），倒空还原为空单元 |
-| M4 | `WorkshopPlans` / `WorkshopRecipes` + `ProcessingRecipes` | 动态配方注入点（装罐机、压缩机、金属成型机挤出模式） | ① `mhera:canner`（装瓶模式）、`mhera:solid_canner`、`mhera:classic_canner` 原生支持 `3×甲烷冰 + 1×通用流体单元 → 1×天然气单元`；② `mhera:compressor` & `mhera:metal_former` 原生支持 ASP 铱锭（`ecera:iridium_ingot`）与铀锭（复用 `mhera:uranium_ingot`）配方 |
-| M5 | `PortableGear` + `ArmorEffects`（及 Forge `ForgeGear`） | `Ecc2ElectricEquipment` + `Ecc2ArmorSuitBridge` | ① 3 顶太阳能头盔可放入 Machinera MFSU/MFE/CESU/BatBox 充电槽、站上充电座、被充电电池充电；② 高级太阳能头盔视同纳米头盔、混合/终极太阳能头盔视同量子头盔，完整参与 Machinera 纳米/量子整套减伤判定 |
+| M4 | `WorkshopPlans` / `WorkshopRecipes` + `ProcessingRecipes` | 动态配方注入点（装罐机、压缩机、金属成型机挤出模式） | ① `mhera:canner`（装瓶模式）、`mhera:solid_canner`、`mhera:classic_canner` 原生支持 `3×甲烷冰 + 1×通用流体单元 → 1×天然气单元`；② `mhera:compressor` & `mhera:metal_former` 原生支持高阶光伏铱锭（`ecera:iridium_ingot`）与铀锭（复用 `mhera:uranium_ingot`）配方 |
+| M5 | `PortableGear` + `ArmorEffects`（及 Forge `ForgeGear`） | `EceraElectricItem` + `EceraArmorSuitBridge` | ① 3 顶太阳能头盔可放入 Machinera MFSU/MFE/CESU/BatBox 充电槽、站上充电座、被充电电池充电；② 高级太阳能头盔视同纳米头盔、混合/终极太阳能头盔视同量子头盔，完整参与 Machinera 纳米/量子整套减伤判定 |
 | M6 | `TopProbe` / 独立注册 | 注册 `ecera` 的 TOP Provider + Jade Plugin + WTHIT Plugin + JEI Plugin + EMI Plugin | 探针精准显示 EU 储量/发电量、KU 动能/转子余寿、多气体储罐、巨大机器 9 路进度与下角端口权限 |
 
 ---
 
-## 3. 玩法一：高级太阳能 2（ASP 4.3.0 洁净室重写）
+## 3. 玩法一：高阶光伏与分子转化体系
 
 ### 3.1 机器清单与数值（全部独立方块 ID）
 
 | ID | 中文名 | 英文名 | 白天 EU/t | 夜间/雨天 EU/t | 储能 (EU) | 输出 Tier（单包上限） | 特殊行为 |
 | --- | --- | --- | ---: | ---: | ---: | --- | --- |
-| `ecera:advanced_solar_panel` | 高级太阳能发电机 | Advanced Solar Panel | 8 | 1 | 32,000 | Tier 1 (32) | 4 格充电槽（放宽允许给自家头盔充电）；晴/夜/雨三态图标；六面输出 |
+| `ecera:advanced_solar_panel` | 高级太阳能发电机 | Advanced Solar Panel | 8 | 1 | 32,000 | Tier 1 (32) | 4 格充电槽（支持为头盔与电动工具充电）；晴/夜/雨三态图标；六面输出 |
 | `ecera:hybrid_solar_panel` | 混合太阳能发电机 | Hybrid Solar Panel | 64 | 8 | 100,000 | Tier 2 (128) | 同上 |
 | `ecera:ultimate_hybrid_solar_panel` | 终极混合太阳能发电机 | Ultimate Hybrid Solar Panel | 512 | 64 | 1,000,000 | Tier 3 (512) | 同上 |
 | `ecera:quantum_solar_panel` | 量子太阳能发电机 | Quantum Solar Panel | 4,096 | 2,048 | 10,000,000 | Tier 5 (8,192) | 昼夜比 2:1；Tier 5 输出与充电 |
-| `ecera:quantum_generator` | 量子发电机 | Quantum Generator | 可调（默认 512） | — | 无缓存 | 可调 Tier 1–5 + MAX (Tier 6 = 32,768) | **仅创造模式获取（无生存配方）**；多包输出 `N = ceil(P / P_tier)`；红石反相（有信号停机）；GUI ±1/10/100（Shift ±5/50/500）；修复非玩家放置激活与非法包校验 |
-| `ecera:molecular_transformer` | 分子重组仪 | Molecular Transformer | — | — | 按当前配方动态需求 | 受电无上限（Tier 14，不爆炸） | 1 输入 + 1 输出；数据包 JSON 配方（22 条内置默认）；默认开启重制 3D 等离子体核心动画；光照 12；修复上游全部能量/吞物/溢出缺陷 |
+| `ecera:quantum_generator` | 量子发电机 | Quantum Generator | 可调（默认 512） | — | 无缓存 | 可调 Tier 1–5 + MAX (Tier 6 = 32,768) | **仅创造模式获取（无生存配方）**；多包输出 `N = ceil(P / P_tier)`；红石反相（有信号停机）；GUI ±1/10/100（Shift ±5/50/500）；非玩家放置自动激活与非法包校验 |
+| `ecera:molecular_transformer` | 分子重组仪 | Molecular Transformer | — | — | 按当前配方动态需求 | 受电无上限（Tier 14，不爆炸） | 1 输入 + 1 输出；数据包 JSON 配方（22 条内置默认）；默认开启 3D 等离子体核心动画；光照 12；具备精确能量注入与满输出暂停保护 |
 
-> **上游 12 项核心缺陷全部在洁净室实现中根治**：`injectEnergy` 精确收 `min(amount, wanted)` 并退回余量、完工清空剩余缓存、输出槽满时暂停结算不吞产物、`wait` 用 `int` 且上限封顶不循环闪烁、面板储能下限钳制 `>= 0`、头盔天气状态按玩家/堆叠隔离、终极头盔无序升级保留染色、`Enriched Sunnarium Alloy` 英文名修正、移除过时的双石台阶。
+> **关键工程健壮性保证**：`injectEnergy` 精确收 `min(amount, wanted)` 并退回余量、完工清空剩余缓存、输出槽满时暂停结算不吞产物、`wait` 用 `int` 且上限封顶不循环闪烁、面板储能下限钳制 `>= 0`、头盔天气状态按玩家/堆叠隔离、终极头盔无序升级保留染色、`Enriched Sunnarium Alloy` 英文名规范化。
 
 ### 3.2 合成材料（13 项独立物品 ID + 复用 `mhera:uranium_ingot`）
 
@@ -93,19 +93,19 @@ ecocraft2/
 
 ### 3.4 分子重组仪内置 22 条数据包配方 & 机器配方 & 配置
 
-- **22 条默认 MT 配方**：完整保留 ASP 4.3.0 数值（凋灵骷髅头→2.5亿EU→下界之星；铁锭→900万EU→铱矿；下界岩→7万EU→火药×2；沙→5万EU→沙砾；泥土→5万EU→黏土；木炭→6万EU→煤炭；萤石粉→100万EU→小块阳光化合物；萤石→900万EU→阳光化合物；黄/蓝/红羊毛→50万EU→萤石/青金石块/红石块；煤炭→900万EU→工业钻石；工业钻石→100万EU→钻石；以及青金石→蓝宝石、红石→红宝石、钛→铬粉/锭、下界石英→赛特斯石英、铜→镍、锡→银、银→金、金→铂，外模组条目通过 `c:`/`forge:` 条件标签自动启用或静默跳过）。
-- **IC2 机器注入配方（6 条）**：压缩机 `铱矿→铱锭`、`铀矿/粉碎铀/净化铀/浓缩铀燃料→铀锭`；挤出机 `强化铱板→铱锭`。
-- **配置项**：完整保留四档面板昼夜功率/储量/Tier、量子发电机默认产能/Tier、头盔是否仅充护甲（修复原版键名与语义反转）、`hardRecipes`（默认 `true`）、`easyASPRecipe`（默认 `false`）、各主配方禁用开关、客户端 `drawMolecularTransformerCore`（默认 `true`）。
+- **22 条默认 MT 配方**：完整内置 22 条分子转化配方（凋灵骷髅头→2.5亿EU→下界之星；铁锭→900万EU→铱矿；下界岩→7万EU→火药×2；沙→5万EU→沙砾；泥土→5万EU→黏土；木炭→6万EU→煤炭；萤石粉→100万EU→小块阳光化合物；萤石→900万EU→阳光化合物；黄/蓝/红羊毛→50万EU→萤石/青金石块/红石块；煤炭→900万EU→工业钻石；工业钻石→100万EU→钻石；以及青金石→蓝宝石、红石→红宝石、钛→铬粉/锭、下界石英→赛特斯石英、铜→镍、锡→银、银→金、金→铂，外模组条目通过 `c:`/`forge:` 条件标签自动启用或静默跳过）。
+- **机电纪元机器注入配方（6 条）**：压缩机 `铱矿→铱锭`、`铀矿/粉碎铀/净化铀/浓缩铀燃料→铀锭`；挤出机 `强化铱板→铱锭`。
+- **配置项**：四档面板昼夜功率/储量/Tier、量子发电机默认产能/Tier、头盔是否仅充护甲、`hardRecipes`（默认 `true`）、`easySolarRecipe`（默认 `false`）、各主配方禁用开关、客户端 `drawMolecularTransformerCore`（默认 `true`）。
 
 ---
 
-## 4. 玩法二：高级风力 / 水力动能发生器（6 台机器 + 转子经典磨损）
+## 4. 玩法二：高级风力 / 水力动能发生器（6 台机器 + 转子标准磨损）
 
-### 4.1 IC2 转子经典耐久与磨损基准（公开 Wiki / MC 百科对齐）
+### 4.1 动能转子标准耐久与磨损基准
 
-通过 Mixin 给 Machinera 5 种转子对齐经典耐久度（单位：运行秒数 = 每 20 tick 正常扣 1 点）：
+为机电纪元 5 种转子统一标准运行耐久度（单位：运行秒数 = 每 20 tick 正常扣 1 点）：
 
-| 转子物品 | 经典耐久（点 / 现实寿命） | 风力安全上限 (MCW) | 说明 |
+| 转子物品 | 标准耐久（点 / 现实寿命） | 风力安全上限 (MCW) | 说明 |
 | --- | ---: | ---: | --- |
 | `mhera:wooden_rotor`（木转子） | **10,800**（3 小时） | 60 | 仅风力机可用 |
 | `mhera:bronze_rotor`（青铜转子） | **86,400**（24 小时） | 75 | 风/水通用 |
@@ -117,7 +117,7 @@ ecocraft2/
 
 ### 4.2 六台高级动能发生器参数与合成定位
 
-风力沿用 Machinera 净空与高度/风况模型（水平四向），水力沿用 Machinera 轮盘浸水、净空与河/海/深海自然水体连通模型（六向），统一通过 `Ecc2KineticSource` 对接 `mhera:kinetic_generator`（4 KU = 1 EU），均带 3D 旋转转子渲染与升级后专属蓝灰/色标机身。
+风力沿用 Machinera 净空与高度/风况模型（水平四向），水力沿用 Machinera 轮盘浸水、净空与河/海/深海自然水体连通模型（六向），统一通过 `EceraKineticSource` 对接 `mhera:kinetic_generator`（4 KU = 1 EU），均带 3D 旋转转子渲染与升级后专属蓝灰/色标机身。
 
 | 系列 | ID（风 / 水） | 动能系数 | 转子磨损倍率 | 科技阶段与合成配方思路 |
 | --- | --- | ---: | ---: | --- |
@@ -135,10 +135,10 @@ ecocraft2/
 
 | 元件方块 ID | 中文名 | 对应原机 | 单份默认基准（耗时 / EU/t） | 特殊行为 |
 | --- | --- | --- | --- | --- |
-| `ecera:giant_macerator_unit` | 巨型打粉机元件 | `mhera:macerator` | 300t / 2 EU/t | 实时复用 IC2 打粉机配方（含数据包/Tag） |
-| `ecera:giant_compressor_unit` | 巨型压缩机元件 | `mhera:compressor` | 300t / 2 EU/t | 实时复用 IC2 压缩机配方（含 ASP 铱/铀锭） |
+| `ecera:giant_macerator_unit` | 巨型打粉机元件 | `mhera:macerator` | 300t / 2 EU/t | 实时复用机电纪元打粉机配方（含数据包/Tag） |
+| `ecera:giant_compressor_unit` | 巨型压缩机元件 | `mhera:compressor` | 300t / 2 EU/t | 实时复用机电纪元压缩机配方（含铱/铀锭） |
 | `ecera:giant_recycler_unit` | 巨型回收机元件 | `mhera:recycler` | 45t / 1 EU/t | 复用回收黑名单，**每份独立 1/8 概率产出废料** |
-| `ecera:giant_extractor_unit` | 巨型提取机元件 | `mhera:extractor` | 300t / 2 EU/t | 实时复用 IC2 提取机配方 |
+| `ecera:giant_extractor_unit` | 巨型提取机元件 | `mhera:extractor` | 300t / 2 EU/t | 实时复用机电纪元提取机配方 |
 | `ecera:giant_ore_washer_unit` | 巨型洗矿机元件 | `mhera:ore_washing_plant` | 500t / 16 EU/t + 1000 mB 水/份 | 内置 **64,000 mB** 水储罐 + 灌水/退桶槽；多产物（纯净矿粉+小撮副产+石粉）智能合堆写入 3×3 输出格 |
 
 ### 5.2 巨构组件与多方块成型规则
@@ -202,11 +202,11 @@ ecocraft2/
 
 ---
 
-## 7. 美术重绘视觉规范（对齐 Machinera 工业蓝灰风格）
+## 7. 原创美术视觉规范（对齐 Machinera 工业蓝灰风格）
 
-基于对 Machinera 实机纹理的采样（主钢灰 `#727d8b`、亮斜边 `#d6dee6`、暗槽底 `#39424f`、深蓝 LCD `#131e28` / `#0e323c`），全部资源由 `assets-gen/` 统一程序化重绘并输出标准 PNG + mcmeta：
+基于 Machinera 工业蓝灰视觉规范（主钢灰 `#727d8b`、亮斜边 `#d6dee6`、暗槽底 `#39424f`、深蓝 LCD `#131e28` / `#0e323c`），全部资源由 `assets-gen/` 统一程序化生成并输出标准 PNG + mcmeta：
 
-- **高级太阳能 2**：彻底告别 1.12 旧脏噪点，统一 Machinera 精致斜切金属框 + 高对比度光伏晶格（高级=深蓝晶格+冷银框；混合=深钴+淡金纹；终极混合=紫黑星晶+铱银边；量子=青白量子光脉+动态微闪；分子重组仪=全新高精 3D 机械支柱 + 青白旋转能量环与呼吸粒子核心）。
+- **高阶光伏与分子转化**：采用 Machinera 精致斜切金属框 + 高对比度光伏晶格（高级=深蓝晶格+冷银框；混合=深钴+淡金纹；终极混合=紫黑星晶+铱银边；量子=青白量子光脉+动态微闪；分子重组仪=高精 3D 机械支柱 + 青白旋转能量环与呼吸粒子核心）。
 - **高级风/水动能机**：沿用 Machinera 风/水机机械壳体语言，分别以**青铜绿防磨环（耐用）**、**橙红涡轮散热栅（超频）**、**钛白鎏金精密环（精密）**做清晰视觉分级。
 - **巨大机器（3×3×3）**：5 台巨型机器在未成型元件与成型后 3×3×3 外壳/角口/正面中心动画显示面板上全面差异化（打粉机=工业钢+黄黑警示条与颚齿通风口；压缩机=深枪灰+钴蓝液压压梁；回收机=钢壳+翠绿回收色带与碎料百叶；提取机=暖钢+铜黄树脂管道与黄铜饰边；洗矿机=深海灰蓝+水青液压管与水尺条），底层 4 角 8 个接口带发光颜色边框（蓝=入、橙=出、青=双通、灰=禁）；全新 256×236 科技感 GUI。
 - **燃气与生物能源线**：水煤气机顶部内嵌光伏阵+双视窗储气罐；气炉蓝焰玻璃炉膛；燃气发电机双涡轮+蓝绿表盘；甲烷冰晶莹冰蓝水合物晶簇；菌种培育机透明玻璃培菌柱；有机发酵机翠绿生物罐。
@@ -218,12 +218,8 @@ ecocraft2/
 | 阶段 | 交付内容 | 验收标准 |
 | --- | --- | --- |
 | **Phase 1：工程骨架与纯逻辑核心** | 搭建多平台 Gradle 架构（NeoForge 1.21.1/26.1.2/26.2 + Forge 1.19.2），完成 `src/common` 全模块状态机与数学模型 | `common` Java 17 编译通过；JUnit 合约测试 100% 通过（覆盖太阳能昼夜雨、量子多包、MT 精准注入、转子磨损 50/100/200%、巨大机器 9×3 并行与 8 端口权限、水煤气/气炉/燃气机/菌种/有机发酵全公式） |
-| **Phase 2：Machinera 2.0.0 Mixin 桥接层** | 实现 M1–M6 六组 Mixin（线缆连线、动能接口与转子经典磨损、基本/通用流体单元扩展、装罐与压缩/挤出配方注入、电动护甲充电与套装联动） | NeoForge 1.21.1 与 Forge 1.19.2 加载真实 Machinera 2.0.0 JAR 启动无 Mixin 报错，跨模组电/动/液/甲互通验证通过 |
-| **Phase 3：全量重绘美术与数据生成管线** | 编写 `assets-gen/` 管线，产出全部方块/物品/流体/盔甲/GUI/模型/世界生成/配方/中英文语言文件 | 资源校验脚本 0 缺失引用、0 大写/非法路径、中英文本地化 100% 覆盖、像素风格与 Machinera 一致 |
-| **Phase 4：六大玩法完整实现（1.21.1 主验收）** | 完成 ASP 2、6 台高级风/水动能机、5 台 3×3×3 巨大机器（含科技风 GUI 与 8 端口权限）、水煤气/天然气/沼气全链与海底甲烷冰生成 | 1.21.1 编译打包通过，完整玩法单测 + 服务端/客户端集成验收通过 |
+| **Phase 2：Machinera 2.0.1 Mixin 桥接层** | 实现 M1–M6 六组 Mixin（线缆连线、动能接口与转子标准磨损、基本/通用流体单元扩展、装罐与压缩/挤出配方注入、电动护甲充电与套装联动） | NeoForge 1.21.1 与 Forge 1.19.2 加载真实 Machinera 2.0.1 JAR 启动无 Mixin 报错，跨模组电/动/液/甲互通验证通过 |
+| **Phase 3：原创美术与数据生成管线** | 编写 `assets-gen/` 管线，产出全部方块/物品/流体/盔甲/GUI/模型/世界生成/配方/中英文语言文件 | 资源校验脚本 0 缺失引用、0 大写/非法路径、中英文本地化 100% 覆盖、像素风格与 Machinera 一致 |
+| **Phase 4：六大玩法完整实现（1.21.1 主验收）** | 完成高阶光伏与分子转化、6 台高级风/水动能机、5 台 3×3×3 巨大机器（含科技风 GUI 与 8 端口权限）、水煤气/天然气/沼气全链与海底甲烷冰生成 | 1.21.1 编译打包通过，完整玩法单测 + 服务端/客户端集成验收通过 |
 | **Phase 5：联动模组集成** | 实现 JEI、EMI、Jade、The One Probe 插件与外部通用 Tag 兼容 | 各联动编译与运行时按需加载正常（无对应模组时不崩溃） |
 | **Phase 6：四平台同步打包与回归验证** | 完成 NeoForge 26.1.2、26.2 与 Forge 1.19.2 适配层、Mixin 对齐、四平台独立打包与跨平台验证 | 四个发行 JAR 全部成功构建并产出校验清单与交接报告 |
-
----
-
-> 请审阅以上设计规格（特别是配方定位、能量数值与多方块/Mixin 方案）。如需微调任何细节请直接告诉我；确认无误即可批准开工！

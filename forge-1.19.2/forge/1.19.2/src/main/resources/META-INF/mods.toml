@@ -1,13 +1,15 @@
 modLoader="javafml"
 loaderVersion="[43,44)"
 license="LGPL-3.0-only"
+issueTrackerURL="https://github.com/Alexme9125/Ecolera/issues"
 
 [[mods]]
 modId="ecera"
 version="${version}"
 displayName="Ecolera"
+authors="Ecolera Contributors"
 displayURL="https://github.com/Alexme9125/Ecolera"
-description="Clean-room clean energy and megastructure addon for Machinera (mhera) adding Advanced Solar Panels 2, Advanced Wind/Water Kinetic Generators with classic rotor wear, 3x3x3 Giant Machines, and Water Gas / Natural Gas / Biogas industry."
+description="Clean-energy and megastructure expansion for Machinera (mhera) in the Era tech mod ecosystem, featuring high-tier solar panels and molecular transmutation, precision wind/water kinetic generators, 3x3x3 giant multiblock machines, and a water gas / natural gas / biogas industry."
 
 [[dependencies.ecera]]
 modId="forge"
@@ -26,6 +28,6 @@ side="BOTH"
 [[dependencies.ecera]]
 modId="mhera"
 mandatory=true
-versionRange="[2.0.0,)"
+versionRange="[2.1.0,)"
 ordering="AFTER"
 side="BOTH"

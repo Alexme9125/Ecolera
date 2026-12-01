@@ -1,5 +1,5 @@
 // Compile-only optional compatibility APIs pinned to Modrinth version IDs.
-// None of these third-party JARs are ever bundled in the EcoCraft 2 distribution JAR.
+// None of these third-party JARs are ever bundled in the Ecolera distribution JAR.
 def optionalModVersions = [
         '1.19.2': [jei: 'yr59GtS6', emiSlug: 'emi', emi: 'lvh62wOB', jade: 'kp0HjPre', wthit: 'FuMynGus', top: 'KCnKC3d7', curios: 'uUAY30IE'],
         '1.21.1': [jei: 'lDv3cHMp', emiSlug: 'emi', emi: '5sIPA1To', jade: 'eYz2YBGT', wthit: 'xmRpwbgr', top: 'kxB9y8zd', curios: 'KJsZIQrT'],

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Clean-room repository audit and built JAR contract verifier for Ecolera (ecera)."""
+"""Repository packaging audit and built JAR contract verifier for Ecolera (ecera)."""
 
 from __future__ import annotations
 
@@ -14,8 +14,12 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
+EXPECTED_OWN_CLASS_PREFIX = "com/ecolera/ecera/"
+
 FORBIDDEN_CLASS_PREFIXES = (
+    "com/machinera/",
     "com/industrialage/",
+    "com/ecocraft2/",
     "mezz/jei/",
     "dev/emi/emi/",
     "snownee/jade/",
@@ -65,11 +69,17 @@ def audit_cleanroom() -> list[str]:
         if rel.endswith(".jar") and rel not in ALLOWED_JARS:
             errors.append(f"Forbidden tracked JAR: {rel}")
 
-    java_files = [
+    java_file_set = {
         REPO_ROOT / rel
         for rel in tracked
         if rel.endswith(".java") and (REPO_ROOT / rel).is_file()
-    ]
+    }
+    for src_root in (REPO_ROOT / "src", REPO_ROOT / "forge-1.19.2"):
+        if src_root.is_dir():
+            for p in src_root.rglob("*.java"):
+                if not any(part in {"build", ".gradle"} for part in p.parts):
+                    java_file_set.add(p)
+    java_files = sorted(java_file_set)
     for path in java_files:
         text = path.read_text(encoding="utf-8")
         rel = path.relative_to(REPO_ROOT)
@@ -104,6 +114,7 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
         class_count = 0
         png_count = 0
         json_count = 0
+        mhera_ref_count = 0
 
         for name in sorted(names):
             for prefix in FORBIDDEN_CLASS_PREFIXES:
@@ -111,14 +122,41 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
                     errors.append(f"Leaked third-party/host class in {jar_path.name}: {name}")
             if name.endswith(".class"):
                 class_count += 1
+                if not name.startswith(EXPECTED_OWN_CLASS_PREFIX):
+                    errors.append(f"Unexpected class package in {jar_path.name}: {name}")
+                raw = zf.read(name)
+                if b"com/industrialage/ia2" in raw:
+                    errors.append(f"Legacy com/industrialage/ia2 bytecode reference in {jar_path.name}: {name}")
+                if b"com/ecocraft2/" in raw:
+                    errors.append(f"Legacy com/ecocraft2 bytecode reference in {jar_path.name}: {name}")
+                if b"com/machinera/mhera/" in raw:
+                    mhera_ref_count += 1
             elif name.startswith("assets/ecera/") and name.endswith(".png"):
                 png_count += 1
             elif name.endswith(".json") or name.endswith(".mcmeta"):
                 json_count += 1
                 try:
-                    json.loads(zf.read(name).decode("utf-8"))
+                    doc = json.loads(zf.read(name).decode("utf-8"))
                 except Exception as exc:
                     errors.append(f"Invalid JSON {name} in {jar_path.name}: {exc}")
+                else:
+                    if isinstance(doc, dict) and doc.get("type") == "minecraft:crafting_shaped":
+                        pattern = doc.get("pattern", [])
+                        key_map = doc.get("key", {})
+                        if not isinstance(pattern, list) or not (1 <= len(pattern) <= 3):
+                            errors.append(f"Invalid shaped recipe row count in {jar_path.name}:{name}: {pattern!r}")
+                        else:
+                            row_lens = {len(r) for r in pattern if isinstance(r, str)}
+                            if len(row_lens) != 1 or any(not isinstance(r, str) or not (1 <= len(r) <= 3) for r in pattern):
+                                errors.append(f"Invalid shaped recipe dimensions in {jar_path.name}:{name}: {pattern!r}")
+                            for r in pattern:
+                                if isinstance(r, str):
+                                    for ch in r:
+                                        if ch != " " and ch not in key_map:
+                                            errors.append(f"Undefined shaped recipe symbol {ch!r} in {jar_path.name}:{name}")
+
+        if mhera_ref_count == 0:
+            errors.append(f"Expected com/machinera/mhera bytecode references in {jar_path.name}, found 0")
 
         for legal in LEGAL_FILES:
             if legal not in names:
@@ -191,9 +229,28 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
 
     print(
         f"[jar:{target}] {jar_path.name} ({jar_path.stat().st_size:,} B, sha256={sha256}) "
-        f"classes={class_count} pngs={png_count} jsons={json_count} errors={len(errors)}"
+        f"classes={class_count} mhera_refs={mhera_ref_count} pngs={png_count} jsons={json_count} errors={len(errors)}"
     )
     return errors
+
+
+def read_mod_version() -> str:
+    props = REPO_ROOT / "gradle.properties"
+    if props.is_file():
+        for line in props.read_text(encoding="utf-8").splitlines():
+            if line.startswith("mod_version="):
+                return line.split("=", 1)[1].strip()
+    return "2.0.1"
+
+
+def default_release_jars() -> list[tuple[str, Path]]:
+    ver = read_mod_version()
+    return [
+        ("forge-1.19.2", REPO_ROOT / f"forge-1.19.2/forge/1.19.2/build/libs/ecera-forge-1.19.2-{ver}.jar"),
+        ("neoforge-1.21.1", REPO_ROOT / f"src/neoforge/1.21.1/build/libs/ecera-neoforge-1.21.1-{ver}.jar"),
+        ("neoforge-26.1.2", REPO_ROOT / f"src/neoforge/26.1.2/build/libs/ecera-neoforge-26.1.2-{ver}.jar"),
+        ("neoforge-26.2", REPO_ROOT / f"src/neoforge/26.2/build/libs/ecera-neoforge-26.2-{ver}.jar"),
+    ]
 
 
 def main() -> int:
@@ -208,6 +265,9 @@ def main() -> int:
         errors.extend(audit_cleanroom())
     if args.jar is not None:
         errors.extend(audit_jar(args.jar, args.target or args.jar.stem))
+    elif not args.cleanroom_only:
+        for target, jar_path in default_release_jars():
+            errors.extend(audit_jar(jar_path, target))
 
     if errors:
         for err in errors:

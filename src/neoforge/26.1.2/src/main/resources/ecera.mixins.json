@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "com.ecocraft2.mixin",
+  "package": "com.ecolera.ecera.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "ArmorEffectsMixin",

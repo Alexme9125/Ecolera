@@ -34,7 +34,7 @@ TEX_ROOT = ASSETS_ROOT / "textures"
 LANG_ROOT = ASSETS_ROOT / "lang"
 GUI_COORDS_PATH = Path(__file__).resolve().parent / "gui_coordinates.json"
 MHERA_LIBS_DIR = Path(os.environ.get("ECERA_MHERA_LIBS_DIR", str(REPO_ROOT.parent / ".mhera-libs")))
-MHERA_REF_JAR = MHERA_LIBS_DIR / "mhera-neoforge-1.21.1-2.0.0.jar"
+MHERA_REF_JAR = MHERA_LIBS_DIR / "mhera-neoforge-1.21.1-2.1.0.jar"
 
 FORBIDDEN_HARDCODED_RECIPE_ITEMS = {
     "mhera:iron_plate",
@@ -63,7 +63,7 @@ class Verifier:
         self.errors.append(msg)
 
     def load_mhera_known_ids(self) -> Set[str]:
-        """Load verified Machinera 2.0.0 item/block IDs from read-only local JAR if present."""
+        """Load verified Machinera 2.1.0 item/block IDs from read-only local JAR if present."""
         if not MHERA_REF_JAR.exists():
             return set()
         with zipfile.ZipFile(MHERA_REF_JAR) as z:
@@ -307,7 +307,7 @@ class Verifier:
                         if not tpath.exists():
                             self.fail(f"[{target}] Equipment {ep.name} references missing humanoid texture {tex}")
 
-        # 4. Check crafting recipes + ensure quantum_generator has NO survival recipe + validate MHERA IDs
+        # 4. Check crafting recipes + ensure quantum_generator has NO survival recipe + validate Machinera IDs
         rdir = data_dir / cfg.recipe_dir
         craft_files = sorted(rdir.glob("*.json"))
         mt_files = sorted((rdir / "molecular_transformer").glob("*.json"))
@@ -322,7 +322,7 @@ class Verifier:
             if item_id.startswith("ecera:") and item_id not in ecera_valid:
                 self.fail(f"[{target}] Unknown ecera item {item_id} in {src}")
             if item_id.startswith("mhera:") and mhera_ids and item_id not in mhera_ids:
-                self.fail(f"[{target}] Unknown Machinera 2.0.0 item {item_id} in {src}")
+                self.fail(f"[{target}] Unknown Machinera 2.1.0 item {item_id} in {src}")
 
         def check_ingredient_item(item_id: str, src: str) -> None:
             check_item_id(item_id, src)
@@ -336,12 +336,25 @@ class Verifier:
             if not res_id:
                 self.fail(f"[{target}] Recipe {rf.name} missing version-appropriate result key")
             elif res_id == "ecera:quantum_generator":
-                self.fail(f"[{target}] Creative-only ecc2:quantum_generator MUST NOT have a crafting recipe!")
+                self.fail(f"[{target}] Creative-only ecera:quantum_generator MUST NOT have a crafting recipe!")
             else:
                 check_item_id(res_id, rf.name)
 
             if doc.get("type") == "minecraft:crafting_shaped":
-                for k, v in doc.get("key", {}).items():
+                pattern = doc.get("pattern", [])
+                key_map = doc.get("key", {})
+                if not isinstance(pattern, list) or not (1 <= len(pattern) <= 3):
+                    self.fail(f"[{target}] Shaped recipe {rf.name} invalid pattern row count: {pattern!r}")
+                else:
+                    row_lens = {len(r) for r in pattern if isinstance(r, str)}
+                    if len(row_lens) != 1 or any(not isinstance(r, str) or not (1 <= len(r) <= 3) for r in pattern):
+                        self.fail(f"[{target}] Shaped recipe {rf.name} invalid pattern dimensions (must be <=3x3): {pattern!r}")
+                    for r in pattern:
+                        if isinstance(r, str):
+                            for ch in r:
+                                if ch != " " and ch not in key_map:
+                                    self.fail(f"[{target}] Shaped recipe {rf.name} pattern symbol {ch!r} missing from key")
+                for k, v in key_map.items():
                     if cfg.is_26x:
                         if not isinstance(v, str):
                             self.fail(f"[{target}] 26.x shaped key {k} in {rf.name} must be string, got {type(v)}")
@@ -527,7 +540,7 @@ def main() -> None:
     print(f"PNG textures: {v.stats.get('png_count', 0)} | .mcmeta animations: {v.stats.get('mcmeta_count', 0)}")
     print(f"GUIs documented in gui_coordinates.json: {v.stats.get('gui_count', 0)} (+ port_access_gear icon)")
     print(f"Lang keys: en_us={v.stats.get('lang_keys_en', 0)}, zh_cn={v.stats.get('lang_keys_zh', 0)}")
-    print(f"Machinera 2.0.0 IDs cross-checked: {len(mhera_ids)}")
+    print(f"Machinera 2.1.0 IDs cross-checked: {len(mhera_ids)}")
     for t, st in target_stats.items():
         print(f"  Target {t:16s}: {st} (total={sum(st.values())} JSONs)")
 

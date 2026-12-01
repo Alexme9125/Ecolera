@@ -71,7 +71,7 @@ ALL_PLACEABLE_BLOCKS = (
 
 FLUID_BLOCKS = ["water_gas", "natural_gas", "culture_medium"]
 
-ASP_CRAFTING_ITEMS = [
+SOLAR_CRAFTING_ITEMS = [
     "sunnarium",
     "sunnarium_part",
     "sunnarium_alloy",
@@ -112,7 +112,7 @@ BUCKETS = [
 ]
 
 STANDALONE_ITEMS = (
-    ASP_CRAFTING_ITEMS
+    SOLAR_CRAFTING_ITEMS
     + SOLAR_HELMETS
     + ["megastructure_component", "pv_power_upgrade"]
     + NAMED_CELLS
@@ -624,7 +624,7 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
         write_json(rdir / f"{name}.json", data)
         count += 1
 
-    # --- ASP Crafting Ladder (12) ---
+    # --- Solar Crafting Ladder (12) ---
     emit("sunnarium_from_parts", shaped(
         cfg, ["PPP", "PPP", "PPP"], {"P": "ecera:sunnarium_part"}, "ecera:sunnarium",
     ))
@@ -681,7 +681,7 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
         conditions=[cfg.config_flag_condition("molecular_transformer")],
     ))
 
-    # --- ASP Solar Panels (NO recipe for creative-only quantum_generator!) ---
+    # --- High-Tier Solar Panels (NO recipe for creative-only quantum_generator!) ---
     emit("advanced_solar_panel", shaped(
         cfg, ["GGG", "ASA", "CMC"],
         {
@@ -733,7 +733,7 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
         conditions=[cfg.config_flag_condition("hybrid_solar_panel_normal")],
     ))
     emit("ultimate_hybrid_solar_panel", shaped(
-        cfg, ["GCG", "SHS", "ECERA"],
+        cfg, ["GCG", "SHS", "ECE"],
         {
             "G": cfg.tag("storage_blocks/lapis"),
             "C": "mhera:coal_chunk",
@@ -745,7 +745,7 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
         conditions=[cfg.config_flag_condition("ultimate_hybrid_solar_panel")],
     ))
     emit("ultimate_hybrid_solar_panel_normal", shaped(
-        cfg, ["GCG", "SHS", "ECERA"],
+        cfg, ["GCG", "SHS", "ECE"],
         {
             "G": cfg.tag("storage_blocks/lapis"),
             "C": "mhera:coal_chunk",
@@ -773,7 +773,7 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
         conditions=[cfg.config_flag_condition("quantum_solar_panel")],
     ))
 
-    # --- ASP Solar Helmets (3 + custom EU/dye-preserving upgrade from Hybrid -> Ultimate) ---
+    # --- Solar Helmets (3 + custom EU/dye-preserving upgrade from Hybrid -> Ultimate) ---
     emit("advanced_solar_helmet", shaped(
         cfg, [" S ", "CNC", "GGG"],
         {"S": "ecera:advanced_solar_panel", "C": cfg.tag("circuits/advanced"), "N": "mhera:nano_helmet", "G": "mhera:glass_fibre_cable"},
@@ -914,7 +914,7 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
         "ecera:culture_incubator",
     ))
     emit("organic_fermenter", shaped(
-        cfg, ["RFR", "UMU", "ECERA"],
+        cfg, ["RFR", "UMU", "ECE"],
         {
             "R": "mhera:reinforced_glass",
             "F": "mhera:fermenter",
@@ -930,11 +930,11 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
 
 
 def generate_mt_recipes(out_root: Path, cfg: TargetConfig) -> int:
-    """Emit all 22 canonical ASP 4.3.0 Molecular Transformer JSON recipes."""
+    """Emit all 22 canonical Molecular Transformer JSON recipes."""
     mt_dir = out_root / "data" / MOD_ID / cfg.recipe_dir / "molecular_transformer"
     # Tuple: (name, input_spec, input_count, output_spec_or_tag, output_count, energy_eu, required_tags)
     mt_entries: List[Tuple[str, str, int, str, int, int, List[str]]] = [
-        # 13 unconditional vanilla + MHERA + ECERA entries
+        # 13 unconditional vanilla + Machinera + Ecolera entries
         ("wither_skull_to_nether_star", "minecraft:wither_skeleton_skull", 1, "minecraft:nether_star", 1, 250_000_000, []),
         ("iron_to_iridium_ore", cfg.tag("ingots/iron"), 1, "mhera:iridium_ore", 1, 9_000_000, []),
         ("netherrack_to_gunpowder", cfg.tag("netherracks"), 1, "minecraft:gunpowder", 2, 70_000, []),
@@ -1039,7 +1039,7 @@ def generate_tags(out_root: Path, cfg: TargetConfig) -> int:
     emit_tag(cfg.common_ns, cfg.tag_item_dir, "armors/helmets", [f"{MOD_ID}:{h}" for h in SOLAR_HELMETS])
     emit_tag(cfg.common_ns, cfg.tag_item_dir, "armors", [f"#{cfg.common_ns}:armors/helmets"])
 
-    # Common ingot tags + parent (Machinera (mhera) 2.0.0 publishes ingots/uranium natively)
+    # Common ingot tags + parent (Machinera (mhera) 2.0.1 publishes ingots/uranium natively)
     emit_tag(cfg.common_ns, cfg.tag_item_dir, "ingots/iridium", [f"{MOD_ID}:iridium_ingot"])
     emit_tag(cfg.common_ns, cfg.tag_item_dir, "ingots", [f"#{cfg.common_ns}:ingots/iridium"])
 

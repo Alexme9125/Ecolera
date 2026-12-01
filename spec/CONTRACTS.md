@@ -1,22 +1,22 @@
 # Ecolera (`ecera`) — Canonical IDs, Packages & Inter-Module Contracts
 
-> **Single Source of Truth for ALL workers (`core-logic`, `art-assets`, `ic2-bridge`, `solar-kinetic`, `giant-gas`, `compat-mod`, `forge-1192`, `qa-verifier`).**
+> **Single Source of Truth for ALL modules (`core-logic`, `art-assets`, `mhera-bridge`, `solar-kinetic`, `giant-gas`, `compat-mod`, `forge-1192`, `qa-verifier`).**
 > Do NOT invent different IDs, package names, or method signatures. Follow this contract verbatim.
 
 ---
 
-## 1. Identity & Clean-Room Isolation
+## 1. Identity & Host Isolation
 
 - **Mod ID**: `ecera`
-- **Root Package**: `com.ecocraft2`
+- **Root Package**: `com.ecolera.ecera`
 - **Repository Root**: `<repo-root>`
-- **Machinera 2.0.0 External JAR Dir (READ-ONLY, NEVER COPY INTO REPO)**: `../.mhera-libs/` (or `-Pmhera_libs_dir=<path>`)
-  - `mhera-neoforge-1.21.1-2.0.0.jar`
-  - `mhera-neoforge-26.1.2-2.0.0.jar`
-  - `mhera-neoforge-26.2-2.0.0.jar`
-  - `mhera-forge-1.19.2-2.0.0.jar`
-- **Clean-room rule**: Never include decompiled third-party source code, legacy jars, or third-party original textures in this repository.
-- **Host isolation**: Never modify Machinera source files; integrate strictly through runtime Mixins and public hooks.
+- **Machinera 2.0.1 External JAR Dir (READ-ONLY, NEVER COPY INTO REPO)**: `../.mhera-libs/` (or `-Pmhera_libs_dir=<path>`)
+  - `mhera-neoforge-1.21.1-2.0.1.jar`
+  - `mhera-neoforge-26.1.2-2.0.1.jar`
+  - `mhera-neoforge-26.2-2.0.1.jar`
+  - `mhera-forge-1.19.2-2.0.1.jar`
+- **Originality rule**: Never include decompiled third-party source code, legacy jars, or third-party original textures in this repository.
+- **Host isolation**: Never modify Machinera source files; integrate strictly through runtime Mixins and public hooks (`com.machinera.mhera.*`).
 
 ---
 
@@ -26,12 +26,12 @@
 
 | Category | Registry Path | Block Class / Role | Facing / States |
 | --- | --- | --- | --- |
-| ASP Solar | `advanced_solar_panel` | Solar Panel Tier 1 (8/1 EU/t, 32k EU) | `facing` (H4) |
-| ASP Solar | `hybrid_solar_panel` | Solar Panel Tier 2 (64/8 EU/t, 100k EU) | `facing` (H4) |
-| ASP Solar | `ultimate_hybrid_solar_panel` | Solar Panel Tier 3 (512/64 EU/t, 1M EU) | `facing` (H4) |
-| ASP Solar | `quantum_solar_panel` | Solar Panel Tier 5 (4096/2048 EU/t, 10M EU) | `facing` (H4) |
-| ASP Creative | `quantum_generator` | Creative Multi-Packet Generator (no recipe) | `facing` (H4), `active` |
-| ASP Machine | `molecular_transformer` | Molecular Transformer (3D BER + plasma core) | `facing` (H4), `active` (light 12) |
+| Solar | `advanced_solar_panel` | Solar Panel Tier 1 (8/1 EU/t, 32k EU) | `facing` (H4) |
+| Solar | `hybrid_solar_panel` | Solar Panel Tier 2 (64/8 EU/t, 100k EU) | `facing` (H4) |
+| Solar | `ultimate_hybrid_solar_panel` | Solar Panel Tier 3 (512/64 EU/t, 1M EU) | `facing` (H4) |
+| Solar | `quantum_solar_panel` | Solar Panel Tier 5 (4096/2048 EU/t, 10M EU) | `facing` (H4) |
+| Creative | `quantum_generator` | Creative Multi-Packet Generator (no recipe) | `facing` (H4), `active` |
+| Transmutation | `molecular_transformer` | Molecular Transformer (3D BER + plasma core) | `facing` (H4), `active` (light 12) |
 | Adv Wind | `durable_wind_kinetic_generator` | Wind Kinetic (0.80× KU, 0.50× wear) | `facing` (H4), `active` |
 | Adv Wind | `overclocked_wind_kinetic_generator` | Wind Kinetic (2.20× KU, 2.00× wear) | `facing` (H4), `active` |
 | Adv Wind | `precision_wind_kinetic_generator` | Wind Kinetic (2.40× KU, 0.50× wear) | `facing` (H4), `active` |
@@ -55,8 +55,8 @@
 
 | Category | Registry Path | Notes |
 | --- | --- | --- |
-| ASP Crafting (13) | `sunnarium`, `sunnarium_part`, `sunnarium_alloy`, `irradiant_uranium`, `enriched_sunnarium`, `enriched_sunnarium_alloy`, `irradiant_glass_pane`, `iridium_iron_plate`, `reinforced_iridium_iron_plate`, `irradiant_reinforced_plate`, `iridium_ingot`, `mt_core`, `quantum_core` | Independent items; `iridium_ingot` in `#c:ingots/iridium` / `#forge:ingots/iridium`; uranium ingot reuses `mhera:uranium_ingot` (`#c:ingots/uranium` / `#forge:ingots/uranium`) |
-| ASP Helmets (3) | `advanced_solar_helmet`, `hybrid_solar_helmet`, `ultimate_hybrid_solar_helmet` | Electric helmets; hybrid & ultimate dyeable (vanilla `dyed_color` / `display.color` + upgrade color preservation) + full quantum helmet abilities |
+| Solar Crafting (13) | `sunnarium`, `sunnarium_part`, `sunnarium_alloy`, `irradiant_uranium`, `enriched_sunnarium`, `enriched_sunnarium_alloy`, `irradiant_glass_pane`, `iridium_iron_plate`, `reinforced_iridium_iron_plate`, `irradiant_reinforced_plate`, `iridium_ingot`, `mt_core`, `quantum_core` | Independent items; `iridium_ingot` in `#c:ingots/iridium` / `#forge:ingots/iridium`; uranium ingot reuses `mhera:uranium_ingot` (`#c:ingots/uranium` / `#forge:ingots/uranium`) |
+| Solar Helmets (3) | `advanced_solar_helmet`, `hybrid_solar_helmet`, `ultimate_hybrid_solar_helmet` | Electric helmets; hybrid & ultimate dyeable (vanilla `dyed_color` / `display.color` + upgrade color preservation) + full quantum helmet abilities |
 | Giant Component (1) | `megastructure_component` | Mid-tier crafting item (`orig machine + megastructure_component -> giant_*_unit`) |
 | Gas Upgrade (1) | `pv_power_upgrade` | Water Gas Machine upgrade (`stacksTo(2)`, +1.5 EU/t top PV each, max 2 effective → 5 EU/t daytime self-sufficiency) |
 | Named Cells (4) | `water_gas_cell`, `natural_gas_cell`, `culture_medium_cell`, `basic_culture_medium_cell` | Full 1000 mB fluid cells (biogas reuses `mhera:biogas_cell`); emptying returns `mhera:fluid_cell` (or `mhera:empty_cell` for `basic_culture_medium_cell`) |
@@ -75,58 +75,58 @@
 
 ## 3. Core Pure-Java Domain API (`src/common`, Java 17)
 
-Package root: `com.ecocraft2.common` (MUST compile with Java 17 and have ZERO Minecraft / NeoForge / Forge / IC2 imports!).
+Package root: `com.ecolera.ecera.common` (MUST compile with Java 17 and have ZERO Minecraft / NeoForge / Forge / Machinera imports!).
 
-1. `com.ecocraft2.common.solar`:
+1. `com.ecolera.ecera.common.solar`:
    - `SolarTier` (enum: `ADVANCED(8,1,32_000,1)`, `HYBRID(64,8,100_000,2)`, `ULTIMATE_HYBRID(512,64,1_000_000,3)`, `QUANTUM(4_096,2_048,10_000_000,5)`)
    - `SkyCondition` (enum: `NONE`, `NIGHT`, `RAIN`, `DAY`) — note `RAIN` generates `nightPower` and displays dedicated rain icon!
    - `SolarPanelEngine` — tick(hasSky, seesSky, isDay, isRaining, canRain), `checkSkyInterval = 128`, non-negative clamped `storage`, `offeredEnergy() = min(storage, packetSize(tier))`, `drawEnergy(double)`, charging priority before grid draw.
    - `QuantumGeneratorEngine` — `production >= 0` (clamped), `tier` clamped `1..6` (`6 = MAX = 32_768`), `active` (default true on load/init if redstone == 0; redstone > 0 stops), `packetCount() = production > packetSize(tier) ? ceil(production / packetSize(tier)) : 1`, `offeredPerPacket() = active ? production / packetCount() : 0`, `handleButtonEvent(int event)` (0..5: -100/-10/-1/+1/+10/+100; 10..15: -500/-50/-5/+5/+50/+500; 20..25: tier 1..6; rejects all other IDs!).
-   - `MolecularTransformerEngine` — fixes ALL ASP bugs: `demanded() = max(0, totalEu - energyUsed - energyIn)`, `inject(amount)` accepts `min(amount, demanded)` and returns `amount - accepted`, clears `energyIn` on recipe completion, pauses completion if output cannot fit (zero item loss!), `int idleTicks` capped at `40` (no byte overflow!).
+   - `MolecularTransformerEngine` — `demanded() = max(0, totalEu - energyUsed - energyIn)`, `inject(amount)` accepts `min(amount, demanded)` and returns `amount - accepted`, clears `energyIn` on recipe completion, pauses completion if output cannot fit (zero item loss!), `int idleTicks` capped at `40`.
    - `SolarHelmetSpec` (enum: `ADVANCED`, `HYBRID`, `ULTIMATE_HYBRID`) + `SolarHelmetEngine` (per-stack/per-player state, charging order: feet → legs → chest → offhand → main inventory → self).
-2. `com.ecocraft2.common.kinetic`:
+2. `com.ecolera.ecera.common.kinetic`:
    - `RotorSpec` (enum: `WOOD("mhera:wooden_rotor", 10_800, 60, 70, 5, 4, false)`, `BRONZE("mhera:bronze_rotor", 86_400, 75, 100, 7, 4, true)`, `IRON("mhera:iron_rotor", 86_400, 75, 100, 7, 4, true)`, `STEEL("mhera:steel_rotor", 172_800, 90, 120, 9, 6, true)`, `CARBON("mhera:carbon_rotor", 604_800, 110, 150, 11, 8, true)`).
    - `KineticMachineTier` (enum: `STANDARD(1.0, 1.0)`, `DURABLE(0.80, 0.50)`, `OVERCLOCKED(2.20, 2.00)`, `PRECISION(2.40, 0.50)`).
    - `RotorWearAccumulator` — fractional wear accumulator; every 20 active ticks adds `(overWind ? 4.0 : 1.0) * tier.wearMultiplier()`, returns whole durability points to deduct (`int`).
-3. `com.ecocraft2.common.giant`:
+3. `com.ecolera.ecera.common.giant`:
    - `GiantMachineKind` (enum/registry extensible via `GiantMachineSpec`: `MACERATOR`, `COMPRESSOR`, `RECYCLER`, `EXTRACTOR`, `ORE_WASHER`).
    - `GiantCornerPort` (enum of 8 horizontal lower-corner ports: `FRONT_LEFT`, `FRONT_RIGHT`, `BACK_LEFT`, `BACK_RIGHT`, `LEFT_FRONT`, `LEFT_BACK`, `RIGHT_FRONT`, `RIGHT_BACK` — mapped cleanly from structure facing + corner block offset `(dx, dy=0, dz)` + world `Direction`!).
    - `PortAccessMode` (enum: `FULL(0)`, `INPUT(1)`, `OUTPUT(2)`, `BLOCKED(3)`) + `GiantPortPermissions` (16-bit packed int, 2 bits per port, default all `FULL`).
-   - `GiantMachineEngine` — 9 independent lanes (`0..8`), each lane processes up to **3 operations per batch** (`batch = min(3, availableInput / recipeInputCount, outputSpaceForBatch, fluidSpaceForBatch)`), energy cost per tick = `sum(activeLaneBatch[i]) * singleUpgradedEuPerTick`, base Tier 3 (HV, 512 EU/t), base capacity `max(32_000, 27 * baseReserve) + 10_000 * storageUpgrades`, supports IC2 `ProcessingUpgrades` (`overclockers`, `transformers`, `storage`).
+   - `GiantMachineEngine` — 9 independent lanes (`0..8`), each lane processes up to **3 operations per batch** (`batch = min(3, availableInput / recipeInputCount, outputSpaceForBatch, fluidSpaceForBatch)`), energy cost per tick = `sum(activeLaneBatch[i]) * singleUpgradedEuPerTick`, base Tier 3 (HV, 512 EU/t), base capacity `max(32_000, 27 * baseReserve) + 10_000 * storageUpgrades`, supports Machinera `ProcessingUpgrades` (`overclockers`, `transformers`, `storage`).
    - `MultiblockGeometry` — pure coordinate math finding 3×3×3 bounding box & bottom-center core position from any unit block.
-4. `com.ecocraft2.common.gas`:
+4. `com.ecolera.ecera.common.gas`:
    - `GasFuelSpec` (enum: `WATER_GAS("ecera:water_gas", 10_000, 32)`, `NATURAL_GAS("ecera:natural_gas", 10_000, 64)`, `BIOGAS("mhera:biogas", 16_000, 32)`).
    - `WaterGasEngine` — solar 2.0 EU/t daytime base (+1.5 EU/t per `pv_power_upgrade`, max 2 effective → 5.0 EU/t daytime self-sufficiency when sky visible & not raining) + LV grid input; recipe: `100 mB water + 1 coal_dust + 1000 EU / 200t -> 1000 mB water_gas`; tank capacities 8,000 mB each.
    - `GasFurnaceEngine` — `50 mB` of any `GasFuelSpec` per smelted item; base `100 tick/item`; overclocker accelerates ticks while preserving exact `50 mB/item` total gas cost.
    - `GasGeneratorEngine` — burns `GasFuelSpec` from 16,000 mB tank into 16,000 EU buffer (Tier 2 MV, 128 EU/t output packet limit), exact fractional EU/mB accounting (10 EU/mB for water_gas & natural_gas, 16 EU/mB for biogas).
    - `CultureIncubatorEngine` — `1 bonemeal or rotten_flesh + 100 mB water + 200 EU / 100t -> 100 mB culture_medium` (LV Tier 1, 8,000 mB water & culture tanks).
    - `OrganicFermenterEngine` — `50 mB culture_medium + any food with nutrition H > 0 + 200 EU / 100t -> 30 * H mB mhera:biogas` (LV Tier 1, 8,000 mB culture tank, 16,000 mB biogas tank).
-5. `com.ecocraft2.common.config`:
-   - `Ecc2ConfigDefaults` — all 31+ ASP config defaults + Ecolera kinetic/giant/gas balance defaults.
+5. `com.ecolera.ecera.common.config`:
+   - `EceraConfigDefaults` — all solar, kinetic, giant machine, and gas/biogas balance defaults.
 
 ---
 
-## 4. Machinera 2.0.0 Bridge Interfaces (`com.ecocraft2.bridge`)
+## 4. Machinera 2.0.1 Bridge Interfaces (`com.ecolera.ecera.bridge`)
 
-Shared between `ic2-bridge` (which implements Mixins calling these interfaces) and `solar-kinetic` / `giant-gas` / `forge-1192` (which implement these interfaces on their Blocks/BEs/Items):
+Shared between `mhera-bridge` (which implements Mixins calling these interfaces) and `solar-kinetic` / `giant-gas` / `forge-1192` (which implement these interfaces on their Blocks/BEs/Items):
 
-1. `Ecc2PowerConnectable` (implemented by Blocks):
-   - `default boolean ecc2AcceptsCable(BlockState state, Direction side) { return true; }`
-2. `Ecc2KineticSource` (implemented by BlockEntities):
-   - `int ecc2DrawKinetic(ServerLevel level, Direction fromSide, int maxRequestedKu);`
-3. `Ecc2ElectricItem` (implemented by Items):
-   - `double ecc2Capacity(ItemStack stack);`
-   - `double ecc2TransferLimit(ItemStack stack);`
-   - `int ecc2Tier(ItemStack stack);`
-   - `boolean ecc2CanProvide(ItemStack stack);`
-   - `double ecc2Stored(ItemStack stack);`
-   - `void ecc2SetStored(ItemStack stack, double eu);`
-   - `double ecc2Charge(ItemStack stack, double offer, int chargerTier, boolean ignoreLimit, boolean simulate);`
-   - `double ecc2Discharge(ItemStack stack, double requested, int chargerTier, boolean ignoreLimit, boolean simulate);`
-4. `Ecc2ArmorSuitBridge` (implemented by Armor Items):
+1. `EceraPowerConnectable` (implemented by Blocks):
+   - `default boolean eceraAcceptsCable(BlockState state, Direction side) { return true; }`
+2. `EceraKineticSource` (implemented by BlockEntities):
+   - `int eceraDrawKinetic(ServerLevel level, Direction fromSide, int maxRequestedKu);`
+3. `EceraElectricItem` (implemented by Items):
+   - `double eceraCapacity(ItemStack stack);`
+   - `double eceraTransferLimit(ItemStack stack);`
+   - `int eceraTier(ItemStack stack);`
+   - `boolean eceraCanProvide(ItemStack stack);`
+   - `double eceraStored(ItemStack stack);`
+   - `void eceraSetStored(ItemStack stack, double eu);`
+   - `double eceraCharge(ItemStack stack, double offer, int chargerTier, boolean ignoreLimit, boolean simulate);`
+   - `double eceraDischarge(ItemStack stack, double requested, int chargerTier, boolean ignoreLimit, boolean simulate);`
+4. `EceraArmorSuitBridge` (implemented by Armor Items):
    - `enum SuitClass { NONE, NANO, QUANTUM }`
-   - `SuitClass ecc2SuitClass(ItemStack stack);`
-5. `Ecc2ExternalRecipes` (static registry populated at mod init & read by Mixins):
+   - `SuitClass eceraSuitClass(ItemStack stack);`
+5. `EceraExternalRecipes` (static registry populated at mod init & read by Mixins):
    - `registerCompressor(String inputId, int inputCount, String outputId, int outputCount)`
    - `registerExtruder(String inputId, int inputCount, String outputId, int outputCount)`
    - `registerCanningBottle(String containerId, int containerCount, String ingredientId, int ingredientCount, String outputId, int outputCount)`

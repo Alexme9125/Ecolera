@@ -13,10 +13,7 @@ logs/
 !gradle/wrapper/gradle-wrapper.jar
 !forge-1.19.2/gradle/wrapper/gradle-wrapper.jar
 
-# Clean-room isolation (never include research, decompilations, or legacy jars)
-asp-research/
-.ic2-libs/
-.mce-libs/
+# Local external dependencies & isolation directories
 .mhera-libs/
 reference/
 raw-extract/
