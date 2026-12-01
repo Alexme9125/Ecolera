@@ -1,8 +1,8 @@
 {
   "ecera:machines": {
     "entrypoints": {
-      "common": "com.ecocraft2.compat.Ecc2WthitPlugin",
-      "client": "com.ecocraft2.compat.Ecc2WthitPlugin"
+      "common": "com.ecolera.ecera.compat.EceraWthitPlugin",
+      "client": "com.ecolera.ecera.compat.EceraWthitPlugin"
     },
     "side": "*",
     "required": [

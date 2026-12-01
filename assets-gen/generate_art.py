@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic Machinera-style procedural pixel art & GUI generator for Ecolera (ecera).
 
-Clean-room original procedural textures aligned to Machinera's blue-slate industrial aesthetic.
+Original procedural textures aligned to Machinera's blue-slate industrial aesthetic.
 Outputs all PNGs + .png.mcmeta files into assets/ecera/textures/ and writes
 assets-gen/gui_coordinates.json for pixel-perfect screen/menu alignment.
 """
@@ -52,7 +52,7 @@ GUI_COORDS_PATH = Path(__file__).resolve().parent / "gui_coordinates.json"
 
 
 # =============================================================================
-# 1. ASP 2 BLOCKS (16x16 & animated strips)
+# 1. HIGH-TIER SOLAR BLOCKS (16x16 & animated strips)
 # =============================================================================
 
 def gen_solar_panel_set(
@@ -242,7 +242,7 @@ def gen_asp_blocks() -> None:
 
 
 # =============================================================================
-# 2. ASP 2 3D ENTITY / MODEL TEXTURES
+# 2. MOLECULAR TRANSFORMER 3D ENTITY / MODEL TEXTURES
 # =============================================================================
 
 def gen_entity_textures() -> None:
@@ -364,7 +364,7 @@ def gen_entity_textures() -> None:
 
 
 # =============================================================================
-# 3. ASP 2 ITEMS + SOLAR HELMETS + ARMOR LAYERS
+# 3. SOLAR CRAFTING ITEMS + SOLAR HELMETS + ARMOR LAYERS
 # =============================================================================
 
 def draw_ingot_sprite(base: RGBA, hi: RGBA, lo: RGBA, glow: RGBA | None = None, seed: int = 1) -> Image.Image:
@@ -554,7 +554,7 @@ def draw_armor_layer(
 
 
 def gen_asp_items_and_armor() -> None:
-    # 14 ASP crafting items
+    # 14 solar crafting items
     save_png(draw_orb_sprite((208, 134, 18, 255), PAL["gold_mid"], (255, 252, 200, 255), radius=5.4, sparkles=True),
              TEX_ROOT / "item" / "sunnarium.png")
     save_png(draw_orb_sprite((214, 146, 24, 255), PAL["gold_hi"], (255, 255, 224, 255), radius=3.5, sparkles=False),

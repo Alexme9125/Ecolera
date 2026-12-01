@@ -10,12 +10,13 @@ permissions:
   contents: read
 
 env:
-  MHERA_VERSION: "2.0.0"
-  MHERA_RELEASE_URL: "https://github.com/spectrum527/Machinera/releases/download/v2.0.0"
+  MOD_VERSION: "2.0.1"
+  MHERA_VERSION: "2.1.0"
+  MHERA_RELEASE_URL: "https://github.com/spectrum527/Machinera/releases/download/v2.1.0"
 
 jobs:
-  assets-and-cleanroom:
-    name: Assets & Clean-Room Audit
+  assets-and-packaging:
+    name: Assets & Packaging Audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +28,7 @@ jobs:
       - name: Install Pillow
         run: python3 -m pip install --quiet pillow
 
-      - name: Fetch verified Machinera 2.0.0 reference JAR (external to repo)
+      - name: Fetch verified Machinera 2.1.0 reference JAR (external to repo)
         run: |
           mkdir -p ../.mhera-libs
           curl -fsSL "$MHERA_RELEASE_URL/mhera-neoforge-1.21.1-$MHERA_VERSION.jar" -o ../.mhera-libs/mhera-neoforge-1.21.1-$MHERA_VERSION.jar
@@ -35,7 +36,7 @@ jobs:
       - name: Verify textures, GUI coordinates, lang parity, and 4-target datagen
         run: python3 assets-gen/verify_assets.py
 
-      - name: Run clean-room repository audit
+      - name: Run repository packaging audit
         run: python3 tools/ci/audit_jars.py --cleanroom-only
 
   neoforge:
@@ -74,7 +75,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 2.0.0 NeoForge JARs (external to repo)
+      - name: Fetch verified Machinera 2.1.0 NeoForge JARs (external to repo)
         run: |
           mkdir -p ../.mhera-libs
           for ver in 1.21.1 26.1.2 26.2; do
@@ -90,7 +91,7 @@ jobs:
       - name: Audit packaged JAR
         run: |
           python3 tools/ci/audit_jars.py \
-            --jar "src/neoforge/${{ matrix.target }}/build/libs/ecera-neoforge-${{ matrix.target }}-2.0.0.jar" \
+            --jar "src/neoforge/${{ matrix.target }}/build/libs/ecera-neoforge-${{ matrix.target }}-${{ env.MOD_VERSION }}.jar" \
             --target "neoforge-${{ matrix.target }}"
 
       - uses: actions/upload-artifact@v4
@@ -116,7 +117,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 2.0.0 Forge 1.19.2 JAR (external to repo)
+      - name: Fetch verified Machinera 2.1.0 Forge 1.19.2 JAR (external to repo)
         run: |
           mkdir -p ../.mhera-libs
           JAR="../.mhera-libs/mhera-forge-1.19.2-$MHERA_VERSION.jar"
@@ -134,7 +135,7 @@ jobs:
       - name: Audit packaged Forge 1.19.2 JAR
         run: |
           python3 tools/ci/audit_jars.py \
-            --jar "forge-1.19.2/forge/1.19.2/build/libs/ecera-forge-1.19.2-2.0.0.jar" \
+            --jar "forge-1.19.2/forge/1.19.2/build/libs/ecera-forge-1.19.2-${{ env.MOD_VERSION }}.jar" \
             --target "forge-1.19.2"
 
       - uses: actions/upload-artifact@v4

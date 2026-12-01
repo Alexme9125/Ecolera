@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.ecocraft2.mixin",
+  "package": "com.ecolera.ecera.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "ecera.refmap.json",
   "mixins": [

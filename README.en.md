@@ -1,0 +1,48 @@
+<h1><img src="assets/brand/icon.jpg" width="56" height="56" align="absmiddle" alt=""> Ecolera (环保纪元)</h1>
+
+<p><a href="README.md">简体中文</a> | <strong>English</strong></p>
+
+![Ecolera Project Cover](assets/brand/cover.jpg)
+
+A clean-energy and megastructure industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `ecera`, requires **Machinera (`mhera`) v2.0.1+**). Building on faithful support for high-tier photovoltaic generation and molecular transmutation, Ecolera introduces original precision wind/water kinetic turbines, 3×3×3 giant multiblock processing machines, and a complete water gas / natural gas / biogas clean-fuel industry.
+
+## Key Features
+
+1. **High-Tier Photovoltaics & Molecular Transmutation**
+   - Advanced / Hybrid / Ultimate Hybrid / Quantum Solar Panels (clear/night/rain sky indicators and 4 equipment charging slots)
+   - Creative Quantum Generator (configurable EU/t output and Tier 1–5 / MAX, multi-packet emission, redstone inversion)
+   - Molecular Transformer (22 built-in datapack JSON recipes with an animated 3D plasma core enabled by default)
+   - 13 crafting materials and 3 Solar Helmets (full Machinera Nano/Quantum suit damage-reduction integration, full Quantum Helmet abilities, and leather dyeing)
+2. **Advanced Wind & Water Kinetic Generators**
+   - Durable (80% KU, 50% wear), Overclocked (220% KU, 200% wear), and Precision (240% KU, 50% wear) tiers
+   - Standard rotor durability tracking across all five Machinera rotors with fractional wear accumulation and 4× over-wind wear protection rules
+3. **3×3×3 Giant Machines (Extensible Multiblock Framework)**
+   - Five industrial megastructures: Giant Macerator, Giant Compressor, Giant Recycler, Giant Extractor, and Giant Ore Washing Plant
+   - Craft machine units from base machines + Megastructure Components; stack 27 units in a 3×3×3 cube to auto-form
+   - 3×3 input matrix (9 independent parallel lanes, up to 3 operations per batch per lane = 27 concurrent operations, with a one-click **9-slot auto-spread toggle** for multi-ingredient recipes and automation), 3×3 output matrix, 8 lower-corner access ports with visual per-port permissions, full Machinera upgrade support, and a dedicated widescreen tech GUI
+4. **Water Gas Industry**: Dual solar + LV-grid powered Water Gas Machine (accepts up to 2 PV Power Upgrades for 5 EU/t daytime self-sufficiency), Gas Furnace, and Gas Generator
+5. **Natural Gas**: Naturally generated Methane Ice Clusters on deep ocean and frozen ocean seafloors; can 3 clusters with a Universal Fluid Cell into a 1000 mB Natural Gas Cell
+6. **Biogas**: Culture Incubator (bone meal or rotten flesh + water → Culture Medium, supporting both universal and basic cells) and Organic Fermenter (Culture Medium + any food → 30×H mB reusing Machinera `mhera:biogas`)
+
+## Supported Platforms
+
+| Minecraft | Loader | Java | Build Command |
+| --- | --- | ---: | --- |
+| 1.21.1 | NeoForge 21.1.265 | 21 | `./gradlew :neoforge:1.21.1:jar` |
+| 26.1.2 | NeoForge 26.1.2.128 | 25 | `./gradlew :neoforge:26.1.2:jar` |
+| 26.2 | NeoForge 26.2.0.95 | 25 | `./gradlew :neoforge:26.2:jar` |
+| 1.19.2 | Forge 43.5.0 | 17 | `cd forge-1.19.2 && ./gradlew :forge:1.19.2:build` |
+
+## Official Release (v2.0.1)
+
+Download platform JARs from [GitHub Releases (`v2.0.1`)](https://github.com/Alexme9125/Ecolera/releases/tag/v2.0.1) (requires **Machinera (`mhera`) v2.0.1+**):
+
+- `ecera-neoforge-1.21.1-2.0.1.jar`
+- `ecera-neoforge-26.1.2-2.0.1.jar`
+- `ecera-neoforge-26.2-2.0.1.jar`
+- `ecera-forge-1.19.2-2.0.1.jar`
+
+## License
+
+- Source code: `LGPL-3.0-only` (see [LICENSE](LICENSE))
+- Original game artwork: `CC BY-SA 4.0` (see [LICENSE-ASSETS](LICENSE-ASSETS))
