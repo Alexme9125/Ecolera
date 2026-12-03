@@ -4,7 +4,10 @@ import com.ecolera.ecera.bridge.EceraExternalRecipes;
 import com.ecolera.ecera.bridge.EceraWrenchHelper;
 import com.ecolera.ecera.client.EceraClientSetup;
 import com.ecolera.ecera.common.config.EceraIds;
+import com.ecolera.ecera.common.gas.EceraChemicalRecipes;
 import com.ecolera.ecera.compat.EceraTopCompat;
+import com.machinera.mhera.content.ChemicalReactionRecipe;
+import com.machinera.mhera.content.ChemicalReactionRecipes;
 import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.config.SolarConfigRecipeCondition;
 import com.ecolera.ecera.gas.GasRegistry;
@@ -152,5 +155,53 @@ public final class Ecolera {
 
         // 4. ASP 2 metal former extruding recipe (Reinforced Iridium Plate mhera:iridium -> ecera:iridium_ingot).
         EceraExternalRecipes.registerExtruder("mhera:iridium", 1, "ecera:iridium_ingot", 1);
+
+        // 5. Chemical Reaction Pool addon recipes (client/JEI/EMI defaults; overridable by data/ecera/chemical_reaction/*.json).
+        registerChemicalPoolRecipes(true);
+    }
+
+    private static void registerChemicalPoolRecipes(boolean forgeTags) {
+        var recipes =
+                EceraChemicalRecipes.all(forgeTags).stream()
+                        .map(
+                                spec ->
+                                        new ChemicalReactionRecipe(
+                                                spec.id(),
+                                                spec.fluidInputs().stream()
+                                                        .map(
+                                                                f ->
+                                                                        new ChemicalReactionRecipe
+                                                                                .FluidAmount(
+                                                                                f.fluidId(),
+                                                                                f.amountMb()))
+                                                        .toList(),
+                                                spec.itemInputs().stream()
+                                                        .map(
+                                                                i ->
+                                                                        new ChemicalReactionRecipe
+                                                                                .ItemIngredient(
+                                                                                i.idOrTag(),
+                                                                                i.count()))
+                                                        .toList(),
+                                                spec.fluidOutputs().stream()
+                                                        .map(
+                                                                f ->
+                                                                        new ChemicalReactionRecipe
+                                                                                .FluidAmount(
+                                                                                f.fluidId(),
+                                                                                f.amountMb()))
+                                                        .toList(),
+                                                spec.itemOutputs().stream()
+                                                        .map(
+                                                                o ->
+                                                                        new ChemicalReactionRecipe
+                                                                                .ItemOutput(
+                                                                                o.itemId(),
+                                                                                o.count()))
+                                                        .toList(),
+                                                spec.duration(),
+                                                spec.energyPerTick()))
+                        .toList();
+        ChemicalReactionRecipes.registerAddon(recipes);
     }
 }

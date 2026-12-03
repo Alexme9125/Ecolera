@@ -35,7 +35,7 @@ TEX_ROOT = ASSETS_ROOT / "textures"
 LANG_ROOT = ASSETS_ROOT / "lang"
 GUI_COORDS_PATH = Path(__file__).resolve().parent / "gui_coordinates.json"
 MHERA_LIBS_DIR = Path(os.environ.get("ECERA_MHERA_LIBS_DIR", str(REPO_ROOT.parent / ".mhera-libs")))
-MHERA_REF_JAR = MHERA_LIBS_DIR / "mhera-neoforge-1.21.1-2.1.0.jar"
+MHERA_REF_JAR = MHERA_LIBS_DIR / "mhera-neoforge-1.21.1-2.2.0.jar"
 
 FORBIDDEN_HARDCODED_RECIPE_ITEMS = {
     "mhera:iron_plate",
@@ -64,7 +64,7 @@ class Verifier:
         self.errors.append(msg)
 
     def load_mhera_known_ids(self) -> Set[str]:
-        """Load verified Machinera 2.1.0 item/block IDs from read-only local JAR if present."""
+        """Load verified Machinera 2.2.0 item/block IDs from read-only local JAR if present."""
         if not MHERA_REF_JAR.exists():
             return set()
         with zipfile.ZipFile(MHERA_REF_JAR) as z:
@@ -331,7 +331,7 @@ class Verifier:
             if item_id.startswith("ecera:") and item_id not in ecera_valid:
                 self.fail(f"[{target}] Unknown ecera item {item_id} in {src}")
             if item_id.startswith("mhera:") and mhera_ids and item_id not in mhera_ids:
-                self.fail(f"[{target}] Unknown Machinera 2.1.0 item {item_id} in {src}")
+                self.fail(f"[{target}] Unknown Machinera 2.2.0 item {item_id} in {src}")
 
         def check_ingredient_item(item_id: str, src: str) -> None:
             check_item_id(item_id, src)
@@ -402,6 +402,32 @@ class Verifier:
                     self.fail(f"[{target}] MT recipe {mf.name} missing output item/id")
                 else:
                     check_item_id(oid, f"mt/{mf.name}")
+
+        # 4b. Check Chemical Reaction Pool datapack recipes (15 entries)
+        chem_dir = data_dir / "chemical_reaction"
+        chem_files = sorted(chem_dir.glob("*.json")) if chem_dir.is_dir() else []
+        if len(chem_files) != 15:
+            self.fail(f"[{target}] Expected 15 chemical_reaction recipes, got {len(chem_files)}")
+        for cf in chem_files:
+            doc = json.loads(cf.read_text(encoding="utf-8"))
+            fin = doc.get("fluid_inputs", [])
+            iin = doc.get("item_inputs", [])
+            fout = doc.get("fluid_outputs", [])
+            iout = doc.get("item_outputs", [])
+            if not (fin or iin) or not (fout or iout):
+                self.fail(f"[{target}] Chemical reaction {cf.name} must declare inputs and outputs")
+            if len(fin) > 3 or len(fout) > 3 or len(iin) > 6 or len(iout) > 6:
+                self.fail(f"[{target}] Chemical reaction {cf.name} exceeds max pool slot counts")
+            if not isinstance(doc.get("duration"), int) or doc["duration"] < 1:
+                self.fail(f"[{target}] Chemical reaction {cf.name} invalid duration")
+            if not isinstance(doc.get("energy_per_tick"), int) or doc["energy_per_tick"] < 0:
+                self.fail(f"[{target}] Chemical reaction {cf.name} invalid energy_per_tick")
+            for entry in iin:
+                if "item" in entry:
+                    check_ingredient_item(entry["item"], f"chemical_reaction/{cf.name}")
+            for entry in iout:
+                if "item" in entry:
+                    check_item_id(entry["item"], f"chemical_reaction/{cf.name}")
 
         # 5. Check loot tables (all 23 blocks; methane_ice_cluster has no fortune bonus)
         ldir = data_dir / cfg.loot_dir / "blocks"
@@ -549,7 +575,7 @@ def main() -> None:
     print(f"PNG textures: {v.stats.get('png_count', 0)} | .mcmeta animations: {v.stats.get('mcmeta_count', 0)}")
     print(f"GUIs documented in gui_coordinates.json: {v.stats.get('gui_count', 0)} (+ port_access_gear icon)")
     print(f"Lang keys: en_us={v.stats.get('lang_keys_en', 0)}, zh_cn={v.stats.get('lang_keys_zh', 0)}")
-    print(f"Machinera 2.1.0 IDs cross-checked: {len(mhera_ids)}")
+    print(f"Machinera 2.2.0 IDs cross-checked: {len(mhera_ids)}")
     for t, st in target_stats.items():
         print(f"  Target {t:16s}: {st} (total={sum(st.values())} JSONs)")
 

@@ -155,6 +155,25 @@
           ]
         }
       ]
+    },
+    {
+      "id": "chemical_pool_synergy",
+      "title": "Chemical Reaction Pool Synergy",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "When paired with Machinera's §<item;mhera:chemical_reaction_pool> §lChemical Reaction Pool§r, Ecolera contributes §a15 industrial chemistry and bioleaching recipes§r supporting same-input recipe switching, 6-face output routing, and dedicated slot-expansion upgrades:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "§eSame-Input Branching§r: Water Gas + Hydrogen switches between §bSabatier Methanation§r (Natural Gas + Distilled Water) and §bFischer-Tropsch Creosote§r; Natural Gas + Steam switches between §bSteam Reforming§r and §bPyrolysis Carbon§r; Water + 3 Methane Ice switches between §b1,000 mB Natural Gas Dissociation§r and §bCryo Packed Ice§r.",
+            "§eClean-Gas & Bio Loops§r: Includes Water-Gas Shift carbon capture (CCUS fertilizer), compound Culture Medium expansion, anaerobic Bio Chaff/Plant Ball digestion with 40% Culture Medium recycle, and Methane Ice Coolant.",
+            "§eFluid Tank Expansion (3 Fluid Slots)§r: Unlocks §aIntegrated Syngas-Biomass Biorefinery§r (3-in / 3-out fluids ideal for 6-face routing) and §aWet Irradiant Glass Coating§r (boosts yield from 6 to 8 panes).",
+            "§eItem Tray Upgrade (6 Item Slots)§r: Unlocks §aWet Irradiant Reinforced Plate Annealing§r (halves Redstone & Glowstone cost) and §aBioleaching Slag Recovery§r (5-in / 6-out biological recovery of Iron, Copper, Tin, Lead, and Lithium dusts)."
+          ]
+        }
+      ]
     }
   ]
 }

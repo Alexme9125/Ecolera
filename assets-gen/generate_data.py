@@ -968,6 +968,222 @@ def generate_mt_recipes(out_root: Path, cfg: TargetConfig) -> int:
     return len(mt_entries)
 
 
+def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int:
+    """Emit all 15 Ecolera Chemical Reaction Pool datapack JSON recipes."""
+    chem_dir = out_root / "data" / MOD_ID / "chemical_reaction"
+
+    def item_in(spec: str, count: int) -> Dict[str, Any]:
+        if spec.startswith("#"):
+            return {"tag": spec[1:], "count": count}
+        return {"item": spec, "count": count}
+
+    def item_out(item_id: str, count: int) -> Dict[str, Any]:
+        return {"item": item_id, "count": count}
+
+    def fluid_io(fluid_id: str, amount: int) -> Dict[str, Any]:
+        return {"fluid": fluid_id, "amount": amount}
+
+    # Tuple: (stem, fluid_inputs, item_inputs, fluid_outputs, item_outputs, duration, energy_per_tick)
+    entries: List[Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]], int, int]] = [
+        # Group A: Water Gas + Hydrogen (same-input branching)
+        (
+            "sabatier_methanation",
+            [fluid_io("ecera:water_gas", 500), fluid_io("mhera:hydrogen", 250)],
+            [],
+            [fluid_io("ecera:natural_gas", 400), fluid_io("mhera:distilled_water", 150)],
+            [],
+            120,
+            8,
+        ),
+        (
+            "fischer_tropsch_creosote",
+            [fluid_io("ecera:water_gas", 500), fluid_io("mhera:hydrogen", 250)],
+            [],
+            [fluid_io("mhera:creosote", 350), fluid_io("mhera:hot_water", 150)],
+            [],
+            120,
+            8,
+        ),
+        # Group B: Natural Gas + Steam (same-input branching)
+        (
+            "steam_methane_reforming",
+            [fluid_io("ecera:natural_gas", 250), fluid_io("mhera:steam", 500)],
+            [],
+            [fluid_io("ecera:water_gas", 200), fluid_io("mhera:hydrogen", 400)],
+            [],
+            100,
+            8,
+        ),
+        (
+            "methane_pyrolysis_carbon",
+            [fluid_io("ecera:natural_gas", 250), fluid_io("mhera:steam", 500)],
+            [],
+            [fluid_io("mhera:hydrogen", 500), fluid_io("mhera:hot_water", 250)],
+            [item_out("mhera:coal_dust", 1)],
+            100,
+            8,
+        ),
+        # Group C: Methane Ice + Water (same-input branching)
+        (
+            "methane_ice_dissociation",
+            [fluid_io("minecraft:water", 250)],
+            [item_in("ecera:methane_ice_cluster", 3)],
+            [fluid_io("ecera:natural_gas", 1000)],
+            [item_out("minecraft:snowball", 2)],
+            80,
+            8,
+        ),
+        (
+            "methane_ice_cryo_freeze",
+            [fluid_io("minecraft:water", 250)],
+            [item_in("ecera:methane_ice_cluster", 3)],
+            [fluid_io("ecera:natural_gas", 400)],
+            [item_out("minecraft:packed_ice", 2)],
+            80,
+            8,
+        ),
+        # Clean Gas & Bio-Industry Loops
+        (
+            "water_gas_shift_ccus",
+            [fluid_io("ecera:water_gas", 400), fluid_io("mhera:steam", 400)],
+            [item_in("mhera:ashes", 1)],
+            [fluid_io("mhera:hydrogen", 500), fluid_io("mhera:distilled_water", 200)],
+            [item_out("mhera:fertilizer", 1)],
+            120,
+            8,
+        ),
+        (
+            "compound_culture_medium",
+            [fluid_io("minecraft:water", 500), fluid_io("mhera:biomass", 250)],
+            [
+                item_in("minecraft:bone_meal", 2),
+                item_in("minecraft:sugar", 2),
+                item_in("minecraft:rotten_flesh", 2),
+            ],
+            [fluid_io("ecera:culture_medium", 1000)],
+            [item_out("mhera:fertilizer", 2)],
+            140,
+            8,
+        ),
+        (
+            "anaerobic_biomass_digestion",
+            [fluid_io("ecera:culture_medium", 250), fluid_io("minecraft:water", 250)],
+            [item_in("mhera:bio_chaff", 2), item_in("mhera:plant_ball", 1)],
+            [fluid_io("mhera:biogas", 750), fluid_io("ecera:culture_medium", 100)],
+            [item_out("mhera:fertilizer", 2)],
+            140,
+            8,
+        ),
+        (
+            "methane_ice_coolant",
+            [fluid_io("mhera:distilled_water", 1000)],
+            [item_in("ecera:methane_ice_cluster", 1), item_in(cfg.tag("dusts/lapis"), 4)],
+            [fluid_io("mhera:coolant", 1000), fluid_io("ecera:natural_gas", 250)],
+            [],
+            100,
+            8,
+        ),
+        # Mid/Late Wet-Chemistry Solar & Bioleaching
+        (
+            "wet_irradiant_uranium",
+            [fluid_io("mhera:heavy_water", 200), fluid_io("mhera:coolant", 200)],
+            [
+                item_in(cfg.tag("ingots/uranium"), 1),
+                item_in(cfg.tag("dusts/glowstone"), 4),
+                item_in(cfg.tag("dusts/lapis"), 1),
+            ],
+            [fluid_io("mhera:hot_water", 200)],
+            [item_out("ecera:irradiant_uranium", 1)],
+            160,
+            16,
+        ),
+        (
+            "integrated_syngas_biorefinery",
+            [
+                fluid_io("ecera:water_gas", 400),
+                fluid_io("ecera:culture_medium", 200),
+                fluid_io("mhera:steam", 200),
+            ],
+            [item_in("mhera:bio_chaff", 2), item_in("mhera:ashes", 1)],
+            [
+                fluid_io("ecera:natural_gas", 300),
+                fluid_io("mhera:biogas", 250),
+                fluid_io("mhera:distilled_water", 200),
+            ],
+            [item_out("mhera:fertilizer", 2)],
+            180,
+            16,
+        ),
+        (
+            "wet_irradiant_glass_coating",
+            [
+                fluid_io("mhera:distilled_water", 500),
+                fluid_io("ecera:natural_gas", 250),
+                fluid_io("mhera:coolant", 250),
+            ],
+            [
+                item_in("mhera:reinforced_glass", 6),
+                item_in(cfg.tag("dusts/glowstone"), 2),
+                item_in("ecera:sunnarium_part", 1),
+            ],
+            [fluid_io("mhera:hot_water", 500), fluid_io("mhera:steam", 250)],
+            [item_out("ecera:irradiant_glass_pane", 8)],
+            160,
+            16,
+        ),
+        (
+            "wet_irradiant_reinforced_plate",
+            [fluid_io("mhera:coolant", 500), fluid_io("ecera:natural_gas", 250)],
+            [
+                item_in("ecera:reinforced_iridium_iron_plate", 1),
+                item_in("ecera:sunnarium_part", 1),
+                item_in(cfg.tag("dusts/redstone"), 2),
+                item_in(cfg.tag("dusts/glowstone"), 1),
+                item_in("mhera:industrial_diamond", 1),
+            ],
+            [fluid_io("mhera:hot_water", 250)],
+            [item_out("ecera:irradiant_reinforced_plate", 1), item_out("mhera:slag", 1)],
+            200,
+            16,
+        ),
+        (
+            "bioleaching_slag_recovery",
+            [fluid_io("ecera:culture_medium", 500), fluid_io("mhera:oxygen", 200)],
+            [
+                item_in("mhera:slag", 2),
+                item_in("mhera:stone_dust", 2),
+                item_in(cfg.tag("gravels"), 2),
+                item_in("minecraft:bone_meal", 1),
+                item_in(cfg.tag("dusts/sulfur"), 1),
+            ],
+            [fluid_io("minecraft:water", 300)],
+            [
+                item_out("mhera:small_iron_dust", 2),
+                item_out("mhera:small_copper_dust", 2),
+                item_out("mhera:small_tin_dust", 2),
+                item_out("mhera:small_lead_dust", 1),
+                item_out("mhera:small_lithium_dust", 1),
+                item_out("mhera:fertilizer", 2),
+            ],
+            200,
+            16,
+        ),
+    ]
+
+    for stem, fluid_in, item_in_list, fluid_out, item_out_list, duration, eu_per_tick in entries:
+        doc: Dict[str, Any] = {
+            "fluid_inputs": fluid_in,
+            "item_inputs": item_in_list,
+            "fluid_outputs": fluid_out,
+            "item_outputs": item_out_list,
+            "duration": duration,
+            "energy_per_tick": eu_per_tick,
+        }
+        write_json(chem_dir / f"{stem}.json", doc)
+
+    return len(entries)
+
+
 # =============================================================================
 # 3. LOOT TABLES, TAGS & WORLDGEN
 # =============================================================================
@@ -1175,6 +1391,7 @@ def generate_target(target: str, output_dir: Path) -> Dict[str, int]:
         "assets_json": generate_assets(output_dir, cfg),
         "crafting_recipes": generate_crafting_recipes(output_dir, cfg),
         "mt_recipes": generate_mt_recipes(output_dir, cfg),
+        "chemical_reaction_recipes": generate_chemical_reaction_recipes(output_dir, cfg),
         "loot_tables": generate_loot_tables(output_dir, cfg),
         "tags": generate_tags(output_dir, cfg),
         "worldgen": generate_worldgen(output_dir, cfg),
