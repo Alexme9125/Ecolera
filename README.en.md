@@ -4,7 +4,7 @@
 
 ![Ecolera Project Cover](assets/brand/cover.jpg)
 
-A clean-energy and megastructure industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `ecera`, requires **Machinera (`mhera`) v2.1.0+**). Building on faithful support for high-tier photovoltaic generation and molecular transmutation, Ecolera introduces original precision wind/water kinetic turbines, 3×3×3 giant multiblock processing machines, and a complete water gas / natural gas / biogas clean-fuel industry.
+A clean-energy and megastructure industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `ecera`, requires **Machinera (`mhera`) v2.2.0+**). Building on faithful support for high-tier photovoltaic generation and molecular transmutation, Ecolera introduces original precision wind/water kinetic turbines, 3×3×3 giant multiblock processing machines, and a complete water gas / natural gas / biogas clean-fuel industry.
 
 ## Key Features
 
@@ -23,6 +23,7 @@ A clean-energy and megastructure industrial expansion for the **Era Tech Mod Eco
 4. **Water Gas Industry**: Dual solar + LV-grid powered Water Gas Machine (accepts up to 2 PV Power Upgrades for 5 EU/t daytime self-sufficiency), Gas Furnace, and Gas Generator
 5. **Natural Gas**: Naturally generated Methane Ice Clusters on deep ocean and frozen ocean seafloors; can 3 clusters with a Universal Fluid Cell into a 1000 mB Natural Gas Cell
 6. **Biogas**: Culture Incubator (bone meal or rotten flesh + water → Culture Medium, supporting both universal and basic cells) and Organic Fermenter (Culture Medium + any food → 30×H mB reusing Machinera `mhera:biogas`)
+7. **Chemical Reaction Pool Synergy (15 Recipes)**: Same-input branching for water gas / natural gas / methane ice, 40% culture-medium biogas recycling, 3-fluid integrated syngas biorefinery and wet irradiant glass coating (Fluid Tank Expansion), 5-item wet irradiant reinforced plate and bioleaching slag lithium recovery (Item Tray), plus methane-ice cryo coolant synthesis
 
 ## Supported Platforms
 
@@ -33,14 +34,14 @@ A clean-energy and megastructure industrial expansion for the **Era Tech Mod Eco
 | 26.2 | NeoForge 26.2.0.95 | 25 | `./gradlew :neoforge:26.2:jar` |
 | 1.19.2 | Forge 43.5.0 | 17 | `cd forge-1.19.2 && ./gradlew :forge:1.19.2:build` |
 
-## Official Release (v2.1.0)
+## Official Release (v2.2.0 "Chemical Era")
 
-Download platform JARs from [GitHub Releases (`v2.1.0`)](https://github.com/Alexme9125/Ecolera/releases/tag/v2.1.0) (requires **Machinera (`mhera`) v2.1.0+**):
+Download platform JARs from [GitHub Releases (`v2.2.0`)](https://github.com/Alexme9125/Ecolera/releases/tag/v2.2.0) (requires **Machinera (`mhera`) v2.2.0+**):
 
-- `ecera-neoforge-1.21.1-2.1.0.jar`
-- `ecera-neoforge-26.1.2-2.1.0.jar`
-- `ecera-neoforge-26.2-2.1.0.jar`
-- `ecera-forge-1.19.2-2.1.0.jar`
+- `ecera-neoforge-1.21.1-2.2.0.jar`
+- `ecera-neoforge-26.1.2-2.2.0.jar`
+- `ecera-neoforge-26.2-2.2.0.jar`
+- `ecera-forge-1.19.2-2.2.0.jar`
 
 ## License
 
