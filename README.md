@@ -34,14 +34,14 @@
 | 26.2 | NeoForge 26.2.0.95 | 25 | `./gradlew :neoforge:26.2:jar` |
 | 1.19.2 | Forge 43.5.0 | 17 | `cd forge-1.19.2 && ./gradlew :forge:1.19.2:build` |
 
-## 正式发布（v2.2.1「化工纪元」）
+## 正式发布（v2.2.2「化工纪元」）
 
-前往 [GitHub Releases (`v2.2.1`)](https://github.com/Alexme9125/Ecolera/releases/tag/v2.2.1) 获取对应平台构建产物（需前置 **机电纪元 / Machinera (`mhera`) v2.2.0+**）：
+前往 [GitHub Releases (`v2.2.2`)](https://github.com/Alexme9125/Ecolera/releases/tag/v2.2.2) 获取对应平台构建产物（需前置 **机电纪元 / Machinera (`mhera`) v2.2.0+**）：
 
-- `ecera-neoforge-1.21.1-2.2.1.jar`
-- `ecera-neoforge-26.1.2-2.2.1.jar`
-- `ecera-neoforge-26.2-2.2.1.jar`
-- `ecera-forge-1.19.2-2.2.1.jar`
+- `ecera-neoforge-1.21.1-2.2.2.jar`
+- `ecera-neoforge-26.1.2-2.2.2.jar`
+- `ecera-neoforge-26.2-2.2.2.jar`
+- `ecera-forge-1.19.2-2.2.2.jar`
 
 ## 授权
 

@@ -6,7 +6,7 @@ if (file('../../minecraft/shared/src/main/java').isDirectory()) {
     sourceSets.main.java.srcDir('../../minecraft/shared/src/main/java')
 }
 
-def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('2.2.1')
+def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('2.2.2')
 def mheraLibsDir = rootProject.file(
         providers.gradleProperty('mhera_libs_dir')
                 .orElse(providers.environmentVariable('ECERA_MHERA_LIBS_DIR'))
