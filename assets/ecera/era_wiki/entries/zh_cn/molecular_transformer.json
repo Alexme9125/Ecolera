@@ -3,7 +3,7 @@
   "category": "solar",
   "order": 20,
   "title": "分子重组仪：高能物质转化",
-  "summary": "不限输入电压等级的物质转化核心，详解阳光化合物、铱矿与下界之星等典型重组配方与 EU 消耗。",
+  "summary": "不限输入电压等级的物质转化设备，用于合成阳光化合物与铱矿石，以及工业钻石和下界之星。",
   "icon": "ecera:molecular_transformer",
   "tags": ["molecular_transformer", "sunnarium", "iridium", "nether_star", "分子重组仪", "阳光化合物", "铱矿", "下界之星"],
   "item_bindings": [
@@ -21,13 +21,13 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:molecular_transformer> §l分子重组仪§r 利用高额 EU 直接重构物质原子结构，是量产 §<item;ecera:sunnarium> 阳光化合物与 §<item;mhera:iridium_ore> 铱矿石的关键设备（无需等待 UU 产线）。"
+          "text": "§<item;ecera:molecular_transformer> §l分子重组仪§r 消耗高额 EU 直接转化物质，可在搭建 UU 物质产线前量产 §<item;ecera:sunnarium> 阳光化合物与 §<item;mhera:iridium_ore> 铱矿石。"
         },
         {
           "type": "callout",
           "style": "info",
-          "title": "受电电压无上限、永不炸机",
-          "text": "分子重组仪接受任意电压等级（最高 Tier 14，无过压爆炸风险），输入功率越高加工越快；同时采用精确注能与防吞物设计，输出槽满时自动暂停且不会浪费多余电力。"
+          "title": "受电电压无上限",
+          "text": "分子重组仪接受最高 Tier 14 的任意电压且不会过压爆炸，输入功率越高加工越快；采用精确注能，输出槽满时自动暂停，不浪费多余电量。"
         },
         {
           "type": "recipe",
@@ -42,7 +42,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "内置 22 条数据包配方（支持按需扩展）。以下展示最常用的核心重组配方，下方进度卡按典型供电速率折算耗时，实际速度随你接入的 EU/t 等比缩短："
+          "text": "内置 22 条数据包配方（支持扩展）。进度卡按典型功率折算耗时，实际耗时随接入的 EU/t 成反比缩短。"
         },
         {
           "type": "machine_recipe",

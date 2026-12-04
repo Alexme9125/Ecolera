@@ -2,8 +2,8 @@
   "id": "molecular_transformer",
   "category": "solar",
   "order": 20,
-  "title": "Molecular Transformer: High-Energy Transmutation",
-  "summary": "Voltage-unlimited material transmutation for Sunnarium, Iridium Ore, Industrial Diamonds, and Nether Stars.",
+  "title": "Molecular Transformer",
+  "summary": "Voltage-unlimited EU transmutation for Sunnarium, Iridium Ore, Industrial Diamonds, and Nether Stars.",
   "icon": "ecera:molecular_transformer",
   "tags": ["molecular_transformer", "sunnarium", "iridium", "nether_star", "transmutation"],
   "item_bindings": [
@@ -17,32 +17,32 @@
   "sections": [
     {
       "id": "how_it_works",
-      "title": "How Molecular Transmutation Works",
+      "title": "How molecular transmutation works",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:molecular_transformer> §lMolecular Transformer§r spends large amounts of EU to transmute materials directly, letting you produce §<item;ecera:sunnarium> Sunnarium and §<item;mhera:iridium_ore> Iridium Ore well before building a UU-Matter plant."
+          "text": "The §<item;ecera:molecular_transformer> Molecular Transformer spends EU to convert materials directly, producing §<item;ecera:sunnarium> Sunnarium and §<item;mhera:iridium_ore> Iridium Ore before you build a UU-Matter line."
         },
         {
           "type": "callout",
           "style": "info",
-          "title": "Unlimited Input Voltage — Never Explodes",
-          "text": "The Molecular Transformer accepts any voltage tier (up to Tier 14, immune to overvoltage). Higher EU/t directly shortens crafting time, while exact energy injection prevents wasted EU and pauses safely when the output slot is full."
+          "title": "No input voltage limit",
+          "text": "The Molecular Transformer accepts any voltage up to Tier 14 without overvoltage explosions. Higher EU/t shortens crafting time proportionally, and exact energy metering avoids wasting EU or running when the output slot is full."
         },
         {
           "type": "recipe",
           "item": "ecera:molecular_transformer",
-          "title": "Molecular Transformer Recipe"
+          "title": "Molecular Transformer recipe"
         }
       ]
     },
     {
       "id": "key_recipes",
-      "title": "Key Transmutation Recipes & EU Costs",
+      "title": "Transmutation recipes and EU costs",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "22 built-in datapack recipes are included. The machine cards below illustrate typical EU/t rates matching each recipe's exact total EU cost; actual duration scales inversely with your grid supply:"
+          "text": "Includes 22 built-in datapack recipes. Crafting duration scales inversely with your supplied EU/t."
         },
         {
           "type": "machine_recipe",
@@ -94,7 +94,7 @@
         },
         {
           "type": "table",
-          "headers": ["Input Material", "Output", "Total Energy (EU)"],
+          "headers": ["Input", "Output", "Total EU"],
           "rows": [
             ["Glowstone Dust", "Sunnarium Part", "1,000,000"],
             ["Glowstone", "Sunnarium", "9,000,000"],
@@ -102,7 +102,7 @@
             ["Coal", "Industrial Diamond", "9,000,000"],
             ["Industrial Diamond", "Diamond", "1,000,000"],
             ["Charcoal", "Coal", "60,000"],
-            ["Netherrack", "Gunpowder ×2", "70,000"],
+            ["Netherrack", "Gunpowder x2", "70,000"],
             ["Wither Skeleton Skull", "Nether Star", "250,000,000"]
           ]
         }
