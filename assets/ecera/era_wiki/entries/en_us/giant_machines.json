@@ -2,8 +2,8 @@
   "id": "giant_machines",
   "category": "mega_machines",
   "order": 10,
-  "title": "3×3×3 Giant Machines: Parallel Processing & Corner Ports",
-  "summary": "Assembly rules for all 5 Giant Machines, 9-lane × 3-batch parallel processing with Auto-Spread, and 8 lower-corner I/O port permissions.",
+  "title": "3x3x3 Giant Machines",
+  "summary": "Assembly for all five Giant Machines, 9-lane by 3-batch parallel processing with Auto-Spread, and 8 lower-corner I/O ports.",
   "icon": "ecera:giant_macerator_unit",
   "tags": ["giant", "multiblock", "mega", "macerator", "compressor", "recycler", "extractor", "ore_washer", "parallel"],
   "item_bindings": [
@@ -17,66 +17,66 @@
   "sections": [
     {
       "id": "assembly",
-      "title": "5 Giant Machines & 3×3×3 Assembly",
+      "title": "Five Giant Machines and 3x3x3 assembly",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Shapelessly combine a base Machinera machine with 1 §<item;ecera:megastructure_component> §lMegastructure Component§r to craft a Giant Machine Unit. Stack §e27 matching units§r into a solid §b3×3×3 cube§r to form the multiblock automatically. Right-click any block to open the shared GUI; breaking any block disassembles it safely and drops all items and upgrades."
+          "text": "Craft a base Machinera machine shapelessly with 1 §<item;ecera:megastructure_component> Megastructure Component to make a Giant Machine Unit. Place §e27 matching units§r in a solid §b3x3x3 cube§r to form the multiblock. Right-click any block to open its GUI; breaking any block disassembles it and drops all contents and upgrades."
         },
         {
           "type": "table",
-          "headers": ["Giant Machine", "Base Job (Time / EU/t)", "Full 27-Op Draw", "Special Behavior"],
+          "headers": ["Giant Machine", "Base job (time / EU/t)", "27-op draw", "Notes"],
           "rows": [
-            ["Giant Macerator", "300t / 2 EU/t", "54 EU/t", "Reuses all live Macerator recipes"],
-            ["Giant Compressor", "300t / 2 EU/t", "54 EU/t", "Reuses Compressor recipes (incl. Iridium/Uranium)"],
-            ["Giant Recycler", "45t / 1 EU/t", "27 EU/t", "Independent 1/8 Scrap roll per item"],
-            ["Giant Extractor", "300t / 2 EU/t", "54 EU/t", "Reuses all live Extractor recipes"],
-            ["Giant Ore Washing Plant", "500t / 16 EU/t", "432 EU/t", "64,000 mB internal water tank; smart multi-output stacking"]
+            ["Giant Macerator", "300t / 2 EU/t", "54 EU/t", "Uses all Macerator recipes"],
+            ["Giant Compressor", "300t / 2 EU/t", "54 EU/t", "Uses Compressor recipes (including Iridium and Uranium)"],
+            ["Giant Recycler", "45t / 1 EU/t", "27 EU/t", "Rolls 1/8 Scrap chance per item"],
+            ["Giant Extractor", "300t / 2 EU/t", "54 EU/t", "Uses all Extractor recipes"],
+            ["Giant Ore Washing Plant", "500t / 16 EU/t", "432 EU/t", "64,000 mB water tank; merges multi-item outputs"]
           ]
         },
         {
           "type": "recipe",
           "item": "ecera:megastructure_component",
-          "title": "Megastructure Component Recipe"
+          "title": "Megastructure Component recipe"
         },
         {
           "type": "recipe",
           "item": "ecera:giant_macerator_unit",
-          "title": "Giant Macerator Unit Recipe"
+          "title": "Giant Macerator Unit recipe"
         }
       ]
     },
     {
       "id": "parallel_spread",
-      "title": "9-Lane Parallel, ×3 Batching & Auto-Spread Toggle",
+      "title": "Parallel lanes, batching, and Auto-Spread",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "§b9 Lanes × 3 Batch Parallelism§r: each slot in the 3×3 input grid tracks its own progress bar and processes up to 3 items per batch (or 1–2 if fewer are present), reaching §e27 concurrent operations§r.",
-            "§bOne-Click Auto-Spread§r: toggle the Auto-Spread Inputs button in the GUI to distribute manually placed or piped items evenly across all 9 input slots automatically.",
-            "§bVoltage & Upgrades§r: base power tier is §eHV (Tier 3, 512 EU/t)§r with full support for Machinera Overclocker, Energy Storage, Transformer, Ejector/Pulling, and Redstone Inverter upgrades."
+            "Each slot in the 3x3 input grid runs its own progress bar and processes up to 3 items per batch (or 1 or 2 if fewer are available), up to §e27 concurrent operations§r.",
+            "Turn on Auto-Spread Inputs in the GUI to split inserted or piped items evenly across all 9 input slots.",
+            "Base safe input is §eHV (Tier 3, 512 EU/t)§r, compatible with Machinera Overclocker, Energy Storage, Transformer, Ejector, Pulling, and Redstone Inverter upgrades."
           ]
         }
       ]
     },
     {
       "id": "corner_ports",
-      "title": "8 Lower-Corner I/O Ports & Power Access",
+      "title": "8 lower-corner I/O ports and EU wiring",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The 4 bottom-layer corner blocks each expose 2 outward horizontal faces, forming §e8 Lower-Corner I/O Ports§r (Front-Left/Right, Back-Left/Right, Left-Front/Back, Right-Front/Back). Click the Port Access tab in the GUI to set each port independently to §bFull, Input Only, Output Only, or Blocked§r; external indicator lamps match the selected mode."
+          "text": "The 4 bottom corner blocks each expose 2 horizontal faces, creating §e8 lower-corner I/O ports§r (Front-Left/Right, Back-Left/Right, Left-Front/Back, Right-Front/Back). Open Port Access in the GUI to set each port to §bFull, Input Only, Output Only, or Blocked§r; outer indicator lamps show the active mode."
         },
         {
           "type": "callout",
           "style": "tip",
-          "title": "Connect EU Cables on Any Outer Face",
-          "text": "Item pipes, fluid pipes, and hoppers interact strictly through the 8 lower-corner ports (respecting port permissions and pipe nozzles), while EU power cables can attach to any outer face of the 3×3×3 structure."
+          "title": "EU cables fit any outer face",
+          "text": "Item pipes, fluid pipes, and hoppers connect only to the 8 lower-corner ports and follow port permissions and pipe nozzles. EU cables can attach to any outer face of the 3x3x3 cube."
         },
         {
           "type": "item_showcase",
-          "title": "All Five Giant Machine Units",
+          "title": "Giant Machine Units",
           "items": [
             { "item": "ecera:giant_macerator_unit", "label": "Giant Macerator" },
             { "item": "ecera:giant_compressor_unit", "label": "Giant Compressor" },

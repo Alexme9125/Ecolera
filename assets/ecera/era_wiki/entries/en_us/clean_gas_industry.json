@@ -2,8 +2,8 @@
   "id": "clean_gas_industry",
   "category": "green_gas",
   "order": 10,
-  "title": "Water Gas, Natural Gas & Biogas Chains",
-  "summary": "Hybrid PV + grid Water Gas production, deep-sea Methane Ice harvesting, and the Culture Incubator + Organic Fermenter Biogas line.",
+  "title": "Water Gas, Natural Gas, and Biogas",
+  "summary": "Hybrid PV and grid Water Gas production, deep-sea Methane Ice, and two-stage Biogas fermentation.",
   "icon": "ecera:water_gas_machine",
   "tags": ["water_gas", "natural_gas", "biogas", "methane_ice", "gas_furnace", "gas_generator", "culture", "fermenter"],
   "item_bindings": [
@@ -25,16 +25,16 @@
   "sections": [
     {
       "id": "water_gas",
-      "title": "Water Gas Machine: Hybrid PV + Grid Power",
+      "title": "Water Gas Machine: PV and grid power",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:water_gas_machine> §lWater Gas Machine§r gasifies water and Coal Dust into combustible Water Gas. Its integrated top PV panel generates §b2 EU/t§r in daylight; install up to 2 §<item;ecera:pv_power_upgrade> §lPV Panel Power Upgrades§r (+1.5 EU/t each) to reach §a5 EU/t daytime self-sufficiency§r alongside standard LV grid input."
+          "text": "The §<item;ecera:water_gas_machine> Water Gas Machine reacts water and Coal Dust into Water Gas. Its top PV panel generates §b2 EU/t§r in daylight; adding up to 2 §<item;ecera:pv_power_upgrade> PV Panel Power Upgrades (+1.5 EU/t each) reaches §a5 EU/t in daylight§r so it runs off-grid during the day while still accepting LV grid power."
         },
         {
           "type": "recipe",
           "item": "ecera:water_gas_machine",
-          "title": "Water Gas Machine Recipe"
+          "title": "Water Gas Machine recipe"
         },
         {
           "type": "machine_recipe",
@@ -54,11 +54,11 @@
     },
     {
       "id": "natural_gas",
-      "title": "Deep-Sea Methane Ice & Natural Gas Cells",
+      "title": "Deep-sea Methane Ice and Natural Gas",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:methane_ice_cluster> §lMethane Ice Clusters§r generate across Deep Ocean variants and Frozen Ocean seafloors with a soft icy glow. Mine them with an §eIron Pickaxe or better§r (drops the block itself and remains stable out of water)."
+          "text": "§<item;ecera:methane_ice_cluster> Methane Ice Clusters generate on Deep Ocean and Frozen Ocean seafloors with a faint glow. Mine them with an §eIron Pickaxe or better§r; the dropped block stays stable out of water."
         },
         {
           "type": "machine_recipe",
@@ -81,17 +81,17 @@
     },
     {
       "id": "biogas_chain",
-      "title": "Culture Incubator & Organic Fermenter Biogas Line",
+      "title": "Culture Incubator and Organic Fermenter",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Convert spare Bone Meal, Rotten Flesh, and any food into Machinera-compatible §<item;mhera:biogas_cell> Biogas (`mhera:biogas`) in two clean stages:"
+          "text": "Turn extra Bone Meal, Rotten Flesh, and food into Machinera §<item;mhera:biogas_cell> Biogas (`mhera:biogas`) across two machines."
         },
         {
           "type": "bullets",
           "items": [
-            "§eStage 1 · Culture Incubator§r: 1 Bone Meal or Rotten Flesh + 100 mB Water → 100 mB Culture Medium (2 EU/t, 100 ticks; fills both Universal and Basic Fluid Cells).",
-            "§eStage 2 · Organic Fermenter§r: 50 mB Culture Medium + any food with nutrition H > 0 → §a30 × H mB Biogas§r (2 EU/t, 100 ticks). Container foods such as stews or honey bottles automatically return empty bowls or bottles."
+            "§eCulture Incubator§r: 1 Bone Meal or Rotten Flesh + 100 mB Water produces 100 mB Culture Medium (2 EU/t, 100 ticks; fills Universal and Basic Fluid Cells).",
+            "§eOrganic Fermenter§r: 50 mB Culture Medium + any food with nutrition H > 0 yields §a30 x H mB Biogas§r (2 EU/t, 100 ticks). Stews and honey bottles return empty bowls or bottles."
           ]
         },
         {
@@ -126,15 +126,15 @@
     },
     {
       "id": "gas_utilization",
-      "title": "Gas Furnace & Gas Generator Comparison",
+      "title": "Gas Furnace and Gas Generator",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "All three clean gases power the §<item;ecera:gas_furnace> §lGas Furnace§r (zero EU required, fixed 50 mB per smelted item even when overclocked) and the §<item;ecera:gas_generator> §lGas Generator§r (MV Tier 2 / 128 EU/t output, 16,000 EU buffer)."
+          "text": "All three gases run the §<item;ecera:gas_furnace> Gas Furnace (uses no EU and spends a flat 50 mB per smelted item even when overclocked) and the §<item;ecera:gas_generator> Gas Generator (MV Tier 2, up to 128 EU/t packet rating, 16,000 EU buffer)."
         },
         {
           "type": "table",
-          "headers": ["Gas Fuel", "Gas Generator Output", "Energy per 1,000 mB", "Gas Furnace Cost"],
+          "headers": ["Gas", "Generator output", "EU per 1,000 mB", "Gas Furnace cost"],
           "rows": [
             ["Water Gas", "32 EU/t", "10,000 EU", "50 mB / item"],
             ["Natural Gas", "64 EU/t", "10,000 EU", "50 mB / item"],
@@ -143,7 +143,7 @@
         },
         {
           "type": "item_showcase",
-          "title": "Clean Gas Machines & Components",
+          "title": "Clean gas machines and items",
           "items": [
             { "item": "ecera:water_gas_machine", "label": "Water Gas Machine" },
             { "item": "ecera:pv_power_upgrade", "label": "PV Power Upgrade" },
@@ -158,19 +158,19 @@
     },
     {
       "id": "chemical_pool_synergy",
-      "title": "Chemical Reaction Pool Synergy",
+      "title": "Chemical Reaction Pool recipes",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "When paired with Machinera's §<item;mhera:chemical_reaction_pool> §lChemical Reaction Pool§r, Ecolera contributes §a15 industrial chemistry and bioleaching recipes§r supporting same-input recipe switching, 6-face output routing, and dedicated slot-expansion upgrades:"
+          "text": "Ecolera registers §a15 chemical and bioleaching recipes§r in Machinera's §<item;mhera:chemical_reaction_pool> Chemical Reaction Pool, supporting same-input recipe selection, 6-face routing, and slot-expansion upgrades."
         },
         {
           "type": "bullets",
           "items": [
-            "§eSame-Input Branching§r: Water Gas + Hydrogen switches between §bSabatier Methanation§r (Natural Gas + Distilled Water) and §bFischer-Tropsch Creosote§r; Natural Gas + Steam switches between §bSteam Reforming§r and §bPyrolysis Carbon§r; Water + 3 Methane Ice switches between §b1,000 mB Natural Gas Dissociation§r and §bCryo Packed Ice§r.",
-            "§eClean-Gas & Bio Loops§r: Includes Water-Gas Shift carbon capture (CCUS fertilizer), compound Culture Medium expansion, anaerobic Bio Chaff/Plant Ball digestion with 40% Culture Medium recycle, and Methane Ice Coolant.",
-            "§eFluid Tank Expansion (3 Fluid Slots)§r: Unlocks §aIntegrated Syngas-Biomass Biorefinery§r (3-in / 3-out fluids ideal for 6-face routing) and §aWet Irradiant Glass Coating§r (boosts yield from 6 to 8 panes).",
-            "§eItem Tray Upgrade (6 Item Slots)§r: Unlocks §aWet Irradiant Reinforced Plate Annealing§r (halves Redstone & Glowstone cost) and §aBioleaching Slag Recovery§r (5-in / 6-out biological recovery of Iron, Copper, Tin, Lead, and Lithium dusts)."
+            "§eSame-input branches§r: Water Gas + Hydrogen selects §bSabatier Methanation§r (Natural Gas + Distilled Water) or §bFischer-Tropsch Creosote§r; Natural Gas + Steam selects §bSteam Reforming§r or §bPyrolysis Carbon§r; Water + 3 Methane Ice selects §b1,000 mB Natural Gas Dissociation§r or §bCryo Packed Ice§r.",
+            "§eGas and bio loops§r: adds Water-Gas Shift carbon capture (CCUS fertilizer), compound Culture Medium expansion, anaerobic Bio Chaff and Plant Ball digestion with 40% Culture Medium return, and Methane Ice Coolant.",
+            "§eFluid Tank Expansion (3 fluid slots)§r: unlocks §aIntegrated Syngas-Biomass Biorefinery§r (3 fluid inputs and 3 outputs) and §aWet Irradiant Glass Coating§r (raises output from 6 to 8 panes).",
+            "§eItem Tray Upgrade (6 item slots)§r: unlocks §aWet Irradiant Reinforced Plate Annealing§r (halves Redstone and Glowstone use) and §aBioleaching Slag Recovery§r (5 inputs to 6 outputs, recovering Iron, Copper, Tin, Lead, and Lithium dusts)."
           ]
         }
       ]
