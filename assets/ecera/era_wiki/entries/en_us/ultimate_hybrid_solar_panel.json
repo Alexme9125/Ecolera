@@ -1,0 +1,77 @@
+{
+  "id": "ultimate_hybrid_solar_panel",
+  "category": "solar_generators",
+  "order": 30,
+  "title": "Ultimate Hybrid Solar Panel",
+  "summary": "Tier 3 (HV) photovoltaic generator producing 512 EU/t in clear daylight and 64 EU/t at night or during rain, with a 1,000,000 EU buffer and 4 charging slots.",
+  "icon": "ecera:ultimate_hybrid_solar_panel",
+  "tags": [
+    "ultimate_hybrid_solar_panel",
+    "solar",
+    "hv",
+    "generator"
+  ],
+  "item_bindings": [
+    "ecera:ultimate_hybrid_solar_panel"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:ultimate_hybrid_solar_panel> uses enriched sunnarium alloy cells to deliver 512 EU/t during clear daytime and 64 EU/t at night or during rain. Its HV output (Tier 3, up to 512 EU/p) connects directly to §<link;mhera:mfe#overview;MFE> units, all five 3x3x3 giant machines, and the §<item;ecera:molecular_transformer> without step-down transformers."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Default value"
+          ],
+          "rows": [
+            [
+              "Clear daytime output",
+              "512 EU/t"
+            ],
+            [
+              "Night and rain output",
+              "64 EU/t"
+            ],
+            [
+              "Internal EU buffer",
+              "1,000,000 EU"
+            ],
+            [
+              "Output voltage tier",
+              "Tier 3 (HV, 512 EU/p, all 6 faces)"
+            ],
+            [
+              "Charging slots",
+              "4 slots (Tier 1 to 3 items plus all Ecolera solar helmets)"
+            ],
+            [
+              "Sky check interval",
+              "128 ticks (6.4 s)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_usage",
+      "title": "Crafting routes and downstream uses",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Two shaped recipes produce this generator: upgrading 1 §<item;ecera:hybrid_solar_panel> with 2 §<item;minecraft:lapis_block>, 2 §<item;mhera:coal_chunk>, 2 §<item;ecera:enriched_sunnarium_alloy> (or §<item;ecera:sunnarium_alloy> when `hardRecipes` is `false`), and 2 §<item;mhera:advanced_circuit>, or compressing 8 §<item;ecera:hybrid_solar_panel> around 1 Advanced Circuit. One unit can also be split back into 8 Hybrid Solar Panels, or used to craft the §<item;ecera:quantum_solar_panel> and §<item;ecera:ultimate_hybrid_solar_helmet>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:ultimate_hybrid_solar_panel",
+          "title": "Ultimate Hybrid Solar Panel recipe"
+        }
+      ]
+    }
+  ]
+}

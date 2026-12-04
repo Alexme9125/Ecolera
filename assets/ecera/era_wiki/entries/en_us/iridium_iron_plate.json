@@ -1,0 +1,33 @@
+{
+  "id": "iridium_iron_plate",
+  "category": "materials_components",
+  "order": 70,
+  "title": "Iridium Iron Plate",
+  "summary": "Composite plate (#c:plates/iridium_iron) crafted from 1 Iridium Ingot surrounded by 8 Iron Plates, used to make Reinforced Iridium Iron Plates.",
+  "icon": "ecera:iridium_iron_plate",
+  "tags": [
+    "iridium_iron_plate",
+    "iridium",
+    "plate"
+  ],
+  "item_bindings": [
+    "ecera:iridium_iron_plate"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Crafting and uses",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:iridium_iron_plate> (`#c:plates/iridium_iron`) is crafted from 1 §<item;ecera:iridium_ingot> (`#c:ingots/iridium`) surrounded by 8 Iron Plates (`#c:plates/iron`), forming the substrate for §<item;ecera:reinforced_iridium_iron_plate>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:iridium_iron_plate",
+          "title": "Iridium Iron Plate recipe"
+        }
+      ]
+    }
+  ]
+}

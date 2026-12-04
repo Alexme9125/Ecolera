@@ -1,0 +1,78 @@
+{
+  "id": "gas_furnace",
+  "category": "gas_machines",
+  "order": 40,
+  "title": "Gas Furnace",
+  "summary": "EU-free gas-fired furnace smelting any furnace recipe for a fixed 50 mB of Water Gas, Natural Gas, or Biogas per item, where Overclocker Upgrades speed up smelting without increasing fuel cost.",
+  "icon": "ecera:gas_furnace",
+  "tags": [
+    "gas_furnace",
+    "smelting",
+    "water_gas",
+    "natural_gas",
+    "biogas"
+  ],
+  "item_bindings": [
+    "ecera:gas_furnace"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and fuel metering",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:gas_furnace> smelts standard furnace recipes using `#ecera:gas_fuel` gases (Water Gas, Natural Gas, or Biogas) with zero EU input. Every smelted item consumes 50 mB of gas (20 items per 1,000 mB cell or bucket) over a 100-tick (5 s) base cycle, twice as fast as a vanilla furnace."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Default value and behavior"
+          ],
+          "rows": [
+            [
+              "Accepted fuels",
+              "Water Gas, Natural Gas, or Biogas (no mixing while non-empty)"
+            ],
+            [
+              "Gas consumed per item",
+              "50 mB / item (20 items per 1,000 mB)"
+            ],
+            [
+              "Base smelting time",
+              "100 ticks / item (5 s)"
+            ],
+            [
+              "EU requirement",
+              "0 EU/t"
+            ],
+            [
+              "Gas tank capacity",
+              "8,000 mB (160 items per full tank)"
+            ],
+            [
+              "Overclocker scaling",
+              "Duration scales by `round(100 * 0.7^n)` while cumulative metering keeps total fuel at 50 mB/item"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_upgrades",
+      "title": "Crafting and compatible upgrades",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 4 Iron Plates, 1 §<item;mhera:iron_furnace>, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, and 1 Electronic Circuit. Its 4 upgrade slots accept §<item;mhera:overclocker_upgrade>, item Ejector and Pulling upgrades, §<item;mhera:fluid_pulling_upgrade>, and §<item;mhera:redstone_inverter_upgrade> (Transformer and Energy Storage upgrades are excluded since no EU is used)."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:gas_furnace",
+          "title": "Gas Furnace recipe"
+        }
+      ]
+    }
+  ]
+}

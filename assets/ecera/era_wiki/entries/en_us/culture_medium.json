@@ -1,0 +1,115 @@
+{
+  "id": "culture_medium",
+  "category": "fluids_resources",
+  "order": 40,
+  "title": "Culture Medium",
+  "summary": "Nutrient liquid driving food-to-biogas fermentation and slag bioleaching, covering the fluid, Culture Medium Cell, Basic Culture Medium Cell, and Culture Medium Bucket.",
+  "icon": "ecera:culture_medium_cell",
+  "tags": [
+    "culture_medium",
+    "culture_medium_cell",
+    "basic_culture_medium_cell",
+    "culture_medium_bucket",
+    "biogas"
+  ],
+  "item_bindings": [
+    "ecera:culture_medium",
+    "ecera:culture_medium_cell",
+    "ecera:basic_culture_medium_cell",
+    "ecera:culture_medium_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and container variants",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Culture Medium (`ecera:culture_medium`, `#c:culture_medium`) is an active microbial nutrient liquid. Alongside fluid pipes, it supports three 1,000 mB containers: the §<item;ecera:culture_medium_cell> (universal cell family, returning §<item;mhera:fluid_cell>), the §<item;ecera:basic_culture_medium_cell> (tin cell family, returning §<item;mhera:empty_cell>), and the §<item;ecera:culture_medium_bucket>."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Fluid properties",
+              "Density 1020 · Viscosity 1800 · Temperature 300 K · Light 1"
+            ],
+            [
+              "Standard cultivation",
+              "§<link;ecera:culture_incubator#overview;Culture Incubator>: 1 Nutrient + 100 mB Water + 200 EU = 100 mB"
+            ],
+            [
+              "Bulk pool cultivation",
+              "500 mB Water + 250 mB Biomass + 2 Bone Meal + 2 Sugar + 2 Rotten Flesh = 1,000 mB Culture Medium + 2 Fertilizer (140t · 8 EU/t)"
+            ],
+            [
+              "Fermenter consumption",
+              "50 mB per food item in the §<link;ecera:organic_fermenter#overview;Organic Fermenter> (`30 * H` mB Biogas)"
+            ]
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "Culture Medium containers",
+          "items": [
+            {
+              "item": "ecera:culture_medium_cell",
+              "label": "Culture Medium Cell"
+            },
+            {
+              "item": "ecera:basic_culture_medium_cell",
+              "label": "Basic Culture Medium Cell"
+            },
+            {
+              "item": "ecera:culture_medium_bucket",
+              "label": "Culture Medium Bucket"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemical_routes",
+      "title": "Digestion and bioleaching routes",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "In the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>, Culture Medium drives chaff digestion with 40% mother-liquor recycle, syngas co-refining, and multi-metal slag bioleaching."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Reaction",
+            "Inputs",
+            "Outputs",
+            "Cost"
+          ],
+          "rows": [
+            [
+              "Anaerobic biomass digestion",
+              "250 mB Culture Medium + 250 mB Water + 2 Bio Chaff + 1 Plant Ball",
+              "750 mB Biogas + 100 mB Culture Medium + 2 Fertilizer",
+              "140t · 8 EU/t"
+            ],
+            [
+              "Integrated syngas biorefinery (Fluid Tank Expansion)",
+              "400 mB Water Gas + 200 mB Culture Medium + 200 mB Steam + 2 Bio Chaff + 1 Ashes",
+              "300 mB Natural Gas + 250 mB Biogas + 200 mB Distilled Water + 2 Fertilizer",
+              "180t · 16 EU/t"
+            ],
+            [
+              "Bioleaching slag recovery (Item Tray Upgrade)",
+              "500 mB Culture Medium + 200 mB Oxygen + 2 Slag + 2 Stone Dust + 2 Gravel + 1 Bone Meal + 1 Sulfur Dust",
+              "2x Small Iron/Copper/Tin Dust + 1x Small Lead/Lithium Dust + 2 Fertilizer + 300 mB Water",
+              "200t · 16 EU/t"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

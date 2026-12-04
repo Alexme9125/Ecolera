@@ -1,0 +1,36 @@
+{
+  "id": "irradiant_reinforced_plate",
+  "category": "materials_components",
+  "order": 90,
+  "title": "光辉铱铁合金板",
+  "summary": "合成混合太阳能发电机的结构板材（#c:plates/irradiant_reinforced），支持工作台直造或在装有物体托盘升级的化学反应池中减料湿法退火。",
+  "icon": "ecera:irradiant_reinforced_plate",
+  "tags": [
+    "irradiant_reinforced_plate",
+    "iridium",
+    "plate",
+    "hybrid_solar_panel",
+    "光辉铱铁合金板",
+    "混合太阳能"
+  ],
+  "item_bindings": [
+    "ecera:irradiant_reinforced_plate"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "工作台合成与反应池湿法退火",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:irradiant_reinforced_plate>（标签 `#c:plates/irradiant_reinforced`）是默认困难配方下合成 §<item;ecera:hybrid_solar_panel> 的结构件（每台消耗 2 张）。除工作台常规合成外，在装有 §<item;mhera:item_tray_upgrade>（解锁 6 物品槽）的 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中通入 500 mB 冷却液与 250 mB 天然气进行湿法退火（200 刻 @ 16 EU/t），可将红石与萤石粉消耗量各减半（由 4 红石 + 2 萤石粉降至 2 红石 + 1 萤石粉），并副产 1 份矿渣与 250 mB 热水。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:irradiant_reinforced_plate",
+          "title": "光辉铱铁合金板工作台合成"
+        }
+      ]
+    }
+  ]
+}

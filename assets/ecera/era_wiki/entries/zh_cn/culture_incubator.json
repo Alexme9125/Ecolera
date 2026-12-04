@@ -1,0 +1,97 @@
+{
+  "id": "culture_incubator",
+  "category": "gas_machines",
+  "order": 20,
+  "title": "菌种培育机",
+  "summary": "低压生物培育设备，消耗 200 EU 将 1 份骨粉、腐肉或肥料与 100 mB 水培育为 100 mB 培养液。",
+  "icon": "ecera:culture_incubator",
+  "tags": [
+    "culture_incubator",
+    "culture_medium",
+    "biogas",
+    "菌种培育机",
+    "培养液",
+    "生物发酵"
+  ],
+  "item_bindings": [
+    "ecera:culture_incubator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与培育参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:culture_incubator> 是沼气发酵链与生物浸矿链的前置设备。每投入 1 份符合 `#ecera:culture_nutrients` 标签的营养物（§<item;minecraft:bone_meal>、§<item;minecraft:rotten_flesh> 或 §<item;mhera:fertilizer>）与 100 mB 水，消耗 200 EU（100 刻 × 2 EU/t）即可产出 100 mB 培养液。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "默认数值"
+          ],
+          "rows": [
+            [
+              "培育配方",
+              "1 骨粉/腐肉/肥料 + 100 mB 水产出 100 mB 培养液"
+            ],
+            [
+              "基础耗时与功耗",
+              "100 刻（5 秒）· 2 EU/t（共 200 EU）"
+            ],
+            [
+              "受电等级与缓存",
+              "Tier 1（LV，32 EU/包，六面受电）· 4,000 EU 基础缓存"
+            ],
+            [
+              "流体舱容量",
+              "8,000 mB 进水舱 + 8,000 mB 培养液输出舱"
+            ],
+            [
+              "单元灌装兼容",
+              "支持灌装通用流体单元、基本空单元（锡制）与铁桶"
+            ]
+          ]
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "ecera:culture_incubator",
+          "machine_name": "菌种培育机",
+          "inputs": [
+            {
+              "item": "minecraft:bone_meal",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:culture_medium_cell",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 2,
+          "duration_ticks": 100,
+          "fluid_input": "100 mB 水",
+          "fluid_output": "100 mB 培养液",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_upgrades",
+      "title": "合成配方与自动化",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "上层放 3 块玻璃，中层放 2 个 §<item;mhera:fluid_cell> 与 1 个 §<item;mhera:machine>，下层放 2 张铜板与 1 块基础电子电路合成。内置 4 个升级槽，支持超频、高压与储能升级，以及物品抽排、流体抽排和红石反转升级，可通过流体管直接将培养液泵入相邻的 §<item;ecera:organic_fermenter> 或 §<link;mhera:chemical_reaction_pool#overview;化学反应池>。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:culture_incubator",
+          "title": "菌种培育机合成"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "equipment_materials",
+  "parent": "",
+  "order": 40,
+  "icon": "ecera:sunnarium",
+  "title": {
+    "zh_cn": "护甲、流体与工业材料",
+    "en_us": "Armor, fluids, and materials"
+  }
+}

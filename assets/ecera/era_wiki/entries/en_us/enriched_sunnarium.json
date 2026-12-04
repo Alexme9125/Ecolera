@@ -1,0 +1,33 @@
+{
+  "id": "enriched_sunnarium",
+  "category": "materials_components",
+  "order": 40,
+  "title": "Enriched Sunnarium",
+  "summary": "Radiation-energized compound crafted from 1 Sunnarium surrounded by 8 Irradiant Uranium, used to craft Enriched Sunnarium Alloy.",
+  "icon": "ecera:enriched_sunnarium",
+  "tags": [
+    "enriched_sunnarium",
+    "sunnarium",
+    "irradiant_uranium"
+  ],
+  "item_bindings": [
+    "ecera:enriched_sunnarium"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Crafting and uses",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:enriched_sunnarium> combines 1 §<item;ecera:sunnarium> at the center with 8 §<item;ecera:irradiant_uranium> around the perimeter, feeding directly into §<item;ecera:enriched_sunnarium_alloy>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:enriched_sunnarium",
+          "title": "Enriched Sunnarium recipe"
+        }
+      ]
+    }
+  ]
+}

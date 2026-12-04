@@ -1,0 +1,115 @@
+{
+  "id": "overclocked_wind_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 20,
+  "title": "Overclocked Wind Kinetic Generator",
+  "summary": "High-output wind turbine unit boosting KU/t generation to 220% of standard output while increasing rotor wear to 200%.",
+  "icon": "ecera:overclocked_wind_kinetic_generator",
+  "tags": [
+    "overclocked_wind_kinetic_generator",
+    "wind",
+    "kinetic",
+    "rotor"
+  ],
+  "item_bindings": [
+    "ecera:overclocked_wind_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:overclocked_wind_kinetic_generator> uses dual motors and overclocker circuitry to raise kinetic output to 220% of a standard wind unit, doubling rotor wear to 200% in exchange. Its rear face feeds KU/t directly into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (`4 KU = 1 EU`)."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and behavior"
+          ],
+          "rows": [
+            [
+              "KU output multiplier",
+              "220% (`round(baseKu * 2.20)`)"
+            ],
+            [
+              "Rotor wear multiplier",
+              "200% (2.0 durability per 20 active ticks in safe wind)"
+            ],
+            [
+              "Over-wind wear rate",
+              "8.0 durability/s (`4.0 * 2.00`) above rotor safe MCW"
+            ],
+            [
+              "Kinetic output face",
+              "Rear face opposite the spinning rotor"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Compatible rotor",
+            "Swept diameter",
+            "Rating",
+            "Safe wind limit",
+            "Lifespan within safe wind"
+          ],
+          "rows": [
+            [
+              "Wooden Rotor",
+              "5 blocks",
+              "70%",
+              "60 MCW",
+              "1.5 h"
+            ],
+            [
+              "Bronze / Iron Rotor",
+              "7 blocks",
+              "100%",
+              "75 MCW",
+              "12 h"
+            ],
+            [
+              "Steel Rotor",
+              "9 blocks",
+              "120%",
+              "90 MCW",
+              "24 h"
+            ],
+            [
+              "Carbon Rotor",
+              "11 blocks",
+              "150%",
+              "110 MCW",
+              "84 h (3.5 d)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "8x wear during over-wind",
+          "text": "When high altitude or thunderstorms push MCW past a rotor's safe limit, the 4x over-wind penalty multiplies with this machine's 2x wear rate to drain 8 durability per second. Pair high-altitude towers with a §<item;mhera:steel_rotor> (90 MCW) or §<item;mhera:carbon_rotor> (110 MCW)."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting and upgrade path",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 1 §<item;mhera:wind_kinetic_generator>, 2 §<item;mhera:overclocker_upgrade>, 2 §<item;mhera:electric_motor>, 2 §<item;mhera:coil>, and 2 §<item;mhera:advanced_circuit>. Like the Durable tier, it can later be upgraded into a §<item;ecera:precision_wind_kinetic_generator>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:overclocked_wind_kinetic_generator",
+          "title": "Overclocked Wind Kinetic Generator recipe"
+        }
+      ]
+    }
+  ]
+}

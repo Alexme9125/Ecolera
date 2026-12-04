@@ -1,0 +1,87 @@
+{
+  "id": "giant_ore_washer_unit",
+  "category": "processing_machines",
+  "order": 60,
+  "title": "Giant Ore Washing Plant Unit",
+  "summary": "Structural unit block that forms a 3x3x3 Giant Ore Washing Plant with a 64,000 mB water tank, a 216,000 EU base buffer, and 27-batch parallel ore washing.",
+  "icon": "ecera:giant_ore_washer_unit",
+  "tags": [
+    "giant_ore_washer_unit",
+    "giant",
+    "ore_washer",
+    "water",
+    "multiblock"
+  ],
+  "item_bindings": [
+    "ecera:giant_ore_washer_unit"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and water reservation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Twenty-seven §<item;ecera:giant_ore_washer_unit> blocks arranged in a solid `3x3x3` cube form a Giant Ore Washing Plant running all §<link;mhera:ore_washing_plant#overview;Ore Washing Plant> recipes. Each operation consumes 16 EU/t over 500 ticks (8,000 EU) plus 1,000 mB of water, merging purified crushed ore, tiny dust, and stone dust across the `3x3` output grid. Starting lanes reserve uncommitted water up front and deduct exact water only upon completion, so removing inputs early does not waste water."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Multiblock size",
+              "27 Giant Ore Washing Plant Units (solid 3x3x3)"
+            ],
+            [
+              "Parallelism",
+              "9 lanes x up to 3 batch (27 concurrent operations)"
+            ],
+            [
+              "Base cost per operation",
+              "500 ticks (25 s) · 16 EU/t (8,000 EU) · 1,000 mB Water"
+            ],
+            [
+              "Full 27-op base draw",
+              "432 EU/t · 27,000 mB Water per full cycle"
+            ],
+            [
+              "Water tank and base buffer",
+              "64,000 mB Water tank · 216,000 EU (`27 * 8,000 EU`)"
+            ],
+            [
+              "Base input tier and slots",
+              "Tier 3 (HV, 512 EU/p) · 25 slots including water cell in/out"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assembly_and_ports",
+      "title": "Crafting, water supply, and ports",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Shapelessly combine 1 §<item;mhera:ore_washing_plant> with 1 §<item;ecera:megastructure_component> per unit block. In addition to standard electrical and item upgrades, this machine accepts §<item;mhera:fluid_pulling_upgrade> and §<item;mhera:fluid_ejector_upgrade> modules to pump water through enabled lower-corner ports."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:giant_ore_washer_unit",
+          "title": "Giant Ore Washing Plant Unit recipe"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Place 27 identical unit blocks in a solid `3x3x3` cube to form the multiblock. The bottom-center core stores the shared inventory and upgrades; right-clicking any of the 27 blocks opens the panel, and breaking any block dissolves the cube and drops stored items. Units carry the `relocation_not_supported` tag.",
+            "Nine independent lanes (`3x3` input grid mapped to a `3x3` output grid) each process up to 3 operations per batch (1 or 2 when fewer inputs or output spaces exist), up to 27 concurrent operations. Enabling Auto-Spread Inputs distributes inserted items evenly across all 9 input slots.",
+            "Any outer face of the `3x3x3` cube accepts EU cables. Hoppers and pipes connect only through the 8 outward horizontal faces on the 4 bottom corner blocks; the Port Access button configures each of the 8 ports as Full, Input Only, Output Only, or Blocked.",
+            "Four upgrade slots accept §<item;mhera:overclocker_upgrade> (`0.7^n` ticks, `1.6^n` EU/t per op), §<item;mhera:transformer_upgrade> (`+1` tier each up to Tier 14), §<item;mhera:energy_storage_upgrade> (`+10,000 EU` each), item Ejector and Pulling upgrades, and the Redstone Inverter Upgrade."
+          ]
+        }
+      ]
+    }
+  ]
+}

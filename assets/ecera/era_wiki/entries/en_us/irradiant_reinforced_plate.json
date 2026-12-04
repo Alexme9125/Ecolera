@@ -1,0 +1,34 @@
+{
+  "id": "irradiant_reinforced_plate",
+  "category": "materials_components",
+  "order": 90,
+  "title": "Irradiant Reinforced Plate",
+  "summary": "Photovoltaic structural plate (#c:plates/irradiant_reinforced) for Hybrid Solar Panels, craftable on a table or annealed with half the redstone and glowstone in an upgraded Chemical Reaction Pool.",
+  "icon": "ecera:irradiant_reinforced_plate",
+  "tags": [
+    "irradiant_reinforced_plate",
+    "iridium",
+    "plate",
+    "hybrid_solar_panel"
+  ],
+  "item_bindings": [
+    "ecera:irradiant_reinforced_plate"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Table crafting and wet annealing",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:irradiant_reinforced_plate> (`#c:plates/irradiant_reinforced`) is required in pairs for the default §<item;ecera:hybrid_solar_panel> recipe. Beyond standard crafting, annealing 1 §<item;ecera:reinforced_iridium_iron_plate>, 1 §<item;ecera:sunnarium_part>, 2 Redstone, 1 Glowstone Dust, and 1 §<item;mhera:industrial_diamond> with 500 mB Coolant and 250 mB Natural Gas in a §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> equipped with an §<item;mhera:item_tray_upgrade> (200t at 16 EU/t) halves the Redstone and Glowstone Dust cost while outputting 1 plate, 1 Slag, and 250 mB Hot Water."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:irradiant_reinforced_plate",
+          "title": "Irradiant Reinforced Plate recipe"
+        }
+      ]
+    }
+  ]
+}

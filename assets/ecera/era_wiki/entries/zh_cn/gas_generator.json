@@ -1,0 +1,83 @@
+{
+  "id": "gas_generator",
+  "category": "gas_machines",
+  "order": 50,
+  "title": "燃气发电机",
+  "summary": "中压（Tier 2，128 EU/包）六面燃气发电设备，燃烧水煤气或沼气输出 32 EU/t，燃烧天然气输出 64 EU/t，内置 16,000 mB 气舱与 16,000 EU 缓存。",
+  "icon": "ecera:gas_generator",
+  "tags": [
+    "gas_generator",
+    "water_gas",
+    "natural_gas",
+    "biogas",
+    "mv",
+    "燃气发电机",
+    "发电",
+    "中压"
+  ],
+  "item_bindings": [
+    "ecera:gas_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与三种燃气热值",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:gas_generator> 是清洁燃气体系的中压发电设备（Tier 2，最大 128 EU/包，六面输出）。内部采用小数燃烧室余量记账（`pendingEu`），即使在 3.2 mB/t 或 6.4 mB/t 等非整数耗气速率下也不会损失任何热值，且在 16,000 EU 缓存充满时自动停止耗气。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "燃气种类",
+            "发电功率",
+            "每 1,000 mB 总发电量",
+            "单位热值与满载耗气率"
+          ],
+          "rows": [
+            [
+              "水煤气（`ecera:water_gas`）",
+              "32 EU/t",
+              "10,000 EU",
+              "10 EU/mB · 3.2 mB/t"
+            ],
+            [
+              "天然气（`ecera:natural_gas`）",
+              "64 EU/t",
+              "10,000 EU",
+              "10 EU/mB · 6.4 mB/t"
+            ],
+            [
+              "沼气（`mhera:biogas`）",
+              "32 EU/t",
+              "16,000 EU",
+              "16 EU/mB · 2.0 mB/t"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "Tier 2 中压输出提醒",
+          "text": "燃气发电机输出上限为 128 EU/包，直接连接低压设备（如未装变压升级的水煤气机、菌种培育机与有机发酵机）前，请串联 §<link;mhera:lv_transformer#overview;低压变压器> 降压。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_slots",
+      "title": "合成配方与槽位说明",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "上层放 2 根 §<item;mhera:insulated_copper_cable> 与 1 台 §<item;mhera:generator>，中层放 2 个 §<item;mhera:fluid_cell> 与 1 个 §<item;mhera:machine>，下层放 2 块基础电子电路与 1 个 §<item;mhera:electric_motor> 合成。界面包含燃气单元/桶输入与空容器输出槽、16,000 mB 燃气舱（清空前不混装异种燃气）以及 1 个可充 Tier 1 至 2 电动装备的充电槽。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:gas_generator",
+          "title": "燃气发电机合成"
+        }
+      ]
+    }
+  ]
+}

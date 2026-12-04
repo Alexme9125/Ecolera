@@ -1,0 +1,40 @@
+{
+  "id": "irradiant_uranium",
+  "category": "materials_components",
+  "order": 100,
+  "title": "Irradiant Uranium",
+  "summary": "Luminescent uranium ingot used to craft Enriched Sunnarium, produced either on a crafting table with 8 Glowstone Dust or in the Chemical Reaction Pool using 4 Glowstone Dust.",
+  "icon": "ecera:irradiant_uranium",
+  "tags": [
+    "irradiant_uranium",
+    "uranium",
+    "enriched_sunnarium"
+  ],
+  "item_bindings": [
+    "ecera:irradiant_uranium"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Uranium ingot sources and synthesis routes",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Eight §<item;ecera:irradiant_uranium> ingots surround 1 Sunnarium to craft §<item;ecera:enriched_sunnarium>. The input Uranium Ingot (`#c:ingots/uranium`, §<item;mhera:uranium_ingot>) can be compressed in a §<link;mhera:compressor#overview;Compressor> or §<link;ecera:giant_compressor_unit#overview;Giant Compressor> from uranium ore, raw uranium, crushed or purified uranium, uranium dust, or §<item;mhera:uranium>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:irradiant_uranium",
+          "title": "Irradiant Uranium recipe"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "On a crafting table, surround 1 Uranium Ingot with 8 Glowstone Dust.",
+            "In the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> (160t at 16 EU/t, no slot upgrade needed), react 200 mB Heavy Water, 200 mB Coolant, 1 Uranium Ingot, 4 Glowstone Dust, and 1 Lapis Dust to obtain 1 Irradiant Uranium and 200 mB Hot Water, cutting Glowstone Dust usage in half."
+          ]
+        }
+      ]
+    }
+  ]
+}

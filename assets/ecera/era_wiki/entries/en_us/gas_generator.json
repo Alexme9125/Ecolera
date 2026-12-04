@@ -1,0 +1,81 @@
+{
+  "id": "gas_generator",
+  "category": "gas_machines",
+  "order": 50,
+  "title": "Gas Generator",
+  "summary": "Tier 2 (MV, 128 EU/p) six-sided gas turbine generating 32 EU/t from Water Gas or Biogas and 64 EU/t from Natural Gas, with a 16,000 mB tank and 16,000 EU buffer.",
+  "icon": "ecera:gas_generator",
+  "tags": [
+    "gas_generator",
+    "water_gas",
+    "natural_gas",
+    "biogas",
+    "mv",
+    "generator"
+  ],
+  "item_bindings": [
+    "ecera:gas_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and fuel values",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:gas_generator> burns `#ecera:gas_fuel` gases into a 16,000 EU buffer and emits MV power (Tier 2, up to 128 EU/p) from all six faces. Fractional combustion chamber accounting (`pendingEu`) preserves exact energy across fractional burn rates (such as 3.2 mB/t or 6.4 mB/t), and combustion pauses automatically whenever the EU buffer is full."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Fuel gas",
+            "Output rate",
+            "Total EU per 1,000 mB",
+            "Energy density and burn rate"
+          ],
+          "rows": [
+            [
+              "Water Gas (`ecera:water_gas`)",
+              "32 EU/t",
+              "10,000 EU",
+              "10 EU/mB · 3.2 mB/t"
+            ],
+            [
+              "Natural Gas (`ecera:natural_gas`)",
+              "64 EU/t",
+              "10,000 EU",
+              "10 EU/mB · 6.4 mB/t"
+            ],
+            [
+              "Biogas (`mhera:biogas`)",
+              "32 EU/t",
+              "16,000 EU",
+              "16 EU/mB · 2.0 mB/t"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "MV output voltage",
+          "text": "Packets up to 128 EU require an §<link;mhera:lv_transformer#overview;LV Transformer> or §<item;mhera:transformer_upgrade> before connecting LV machines such as the Water Gas Machine, Culture Incubator, or Organic Fermenter."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_slots",
+      "title": "Crafting and inventory slots",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 2 §<item;mhera:insulated_copper_cable>, 1 §<item;mhera:generator>, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, 2 Electronic Circuits, and 1 §<item;mhera:electric_motor>. Includes gas container drain/output slots, a 16,000 mB single-gas tank, and 1 charging slot for Tier 1 to 2 electric items."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:gas_generator",
+          "title": "Gas Generator recipe"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "quantum_core",
+  "category": "materials_components",
+  "order": 130,
+  "title": "Quantum Core",
+  "summary": "Endgame photovoltaic core crafted from 1 Nether Star, 4 Enriched Sunnarium Alloys, and 4 Eyes of Ender, used to assemble the Quantum Solar Panel.",
+  "icon": "ecera:quantum_core",
+  "tags": [
+    "quantum_core",
+    "quantum_solar_panel",
+    "nether_star"
+  ],
+  "item_bindings": [
+    "ecera:quantum_core"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Crafting and uses",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:quantum_core> sits at the center of the §<item;ecera:quantum_solar_panel> recipe. Combine 1 §<item;minecraft:nether_star> at the center with 4 §<item;ecera:enriched_sunnarium_alloy> at the corners and 4 §<item;minecraft:ender_eye> on the four sides."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:quantum_core",
+          "title": "Quantum Core recipe"
+        }
+      ]
+    }
+  ]
+}

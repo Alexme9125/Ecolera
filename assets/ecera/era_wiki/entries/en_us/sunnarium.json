@@ -1,0 +1,55 @@
+{
+  "id": "sunnarium",
+  "category": "materials_components",
+  "order": 20,
+  "title": "Sunnarium",
+  "summary": "Core photovoltaic compound obtained either by combining 9 Sunnarium Parts or by transmuting 1 Glowstone block for 9,000,000 EU in the Molecular Transformer.",
+  "icon": "ecera:sunnarium",
+  "tags": [
+    "sunnarium",
+    "molecular_transformer",
+    "solar"
+  ],
+  "item_bindings": [
+    "ecera:sunnarium"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Production routes and uses",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:sunnarium> has two production routes: combining 9 §<item;ecera:sunnarium_part> in a 3x3 crafting grid, or transmuting 1 §<item;minecraft:glowstone> block directly in the §<link;ecera:molecular_transformer#overview;Molecular Transformer> for 9,000,000 EU (requiring 4 Glowstone Dust instead of 9). It forms the core of §<item;ecera:sunnarium_alloy> and §<item;ecera:enriched_sunnarium>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:sunnarium",
+          "title": "Sunnarium crafting recipe"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "ecera:molecular_transformer",
+          "machine_name": "Molecular Transformer (9,000,000 EU total)",
+          "inputs": [
+            {
+              "item": "minecraft:glowstone",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:sunnarium",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 9000,
+          "duration_ticks": 1000,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "energy"
+        }
+      ]
+    }
+  ]
+}

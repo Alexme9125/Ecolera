@@ -1,0 +1,33 @@
+{
+  "id": "reinforced_iridium_iron_plate",
+  "category": "materials_components",
+  "order": 80,
+  "title": "Reinforced Iridium Iron Plate",
+  "summary": "Reinforced laminate (#c:plates/reinforced_iridium_iron) combining an Iridium Iron Plate with 4 Advanced Alloys and 4 Carbon Plates, used to make Irradiant Reinforced Plates.",
+  "icon": "ecera:reinforced_iridium_iron_plate",
+  "tags": [
+    "reinforced_iridium_iron_plate",
+    "iridium",
+    "plate"
+  ],
+  "item_bindings": [
+    "ecera:reinforced_iridium_iron_plate"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Crafting and uses",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:reinforced_iridium_iron_plate> (`#c:plates/reinforced_iridium_iron`) places 1 §<item;ecera:iridium_iron_plate> at the center with 4 §<item;mhera:alloy> at the corners and 4 §<item;mhera:carbon_plate> on the edges. It is upgraded into §<item;ecera:irradiant_reinforced_plate> either on a crafting table or via wet annealing in the Chemical Reaction Pool."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:reinforced_iridium_iron_plate",
+          "title": "Reinforced Iridium Iron Plate recipe"
+        }
+      ]
+    }
+  ]
+}

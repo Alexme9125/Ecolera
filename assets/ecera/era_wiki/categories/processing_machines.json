@@ -1,0 +1,10 @@
+{
+  "id": "processing_machines",
+  "parent": "machines",
+  "order": 10,
+  "icon": "ecera:molecular_transformer",
+  "title": {
+    "zh_cn": "分子重组与巨型机器",
+    "en_us": "Molecular and giant machines"
+  }
+}

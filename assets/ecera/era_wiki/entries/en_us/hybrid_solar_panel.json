@@ -1,0 +1,83 @@
+{
+  "id": "hybrid_solar_panel",
+  "category": "solar_generators",
+  "order": 20,
+  "title": "Hybrid Solar Panel",
+  "summary": "Tier 2 (MV) photovoltaic generator producing 64 EU/t in clear daylight and 8 EU/t at night or during rain, with a 100,000 EU buffer and 4 charging slots.",
+  "icon": "ecera:hybrid_solar_panel",
+  "tags": [
+    "hybrid_solar_panel",
+    "solar",
+    "mv",
+    "generator"
+  ],
+  "item_bindings": [
+    "ecera:hybrid_solar_panel"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:hybrid_solar_panel> incorporates irradiant iridium plating and lapotron storage to generate 64 EU/t during clear daytime and 8 EU/t at night or during rain. It outputs MV power (Tier 2, up to 128 EU/p) on all six faces, backed by a 100,000 EU internal buffer and 4 item charging slots."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Default value"
+          ],
+          "rows": [
+            [
+              "Clear daytime output",
+              "64 EU/t"
+            ],
+            [
+              "Night and rain output",
+              "8 EU/t"
+            ],
+            [
+              "Internal EU buffer",
+              "100,000 EU"
+            ],
+            [
+              "Output voltage tier",
+              "Tier 2 (MV, 128 EU/p, all 6 faces)"
+            ],
+            [
+              "Charging slots",
+              "4 slots (Tier 1 to 2 items plus all Ecolera solar helmets)"
+            ],
+            [
+              "Sky check interval",
+              "128 ticks (6.4 s)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "MV packet limit",
+          "text": "Packets from this generator reach 128 EU. Route lines through an §<link;mhera:lv_transformer#overview;LV Transformer> or a §<link;mhera:cesu#overview;CESU> before connecting un-upgraded LV machines."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_usage",
+      "title": "Crafting routes and splitting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Under the default `hardRecipes` setting, crafting combines 1 §<item;ecera:advanced_solar_panel> with 2 §<item;mhera:carbon_plate>, 1 §<item;minecraft:lapis_block>, 2 §<item;ecera:irradiant_reinforced_plate>, 2 §<item;mhera:advanced_circuit>, and 1 §<item;mhera:lapotron_crystal> (setting `hardRecipes` to `false` replaces the irradiant plates and crystal with §<item;ecera:sunnarium> and §<item;mhera:iridium>). Placing 1 §<item;ecera:ultimate_hybrid_solar_panel> alone in a crafting grid also splits it back into 8 Hybrid Solar Panels."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:hybrid_solar_panel",
+          "title": "Hybrid Solar Panel recipe"
+        }
+      ]
+    }
+  ]
+}

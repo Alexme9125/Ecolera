@@ -1,0 +1,10 @@
+{
+  "id": "materials_components",
+  "parent": "equipment_materials",
+  "order": 30,
+  "icon": "ecera:sunnarium",
+  "title": {
+    "zh_cn": "合金、化合物与核心部件",
+    "en_us": "Alloys, compounds, and cores"
+  }
+}

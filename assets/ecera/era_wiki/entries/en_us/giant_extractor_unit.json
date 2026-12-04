@@ -1,0 +1,86 @@
+{
+  "id": "giant_extractor_unit",
+  "category": "processing_machines",
+  "order": 40,
+  "title": "Giant Extractor Unit",
+  "summary": "Structural unit block that forms a 3x3x3 Giant Extractor running up to 27 extraction operations in parallel.",
+  "icon": "ecera:giant_extractor_unit",
+  "tags": [
+    "giant_extractor_unit",
+    "giant",
+    "extractor",
+    "multiblock"
+  ],
+  "item_bindings": [
+    "ecera:giant_extractor_unit"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Twenty-seven §<item;ecera:giant_extractor_unit> blocks arranged in a solid `3x3x3` cube form a Giant Extractor, executing all Machinera §<link;mhera:extractor#overview;Extractor> recipes across 9 lanes at up to 3 operations per batch."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Multiblock size",
+              "27 Giant Extractor Units (solid 3x3x3)"
+            ],
+            [
+              "Parallelism",
+              "9 lanes x up to 3 batch (27 concurrent operations)"
+            ],
+            [
+              "Base cost per operation",
+              "300 ticks (15 s) at 2 EU/t (600 EU/op)"
+            ],
+            [
+              "Full 27-op base draw",
+              "54 EU/t"
+            ],
+            [
+              "Base input tier and buffer",
+              "Tier 3 (HV, 512 EU/p) · 32,000 EU"
+            ],
+            [
+              "Shared inventory",
+              "9 inputs, 9 outputs, 1 battery slot, 4 upgrade slots"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assembly_and_ports",
+      "title": "Crafting, assembly, and ports",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Shapelessly combine 1 §<item;mhera:extractor> with 1 §<item;ecera:megastructure_component> per unit block."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:giant_extractor_unit",
+          "title": "Giant Extractor Unit recipe"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Place 27 identical unit blocks in a solid `3x3x3` cube to form the multiblock. The bottom-center core stores the shared inventory and upgrades; right-clicking any of the 27 blocks opens the panel, and breaking any block dissolves the cube and drops stored items. Units carry the `relocation_not_supported` tag.",
+            "Nine independent lanes (`3x3` input grid mapped to a `3x3` output grid) each process up to 3 operations per batch (1 or 2 when fewer inputs or output spaces exist), up to 27 concurrent operations. Enabling Auto-Spread Inputs distributes inserted items evenly across all 9 input slots.",
+            "Any outer face of the `3x3x3` cube accepts EU cables. Hoppers and pipes connect only through the 8 outward horizontal faces on the 4 bottom corner blocks; the Port Access button configures each of the 8 ports as Full, Input Only, Output Only, or Blocked.",
+            "Four upgrade slots accept §<item;mhera:overclocker_upgrade> (`0.7^n` ticks, `1.6^n` EU/t per op), §<item;mhera:transformer_upgrade> (`+1` tier each up to Tier 14), §<item;mhera:energy_storage_upgrade> (`+10,000 EU` each), item Ejector and Pulling upgrades, and the Redstone Inverter Upgrade."
+          ]
+        }
+      ]
+    }
+  ]
+}

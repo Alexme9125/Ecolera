@@ -1,0 +1,118 @@
+{
+  "id": "overclocked_wind_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 20,
+  "title": "超频风力动能发生机",
+  "summary": "高功率风力动能机组，将风力 KU/t 输出放大至 220%，同时转子磨损倍率升至 200%。",
+  "icon": "ecera:overclocked_wind_kinetic_generator",
+  "tags": [
+    "overclocked_wind_kinetic_generator",
+    "wind",
+    "kinetic",
+    "rotor",
+    "超频风力动能发生机",
+    "风力",
+    "动能"
+  ],
+  "item_bindings": [
+    "ecera:overclocked_wind_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与机型参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:overclocked_wind_kinetic_generator> 通过 2 台电动机与超频电路将单机风力动能输出提升至基准机型的 220%，代价是转子耐久消耗增至 200%（寿命减半）。适合搭配钢转子、碳转子或自动化转子补给产线在中高空集中发电。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值与机制"
+          ],
+          "rows": [
+            [
+              "动能输出倍率",
+              "220%（`round(基准 KU × 2.20)`）"
+            ],
+            [
+              "转子磨损倍率",
+              "200%（安全风速下每 20 刻扣除 2 点耐久）"
+            ],
+            [
+              "超风速磨损",
+              "超过转子安全 MCW 时升至 8.0 点/秒（`4.0 × 2.00`）"
+            ],
+            [
+              "动能输出面",
+              "叶轮正面的正后方（贴合动能发电机按 4 KU = 1 EU 发电）"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "兼容转子",
+            "叶轮净空直径",
+            "效率系数",
+            "风速安全上限",
+            "安全风速下连续寿命"
+          ],
+          "rows": [
+            [
+              "木转子",
+              "5 格",
+              "70%",
+              "60 MCW",
+              "1.5 小时"
+            ],
+            [
+              "青铜转子 / 铁转子",
+              "7 格",
+              "100%",
+              "75 MCW",
+              "12 小时"
+            ],
+            [
+              "钢转子",
+              "9 格",
+              "120%",
+              "90 MCW",
+              "24 小时"
+            ],
+            [
+              "碳转子",
+              "11 格",
+              "150%",
+              "110 MCW",
+              "84 小时（3.5 天）"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "高空雷暴超风速 8 倍磨损",
+          "text": "在雷暴天气或高海拔风塔上，一旦实时风速超过转子安全上限，超风速 4 倍惩罚会与本机 2 倍磨损叠乘为 8 点耐久/秒。高空架设建议选用安全上限 90 MCW 的 §<item;mhera:steel_rotor> 或 110 MCW 的 §<item;mhera:carbon_rotor>。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成配方与升级路线",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "以 1 台 §<item;mhera:wind_kinetic_generator> 为中心，四角配 2 个 §<item;mhera:overclocker_upgrade> 与 2 个 §<item;mhera:coil>，上下配 2 个 §<item;mhera:electric_motor>，左右配 2 块 §<item;mhera:advanced_circuit> 合成；后期可与耐用型一样作为原料升级为 §<item;ecera:precision_wind_kinetic_generator>。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:overclocked_wind_kinetic_generator",
+          "title": "超频风力动能发生机合成"
+        }
+      ]
+    }
+  ]
+}

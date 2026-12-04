@@ -1,0 +1,74 @@
+{
+  "id": "advanced_solar_helmet",
+  "category": "armor_upgrades",
+  "order": 10,
+  "title": "Advanced Solar Helmet",
+  "summary": "Tier 3 NanoSuit-compatible electric helmet generating 8 EU/t by day and 1 EU/t at night or during rain, storing 1,000,000 EU and charging worn gear and inventory tools.",
+  "icon": "ecera:advanced_solar_helmet",
+  "tags": [
+    "advanced_solar_helmet",
+    "helmet",
+    "armor",
+    "nano",
+    "solar"
+  ],
+  "item_bindings": [
+    "ecera:advanced_solar_helmet"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:advanced_solar_helmet> mounts an §<item;ecera:advanced_solar_panel> onto a §<link;mhera:nano_helmet#overview;Nano Helmet>. While worn under an unobstructed sky, it generates EU and distributes power in priority order from Feet, Legs, and Chest to Offhand, Main Inventory, and Self (or Feet, Legs, Chest, and Self if `solarHelmetChargeArmorOnly` is enabled)."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and behavior"
+          ],
+          "rows": [
+            [
+              "Day / Night & Rain generation",
+              "8 EU/t / 1 EU/t (per-player sky check every 128 ticks)"
+            ],
+            [
+              "Battery and tier",
+              "1,000,000 EU · Tier 3 (3,000 EU/t transfer limit)"
+            ],
+            [
+              "Damage absorption",
+              "90% absorption ratio at 800 EU per point of damage"
+            ],
+            [
+              "Suit integration",
+              "NanoSuit class (completes full-set NanoSuit protection)"
+            ],
+            [
+              "Crafting grid dyeing",
+              "Not dyeable"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "Crafting and external charging",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 1 §<item;ecera:advanced_solar_panel>, 2 §<item;mhera:advanced_circuit>, 1 §<item;mhera:nano_helmet>, and 3 §<item;mhera:glass_fibre_cable>. Can also be charged in an §<link;mhera:mfe#overview;MFE>, §<link;mhera:mfsu#overview;MFSU>, or any of the four Ecolera solar panel generators."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:advanced_solar_helmet",
+          "title": "Advanced Solar Helmet recipe"
+        }
+      ]
+    }
+  ]
+}

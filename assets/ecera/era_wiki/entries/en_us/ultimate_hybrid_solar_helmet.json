@@ -1,0 +1,75 @@
+{
+  "id": "ultimate_hybrid_solar_helmet",
+  "category": "armor_upgrades",
+  "order": 30,
+  "title": "Ultimate Hybrid Solar Helmet",
+  "summary": "Top-tier dyeable Tier 4 QuantumSuit solar helmet generating 512 EU/t by day and 64 EU/t at night or during rain, with a 10,000,000 EU battery and full life-support modules.",
+  "icon": "ecera:ultimate_hybrid_solar_helmet",
+  "tags": [
+    "ultimate_hybrid_solar_helmet",
+    "helmet",
+    "armor",
+    "quantum",
+    "solar",
+    "dyeable"
+  ],
+  "item_bindings": [
+    "ecera:ultimate_hybrid_solar_helmet"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:ultimate_hybrid_solar_helmet> delivers eight times the solar generation of the Hybrid Solar Helmet (512 EU/t in clear daylight and 64 EU/t at night or during rain), enough to keep a QuantumSuit, electric jetpack, and mining tools charged during surface exploration."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and trigger threshold"
+          ],
+          "rows": [
+            [
+              "Day / Night & Rain generation",
+              "512 EU/t / 64 EU/t"
+            ],
+            [
+              "Battery and tier",
+              "10,000,000 EU · Tier 4 (10,000 EU/t transfer limit)"
+            ],
+            [
+              "Damage absorption",
+              "100% absorption ratio at 2,000 EU per damage point; QuantumSuit class"
+            ],
+            [
+              "Life-support modules",
+              "Oxygen refill (1,000 EU), Wither cure (25,000 EU), Poison/Radiation cure (10,000 EU each), auto-feed (1,000 EU)"
+            ],
+            [
+              "Charge order and dyeing",
+              "Feet, Legs, Chest, Offhand, Main, Self; dyeable in crafting grid"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "Direct crafting and lossless upgrade",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Can be crafted directly from 1 §<item;ecera:ultimate_hybrid_solar_panel>, 2 §<item;mhera:advanced_circuit>, 1 §<item;mhera:quantum_helmet>, and 3 §<item;mhera:glass_fibre_cable>, or upgraded shapelessly from 1 §<item;ecera:hybrid_solar_helmet> plus 1 §<item;ecera:ultimate_hybrid_solar_panel> (`ecera:solar_helmet_upgrade`, preserving stored EU, enchantments, and custom dye color)."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:ultimate_hybrid_solar_helmet",
+          "title": "Ultimate Hybrid Solar Helmet recipe"
+        }
+      ]
+    }
+  ]
+}

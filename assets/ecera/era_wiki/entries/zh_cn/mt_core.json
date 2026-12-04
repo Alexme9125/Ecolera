@@ -1,0 +1,35 @@
+{
+  "id": "mt_core",
+  "category": "materials_components",
+  "order": 120,
+  "title": "分子重组核心",
+  "summary": "由 6 片光辉玻璃板与 2 个高级散热片构成的约束腔体，专用于组装分子重组仪。",
+  "icon": "ecera:mt_core",
+  "tags": [
+    "mt_core",
+    "molecular_transformer",
+    "core",
+    "分子重组核心",
+    "分子重组仪"
+  ],
+  "item_bindings": [
+    "ecera:mt_core"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "合成配方与用途",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:mt_core> 是组装 §<item;ecera:molecular_transformer> 的等离子体约束核心。合成时左右两列各排 3 片 §<item;ecera:irradiant_glass_pane>，上下中格各放 1 个 §<item;mhera:advanced_heat_vent>，中心格留空。若尚未拥有小块阳光化合物来制作光辉玻璃板，可先通过探索或与其他产线配合，亦可在拥有首台分子重组仪后批量扩产。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:mt_core",
+          "title": "分子重组核心合成"
+        }
+      ]
+    }
+  ]
+}

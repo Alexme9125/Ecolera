@@ -1,0 +1,123 @@
+{
+  "id": "methane_ice_cluster",
+  "category": "fluids_resources",
+  "order": 10,
+  "title": "甲烷冰",
+  "summary": "生成于深海各群系与冻洋海底的半透明发光矿物，3 块可装罐制取 1,000 mB 天然气单元，或送入化学反应池解离天然气、浮冰与冷却液。",
+  "icon": "ecera:methane_ice_cluster",
+  "tags": [
+    "methane_ice_cluster",
+    "natural_gas",
+    "ocean",
+    "ore",
+    "甲烷冰",
+    "天然气",
+    "深海",
+    "矿物"
+  ],
+  "item_bindings": [
+    "ecera:methane_ice_cluster"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与海底分布",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:methane_ice_cluster> 是沿深海与冻洋海床表面及浅层沉积物生成的天然水合物矿簇，自带 4 级光照。使用铁镐及以上级别镐挖掘会直接掉落 1 块甲烷冰本体，不受时运附魔加成；方块仅注册于专属标签 `#c:ores/methane_ice`，不会被通用打粉配方粉碎增产。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值与规则"
+          ],
+          "rows": [
+            [
+              "生成群系",
+              "深海、深温水海洋、深冷水海洋、深冻洋与冻洋"
+            ],
+            [
+              "矿脉分布参数",
+              "海床高度图（`OCEAN_FLOOR_WG`），每区块尝试 7 次，矿簇规模 6"
+            ],
+            [
+              "采集要求与掉落",
+              "铁镐及以上，固定掉落 1 块本体（无时运倍增）"
+            ],
+            [
+              "方块光照等级",
+              "4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "processing",
+      "title": "装罐与化学反应池加工路线",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在机电纪元 §<link;mhera:canner#overview;装罐机>（装瓶模式）或 §<link;mhera:solid_canner#overview;固体装罐机> 中，每 3 块甲烷冰搭配 1 个 §<item;mhera:fluid_cell> 可制成 1 个 §<item;ecera:natural_gas_cell>（1,000 mB）。在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中还可切换三条工业路线。"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:canner",
+          "machine_name": "装罐机（装瓶模式）",
+          "inputs": [
+            {
+              "item": "ecera:methane_ice_cluster",
+              "count": 3
+            },
+            {
+              "item": "mhera:fluid_cell",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:natural_gas_cell",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 1,
+          "duration_ticks": 200,
+          "fluid_input": "",
+          "fluid_output": "1,000 mB 天然气",
+          "progress_style": "arrow"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "化学反应池路线",
+            "输入（流体 + 物品）",
+            "产出（流体 + 物品）",
+            "耗时与功耗"
+          ],
+          "rows": [
+            [
+              "水合解离产气",
+              "250 mB 水 + 3 甲烷冰",
+              "1,000 mB 天然气 + 2 雪球",
+              "80 刻 · 8 EU/t"
+            ],
+            [
+              "低温急冷制冰",
+              "250 mB 水 + 3 甲烷冰",
+              "400 mB 天然气 + 2 浮冰",
+              "80 刻 · 8 EU/t"
+            ],
+            [
+              "深冷配制冷却液",
+              "1,000 mB 蒸馏水 + 1 甲烷冰 + 4 青金石粉",
+              "1,000 mB 冷却液 + 250 mB 天然气",
+              "100 刻 · 8 EU/t"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

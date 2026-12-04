@@ -1,0 +1,10 @@
+{
+  "id": "fluids_resources",
+  "parent": "equipment_materials",
+  "order": 20,
+  "icon": "ecera:methane_ice_cluster",
+  "title": {
+    "zh_cn": "燃气、流体与矿物",
+    "en_us": "Gases, fluids, and minerals"
+  }
+}

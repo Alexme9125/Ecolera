@@ -1,0 +1,103 @@
+{
+  "id": "water_gas_machine",
+  "category": "gas_machines",
+  "order": 10,
+  "title": "水煤气机",
+  "summary": "将 100 mB 水与 1 份煤粉气化为 1,000 mB 水煤气的低压制气设备，自带 2 EU/t 顶面光伏板（可加装升级至 5 EU/t 离网运行）。",
+  "icon": "ecera:water_gas_machine",
+  "tags": [
+    "water_gas_machine",
+    "water_gas",
+    "coal_dust",
+    "solar",
+    "水煤气机",
+    "水煤气",
+    "煤粉",
+    "燃气"
+  ],
+  "item_bindings": [
+    "ecera:water_gas_machine"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与制气参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:water_gas_machine> 通过水煤气反应将 100 mB 水与 1 份 §<item;mhera:coal_dust>（或 `#c:dusts/coal` 标签煤粉）转化为 1,000 mB 水煤气。单次气化耗时 200 刻（10 秒），基础耗电 5 EU/t（合计 1,000 EU）。结合 §<item;ecera:gas_generator> 燃烧 1,000 mB 水煤气可发 10,000 EU，净能量放大显著高于直接燃煤。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "默认数值"
+          ],
+          "rows": [
+            [
+              "单次反应配方",
+              "100 mB 水 + 1 煤粉产出 1,000 mB 水煤气"
+            ],
+            [
+              "基础耗时与功耗",
+              "200 刻 · 5 EU/t（共 1,000 EU）"
+            ],
+            [
+              "顶面内置光伏产出",
+              "晴朗白昼基础 2 EU/t；装 1 / 2 张光伏板功率升级后为 3.5 / 5.0 EU/t"
+            ],
+            [
+              "外部受电与缓存",
+              "Tier 1（LV，32 EU/包，六面受电）· 4,000 EU 基础缓存"
+            ],
+            [
+              "流体舱容量",
+              "8,000 mB 进水舱 + 8,000 mB 水煤气输出舱"
+            ],
+            [
+              "槽位配置",
+              "煤粉槽 + 水容器进/出槽 + 燃气容器进/出槽 + 电池槽 + 4 升级槽"
+            ]
+          ]
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "ecera:water_gas_machine",
+          "machine_name": "水煤气机",
+          "inputs": [
+            {
+              "item": "mhera:coal_dust",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:water_gas_cell",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 5,
+          "duration_ticks": 200,
+          "fluid_input": "100 mB 水",
+          "fluid_output": "1,000 mB 水煤气",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_upgrades",
+      "title": "合成配方与升级兼容",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "以 1 个 §<item;mhera:machine> 为中心，配合 3 张铁板与 1 台 §<item;mhera:solar_generator>，再加 2 个 §<item;mhera:fluid_cell> 与 2 块基础电子电路合成。升级槽最多可使 2 张 §<item;ecera:pv_power_upgrade> 生效（晴天顶面光伏达 5 EU/t，无需外接电线即可满速气化），同时也兼容超频、高压与储能升级，以及物品抽排、流体抽排和红石反转升级。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:water_gas_machine",
+          "title": "水煤气机合成"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "iridium_iron_plate",
+  "category": "materials_components",
+  "order": 70,
+  "title": "铱铁合金板",
+  "summary": "由 8 张铁板包裹 1 枚铱锭制成的基础铱复合板材（#c:plates/iridium_iron），用于合成强化铱铁合金板。",
+  "icon": "ecera:iridium_iron_plate",
+  "tags": [
+    "iridium_iron_plate",
+    "iridium",
+    "plate",
+    "铱铁合金板",
+    "合金板"
+  ],
+  "item_bindings": [
+    "ecera:iridium_iron_plate"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "合成配方与用途",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:iridium_iron_plate>（标签 `#c:plates/iridium_iron`）由中心 1 枚 §<item;ecera:iridium_ingot>（`#c:ingots/iridium`）与周围 8 张铁板合成，作为制造 §<item;ecera:reinforced_iridium_iron_plate> 的前置基材。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:iridium_iron_plate",
+          "title": "铱铁合金板合成"
+        }
+      ]
+    }
+  ]
+}

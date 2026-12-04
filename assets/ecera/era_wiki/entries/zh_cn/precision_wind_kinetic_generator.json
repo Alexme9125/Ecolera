@@ -1,0 +1,112 @@
+{
+  "id": "precision_wind_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 30,
+  "title": "精密风力动能发生机",
+  "summary": "高级风力动能机组，同时具备 240% 的风力 KU/t 输出倍率与 50% 的减半转子磨损。",
+  "icon": "ecera:precision_wind_kinetic_generator",
+  "tags": [
+    "precision_wind_kinetic_generator",
+    "wind",
+    "kinetic",
+    "rotor",
+    "精密风力动能发生机",
+    "风力",
+    "动能"
+  ],
+  "item_bindings": [
+    "ecera:precision_wind_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与机型参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:precision_wind_kinetic_generator> 采用铱强化轴承与阳光合金磁浮结构，兼顾高功率与低损耗，将风力动能输出放大至基准机型的 240%，并将转子磨损压低至 50%。搭配 §<item;mhera:carbon_rotor> 时，单支转子可在安全风速下连续运转 14 天（336 小时）。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值与机制"
+          ],
+          "rows": [
+            [
+              "动能输出倍率",
+              "240%（`round(基准 KU × 2.40)`）"
+            ],
+            [
+              "转子磨损倍率",
+              "50%（安全风速下每 20 刻累计 0.5 点耐久消耗）"
+            ],
+            [
+              "超风速磨损",
+              "超过转子安全 MCW 时为 2.0 点/秒（`4.0 × 0.50`）"
+            ],
+            [
+              "动能输出面",
+              "叶轮正面的正后方（贴合动能发电机按 4 KU = 1 EU 发电）"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "兼容转子",
+            "叶轮净空直径",
+            "效率系数",
+            "风速安全上限",
+            "安全风速下连续寿命"
+          ],
+          "rows": [
+            [
+              "木转子",
+              "5 格",
+              "70%",
+              "60 MCW",
+              "6 小时"
+            ],
+            [
+              "青铜转子 / 铁转子",
+              "7 格",
+              "100%",
+              "75 MCW",
+              "48 小时"
+            ],
+            [
+              "钢转子",
+              "9 格",
+              "120%",
+              "90 MCW",
+              "96 小时"
+            ],
+            [
+              "碳转子",
+              "11 格",
+              "150%",
+              "110 MCW",
+              "336 小时（14 天）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "支持从 §<item;ecera:durable_wind_kinetic_generator> 或 §<item;ecera:overclocked_wind_kinetic_generator> 任一机型升级合成：上层放 2 块 §<item;mhera:iridium> 与 1 块 §<item;ecera:sunnarium_alloy>，中层两侧放 2 块 §<item;mhera:carbon_plate>，下层依次放 §<item;mhera:lapotron_crystal>、§<item;mhera:advanced_machine> 与 §<item;mhera:advanced_circuit>。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:precision_wind_kinetic_generator",
+          "title": "精密风力动能发生机合成"
+        }
+      ]
+    }
+  ]
+}

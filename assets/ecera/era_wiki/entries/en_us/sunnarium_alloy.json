@@ -1,0 +1,33 @@
+{
+  "id": "sunnarium_alloy",
+  "category": "materials_components",
+  "order": 30,
+  "title": "Sunnarium Alloy",
+  "summary": "Structural photovoltaic alloy crafted from 1 Sunnarium surrounded by 8 Advanced Alloys, used in Enriched Sunnarium Alloy and Precision Kinetic Generators.",
+  "icon": "ecera:sunnarium_alloy",
+  "tags": [
+    "sunnarium_alloy",
+    "sunnarium",
+    "alloy"
+  ],
+  "item_bindings": [
+    "ecera:sunnarium_alloy"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Crafting and uses",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:sunnarium_alloy> is crafted from 1 §<item;ecera:sunnarium> surrounded by 8 §<item;mhera:alloy>. It is used to craft §<item;ecera:enriched_sunnarium_alloy>, §<item;ecera:precision_wind_kinetic_generator>, and §<item;ecera:precision_water_kinetic_generator> (and Ultimate Hybrid Solar Panels when `hardRecipes` is disabled)."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:sunnarium_alloy",
+          "title": "Sunnarium Alloy recipe"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "hybrid_solar_helmet",
+  "category": "armor_upgrades",
+  "order": 20,
+  "title": "Hybrid Solar Helmet",
+  "summary": "Dyeable Tier 4 QuantumSuit-compatible helmet generating 64 EU/t by day and 8 EU/t at night or during rain, storing 10,000,000 EU with underwater breathing, status cleansing, and auto-feeding.",
+  "icon": "ecera:hybrid_solar_helmet",
+  "tags": [
+    "hybrid_solar_helmet",
+    "helmet",
+    "armor",
+    "quantum",
+    "solar",
+    "dyeable"
+  ],
+  "item_bindings": [
+    "ecera:hybrid_solar_helmet"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and quantum modules",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:hybrid_solar_helmet> integrates a §<item;ecera:hybrid_solar_panel> into a §<link;mhera:quantum_helmet#overview;Quantum Helmet>, generating 64 EU/t in clear daylight and 8 EU/t at night or during rain. It charges worn armor, offhand, main inventory items, and its own 10,000,000 EU battery, and supports dye customization in a crafting grid."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and trigger threshold"
+          ],
+          "rows": [
+            [
+              "Day / Night & Rain generation",
+              "64 EU/t / 8 EU/t"
+            ],
+            [
+              "Battery and tier",
+              "10,000,000 EU · Tier 4 (10,000 EU/t transfer limit)"
+            ],
+            [
+              "Damage absorption",
+              "100% absorption ratio at 2,000 EU per damage point; QuantumSuit class"
+            ],
+            [
+              "Underwater oxygen refill",
+              "At air `<= 100` (of 300), spends 1,000 EU to restore air to 300"
+            ],
+            [
+              "Status effect cleansing",
+              "Wither: 25,000 EU · Poison: 10,000 EU · Radiation: 10,000 EU"
+            ],
+            [
+              "Auto-feeding",
+              "At hunger `<= 18` (of 20) with §<item;mhera:filled_tin_can> in inventory, spends 1,000 EU"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "Crafting and upgrade preservation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 1 §<item;ecera:hybrid_solar_panel>, 2 §<item;mhera:advanced_circuit>, 1 §<item;mhera:quantum_helmet>, and 3 §<item;mhera:glass_fibre_cable>. Combining this helmet with 1 §<item;ecera:ultimate_hybrid_solar_panel> upgrades it into an §<item;ecera:ultimate_hybrid_solar_helmet> while preserving stored EU, enchantments, and dye color."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:hybrid_solar_helmet",
+          "title": "Hybrid Solar Helmet recipe"
+        }
+      ]
+    }
+  ]
+}

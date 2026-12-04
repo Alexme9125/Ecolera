@@ -1,0 +1,35 @@
+{
+  "id": "enriched_sunnarium",
+  "category": "materials_components",
+  "order": 40,
+  "title": "富集阳光化合物",
+  "summary": "由 8 枚光辉铀锭环绕 1 个阳光化合物合成的辐射激发态材料，用于制备富集阳光合金。",
+  "icon": "ecera:enriched_sunnarium",
+  "tags": [
+    "enriched_sunnarium",
+    "sunnarium",
+    "irradiant_uranium",
+    "富集阳光化合物",
+    "光辉铀锭"
+  ],
+  "item_bindings": [
+    "ecera:enriched_sunnarium"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "合成配方与用途",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:enriched_sunnarium> 以 1 个 §<item;ecera:sunnarium> 为中心、外围排布 8 枚 §<item;ecera:irradiant_uranium> 合成。它是制造 §<item;ecera:enriched_sunnarium_alloy> 的专有核心材料。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:enriched_sunnarium",
+          "title": "富集阳光化合物合成"
+        }
+      ]
+    }
+  ]
+}

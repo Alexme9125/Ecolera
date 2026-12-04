@@ -1,0 +1,83 @@
+{
+  "id": "quantum_solar_panel",
+  "category": "solar_generators",
+  "order": 40,
+  "title": "Quantum Solar Panel",
+  "summary": "Tier 5 (IV) survival photovoltaic generator producing 4,096 EU/t in clear daylight and 2,048 EU/t at night or during rain, with a 10,000,000 EU buffer and 4 charging slots.",
+  "icon": "ecera:quantum_solar_panel",
+  "tags": [
+    "quantum_solar_panel",
+    "solar",
+    "iv",
+    "generator"
+  ],
+  "item_bindings": [
+    "ecera:quantum_solar_panel"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:quantum_solar_panel> is the highest survival photovoltaic generator in Ecolera. It produces 4,096 EU/t in clear daylight and retains 50% output (2,048 EU/t) throughout nighttime and rain, storing up to 10,000,000 EU and emitting IV power (Tier 5, up to 8,192 EU/p) from all six faces."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Default value"
+          ],
+          "rows": [
+            [
+              "Clear daytime output",
+              "4,096 EU/t"
+            ],
+            [
+              "Night and rain output",
+              "2,048 EU/t (50% of daytime rate)"
+            ],
+            [
+              "Internal EU buffer",
+              "10,000,000 EU"
+            ],
+            [
+              "Output voltage tier",
+              "Tier 5 (IV, 8,192 EU/p, all 6 faces)"
+            ],
+            [
+              "Charging slots",
+              "4 slots (Tier 1 to 5 electric items)"
+            ],
+            [
+              "Sky check interval",
+              "128 ticks (6.4 s)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "danger",
+          "title": "IV (8,192 EU/p) wiring requirements",
+          "text": "Connect this panel with §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cables> and step output down through an §<link;mhera:ev_transformer#overview;EV Transformer> before feeding §<link;mhera:mfsu#overview;MFSU> storage (Tier 4) or lower-voltage machines. The §<item;ecera:molecular_transformer> accepts Tier 5 power directly."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_usage",
+      "title": "Crafting recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 8 §<item;ecera:ultimate_hybrid_solar_panel> blocks surrounding 1 §<item;ecera:quantum_core>. A single panel supplies continuous multi-kilowatt power for Molecular Transformer transmutation or UU-Matter production."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:quantum_solar_panel",
+          "title": "Quantum Solar Panel recipe"
+        }
+      ]
+    }
+  ]
+}

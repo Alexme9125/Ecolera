@@ -1,0 +1,10 @@
+{
+  "id": "generators",
+  "parent": "",
+  "order": 20,
+  "icon": "ecera:quantum_solar_panel",
+  "title": {
+    "zh_cn": "光伏与动能发电",
+    "en_us": "Solar and kinetic power"
+  }
+}

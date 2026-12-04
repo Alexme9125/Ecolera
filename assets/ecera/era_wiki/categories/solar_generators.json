@@ -1,0 +1,10 @@
+{
+  "id": "solar_generators",
+  "parent": "generators",
+  "order": 10,
+  "icon": "ecera:quantum_solar_panel",
+  "title": {
+    "zh_cn": "太阳能与创造电源",
+    "en_us": "Solar and creative generators"
+  }
+}

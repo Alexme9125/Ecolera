@@ -1,33 +1,60 @@
 {
   "id": "molecular_transformer",
-  "category": "solar",
-  "order": 20,
-  "title": "分子重组仪：高能物质转化",
-  "summary": "不限输入电压等级的物质转化设备，用于合成阳光化合物与铱矿石，以及工业钻石和下界之星。",
+  "category": "processing_machines",
+  "order": 10,
+  "title": "分子重组仪",
+  "summary": "受电等级达 Tier 14 的高能物质转化设备，消耗定额 EU 将萤石与铁锭等原料重组为阳光化合物、铱矿石及下界之星。",
   "icon": "ecera:molecular_transformer",
-  "tags": ["molecular_transformer", "sunnarium", "iridium", "nether_star", "分子重组仪", "阳光化合物", "铱矿", "下界之星"],
+  "tags": [
+    "molecular_transformer",
+    "sunnarium",
+    "iridium",
+    "nether_star",
+    "分子重组仪",
+    "阳光化合物",
+    "铱矿石",
+    "下界之星"
+  ],
   "item_bindings": [
-    "ecera:molecular_transformer",
-    "ecera:mt_core",
-    "ecera:iridium_ingot",
-    "ecera:iridium_iron_plate",
-    "ecera:reinforced_iridium_iron_plate",
-    "ecera:irradiant_reinforced_plate"
+    "ecera:molecular_transformer"
   ],
   "sections": [
     {
-      "id": "how_it_works",
-      "title": "分子重组仪工作原理",
+      "id": "overview",
+      "title": "概述与运行机制",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:molecular_transformer> §l分子重组仪§r 消耗高额 EU 直接转化物质，可在搭建 UU 物质产线前量产 §<item;ecera:sunnarium> 阳光化合物与 §<item;mhera:iridium_ore> 铱矿石。"
+          "text": "§<item;ecera:molecular_transformer> 是环保纪元的高能物质转化装置，支持在未建造 §<link;mhera:matter_generator#overview;物质生成机> 的情况下直接制备阳光化合物与铱矿石。机器六个面均可接入 EU，受电上限设为 Tier 14，接入任何常规电压电网均不会发生过压损毁；输入功率越高，单件转化耗时越短。"
         },
         {
-          "type": "callout",
-          "style": "info",
-          "title": "受电电压无上限",
-          "text": "分子重组仪接受最高 Tier 14 的任意电压且不会过压爆炸，输入功率越高加工越快；采用精确注能，输出槽满时自动暂停，不浪费多余电量。"
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值与机制"
+          ],
+          "rows": [
+            [
+              "受电电压等级",
+              "Tier 14（六面受电，常规电压无过压损毁限制）"
+            ],
+            [
+              "物品槽位",
+              "1 个输入槽 + 1 个输出槽"
+            ],
+            [
+              "发光与等离子体显示",
+              "工作中发出 12 级光照，停电后保留 40 刻视觉缓冲"
+            ],
+            [
+              "注能与防丢物机制",
+              "仅接收配方剩余所需 EU，输出槽无法容纳产物时暂停结算，不丢失物品与进度"
+            ],
+            [
+              "搬运限制",
+              "带有防搬运方块标签（`relocation_not_supported`）"
+            ]
+          ]
         },
         {
           "type": "recipe",
@@ -37,25 +64,31 @@
       ]
     },
     {
-      "id": "key_recipes",
-      "title": "典型分子重组配方与总能耗",
+      "id": "recipes",
+      "title": "数据包重组配方",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "内置 22 条数据包配方（支持扩展）。进度卡按典型功率折算耗时，实际耗时随接入的 EU/t 成反比缩短。"
+          "text": "本机内置 22 条数据包配方，包含 13 条常驻基础配方与 9 条跨模组矿物标签条件配方（检测到蓝宝石或红宝石标签，或是镍、银与铂以及铬和赛特斯石英标签非空时自动激活）。下方的机器配方卡按参考功率折算显示刻数，实际耗时等于总需电量除以实时输入 EU/t。"
         },
         {
           "type": "machine_recipe",
           "machine": "ecera:molecular_transformer",
-          "machine_name": "分子重组仪（总需 9,000,000 EU）",
+          "machine_name": "分子重组仪（总需 1,000,000 EU）",
           "inputs": [
-            { "item": "minecraft:glowstone", "count": 1 }
+            {
+              "item": "minecraft:glowstone_dust",
+              "count": 1
+            }
           ],
           "outputs": [
-            { "item": "ecera:sunnarium", "count": 1 }
+            {
+              "item": "ecera:sunnarium_part",
+              "count": 1
+            }
           ],
-          "energy_per_tick": 10000,
-          "duration_ticks": 900,
+          "energy_per_tick": 2000,
+          "duration_ticks": 500,
           "fluid_input": "",
           "fluid_output": "",
           "progress_style": "energy"
@@ -65,13 +98,41 @@
           "machine": "ecera:molecular_transformer",
           "machine_name": "分子重组仪（总需 9,000,000 EU）",
           "inputs": [
-            { "item": "minecraft:iron_ingot", "count": 1 }
+            {
+              "item": "minecraft:glowstone",
+              "count": 1
+            }
           ],
           "outputs": [
-            { "item": "mhera:iridium_ore", "count": 1 }
+            {
+              "item": "ecera:sunnarium",
+              "count": 1
+            }
           ],
-          "energy_per_tick": 10000,
-          "duration_ticks": 900,
+          "energy_per_tick": 9000,
+          "duration_ticks": 1000,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "energy"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "ecera:molecular_transformer",
+          "machine_name": "分子重组仪（总需 9,000,000 EU）",
+          "inputs": [
+            {
+              "item": "minecraft:iron_ingot",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "mhera:iridium_ore",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 9000,
+          "duration_ticks": 1000,
           "fluid_input": "",
           "fluid_output": "",
           "progress_style": "energy"
@@ -81,10 +142,16 @@
           "machine": "ecera:molecular_transformer",
           "machine_name": "分子重组仪（总需 250,000,000 EU）",
           "inputs": [
-            { "item": "minecraft:wither_skeleton_skull", "count": 1 }
+            {
+              "item": "minecraft:wither_skeleton_skull",
+              "count": 1
+            }
           ],
           "outputs": [
-            { "item": "minecraft:nether_star", "count": 1 }
+            {
+              "item": "minecraft:nether_star",
+              "count": 1
+            }
           ],
           "energy_per_tick": 50000,
           "duration_ticks": 5000,
@@ -94,16 +161,85 @@
         },
         {
           "type": "table",
-          "headers": ["输入原料", "重组产物", "总需电量 (EU)"],
+          "headers": [
+            "输入原料",
+            "重组产物",
+            "总需电量 (EU)",
+            "生效条件"
+          ],
           "rows": [
-            ["萤石粉", "小块阳光化合物", "1,000,000"],
-            ["萤石", "阳光化合物", "9,000,000"],
-            ["铁锭", "铱矿石", "9,000,000"],
-            ["煤炭", "工业钻石", "9,000,000"],
-            ["工业钻石", "钻石", "1,000,000"],
-            ["木炭", "煤炭", "60,000"],
-            ["下界岩", "火药 ×2", "70,000"],
-            ["凋灵骷髅头颅", "下界之星", "250,000,000"]
+            [
+              "沙子 / 泥土",
+              "沙砾 / 黏土块",
+              "50,000",
+              "常驻"
+            ],
+            [
+              "木炭",
+              "煤炭",
+              "60,000",
+              "常驻"
+            ],
+            [
+              "下界岩",
+              "火药 ×2",
+              "70,000",
+              "常驻"
+            ],
+            [
+              "黄 / 蓝 / 红羊毛",
+              "萤石 / 青金石块 / 红石块",
+              "500,000",
+              "常驻"
+            ],
+            [
+              "萤石粉",
+              "小块阳光化合物",
+              "1,000,000",
+              "常驻"
+            ],
+            [
+              "工业钻石",
+              "钻石",
+              "1,000,000",
+              "常驻"
+            ],
+            [
+              "萤石 / 铁锭 / 煤炭",
+              "阳光化合物 / 铱矿石 / 工业钻石",
+              "9,000,000",
+              "常驻"
+            ],
+            [
+              "凋灵骷髅头颅",
+              "下界之星",
+              "250,000,000",
+              "常驻"
+            ],
+            [
+              "铜锭",
+              "镍锭",
+              "300,000",
+              "存在镍锭标签"
+            ],
+            [
+              "锡锭 / 银锭 / 钛粉 / 钛锭 / 下界石英",
+              "银锭 / 金锭 / 铬粉 / 铬锭 / 赛特斯石英",
+              "500,000",
+              "存在对应产物标签"
+            ],
+            [
+              "青金石 / 红石粉",
+              "蓝宝石 / 红宝石",
+              "5,000,000",
+              "存在对应宝石标签"
+            ],
+            [
+              "金锭",
+              "铂锭",
+              "9,000,000",
+              "存在铂锭标签"
+            ]
           ]
         }
       ]

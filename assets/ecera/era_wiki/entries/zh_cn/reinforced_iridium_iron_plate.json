@@ -1,0 +1,35 @@
+{
+  "id": "reinforced_iridium_iron_plate",
+  "category": "materials_components",
+  "order": 80,
+  "title": "强化铱铁合金板",
+  "summary": "由铱铁合金板与各 4 块高级合金、碳板复合而成的强化板材（#c:plates/reinforced_iridium_iron），用于制造光辉铱铁合金板。",
+  "icon": "ecera:reinforced_iridium_iron_plate",
+  "tags": [
+    "reinforced_iridium_iron_plate",
+    "iridium",
+    "plate",
+    "强化铱铁合金板",
+    "合金板"
+  ],
+  "item_bindings": [
+    "ecera:reinforced_iridium_iron_plate"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "合成配方与用途",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:reinforced_iridium_iron_plate>（标签 `#c:plates/reinforced_iridium_iron`）以 1 张 §<item;ecera:iridium_iron_plate> 为中心，四角放置 4 块 §<item;mhera:alloy>，四边放置 4 块 §<item;mhera:carbon_plate> 合成。用于工作台干法合成或化学反应池湿法退火制取 §<item;ecera:irradiant_reinforced_plate>。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:reinforced_iridium_iron_plate",
+          "title": "强化铱铁合金板合成"
+        }
+      ]
+    }
+  ]
+}

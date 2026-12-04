@@ -1,0 +1,57 @@
+{
+  "id": "sunnarium",
+  "category": "materials_components",
+  "order": 20,
+  "title": "阳光化合物",
+  "summary": "高能光伏核心化合物，可由 9 个小块阳光化合物拼合，或将整块萤石在分子重组仪中耗电 9,000,000 EU 直接转化。",
+  "icon": "ecera:sunnarium",
+  "tags": [
+    "sunnarium",
+    "molecular_transformer",
+    "solar",
+    "阳光化合物",
+    "太阳能"
+  ],
+  "item_bindings": [
+    "ecera:sunnarium"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "两种获取途径与用途",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:sunnarium> 可通过两条路线获得：在工作台用 9 个 §<item;ecera:sunnarium_part> 填满 3×3 网格合成，或在 §<link;ecera:molecular_transformer#overview;分子重组仪> 中投入 1 块 §<item;minecraft:glowstone> 消耗 9,000,000 EU 一步重组（整块萤石仅需 4 份萤石粉合成，单块虽多耗电但节省超过一半萤石粉）。它是合成 §<item;ecera:sunnarium_alloy> 与 §<item;ecera:enriched_sunnarium> 的中心原料。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:sunnarium",
+          "title": "阳光化合物工作台拼合"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "ecera:molecular_transformer",
+          "machine_name": "分子重组仪（总需 9,000,000 EU）",
+          "inputs": [
+            {
+              "item": "minecraft:glowstone",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:sunnarium",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 9000,
+          "duration_ticks": 1000,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "energy"
+        }
+      ]
+    }
+  ]
+}

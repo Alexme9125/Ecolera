@@ -1,0 +1,116 @@
+{
+  "id": "water_gas",
+  "category": "fluids_resources",
+  "order": 20,
+  "title": "Water Gas",
+  "summary": "Syngas fuel produced from coal dust and water (10,000 EU per bucket at 32 EU/t), covering the fluid, Water Gas Cell, and Water Gas Bucket.",
+  "icon": "ecera:water_gas_cell",
+  "tags": [
+    "water_gas",
+    "water_gas_cell",
+    "water_gas_bucket",
+    "gas",
+    "fuel"
+  ],
+  "item_bindings": [
+    "ecera:water_gas",
+    "ecera:water_gas_cell",
+    "ecera:water_gas_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and properties",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Water Gas (`ecera:water_gas`) is Ecolera's foundational syngas fuel (`#c:water_gas`, `#ecera:gas_fuel`). It moves through fluid pipes or 1,000 mB item containers: the §<item;ecera:water_gas_cell> (returning a §<item;mhera:fluid_cell> when drained) and the §<item;ecera:water_gas_bucket>."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Fluid properties",
+              "Density -400 · Viscosity 400 · Temperature 310 K · Light 2"
+            ],
+            [
+              "Primary synthesis",
+              "100 mB Water + 1 Coal Dust + 1,000 EU (200t) = 1,000 mB in §<link;ecera:water_gas_machine#overview;Water Gas Machine>"
+            ],
+            [
+              "Gas Generator output",
+              "32 EU/t · 10,000 EU per 1,000 mB (10 EU/mB)"
+            ],
+            [
+              "Gas Furnace cost",
+              "50 mB per smelted item (20 items per 1,000 mB)"
+            ]
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "Water Gas containers",
+          "items": [
+            {
+              "item": "ecera:water_gas_cell",
+              "label": "Water Gas Cell"
+            },
+            {
+              "item": "ecera:water_gas_bucket",
+              "label": "Water Gas Bucket"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemical_routes",
+      "title": "Chemical Reaction Pool routes",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Inside the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>, Water Gas is co-produced during Steam Methane Reforming (250 mB Natural Gas + 500 mB Steam = 200 mB Water Gas + 400 mB Hydrogen, 100t at 8 EU/t) and feeds four downstream synthesis processes."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Reaction",
+            "Inputs",
+            "Outputs",
+            "Cost"
+          ],
+          "rows": [
+            [
+              "Sabatier methanation",
+              "500 mB Water Gas + 250 mB Hydrogen",
+              "400 mB Natural Gas + 150 mB Distilled Water",
+              "120t · 8 EU/t"
+            ],
+            [
+              "Fischer-Tropsch creosote",
+              "500 mB Water Gas + 250 mB Hydrogen",
+              "350 mB Creosote + 150 mB Hot Water",
+              "120t · 8 EU/t"
+            ],
+            [
+              "Water-gas shift CCUS",
+              "400 mB Water Gas + 400 mB Steam + 1 Ashes",
+              "500 mB Hydrogen + 200 mB Distilled Water + 1 Fertilizer",
+              "120t · 8 EU/t"
+            ],
+            [
+              "Integrated syngas biorefinery (requires Fluid Tank Expansion)",
+              "400 mB Water Gas + 200 mB Culture Medium + 200 mB Steam + 2 Bio Chaff + 1 Ashes",
+              "300 mB Natural Gas + 250 mB Biogas + 200 mB Distilled Water + 2 Fertilizer",
+              "180t · 16 EU/t"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "id": "natural_gas",
+  "category": "fluids_resources",
+  "order": 30,
+  "title": "Natural Gas",
+  "summary": "High-output fuel gas generating 64 EU/t in the Gas Generator (10,000 EU per bucket), covering the fluid, Natural Gas Cell, and Natural Gas Bucket.",
+  "icon": "ecera:natural_gas_cell",
+  "tags": [
+    "natural_gas",
+    "natural_gas_cell",
+    "natural_gas_bucket",
+    "gas",
+    "fuel"
+  ],
+  "item_bindings": [
+    "ecera:natural_gas",
+    "ecera:natural_gas_cell",
+    "ecera:natural_gas_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and properties",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Natural Gas (`ecera:natural_gas`, `#c:natural_gas`, `#ecera:gas_fuel`) burns at 64 EU/t in the §<item;ecera:gas_generator>, double the power rate of Water Gas or Biogas. Item transport uses the §<item;ecera:natural_gas_cell> (returning a §<item;mhera:fluid_cell>) or the §<item;ecera:natural_gas_bucket>."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Fluid properties",
+              "Density -600 · Viscosity 350 · Temperature 290 K · Light 0"
+            ],
+            [
+              "Primary sources",
+              "Bottling or dissociating §<item;ecera:methane_ice_cluster>, or Sabatier methanation of Water Gas"
+            ],
+            [
+              "Gas Generator output",
+              "64 EU/t · 10,000 EU per 1,000 mB (10 EU/mB)"
+            ],
+            [
+              "Gas Furnace cost",
+              "50 mB per smelted item (20 items per 1,000 mB)"
+            ]
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "Natural Gas containers",
+          "items": [
+            {
+              "item": "ecera:natural_gas_cell",
+              "label": "Natural Gas Cell"
+            },
+            {
+              "item": "ecera:natural_gas_bucket",
+              "label": "Natural Gas Bucket"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemical_routes",
+      "title": "Reforming and wet-chemistry uses",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "In the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>, Natural Gas supplies hydrogen and carbon dust via steam reforming and pyrolysis, and is used as a reducing gas in high-yield solar component coating and annealing."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Reaction",
+            "Inputs",
+            "Outputs",
+            "Cost"
+          ],
+          "rows": [
+            [
+              "Steam methane reforming",
+              "250 mB Natural Gas + 500 mB Steam",
+              "200 mB Water Gas + 400 mB Hydrogen",
+              "100t · 8 EU/t"
+            ],
+            [
+              "Methane pyrolysis",
+              "250 mB Natural Gas + 500 mB Steam",
+              "500 mB Hydrogen + 250 mB Hot Water + 1 Coal Dust",
+              "100t · 8 EU/t"
+            ],
+            [
+              "Wet irradiant glass coating (Fluid Tank Expansion)",
+              "500 mB Distilled Water + 250 mB Natural Gas + 250 mB Coolant + 6 Reinforced Glass + 2 Glowstone Dust + 1 Sunnarium Part",
+              "8 Irradiant Glass Pane + 500 mB Hot Water + 250 mB Steam",
+              "160t · 16 EU/t"
+            ],
+            [
+              "Wet irradiant plate annealing (Item Tray Upgrade)",
+              "500 mB Coolant + 250 mB Natural Gas + 1 Reinforced Iridium Iron Plate + 1 Sunnarium Part + 2 Redstone + 1 Glowstone Dust + 1 Industrial Diamond",
+              "1 Irradiant Reinforced Plate + 1 Slag + 250 mB Hot Water",
+              "200t · 16 EU/t"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

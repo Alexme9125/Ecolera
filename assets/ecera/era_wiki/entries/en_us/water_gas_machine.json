@@ -1,0 +1,99 @@
+{
+  "id": "water_gas_machine",
+  "category": "gas_machines",
+  "order": 10,
+  "title": "Water Gas Machine",
+  "summary": "LV gasification unit converting 100 mB Water and 1 Coal Dust into 1,000 mB Water Gas, equipped with a built-in 2 EU/t top solar array (upgradable to 5 EU/t).",
+  "icon": "ecera:water_gas_machine",
+  "tags": [
+    "water_gas_machine",
+    "water_gas",
+    "coal_dust",
+    "gas"
+  ],
+  "item_bindings": [
+    "ecera:water_gas_machine"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:water_gas_machine> reacts 100 mB of water with 1 §<item;mhera:coal_dust> (`#c:dusts/coal`) over 200 ticks at 5 EU/t (1,000 EU total) to produce 1,000 mB of Water Gas. Burning that 1,000 mB in a §<item;ecera:gas_generator> yields 10,000 EU at 32 EU/t."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Default value"
+          ],
+          "rows": [
+            [
+              "Gasification formula",
+              "100 mB Water + 1 Coal Dust = 1,000 mB Water Gas"
+            ],
+            [
+              "Base duration and draw",
+              "200 ticks (10 s) at 5 EU/t (1,000 EU/op)"
+            ],
+            [
+              "Built-in top PV output",
+              "2 EU/t in clear daylight; 3.5 / 5.0 EU/t with 1 / 2 PV Panel Power Upgrades"
+            ],
+            [
+              "Grid input and buffer",
+              "Tier 1 (LV, 32 EU/p, all 6 faces) · 4,000 EU base buffer"
+            ],
+            [
+              "Internal tanks",
+              "8,000 mB Water tank and 8,000 mB Water Gas tank"
+            ],
+            [
+              "Inventory layout",
+              "Coal dust, water cell in/out, gas cell in/out, battery, 4 upgrade slots"
+            ]
+          ]
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "ecera:water_gas_machine",
+          "machine_name": "Water Gas Machine",
+          "inputs": [
+            {
+              "item": "mhera:coal_dust",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:water_gas_cell",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 5,
+          "duration_ticks": 200,
+          "fluid_input": "100 mB Water",
+          "fluid_output": "1,000 mB Water Gas",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_upgrades",
+      "title": "Crafting and upgrades",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 3 Iron Plates, 1 §<item;mhera:solar_generator>, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, and 2 Electronic Circuits. Installing two §<item;ecera:pv_power_upgrade> modules raises clear-daytime top solar generation to 5.0 EU/t for standalone daytime operation; standard Overclocker, Transformer, Energy Storage, item/fluid Ejector and Pulling, and Redstone Inverter upgrades are also supported."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:water_gas_machine",
+          "title": "Water Gas Machine recipe"
+        }
+      ]
+    }
+  ]
+}

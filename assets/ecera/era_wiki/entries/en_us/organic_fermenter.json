@@ -1,0 +1,99 @@
+{
+  "id": "organic_fermenter",
+  "category": "gas_machines",
+  "order": 30,
+  "title": "Organic Fermenter",
+  "summary": "LV anaerobic fermenter consuming 50 mB Culture Medium and any edible item (nutrition H > 0) to produce 30 x H mB of Machinera Biogas while returning empty bowls and bottles.",
+  "icon": "ecera:organic_fermenter",
+  "tags": [
+    "organic_fermenter",
+    "biogas",
+    "culture_medium",
+    "food"
+  ],
+  "item_bindings": [
+    "ecera:organic_fermenter"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and nutrition scaling",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:organic_fermenter> digests any edible food item (`H > 0` hunger points) with 50 mB of Culture Medium over 100 ticks at 2 EU/t (200 EU), producing `30 * H` mB of native Machinera §<link;mhera:biogas#overview;Biogas> (`mhera:biogas`, capped at 16,000 mB). Filled cells output as §<item;mhera:biogas_cell>."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Default value"
+          ],
+          "rows": [
+            [
+              "Fermentation formula",
+              "50 mB Culture Medium + 1 Food (nutrition H) = `30 * H` mB Biogas"
+            ],
+            [
+              "Sample food yields",
+              "Rotten Flesh (H=4): 120 mB · Bread (H=5): 150 mB · Steak (H=8): 240 mB · Rabbit Stew (H=10): 300 mB"
+            ],
+            [
+              "Base duration and draw",
+              "100 ticks (5 s) at 2 EU/t (200 EU/op)"
+            ],
+            [
+              "Input tier and buffer",
+              "Tier 1 (LV, 32 EU/p, all 6 faces) · 4,000 EU base buffer"
+            ],
+            [
+              "Internal tanks",
+              "8,000 mB Culture Medium tank and 16,000 mB Biogas tank"
+            ],
+            [
+              "Container return slot",
+              "Returns empty bowls and bottles (stews, honey bottles); pauses when return slot is full"
+            ]
+          ]
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "ecera:organic_fermenter",
+          "machine_name": "Organic Fermenter (Bread, H=5)",
+          "inputs": [
+            {
+              "item": "minecraft:bread",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "mhera:biogas_cell",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 2,
+          "duration_ticks": 100,
+          "fluid_input": "50 mB Culture Medium",
+          "fluid_output": "150 mB Biogas",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_upgrades",
+      "title": "Crafting and automation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 2 §<item;mhera:reinforced_glass>, 1 §<item;mhera:fermenter>, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, 2 Electronic Circuits, and 1 Copper Plate. Supports Overclocker, Transformer, Energy Storage, item/fluid Ejector and Pulling, and Redstone Inverter upgrades; swapping the active food for one with a different nutrition value mid-cycle resets progress."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:organic_fermenter",
+          "title": "Organic Fermenter recipe"
+        }
+      ]
+    }
+  ]
+}

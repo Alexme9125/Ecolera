@@ -1,0 +1,69 @@
+{
+  "id": "pv_power_upgrade",
+  "category": "armor_upgrades",
+  "order": 40,
+  "title": "PV Panel Power Upgrade",
+  "summary": "Dedicated upgrade module for the Water Gas Machine adding +1.5 EU/t per module to its top solar panel (up to 2 effective modules for 5.0 EU/t clear-daytime output).",
+  "icon": "ecera:pv_power_upgrade",
+  "tags": [
+    "pv_power_upgrade",
+    "upgrade",
+    "water_gas_machine",
+    "solar"
+  ],
+  "item_bindings": [
+    "ecera:pv_power_upgrade"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and scaling",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:pv_power_upgrade> is a dedicated upgrade item (`maxStackSize = 2`) for the §<item;ecera:water_gas_machine>. Each module raises the machine's built-in clear-daytime top photovoltaic output by +1.5 EU/t, capped at 2 effective modules."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Installed modules",
+            "Clear-daytime top PV output",
+            "Share of base 5 EU/t gasification draw"
+          ],
+          "rows": [
+            [
+              "0 (base machine)",
+              "2.0 EU/t",
+              "40%"
+            ],
+            [
+              "1 module",
+              "3.5 EU/t",
+              "70%"
+            ],
+            [
+              "2 modules (effective cap)",
+              "5.0 EU/t",
+              "100% (runs continuously in clear daylight without cables)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "Crafting recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 4 Tin Plates, 1 §<item;mhera:solar_generator>, 3 §<item;mhera:insulated_copper_cable>, and 1 Electronic Circuit. Modules beyond 2 add no further PV output; if Overclocker Upgrades raise draw past 5 EU/t, an LV cable or battery supplies the difference."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:pv_power_upgrade",
+          "title": "PV Panel Power Upgrade recipe"
+        }
+      ]
+    }
+  ]
+}

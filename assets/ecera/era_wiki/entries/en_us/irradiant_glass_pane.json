@@ -1,0 +1,41 @@
+{
+  "id": "irradiant_glass_pane",
+  "category": "materials_components",
+  "order": 110,
+  "title": "Irradiant Glass Pane",
+  "summary": "Specialized photovoltaic glazing for the Advanced Solar Panel and the Molecular Transformer Core, yielding 6 panes per table craft or 8 panes via wet chemical coating.",
+  "icon": "ecera:irradiant_glass_pane",
+  "tags": [
+    "irradiant_glass_pane",
+    "glass",
+    "advanced_solar_panel",
+    "mt_core"
+  ],
+  "item_bindings": [
+    "ecera:irradiant_glass_pane"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Crafting and wet coating",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:irradiant_glass_pane> builds §<item;ecera:advanced_solar_panel> (3 panes) and §<item;ecera:mt_core> (6 panes). It is intentionally omitted from `#c:glass_panes` so automated crafters never substitute it into decorative glass recipes."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:irradiant_glass_pane",
+          "title": "Irradiant Glass Pane recipe (6x)"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "On a crafting table, 6 §<item;mhera:reinforced_glass>, 2 Glowstone Dust, and 1 §<item;ecera:sunnarium_part> yield 6 panes.",
+            "In a §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> equipped with a §<item;mhera:fluid_tank_expansion_upgrade> (160t at 16 EU/t), combining those same solid inputs with 500 mB Distilled Water, 250 mB Natural Gas, and 250 mB Coolant yields 8 panes plus 500 mB Hot Water and 250 mB Steam."
+          ]
+        }
+      ]
+    }
+  ]
+}

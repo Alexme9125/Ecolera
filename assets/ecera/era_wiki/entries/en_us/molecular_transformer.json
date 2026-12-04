@@ -1,33 +1,57 @@
 {
   "id": "molecular_transformer",
-  "category": "solar",
-  "order": 20,
+  "category": "processing_machines",
+  "order": 10,
   "title": "Molecular Transformer",
-  "summary": "Voltage-unlimited EU transmutation for Sunnarium, Iridium Ore, Industrial Diamonds, and Nether Stars.",
+  "summary": "Tier 14 high-energy transmutation machine consuming fixed EU totals to convert glowstone, iron ingots, coal, and wither skeleton skulls into sunnarium, iridium ore, industrial diamonds, and nether stars.",
   "icon": "ecera:molecular_transformer",
-  "tags": ["molecular_transformer", "sunnarium", "iridium", "nether_star", "transmutation"],
+  "tags": [
+    "molecular_transformer",
+    "sunnarium",
+    "iridium",
+    "nether_star",
+    "transmutation"
+  ],
   "item_bindings": [
-    "ecera:molecular_transformer",
-    "ecera:mt_core",
-    "ecera:iridium_ingot",
-    "ecera:iridium_iron_plate",
-    "ecera:reinforced_iridium_iron_plate",
-    "ecera:irradiant_reinforced_plate"
+    "ecera:molecular_transformer"
   ],
   "sections": [
     {
-      "id": "how_it_works",
-      "title": "How molecular transmutation works",
+      "id": "overview",
+      "title": "Overview and mechanics",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:molecular_transformer> Molecular Transformer spends EU to convert materials directly, producing §<item;ecera:sunnarium> Sunnarium and §<item;mhera:iridium_ore> Iridium Ore before you build a UU-Matter line."
+          "text": "The §<item;ecera:molecular_transformer> restructures matter using large EU totals and produces sunnarium and iridium ore directly without §<link;mhera:matter_generator#overview;UU-Matter>. It accepts EU on all six faces at input Tier 14, so no standard power line can over-volt it; higher EU/t input shortens processing time proportionally."
         },
         {
-          "type": "callout",
-          "style": "info",
-          "title": "No input voltage limit",
-          "text": "The Molecular Transformer accepts any voltage up to Tier 14 without overvoltage explosions. Higher EU/t shortens crafting time proportionally, and exact energy metering avoids wasting EU or running when the output slot is full."
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and behavior"
+          ],
+          "rows": [
+            [
+              "Input voltage tier",
+              "Tier 14 (all 6 faces, immune to standard grid over-voltage)"
+            ],
+            [
+              "Inventory slots",
+              "1 input slot and 1 output slot"
+            ],
+            [
+              "Light and plasma core",
+              "Emits light level 12 while active (40-tick idle grace window)"
+            ],
+            [
+              "Exact EU demand",
+              "Accepts at most remaining recipe EU; pauses without item or progress loss when output is full"
+            ],
+            [
+              "Relocation tag",
+              "Marked `relocation_not_supported`"
+            ]
+          ]
         },
         {
           "type": "recipe",
@@ -37,25 +61,31 @@
       ]
     },
     {
-      "id": "key_recipes",
-      "title": "Transmutation recipes and EU costs",
+      "id": "recipes",
+      "title": "Transmutation recipes",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Includes 22 built-in datapack recipes. Crafting duration scales inversely with your supplied EU/t."
+          "text": "Ecolera ships 22 datapack recipes: 13 unconditional vanilla, Machinera, and Ecolera transmutations plus 9 tag-conditional cross-mod recipes that activate automatically when matching common tags (nickel, silver, chrome, platinum, ruby, sapphire, or certus quartz) exist. Card durations below assume a reference EU/t feed; actual ticks equal required EU divided by live input EU/t."
         },
         {
           "type": "machine_recipe",
           "machine": "ecera:molecular_transformer",
-          "machine_name": "Molecular Transformer (9,000,000 EU total)",
+          "machine_name": "Molecular Transformer (1,000,000 EU total)",
           "inputs": [
-            { "item": "minecraft:glowstone", "count": 1 }
+            {
+              "item": "minecraft:glowstone_dust",
+              "count": 1
+            }
           ],
           "outputs": [
-            { "item": "ecera:sunnarium", "count": 1 }
+            {
+              "item": "ecera:sunnarium_part",
+              "count": 1
+            }
           ],
-          "energy_per_tick": 10000,
-          "duration_ticks": 900,
+          "energy_per_tick": 2000,
+          "duration_ticks": 500,
           "fluid_input": "",
           "fluid_output": "",
           "progress_style": "energy"
@@ -65,13 +95,41 @@
           "machine": "ecera:molecular_transformer",
           "machine_name": "Molecular Transformer (9,000,000 EU total)",
           "inputs": [
-            { "item": "minecraft:iron_ingot", "count": 1 }
+            {
+              "item": "minecraft:glowstone",
+              "count": 1
+            }
           ],
           "outputs": [
-            { "item": "mhera:iridium_ore", "count": 1 }
+            {
+              "item": "ecera:sunnarium",
+              "count": 1
+            }
           ],
-          "energy_per_tick": 10000,
-          "duration_ticks": 900,
+          "energy_per_tick": 9000,
+          "duration_ticks": 1000,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "energy"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "ecera:molecular_transformer",
+          "machine_name": "Molecular Transformer (9,000,000 EU total)",
+          "inputs": [
+            {
+              "item": "minecraft:iron_ingot",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "mhera:iridium_ore",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 9000,
+          "duration_ticks": 1000,
           "fluid_input": "",
           "fluid_output": "",
           "progress_style": "energy"
@@ -81,10 +139,16 @@
           "machine": "ecera:molecular_transformer",
           "machine_name": "Molecular Transformer (250,000,000 EU total)",
           "inputs": [
-            { "item": "minecraft:wither_skeleton_skull", "count": 1 }
+            {
+              "item": "minecraft:wither_skeleton_skull",
+              "count": 1
+            }
           ],
           "outputs": [
-            { "item": "minecraft:nether_star", "count": 1 }
+            {
+              "item": "minecraft:nether_star",
+              "count": 1
+            }
           ],
           "energy_per_tick": 50000,
           "duration_ticks": 5000,
@@ -94,16 +158,85 @@
         },
         {
           "type": "table",
-          "headers": ["Input", "Output", "Total EU"],
+          "headers": [
+            "Input",
+            "Output",
+            "Required EU",
+            "Condition"
+          ],
           "rows": [
-            ["Glowstone Dust", "Sunnarium Part", "1,000,000"],
-            ["Glowstone", "Sunnarium", "9,000,000"],
-            ["Iron Ingot", "Iridium Ore", "9,000,000"],
-            ["Coal", "Industrial Diamond", "9,000,000"],
-            ["Industrial Diamond", "Diamond", "1,000,000"],
-            ["Charcoal", "Coal", "60,000"],
-            ["Netherrack", "Gunpowder x2", "70,000"],
-            ["Wither Skeleton Skull", "Nether Star", "250,000,000"]
+            [
+              "Sand / Dirt",
+              "Gravel / Clay",
+              "50,000",
+              "Always active"
+            ],
+            [
+              "Charcoal",
+              "Coal",
+              "60,000",
+              "Always active"
+            ],
+            [
+              "Netherrack",
+              "2x Gunpowder",
+              "70,000",
+              "Always active"
+            ],
+            [
+              "Yellow / Blue / Red Wool",
+              "Glowstone / Lapis Block / Redstone Block",
+              "500,000",
+              "Always active"
+            ],
+            [
+              "Glowstone Dust",
+              "Sunnarium Part",
+              "1,000,000",
+              "Always active"
+            ],
+            [
+              "Industrial Diamond",
+              "Diamond",
+              "1,000,000",
+              "Always active"
+            ],
+            [
+              "Glowstone / Iron Ingot / Coal",
+              "Sunnarium / Iridium Ore / Industrial Diamond",
+              "9,000,000",
+              "Always active"
+            ],
+            [
+              "Wither Skeleton Skull",
+              "Nether Star",
+              "250,000,000",
+              "Always active"
+            ],
+            [
+              "Copper Ingot",
+              "Nickel Ingot",
+              "300,000",
+              "Nickel tag present"
+            ],
+            [
+              "Tin / Silver / Titanium / Quartz",
+              "Silver / Gold / Chrome / Certus Quartz",
+              "500,000",
+              "Target tag present"
+            ],
+            [
+              "Lapis Lazuli / Redstone",
+              "Sapphire / Ruby",
+              "5,000,000",
+              "Gem tag present"
+            ],
+            [
+              "Gold Ingot",
+              "Platinum Ingot",
+              "9,000,000",
+              "Platinum tag present"
+            ]
           ]
         }
       ]

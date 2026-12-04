@@ -1,0 +1,105 @@
+{
+  "id": "durable_water_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 40,
+  "title": "耐用流体动能发生机",
+  "summary": "可朝六个方向安放的低磨损水力动能机组，输出 80% 基准水流 KU/t，转子耐久消耗降至 50%。",
+  "icon": "ecera:durable_water_kinetic_generator",
+  "tags": [
+    "durable_water_kinetic_generator",
+    "water",
+    "kinetic",
+    "rotor",
+    "耐用流体动能发生机",
+    "水力",
+    "动能"
+  ],
+  "item_bindings": [
+    "ecera:durable_water_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与水体规则",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:durable_water_kinetic_generator> 利用天然河流或海洋洋流驱动转子，背向叶轮的一面紧贴 §<link;mhera:kinetic_generator#overview;动能发电机> 输出 KU/t。本机支持上下与水平共 6 个朝向放置（可做水平海底涡轮），输出倍率为 80%，转子磨损倍率为 50%，且水下运行不存在超风速惩罚。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值与机制"
+          ],
+          "rows": [
+            [
+              "动能输出倍率",
+              "80%（`round(基准 KU × 0.80)`）"
+            ],
+            [
+              "转子磨损倍率",
+              "50%（每 20 刻固定累计 0.5 点耐久消耗，无超限惩罚）"
+            ],
+            [
+              "放置朝向",
+              "六个方向均可朝向（含朝上与朝下水平水轮）"
+            ],
+            [
+              "天然水体连通要求",
+              "轮毂位于水中，扫掠面至少 50% 浸水无阻挡，且连通至少 24 格河流/海洋/深海群系水方块"
+            ],
+            [
+              "群系洋流读数",
+              "河流 80 至 100 · 海洋 90 至 110 · 深海 100 至 120（每 40 刻复核连通性）"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "兼容转子（木转子不可下水）",
+            "水轮净空直径",
+            "效率系数",
+            "连续运行寿命"
+          ],
+          "rows": [
+            [
+              "青铜转子 / 铁转子",
+              "4 格",
+              "100%",
+              "48 小时"
+            ],
+            [
+              "钢转子",
+              "6 格",
+              "120%",
+              "96 小时"
+            ],
+            [
+              "碳转子",
+              "8 格",
+              "150%",
+              "336 小时（14 天）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成配方与注意事项",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "以 1 台 §<item;mhera:water_kinetic_generator> 为中心，配合 4 块 §<item;mhera:alloy>、2 张钢板与 2 份橡胶合成。注意 §<item;mhera:wooden_rotor> 无法放入任何流体动能发生机，最低需使用青铜转子或铁转子。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:durable_water_kinetic_generator",
+          "title": "耐用流体动能发生机合成"
+        }
+      ]
+    }
+  ]
+}

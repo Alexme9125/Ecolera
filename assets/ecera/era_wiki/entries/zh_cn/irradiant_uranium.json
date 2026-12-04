@@ -1,0 +1,42 @@
+{
+  "id": "irradiant_uranium",
+  "category": "materials_components",
+  "order": 100,
+  "title": "光辉铀锭",
+  "summary": "由铀锭与萤石粉制成的高能激发原料，支持工作台合成或在化学反应池中以重水和冷却液减半萤石消耗制取。",
+  "icon": "ecera:irradiant_uranium",
+  "tags": [
+    "irradiant_uranium",
+    "uranium",
+    "enriched_sunnarium",
+    "光辉铀锭",
+    "富集阳光化合物"
+  ],
+  "item_bindings": [
+    "ecera:irradiant_uranium"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "铀锭来源与两条合成路线",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:irradiant_uranium> 用于合成 §<item;ecera:enriched_sunnarium>（每份需 8 枚）。所需的 `#c:ingots/uranium`（§<item;mhera:uranium_ingot>）可在压缩机或巨型压缩机中压制获得，支持铀矿石与粗铀，也支持粉碎铀矿与纯净粉碎铀矿，或是铀粉与浓缩铀（§<item;mhera:uranium>）。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:irradiant_uranium",
+          "title": "光辉铀锭工作台合成"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "工作台常规配方以 1 枚铀锭为中心，外围排布 8 份萤石粉。",
+            "在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中无需槽位升级（160 刻 · 16 EU/t），投入 200 mB 重水、200 mB 冷却液与 1 枚铀锭，再加 4 份萤石粉与 1 份青金石粉即可产出 1 枚光辉铀锭与 200 mB 热水，将每枚光辉铀锭的萤石粉消耗从 8 份降至 4 份。"
+          ]
+        }
+      ]
+    }
+  ]
+}
