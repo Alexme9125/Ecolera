@@ -1,0 +1,72 @@
+{
+  "id": "pv_power_upgrade",
+  "category": "armor_upgrades",
+  "order": 40,
+  "title": "光伏板功率升级",
+  "summary": "水煤气机专用升级模块，每张使顶面光伏板晴天产出增加 +1.5 EU/t，最多生效 2 张（达 5.0 EU/t 满速自给）。",
+  "icon": "ecera:pv_power_upgrade",
+  "tags": [
+    "pv_power_upgrade",
+    "upgrade",
+    "water_gas_machine",
+    "solar",
+    "光伏板功率升级",
+    "升级",
+    "水煤气机"
+  ],
+  "item_bindings": [
+    "ecera:pv_power_upgrade"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与叠加规则",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:pv_power_upgrade> 是专为 §<item;ecera:water_gas_machine> 设计的插件，物品最大堆叠数为 2。将其放入水煤气机的升级槽后，可在晴朗白昼无遮挡时提升机器顶面内置光伏板的发电速率。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "有效安装张数",
+            "水煤气机顶面晴天产能",
+            "占基础气化功耗（5 EU/t）比例"
+          ],
+          "rows": [
+            [
+              "0 张（未安装）",
+              "2.0 EU/t",
+              "40%（需间歇蓄电或接 LV 电网）"
+            ],
+            [
+              "1 张",
+              "3.5 EU/t",
+              "70%"
+            ],
+            [
+              "2 张（生效上限）",
+              "5.0 EU/t",
+              "100%（晴天未超频时无需外接电网）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "合成配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "四角放 4 张锡板，顶中放 1 台 §<item;mhera:solar_generator>，中格放 1 块基础电子电路，左右与底中放 3 根 §<item;mhera:insulated_copper_cable> 合成。超出 2 张的部分不会继续增加光伏功率；若水煤气机同时安装了 §<item;mhera:overclocker_upgrade>，超出 5 EU/t 的功耗差额仍可通过 LV 电线或电池槽补充。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:pv_power_upgrade",
+          "title": "光伏板功率升级合成"
+        }
+      ]
+    }
+  ]
+}

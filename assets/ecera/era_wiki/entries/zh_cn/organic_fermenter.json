@@ -1,0 +1,103 @@
+{
+  "id": "organic_fermenter",
+  "category": "gas_machines",
+  "order": 30,
+  "title": "有机发酵机",
+  "summary": "低压厌氧发酵设备，消耗 50 mB 培养液与任意可食用食物（饱食度 H > 0），按 30 × H mB 产出机电纪元沼气并自动退回碗瓶容器。",
+  "icon": "ecera:organic_fermenter",
+  "tags": [
+    "organic_fermenter",
+    "biogas",
+    "culture_medium",
+    "food",
+    "有机发酵机",
+    "沼气",
+    "培养液",
+    "食物"
+  ],
+  "item_bindings": [
+    "ecera:organic_fermenter"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与饱食度折算规则",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:organic_fermenter> 利用 50 mB 培养液催化任意饱食度 `H > 0` 的食物发酵，单次耗时 100 刻、耗电 2 EU/t（共 200 EU），产出 `30 × H` mB 沼气（`mhera:biogas`，单次封顶 16,000 mB）。产出的沼气与机电纪元原生 §<link;mhera:biogas#overview;沼气> 完全通用，可灌入通用流体单元得到 §<item;mhera:biogas_cell>。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "默认数值"
+          ],
+          "rows": [
+            [
+              "发酵公式",
+              "50 mB 培养液 + 1 食物（饱食度 H）产出 `30 × H` mB 沼气"
+            ],
+            [
+              "典型食物产出示例",
+              "腐肉(H=4): 120 mB · 面包(H=5): 150 mB · 牛排(H=8): 240 mB · 兔肉煲(H=10): 300 mB"
+            ],
+            [
+              "基础耗时与功耗",
+              "100 刻（5 秒）· 2 EU/t（共 200 EU）"
+            ],
+            [
+              "受电等级与缓存",
+              "Tier 1（LV，32 EU/包，六面受电）· 4,000 EU 基础缓存"
+            ],
+            [
+              "流体舱容量",
+              "8,000 mB 培养液输入舱 + 16,000 mB 沼气输出舱"
+            ],
+            [
+              "容器返还保护",
+              "带碗或玻璃瓶的食物（如蘑菇煲、蜂蜜瓶）自动退回空容器；返还槽满时暂停运行"
+            ]
+          ]
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "ecera:organic_fermenter",
+          "machine_name": "有机发酵机（例：面包 H=5）",
+          "inputs": [
+            {
+              "item": "minecraft:bread",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "mhera:biogas_cell",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 2,
+          "duration_ticks": 100,
+          "fluid_input": "50 mB 培养液",
+          "fluid_output": "150 mB 沼气",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_upgrades",
+      "title": "合成配方与自动化",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "上层放 2 块 §<item;mhera:reinforced_glass> 与 1 台 §<item;mhera:fermenter>，中层放 2 个 §<item;mhera:fluid_cell> 与 1 个 §<item;mhera:machine>，下层放 2 块基础电子电路与 1 张铜板合成。支持全套机电纪元电学、物品及流体升级；若在发酵中途将食物替换为不同饱食度的品种，当前周期进度会自动归零重算。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:organic_fermenter",
+          "title": "有机发酵机合成"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "overclocked_water_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 50,
+  "title": "超频流体动能发生机",
+  "summary": "高出力水力动能机组，输出 220% 基准水流 KU/t，转子磨损固定为 200% 且不受天气超限影响。",
+  "icon": "ecera:overclocked_water_kinetic_generator",
+  "tags": [
+    "overclocked_water_kinetic_generator",
+    "water",
+    "kinetic",
+    "rotor",
+    "超频流体动能发生机",
+    "水力",
+    "动能"
+  ],
+  "item_bindings": [
+    "ecera:overclocked_water_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与机型参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:overclocked_water_kinetic_generator> 将天然河流与海洋洋流的 KU/t 产出放大至 220%，转子磨损倍率为 200%。由于水力机组不存在超风速 4 倍磨损机制，将其部署在深海群系（洋流基准 100 至 120）可获得稳定可预期的电力输出与固定的转子更换周期。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值与机制"
+          ],
+          "rows": [
+            [
+              "动能输出倍率",
+              "220%（`round(基准 KU × 2.20)`）"
+            ],
+            [
+              "转子磨损倍率",
+              "200%（每 20 刻稳定扣除 2 点耐久，无天气额外磨损）"
+            ],
+            [
+              "放置朝向",
+              "六个方向均可朝向，背面贴合 §<link;mhera:kinetic_generator#overview;动能发电机> 输出"
+            ],
+            [
+              "深海碳转子理论峰值",
+              "`120 × 1.50 × 2.20 = 396 KU/t`（折合 99 EU/t）"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "兼容转子（木转子不可下水）",
+            "水轮净空直径",
+            "效率系数",
+            "连续运行寿命"
+          ],
+          "rows": [
+            [
+              "青铜转子 / 铁转子",
+              "4 格",
+              "100%",
+              "12 小时"
+            ],
+            [
+              "钢转子",
+              "6 格",
+              "120%",
+              "24 小时"
+            ],
+            [
+              "碳转子",
+              "8 格",
+              "150%",
+              "84 小时（3.5 天）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "以 1 台 §<item;mhera:water_kinetic_generator> 为中心，四角配 2 个 §<item;mhera:overclocker_upgrade> 与 2 个 §<item;mhera:coil>，上下配 2 个 §<item;mhera:electric_motor>，左右配 2 块 §<item;mhera:advanced_circuit> 合成；后续可进一步升级为 §<item;ecera:precision_water_kinetic_generator>。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:overclocked_water_kinetic_generator",
+          "title": "超频流体动能发生机合成"
+        }
+      ]
+    }
+  ]
+}

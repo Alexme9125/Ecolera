@@ -1,0 +1,35 @@
+{
+  "id": "enriched_sunnarium_alloy",
+  "category": "materials_components",
+  "order": 50,
+  "title": "富集阳光合金",
+  "summary": "由 4 块阳光合金十字包裹 1 个富集阳光化合物制成的高级光伏合金，用于合成终极混合太阳能发电机与量子核心。",
+  "icon": "ecera:enriched_sunnarium_alloy",
+  "tags": [
+    "enriched_sunnarium_alloy",
+    "sunnarium",
+    "quantum_core",
+    "富集阳光合金",
+    "量子核心"
+  ],
+  "item_bindings": [
+    "ecera:enriched_sunnarium_alloy"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "合成配方与用途",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:enriched_sunnarium_alloy> 由中心 1 个 §<item;ecera:enriched_sunnarium> 与上下左右 4 块 §<item;ecera:sunnarium_alloy> 合成。用于默认困难模式下的 §<item;ecera:ultimate_hybrid_solar_panel>（消耗 2 块）以及 §<item;ecera:quantum_core>（消耗 4 块）。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:enriched_sunnarium_alloy",
+          "title": "富集阳光合金合成"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "hybrid_solar_helmet",
+  "category": "armor_upgrades",
+  "order": 20,
+  "title": "混合太阳能头盔",
+  "summary": "兼容量子护甲套装的可染色 Tier 4 电动头盔，白昼充能 64 EU/t、夜晚与雨天 8 EU/t，内置 10,000,000 EU 电池并具备水下供氧、清毒去辐与自动喂食功能。",
+  "icon": "ecera:hybrid_solar_helmet",
+  "tags": [
+    "hybrid_solar_helmet",
+    "helmet",
+    "armor",
+    "quantum",
+    "solar",
+    "dyeable",
+    "混合太阳能头盔",
+    "量子套",
+    "护甲"
+  ],
+  "item_bindings": [
+    "ecera:hybrid_solar_helmet"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与量子头盔模块",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:hybrid_solar_helmet> 基于 §<link;mhera:quantum_helmet#overview;量子头盔> 构建，白昼充能达 64 EU/t（夜晚与雨天 8 EU/t），依次按靴子、护腿与胸甲，再到副手、主背包与头盔自身的顺序供电，可同时补满量子护甲及喷气背包与采矿激光，并支持原版工作台皮革染色。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值与触发阈值"
+          ],
+          "rows": [
+            [
+              "白昼 / 夜晚雨天充能",
+              "64 EU/t / 8 EU/t"
+            ],
+            [
+              "内置电量与电压等级",
+              "10,000,000 EU · Tier 4（充放电传输上限 10,000 EU/t）"
+            ],
+            [
+              "伤害吸收效率",
+              "吸收 100% 伤害，每点伤害消耗 2,000 EU，参与量子套装整套防护"
+            ],
+            [
+              "水下自动供氧",
+              "氧气值 `<= 100`（满值 300）时耗电 1,000 EU 补满至 300"
+            ],
+            [
+              "状态净化（按序触发）",
+              "清除凋零 25,000 EU · 清除中毒 10,000 EU · 清除辐射 10,000 EU"
+            ],
+            [
+              "自动进食补给",
+              "饥饿值 `<= 18` 且背包有 §<item;mhera:filled_tin_can> 时耗电 1,000 EU 自动喂食"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "合成与保色保电升级",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "上层放 1 台 §<item;ecera:hybrid_solar_panel>，中层放 2 块 §<item;mhera:advanced_circuit> 与 1 顶 §<item;mhera:quantum_helmet>，下层放 3 根 §<item;mhera:glass_fibre_cable> 合成。后续与 1 台 §<item;ecera:ultimate_hybrid_solar_panel> 无序合成升级为 §<item;ecera:ultimate_hybrid_solar_helmet> 时，已存 EU 电量、附魔与自定义染色均会原样保留。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:hybrid_solar_helmet",
+          "title": "混合太阳能头盔合成"
+        }
+      ]
+    }
+  ]
+}

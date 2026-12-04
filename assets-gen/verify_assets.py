@@ -35,7 +35,7 @@ TEX_ROOT = ASSETS_ROOT / "textures"
 LANG_ROOT = ASSETS_ROOT / "lang"
 GUI_COORDS_PATH = Path(__file__).resolve().parent / "gui_coordinates.json"
 MHERA_LIBS_DIR = Path(os.environ.get("ECERA_MHERA_LIBS_DIR", str(REPO_ROOT.parent / ".mhera-libs")))
-MHERA_REF_JAR = MHERA_LIBS_DIR / "mhera-neoforge-1.21.1-2.2.1.jar"
+MHERA_REF_JAR = MHERA_LIBS_DIR / "mhera-neoforge-1.21.1-2.2.2.jar"
 
 FORBIDDEN_HARDCODED_RECIPE_ITEMS = {
     "mhera:iron_plate",
@@ -64,7 +64,7 @@ class Verifier:
         self.errors.append(msg)
 
     def load_mhera_known_ids(self) -> Set[str]:
-        """Load verified Machinera 2.2.1 item/block IDs from read-only local JAR if present."""
+        """Load verified Machinera 2.2.2 item/block IDs from read-only local JAR if present."""
         if not MHERA_REF_JAR.exists():
             return set()
         with zipfile.ZipFile(MHERA_REF_JAR) as z:
@@ -331,7 +331,7 @@ class Verifier:
             if item_id.startswith("ecera:") and item_id not in ecera_valid:
                 self.fail(f"[{target}] Unknown ecera item {item_id} in {src}")
             if item_id.startswith("mhera:") and mhera_ids and item_id not in mhera_ids:
-                self.fail(f"[{target}] Unknown Machinera 2.2.1 item {item_id} in {src}")
+                self.fail(f"[{target}] Unknown Machinera 2.2.2 item {item_id} in {src}")
 
         def check_ingredient_item(item_id: str, src: str) -> None:
             check_item_id(item_id, src)
@@ -575,7 +575,7 @@ def main() -> None:
     print(f"PNG textures: {v.stats.get('png_count', 0)} | .mcmeta animations: {v.stats.get('mcmeta_count', 0)}")
     print(f"GUIs documented in gui_coordinates.json: {v.stats.get('gui_count', 0)} (+ port_access_gear icon)")
     print(f"Lang keys: en_us={v.stats.get('lang_keys_en', 0)}, zh_cn={v.stats.get('lang_keys_zh', 0)}")
-    print(f"Machinera 2.2.1 IDs cross-checked: {len(mhera_ids)}")
+    print(f"Machinera 2.2.2 IDs cross-checked: {len(mhera_ids)}")
     for t, st in target_stats.items():
         print(f"  Target {t:16s}: {st} (total={sum(st.values())} JSONs)")
 

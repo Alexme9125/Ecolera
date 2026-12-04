@@ -1,0 +1,109 @@
+{
+  "id": "precision_wind_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 30,
+  "title": "Precision Wind Kinetic Generator",
+  "summary": "Top-tier wind turbine unit combining 240% KU/t output scaling with 50% rotor wear.",
+  "icon": "ecera:precision_wind_kinetic_generator",
+  "tags": [
+    "precision_wind_kinetic_generator",
+    "wind",
+    "kinetic",
+    "rotor"
+  ],
+  "item_bindings": [
+    "ecera:precision_wind_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:precision_wind_kinetic_generator> combines iridium bearings and sunnarium alloy stabilization to deliver 240% of standard wind KU/t while holding rotor wear at 50%. Paired with a §<item;mhera:carbon_rotor> within safe wind limits, a single rotor runs continuously for 336 hours (14 real-time days) while feeding an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator>."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and behavior"
+          ],
+          "rows": [
+            [
+              "KU output multiplier",
+              "240% (`round(baseKu * 2.40)`)"
+            ],
+            [
+              "Rotor wear multiplier",
+              "50% (0.5 durability per 20 active ticks in safe wind)"
+            ],
+            [
+              "Over-wind wear rate",
+              "2.0 durability/s (`4.0 * 0.50`) above rotor safe MCW"
+            ],
+            [
+              "Kinetic output face",
+              "Rear face opposite the spinning rotor"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Compatible rotor",
+            "Swept diameter",
+            "Rating",
+            "Safe wind limit",
+            "Lifespan within safe wind"
+          ],
+          "rows": [
+            [
+              "Wooden Rotor",
+              "5 blocks",
+              "70%",
+              "60 MCW",
+              "6 h"
+            ],
+            [
+              "Bronze / Iron Rotor",
+              "7 blocks",
+              "100%",
+              "75 MCW",
+              "48 h"
+            ],
+            [
+              "Steel Rotor",
+              "9 blocks",
+              "120%",
+              "90 MCW",
+              "96 h"
+            ],
+            [
+              "Carbon Rotor",
+              "11 blocks",
+              "150%",
+              "110 MCW",
+              "336 h (14 d)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Accepts either a §<item;ecera:durable_wind_kinetic_generator> or an §<item;ecera:overclocked_wind_kinetic_generator> at the center, combined with 2 §<item;mhera:iridium>, 1 §<item;ecera:sunnarium_alloy>, 2 §<item;mhera:carbon_plate>, 1 §<item;mhera:lapotron_crystal>, 1 §<item;mhera:advanced_machine>, and 1 §<item;mhera:advanced_circuit>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:precision_wind_kinetic_generator",
+          "title": "Precision Wind Kinetic Generator recipe"
+        }
+      ]
+    }
+  ]
+}

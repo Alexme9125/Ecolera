@@ -1,0 +1,77 @@
+{
+  "id": "advanced_solar_helmet",
+  "category": "armor_upgrades",
+  "order": 10,
+  "title": "高级太阳能头盔",
+  "summary": "兼容纳米护甲套装的 Tier 3 电动头盔，露天白昼充能 8 EU/t、夜晚与雨天 1 EU/t，内置 1,000,000 EU 电池并按优先级为随身装备供电。",
+  "icon": "ecera:advanced_solar_helmet",
+  "tags": [
+    "advanced_solar_helmet",
+    "helmet",
+    "armor",
+    "nano",
+    "solar",
+    "高级太阳能头盔",
+    "纳米套",
+    "护甲"
+  ],
+  "item_bindings": [
+    "ecera:advanced_solar_helmet"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与护甲参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:advanced_solar_helmet> 将 §<item;ecera:advanced_solar_panel> 集成至 §<link;mhera:nano_helmet#overview;纳米头盔> 上。玩家佩戴头盔且头部上方无遮挡时，头盔每刻产出光伏电量，并依次按靴子、护腿与胸甲，再到副手、主背包与头盔自身的优先级为电动装备充电（开启配置项 `solarHelmetChargeArmorOnly` 时仅充四件护甲）。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值与属性"
+          ],
+          "rows": [
+            [
+              "白昼 / 夜晚雨天充能",
+              "8 EU/t / 1 EU/t（每 128 刻独立重检玩家头顶天空）"
+            ],
+            [
+              "内置电量与电压等级",
+              "1,000,000 EU · Tier 3（充放电传输上限 3,000 EU/t）"
+            ],
+            [
+              "伤害吸收效率",
+              "吸收 90% 伤害，每点吸收伤害消耗 800 EU"
+            ],
+            [
+              "套装兼容等级",
+              "纳米套装级（与纳米胸甲、护腿和靴子混穿激活完整纳米套装减伤）"
+            ],
+            [
+              "工作台染色",
+              "不支持（混合与终极混合太阳能头盔支持染色）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "合成配方与充电方式",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "上层放 1 台 §<item;ecera:advanced_solar_panel>，中层放 2 块 §<item;mhera:advanced_circuit> 与 1 顶 §<item;mhera:nano_helmet>，下层放 3 根 §<item;mhera:glass_fibre_cable> 合成。除露天自充外，也可放入 §<link;mhera:mfe#overview;MFE>、§<link;mhera:mfsu#overview;MFSU> 或任意四级环保纪元太阳能发电机的充电槽内补电。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:advanced_solar_helmet",
+          "title": "高级太阳能头盔合成"
+        }
+      ]
+    }
+  ]
+}

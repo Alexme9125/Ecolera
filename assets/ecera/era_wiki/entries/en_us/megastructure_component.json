@@ -1,0 +1,40 @@
+{
+  "id": "megastructure_component",
+  "category": "materials_components",
+  "order": 140,
+  "title": "Megastructure Component",
+  "summary": "Structural core crafted in pairs and combined 1:1 with single-block Machinera machines to build 3x3x3 Giant Machine units.",
+  "icon": "ecera:megastructure_component",
+  "tags": [
+    "megastructure_component",
+    "giant",
+    "multiblock"
+  ],
+  "item_bindings": [
+    "ecera:megastructure_component"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Crafting and multiblock budgeting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:megastructure_component> converts single-block processing machines into `3x3x3` Giant Machine Unit blocks. One shaped craft consumes 2 §<item;mhera:carbon_plate>, 2 §<item;mhera:alloy>, 2 Electronic Circuits, 1 §<item;mhera:machine>, and 2 §<item;mhera:reinforced_glass> to produce 2 Megastructure Components."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:megastructure_component",
+          "title": "Megastructure Component recipe (2x)"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Combine 1 Megastructure Component shapelessly with 1 §<item;mhera:macerator>, §<item;mhera:compressor>, §<item;mhera:extractor>, §<item;mhera:recycler>, or §<item;mhera:ore_washing_plant> to craft 1 corresponding Giant Machine Unit.",
+            "Assembling one complete 27-block `3x3x3` Giant Machine requires 27 Megastructure Components (14 crafts yielding 28 components with 1 spare)."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "iridium_ingot",
+  "category": "materials_components",
+  "order": 60,
+  "title": "Iridium Ingot",
+  "summary": "Refined iridium ingot registered under #c:ingots/iridium, produced by compressing iridium ore or extruding a Reinforced Iridium Plate.",
+  "icon": "ecera:iridium_ingot",
+  "tags": [
+    "iridium_ingot",
+    "iridium",
+    "compressor",
+    "metal_former"
+  ],
+  "item_bindings": [
+    "ecera:iridium_ingot"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Processing routes and tag support",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:iridium_ingot> is published under `#c:ingots/iridium` (`#forge:ingots/iridium` on Forge 1.19.2), supplying §<item;ecera:iridium_iron_plate> crafting as well as Monetera and cross-mod iridium recipes. Two Machinera machine bridges produce it."
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:compressor",
+          "machine_name": "Compressor / Giant Compressor",
+          "inputs": [
+            {
+              "item": "mhera:iridium_ore",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:iridium_ingot",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 2,
+          "duration_ticks": 300,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "compress"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:metal_former",
+          "machine_name": "Metal Former (Extruding)",
+          "inputs": [
+            {
+              "item": "mhera:iridium",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:iridium_ingot",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 10,
+          "duration_ticks": 200,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "arrow"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Compress 1 `#c:ores/iridium` (such as §<item;mhera:iridium_ore> from the Molecular Transformer) or `#c:raw_materials/iridium` in a §<link;mhera:compressor#overview;Compressor> or §<link;ecera:giant_compressor_unit#overview;Giant Compressor>.",
+            "Extrude 1 §<item;mhera:iridium> (Reinforced Iridium Plate) in a §<link;mhera:metal_former#overview;Metal Former> set to Extruding mode."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "armor_upgrades",
+  "parent": "equipment_materials",
+  "order": 10,
+  "icon": "ecera:ultimate_hybrid_solar_helmet",
+  "title": {
+    "zh_cn": "太阳能头盔与升级",
+    "en_us": "Solar helmets and upgrades"
+  }
+}

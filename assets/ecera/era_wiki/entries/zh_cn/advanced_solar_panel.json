@@ -1,0 +1,86 @@
+{
+  "id": "advanced_solar_panel",
+  "category": "solar_generators",
+  "order": 10,
+  "title": "高级太阳能发电机",
+  "summary": "低压（Tier 1）昼夜连续发电的光伏发电机，晴朗白昼输出 8 EU/t，夜晚与雨天输出 1 EU/t，内置 32,000 EU 缓存与 4 个充电槽。",
+  "icon": "ecera:advanced_solar_panel",
+  "tags": [
+    "advanced_solar_panel",
+    "solar",
+    "lv",
+    "高级太阳能发电机",
+    "太阳能",
+    "低压"
+  ],
+  "item_bindings": [
+    "ecera:advanced_solar_panel"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与发电参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:advanced_solar_panel> 是环保纪元的第一级高级光伏发电设备，输出等级为 LV（Tier 1，最大 32 EU/包）。方块顶面直接看到天空且所在维度存在天空光照时，晴朗白昼持续发电 8 EU/t，夜晚或可降雨群系的雨雪雷暴天气维持 1 EU/t 低功率运行；顶面被不透明方块遮挡时发电量为 0 EU/t。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "默认数值"
+          ],
+          "rows": [
+            [
+              "白昼晴天发电",
+              "8 EU/t"
+            ],
+            [
+              "夜晚与雨天发电",
+              "1 EU/t"
+            ],
+            [
+              "内置储能上限",
+              "32,000 EU"
+            ],
+            [
+              "输出电压等级",
+              "Tier 1（LV，32 EU/包，六面输出）"
+            ],
+            [
+              "内置物品充电槽",
+              "4 格（优先于电网输出）"
+            ],
+            [
+              "天空光照重检周期",
+              "每 128 刻（6.4 秒）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_usage",
+      "title": "合成配方与使用说明",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "标准配置下需以 1 台 §<item;mhera:solar_generator> 与 1 个 §<item;mhera:advanced_machine> 为主体，搭配 3 片 §<item;ecera:irradiant_glass_pane>、2 块 §<item;mhera:alloy> 与 2 块 §<item;mhera:advanced_circuit> 合成。若服务端开启简易太阳能配方项（`easySolarRecipe`），材料会改为强化玻璃、基础电子电路与基础机械外壳。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:advanced_solar_panel",
+          "title": "高级太阳能发电机合成"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "面板内的 4 个充电槽会先于外部导线消耗缓存电量，支持充入 Tier 1 电动工具，也特许直接为 Tier 3/4 的三顶环保纪元太阳能头盔充电。",
+            "因输出等级为 LV（32 EU/包），可直接用 §<link;mhera:tin_cable#overview;锡导线> 或 §<link;mhera:copper_cable#overview;铜导线> 并联接入低压机器与 §<link;mhera:batbox#overview;储电盒>；常规挖掘需铁镐及以上工具，工业拆卸可使用 §<link;mhera:wrench#overview;扳手>。"
+          ]
+        }
+      ]
+    }
+  ]
+}

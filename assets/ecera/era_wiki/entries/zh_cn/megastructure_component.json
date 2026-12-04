@@ -1,0 +1,43 @@
+{
+  "id": "megastructure_component",
+  "category": "materials_components",
+  "order": 140,
+  "title": "巨构组件",
+  "summary": "将单格基础机器改造为 3×3×3 巨型机器元件的通用工业结构核心，每次合成产出 2 个。",
+  "icon": "ecera:megastructure_component",
+  "tags": [
+    "megastructure_component",
+    "giant",
+    "multiblock",
+    "巨构组件",
+    "巨型机器",
+    "多方块"
+  ],
+  "item_bindings": [
+    "ecera:megastructure_component"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "合成配方与巨型机器换算",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:megastructure_component> 是所有 `3×3×3` 巨型机器的通用框架组件。每次工作台合成时上层放 2 块 §<item;mhera:carbon_plate> 与 1 块 §<item;mhera:alloy>，中层放 2 块基础电子电路与 1 个 §<item;mhera:machine>，下层放 2 块 §<item;mhera:reinforced_glass> 与 1 块高级合金，固定产出 2 个巨构组件。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:megastructure_component",
+          "title": "巨构组件合成（产 2 个）"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "每 1 个巨构组件可与 1 台打粉机、压缩机或提取机，或是回收机与洗矿机无序合成为 1 块对应的巨型机器元件。",
+            "搭建一座完整的 27 块 `3×3×3` 巨型机器共需 27 个巨构组件（即执行 14 次合成，产 28 个余 1 个）。"
+          ]
+        }
+      ]
+    }
+  ]
+}

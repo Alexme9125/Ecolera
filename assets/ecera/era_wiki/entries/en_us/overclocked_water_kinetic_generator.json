@@ -1,0 +1,98 @@
+{
+  "id": "overclocked_water_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 50,
+  "title": "Overclocked Water Kinetic Generator",
+  "summary": "High-output hydro kinetic turbine delivering 220% of base current KU/t at a predictable 200% rotor wear rate with no weather over-speed penalty.",
+  "icon": "ecera:overclocked_water_kinetic_generator",
+  "tags": [
+    "overclocked_water_kinetic_generator",
+    "water",
+    "kinetic",
+    "rotor"
+  ],
+  "item_bindings": [
+    "ecera:overclocked_water_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:overclocked_water_kinetic_generator> scales natural river and ocean current output to 220% while doubling rotor wear to 200%. Because water turbines never trigger the 4x over-wind penalty, deep-ocean installations (flow 100 to 120) deliver steady output on a fixed rotor replacement schedule."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and behavior"
+          ],
+          "rows": [
+            [
+              "KU output multiplier",
+              "220% (`round(baseKu * 2.20)`)"
+            ],
+            [
+              "Rotor wear multiplier",
+              "200% (steady 2.0 durability per 20 active ticks)"
+            ],
+            [
+              "Placement orientations",
+              "All 6 directions, feeding an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> on the rear face"
+            ],
+            [
+              "Peak deep-ocean Carbon Rotor output",
+              "`120 * 1.50 * 2.20 = 396 KU/t` (99 EU/t equivalent)"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Compatible rotor (no wood rotor)",
+            "Swept diameter",
+            "Rating",
+            "Continuous lifespan"
+          ],
+          "rows": [
+            [
+              "Bronze / Iron Rotor",
+              "4 blocks",
+              "100%",
+              "12 h"
+            ],
+            [
+              "Steel Rotor",
+              "6 blocks",
+              "120%",
+              "24 h"
+            ],
+            [
+              "Carbon Rotor",
+              "8 blocks",
+              "150%",
+              "84 h (3.5 d)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 1 §<item;mhera:water_kinetic_generator>, 2 §<item;mhera:overclocker_upgrade>, 2 §<item;mhera:electric_motor>, 2 §<item;mhera:coil>, and 2 §<item;mhera:advanced_circuit>. Upgrades directly into a §<item;ecera:precision_water_kinetic_generator>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:overclocked_water_kinetic_generator",
+          "title": "Overclocked Water Kinetic Generator recipe"
+        }
+      ]
+    }
+  ]
+}

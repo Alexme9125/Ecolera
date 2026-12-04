@@ -1,0 +1,119 @@
+{
+  "id": "methane_ice_cluster",
+  "category": "fluids_resources",
+  "order": 10,
+  "title": "Methane Ice Cluster",
+  "summary": "Translucent glowing mineral found along deep and frozen ocean seafloors; 3 clusters bottle into a 1,000 mB Natural Gas Cell or feed Chemical Reaction Pool gas, ice, and coolant recipes.",
+  "icon": "ecera:methane_ice_cluster",
+  "tags": [
+    "methane_ice_cluster",
+    "natural_gas",
+    "ocean",
+    "ore"
+  ],
+  "item_bindings": [
+    "ecera:methane_ice_cluster"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and world generation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:methane_ice_cluster> is a translucent gas-hydrate deposit (light level 4) generated along benthic sediments in deep and frozen ocean biomes. Mining with an iron pickaxe or higher drops the block itself without Fortune multiplication; it carries `#c:ores/methane_ice` and is excluded from parent `#c:ores` tags."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and behavior"
+          ],
+          "rows": [
+            [
+              "Biomes",
+              "Deep Ocean, Deep Lukewarm Ocean, Deep Cold Ocean, Deep Frozen Ocean, Frozen Ocean"
+            ],
+            [
+              "Placement",
+              "`OCEAN_FLOOR_WG` heightmap, count 7 per chunk, vein size 6"
+            ],
+            [
+              "Mining and drops",
+              "Iron pickaxe or higher; drops 1 block (no Fortune bonus)"
+            ],
+            [
+              "Light level",
+              "4"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "processing",
+      "title": "Bottling and chemical pool routes",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "In a Machinera §<link;mhera:canner#overview;Canning Machine> (Bottle Mode) or §<link;mhera:solid_canner#overview;Solid Canning Machine>, 3 §<item;ecera:methane_ice_cluster> and 1 §<item;mhera:fluid_cell> produce 1 §<item;ecera:natural_gas_cell> (1,000 mB). Three additional routes run in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>."
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:canner",
+          "machine_name": "Canning Machine (Bottle Mode)",
+          "inputs": [
+            {
+              "item": "ecera:methane_ice_cluster",
+              "count": 3
+            },
+            {
+              "item": "mhera:fluid_cell",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:natural_gas_cell",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 1,
+          "duration_ticks": 200,
+          "fluid_input": "",
+          "fluid_output": "1,000 mB Natural Gas",
+          "progress_style": "arrow"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Chemical Reaction Pool route",
+            "Inputs",
+            "Outputs",
+            "Cost"
+          ],
+          "rows": [
+            [
+              "Hydrate dissociation",
+              "250 mB Water + 3 Methane Ice",
+              "1,000 mB Natural Gas + 2 Snowball",
+              "80t · 8 EU/t"
+            ],
+            [
+              "Cryogenic packed ice",
+              "250 mB Water + 3 Methane Ice",
+              "400 mB Natural Gas + 2 Packed Ice",
+              "80t · 8 EU/t"
+            ],
+            [
+              "Cryogenic coolant synthesis",
+              "1,000 mB Distilled Water + 1 Methane Ice + 4 Lapis Dust",
+              "1,000 mB Coolant + 250 mB Natural Gas",
+              "100t · 8 EU/t"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

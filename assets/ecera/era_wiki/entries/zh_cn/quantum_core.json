@@ -1,0 +1,35 @@
+{
+  "id": "quantum_core",
+  "category": "materials_components",
+  "order": 130,
+  "title": "量子核心",
+  "summary": "由下界之星、4 块富集阳光合金与 4 颗末影之眼合成的量子级能量核心，用于制造量子太阳能发电机。",
+  "icon": "ecera:quantum_core",
+  "tags": [
+    "quantum_core",
+    "quantum_solar_panel",
+    "nether_star",
+    "量子核心",
+    "量子太阳能"
+  ],
+  "item_bindings": [
+    "ecera:quantum_core"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "合成配方与用途",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:quantum_core> 是组装 §<item;ecera:quantum_solar_panel> 的中心部件。合成时中心放置 1 颗 §<item;minecraft:nether_star>（可由凋灵掉落或分子重组仪转化凋灵骷髅头颅获得），四角放置 4 块 §<item;ecera:enriched_sunnarium_alloy>，四边放置 4 颗 §<item;minecraft:ender_eye>。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:quantum_core",
+          "title": "量子核心合成"
+        }
+      ]
+    }
+  ]
+}

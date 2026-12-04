@@ -1,0 +1,121 @@
+{
+  "id": "overview",
+  "category": "overview",
+  "order": 10,
+  "title": "Ecolera overview",
+  "summary": "Ecolera expands Machinera with four high-tier solar panels, six wind and water kinetic generators, five 3x3x3 giant multiblock machines, and a clean gas industrial chain.",
+  "icon": "ecera:ultimate_hybrid_solar_panel",
+  "tags": [
+    "overview",
+    "ecolera",
+    "ecera",
+    "solar",
+    "kinetic",
+    "giant",
+    "gas"
+  ],
+  "item_bindings": [],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "System architecture and grid rules",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Ecolera (`ecera`) is the renewable power, transmutation, and heavy processing expansion for Machinera (`mhera`). It adds four tiers of solar generators, three solar helmets, six wind and water kinetic generators, the Molecular Transformer, five 3x3x3 parallel multiblocks, and a fuel gas chain built around Water Gas, Natural Gas, and Biogas. Every electric block connects directly to the §<link;mhera:getting_started#overview;Machinera EU network> and follows standard packet limits, wrench dismantling, and side-access controls."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Branch",
+            "Representative blocks",
+            "Power model",
+            "Primary role"
+          ],
+          "rows": [
+            [
+              "High-tier solar and helmets",
+              "Advanced to Quantum Solar Panels",
+              "LV (Tier 1) to IV (Tier 5)",
+              "Day and night EU generation plus worn gear charging"
+            ],
+            [
+              "Wind and water kinetic",
+              "Durable, Overclocked, and Precision units",
+              "KU/t (4 KU = 1 EU via Kinetic Generator)",
+              "Scaled wind and river or ocean current harvesting"
+            ],
+            [
+              "Transmutation and giant machines",
+              "Molecular Transformer and five 3x3x3 units",
+              "Tier 14 sink / HV (Tier 3) base",
+              "Sunnarium and iridium synthesis, 27-batch parallel processing"
+            ],
+            [
+              "Clean gas and wet chemistry",
+              "Water Gas Machine, Gas Furnace, Gas Generator",
+              "LV sink / MV source / pure gas heat",
+              "Gasified coal, seafloor methane ice, biogas, and 15 pool reactions"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "Step down high-voltage outputs",
+          "text": "Hybrid Solar Panels and Gas Generators emit MV packets (Tier 2, 128 EU/p), Ultimate Hybrid Solar Panels emit HV packets (Tier 3, 512 EU/p), and Quantum Solar Panels emit IV packets (Tier 5, 8,192 EU/p). Step power down through §<link;mhera:lv_transformer#overview;transformers> or install §<item;mhera:transformer_upgrade> modules before feeding lower-tier machines."
+        }
+      ]
+    },
+    {
+      "id": "progression",
+      "title": "Progression pathways",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Early industry can start with the §<item;ecera:water_gas_machine> to gasify coal dust and water, or pair the §<item;ecera:culture_incubator> with the §<item;ecera:organic_fermenter> to turn bone meal, rotten flesh, and surplus food into biogas. Both fuels run the EU-free §<item;ecera:gas_furnace> and the MV §<item;ecera:gas_generator>, while seafloor §<item;ecera:methane_ice_cluster> deposits supply bottled Natural Gas.",
+            "Mid-game factories can deploy §<item;ecera:durable_wind_kinetic_generator> and §<item;ecera:overclocked_water_kinetic_generator> turbines, craft §<item;ecera:megastructure_component> cores to assemble 9-lane by 3-batch 3x3x3 giant machines, and unlock 15 wet-chemistry and syngas recipes in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>.",
+            "Late-game progression centers on the §<item;ecera:molecular_transformer>, which consumes high-voltage EU to transmute glowstone dust, glowstone, and iron ingots into §<item;ecera:sunnarium_part>, §<item;ecera:sunnarium>, and §<item;mhera:iridium_ore>. Those materials unlock §<item;ecera:hybrid_solar_panel>, §<item;ecera:ultimate_hybrid_solar_panel>, §<item;ecera:quantum_solar_panel>, Precision kinetic units, and the three solar helmets."
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "Representative machines across branches",
+          "items": [
+            {
+              "item": "ecera:advanced_solar_panel",
+              "label": "Advanced Solar Panel",
+              "target": "ecera:advanced_solar_panel#overview"
+            },
+            {
+              "item": "ecera:precision_wind_kinetic_generator",
+              "label": "Precision Wind Kinetic",
+              "target": "ecera:precision_wind_kinetic_generator#overview"
+            },
+            {
+              "item": "ecera:molecular_transformer",
+              "label": "Molecular Transformer",
+              "target": "ecera:molecular_transformer#overview"
+            },
+            {
+              "item": "ecera:giant_macerator_unit",
+              "label": "Giant Macerator Unit",
+              "target": "ecera:giant_macerator_unit#overview"
+            },
+            {
+              "item": "ecera:water_gas_machine",
+              "label": "Water Gas Machine",
+              "target": "ecera:water_gas_machine#overview"
+            },
+            {
+              "item": "ecera:gas_generator",
+              "label": "Gas Generator",
+              "target": "ecera:gas_generator#overview"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

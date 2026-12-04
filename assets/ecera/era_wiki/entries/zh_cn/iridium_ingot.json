@@ -1,0 +1,82 @@
+{
+  "id": "iridium_ingot",
+  "category": "materials_components",
+  "order": 60,
+  "title": "铱锭",
+  "summary": "注册于通用标签 #c:ingots/iridium 的金属铱锭，通过压缩铱矿石/粗铱或挤压铱强化板获得，用于制造铱铁合金板及同生态高级配方。",
+  "icon": "ecera:iridium_ingot",
+  "tags": [
+    "iridium_ingot",
+    "iridium",
+    "compressor",
+    "metal_former",
+    "铱锭",
+    "铱"
+  ],
+  "item_bindings": [
+    "ecera:iridium_ingot"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "加工制取与跨模组兼容",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:iridium_ingot> 发布在通用物品标签 `#c:ingots/iridium`（Forge 1.19.2 为 `#forge:ingots/iridium`）下，不仅用于合成 §<item;ecera:iridium_iron_plate>，也可供经贸纪元等识别铱锭标签的模组直接消费。环保纪元向机电纪元机器桥接了两条铱锭加工途径。"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:compressor",
+          "machine_name": "压缩机 / 巨型压缩机",
+          "inputs": [
+            {
+              "item": "mhera:iridium_ore",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:iridium_ingot",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 2,
+          "duration_ticks": 300,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "compress"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:metal_former",
+          "machine_name": "金属成型机（挤压模式）",
+          "inputs": [
+            {
+              "item": "mhera:iridium",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "ecera:iridium_ingot",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 10,
+          "duration_ticks": 200,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "arrow"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "在 §<link;mhera:compressor#overview;压缩机> 或 §<link;ecera:giant_compressor_unit#overview;巨型压缩机> 中，可将 1 个 `#c:ores/iridium`（如分子重组仪转化的 §<item;mhera:iridium_ore>）或 `#c:raw_materials/iridium` 压制成 1 枚铱锭。",
+            "在 §<link;mhera:metal_former#overview;金属成型机>（挤压模式）中，可将 1 块 §<item;mhera:iridium>（铱强化板）加工为 1 枚铱锭。"
+          ]
+        }
+      ]
+    }
+  ]
+}

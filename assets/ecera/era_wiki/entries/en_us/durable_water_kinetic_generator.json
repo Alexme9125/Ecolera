@@ -1,0 +1,102 @@
+{
+  "id": "durable_water_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 40,
+  "title": "Durable Water Kinetic Generator",
+  "summary": "Six-directional low-wear hydro kinetic turbine delivering 80% of base current KU/t with 50% rotor wear.",
+  "icon": "ecera:durable_water_kinetic_generator",
+  "tags": [
+    "durable_water_kinetic_generator",
+    "water",
+    "kinetic",
+    "rotor"
+  ],
+  "item_bindings": [
+    "ecera:durable_water_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and water rules",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:durable_water_kinetic_generator> harvests natural river and ocean currents, outputting KU/t from the face opposite its submerged rotor into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator>. Unlike horizontal-only wind turbines, water units support all 6 orientations (including upward and downward seabed turbines), scaling output to 80% and cutting rotor wear to a steady 50%."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and behavior"
+          ],
+          "rows": [
+            [
+              "KU output multiplier",
+              "80% (`round(baseKu * 0.80)`)"
+            ],
+            [
+              "Rotor wear multiplier",
+              "50% (0.5 durability per 20 active ticks, never over-winds)"
+            ],
+            [
+              "Placement orientations",
+              "All 6 directions (horizontal or vertical shaft)"
+            ],
+            [
+              "Natural water requirement",
+              "Hub in water, >= 50% of swept disk submerged with no solid blocks, connected to >= 24 water blocks in river, ocean, or deep ocean biomes"
+            ],
+            [
+              "Biome current flow",
+              "River 80 to 100 · Ocean 90 to 110 · Deep ocean 100 to 120 (connectivity rechecked every 40 ticks)"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Compatible rotor (no wood rotor)",
+            "Swept diameter",
+            "Rating",
+            "Continuous lifespan"
+          ],
+          "rows": [
+            [
+              "Bronze / Iron Rotor",
+              "4 blocks",
+              "100%",
+              "48 h"
+            ],
+            [
+              "Steel Rotor",
+              "6 blocks",
+              "120%",
+              "96 h"
+            ],
+            [
+              "Carbon Rotor",
+              "8 blocks",
+              "150%",
+              "336 h (14 d)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting and rotor restriction",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 1 §<item;mhera:water_kinetic_generator>, 4 §<item;mhera:alloy>, 2 Steel Plates, and 2 Rubber. Water kinetic units reject the §<item;mhera:wooden_rotor>; install Bronze, Iron, Steel, or Carbon rotors."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:durable_water_kinetic_generator",
+          "title": "Durable Water Kinetic Generator recipe"
+        }
+      ]
+    }
+  ]
+}

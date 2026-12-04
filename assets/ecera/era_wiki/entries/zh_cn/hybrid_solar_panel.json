@@ -1,0 +1,85 @@
+{
+  "id": "hybrid_solar_panel",
+  "category": "solar_generators",
+  "order": 20,
+  "title": "混合太阳能发电机",
+  "summary": "中压（Tier 2）光伏发电机，白昼输出 64 EU/t，夜晚与雨天输出 8 EU/t，内置 100,000 EU 缓存与 4 个充电槽。",
+  "icon": "ecera:hybrid_solar_panel",
+  "tags": [
+    "hybrid_solar_panel",
+    "solar",
+    "mv",
+    "混合太阳能发电机",
+    "太阳能",
+    "中压"
+  ],
+  "item_bindings": [
+    "ecera:hybrid_solar_panel"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与发电参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:hybrid_solar_panel> 结合光辉铱铁强化板与兰波顿储能结构，将白昼发电功率提升至 64 EU/t，并在夜晚和降雨时段保持 8 EU/t 输出。整机输出电压为 MV（Tier 2，最大 128 EU/包），内置 100,000 EU 缓存与 4 个充电槽。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "默认数值"
+          ],
+          "rows": [
+            [
+              "白昼晴天发电",
+              "64 EU/t"
+            ],
+            [
+              "夜晚与雨天发电",
+              "8 EU/t"
+            ],
+            [
+              "内置储能上限",
+              "100,000 EU"
+            ],
+            [
+              "输出电压等级",
+              "Tier 2（MV，128 EU/包，六面输出）"
+            ],
+            [
+              "内置物品充电槽",
+              "4 格（兼容 Tier 1 至 2 电动装备及全部太阳能头盔）"
+            ],
+            [
+              "天空光照重检周期",
+              "每 128 刻（6.4 秒）"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "中压包输出提示",
+          "text": "本机单包最高可输出 128 EU，直接接入未装高压升级的低压机器会导致过压损毁，需先经过 §<link;mhera:lv_transformer#overview;低压变压器> 或接入 §<link;mhera:cesu#overview;CESU>。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_usage",
+      "title": "合成路线与可逆拆解",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "默认困难配方（`hardRecipes = true`）以 §<item;ecera:advanced_solar_panel> 为中心，上层放 2 块 §<item;mhera:carbon_plate> 与 1 块 §<item;minecraft:lapis_block>，中层两侧放 2 张 §<item;ecera:irradiant_reinforced_plate>，下层放 2 块 §<item;mhera:advanced_circuit> 与 1 颗 §<item;mhera:lapotron_crystal>；关闭 `hardRecipes` 时改为消耗 §<item;ecera:sunnarium> 与 §<item;mhera:iridium>。将 1 台 §<item;ecera:ultimate_hybrid_solar_panel> 放入合成格也可无序拆回 8 台混合太阳能发电机。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:hybrid_solar_panel",
+          "title": "混合太阳能发电机合成"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "mt_core",
+  "category": "materials_components",
+  "order": 120,
+  "title": "Molecular Transformer Core",
+  "summary": "Plasma containment chamber crafted from 6 Irradiant Glass Panes and 2 Advanced Heat Vents, used to assemble the Molecular Transformer.",
+  "icon": "ecera:mt_core",
+  "tags": [
+    "mt_core",
+    "molecular_transformer",
+    "core"
+  ],
+  "item_bindings": [
+    "ecera:mt_core"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Crafting and uses",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:mt_core> forms the central containment chamber of the §<item;ecera:molecular_transformer>. Place 6 §<item;ecera:irradiant_glass_pane> down the left and right columns and 2 §<item;mhera:advanced_heat_vent> at top-center and bottom-center, leaving the middle slot empty."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:mt_core",
+          "title": "Molecular Transformer Core recipe"
+        }
+      ]
+    }
+  ]
+}

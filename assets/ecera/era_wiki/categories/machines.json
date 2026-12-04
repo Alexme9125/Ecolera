@@ -1,0 +1,10 @@
+{
+  "id": "machines",
+  "parent": "",
+  "order": 30,
+  "icon": "ecera:molecular_transformer",
+  "title": {
+    "zh_cn": "工业加工与燃气设备",
+    "en_us": "Processing and gas machines"
+  }
+}

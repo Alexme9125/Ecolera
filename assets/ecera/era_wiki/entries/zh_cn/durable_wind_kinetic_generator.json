@@ -1,0 +1,123 @@
+{
+  "id": "durable_wind_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 10,
+  "title": "耐用风力动能发生机",
+  "summary": "低磨损风力动能机组，输出基准风力机 80% 的 KU/t，同时将转子耐久消耗降低至 50%（寿命翻倍）。",
+  "icon": "ecera:durable_wind_kinetic_generator",
+  "tags": [
+    "durable_wind_kinetic_generator",
+    "wind",
+    "kinetic",
+    "rotor",
+    "耐用风力动能发生机",
+    "风力",
+    "动能"
+  ],
+  "item_bindings": [
+    "ecera:durable_wind_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与机型参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:durable_wind_kinetic_generator> 是面向长时间连续运行的低磨损风力动能设备。机器沿水平四个方向放置，正面安装动能转子，背面紧贴 §<link;mhera:kinetic_generator#overview;动能发电机> 即可按 `4 KU = 1 EU` 转化为电能。与机电纪元标准风力动能发生机相比，本机输出系数为 80%，转子磨损倍率降至 50%。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值与机制"
+          ],
+          "rows": [
+            [
+              "动能输出倍率",
+              "80%（`round(基准 KU × 0.80)`）"
+            ],
+            [
+              "转子磨损倍率",
+              "50%（安全风速下每 20 刻累计 0.5 点耐久消耗）"
+            ],
+            [
+              "超风速磨损",
+              "超过转子安全 MCW 时为 2.0 点/秒（`4.0 × 0.50`）"
+            ],
+            [
+              "动能输出面",
+              "叶轮正面的正后方（需贴合动能发电机）"
+            ],
+            [
+              "环境风速公式",
+              "高度 `clamp(Y - 64, 0, 200)` 加周期波动，雨天 ×1.2，雷暴 ×1.5"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "兼容转子",
+            "叶轮净空直径",
+            "效率系数",
+            "风速安全上限",
+            "安全风速下连续寿命"
+          ],
+          "rows": [
+            [
+              "木转子",
+              "5 格",
+              "70%",
+              "60 MCW",
+              "6 小时"
+            ],
+            [
+              "青铜转子 / 铁转子",
+              "7 格",
+              "100%",
+              "75 MCW",
+              "48 小时"
+            ],
+            [
+              "钢转子",
+              "9 格",
+              "120%",
+              "90 MCW",
+              "96 小时"
+            ],
+            [
+              "碳转子",
+              "11 格",
+              "150%",
+              "110 MCW",
+              "336 小时（14 天）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成配方与架设要点",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "以 1 台 §<item;mhera:wind_kinetic_generator> 为核心，配合 4 块 §<item;mhera:alloy>、2 张钢板与 2 份橡胶合成。后续也可直接升级为 §<item;ecera:precision_wind_kinetic_generator>。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:durable_wind_kinetic_generator",
+          "title": "耐用风力动能发生机合成"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "叶轮前方对应直径的圆形扫掠面内不可存在任何带碰撞箱的方块，否则状态显示为「转子净空受阻」且停止输出与磨损。",
+            "内部使用浮点数磨损累加器记录每 20 刻的 0.5 点损耗，不产生取整误差；自动化可通过漏斗或管道在允许面更换新转子。"
+          ]
+        }
+      ]
+    }
+  ]
+}

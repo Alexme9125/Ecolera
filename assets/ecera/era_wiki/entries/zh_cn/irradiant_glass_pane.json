@@ -1,0 +1,43 @@
+{
+  "id": "irradiant_glass_pane",
+  "category": "materials_components",
+  "order": 110,
+  "title": "光辉玻璃板",
+  "summary": "用于制造高级太阳能发电机与分子重组核心的透光抗爆面板，工作台每批产 6 片，化学反应池湿法镀膜每批增产至 8 片。",
+  "icon": "ecera:irradiant_glass_pane",
+  "tags": [
+    "irradiant_glass_pane",
+    "glass",
+    "advanced_solar_panel",
+    "mt_core",
+    "光辉玻璃板",
+    "分子重组核心"
+  ],
+  "item_bindings": [
+    "ecera:irradiant_glass_pane"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "合成配方与湿法增产路线",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:irradiant_glass_pane> 是制造 §<item;ecera:advanced_solar_panel>（需 3 片）与 §<item;ecera:mt_core>（需 6 片）的专用透光组件。为避免在自动化合成中被当作普通装饰玻璃板误耗，该物品刻意不加入通用标签 `#c:glass_panes`。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:irradiant_glass_pane",
+          "title": "光辉玻璃板工作台合成（产 6 片）"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "工作台配方在上下两排放置共 6 块 §<item;mhera:reinforced_glass>，中排用 2 份萤石粉夹 1 个 §<item;ecera:sunnarium_part>，单次产出 6 片。",
+            "在装有 §<item;mhera:fluid_tank_expansion_upgrade> 的 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中（160 刻 · 16 EU/t），以同样的固体原料配合 500 mB 蒸馏水与 250 mB 天然气，再加 250 mB 冷却液进行湿法镀膜，单次产出升至 8 片光辉玻璃板，同时副产 500 mB 热水与 250 mB 蒸汽。"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "culture_medium",
+  "category": "fluids_resources",
+  "order": 40,
+  "title": "培养液",
+  "summary": "用于有机发酵机产沼气与化学反应池生物浸矿的营养液体，包含流体本体与培养液桶，以及通用和基本两种培养液单元。",
+  "icon": "ecera:culture_medium_cell",
+  "tags": [
+    "culture_medium",
+    "culture_medium_cell",
+    "basic_culture_medium_cell",
+    "culture_medium_bucket",
+    "biogas",
+    "培养液",
+    "培养液单元",
+    "基本培养液单元"
+  ],
+  "item_bindings": [
+    "ecera:culture_medium",
+    "ecera:culture_medium_cell",
+    "ecera:basic_culture_medium_cell",
+    "ecera:culture_medium_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与三种容器规格",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "培养液（`ecera:culture_medium`，标签 `#c:culture_medium`）是驱动食物厌氧发酵与矿渣生物浸出的活性营养液。除管道直连外，同时兼容通用流体单元体系（§<item;ecera:culture_medium_cell>，排空返还 §<item;mhera:fluid_cell>）、经典锡制单元体系（§<item;ecera:basic_culture_medium_cell>，排空返还 §<item;mhera:empty_cell>）以及 §<item;ecera:culture_medium_bucket>。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值"
+          ],
+          "rows": [
+            [
+              "流体物性",
+              "密度 1020 · 粘度 1800 · 温度 300 K · 光照 1"
+            ],
+            [
+              "常规制备",
+              "§<link;ecera:culture_incubator#overview;菌种培育机>：1 骨粉/腐肉/肥料 + 100 mB 水 + 200 EU 产出 100 mB"
+            ],
+            [
+              "反应池批量扩培",
+              "500 mB 水 + 250 mB 生物质 + 2 骨粉 + 2 糖 + 2 腐肉产出 1,000 mB 培养液与 2 肥料（140 刻 · 8 EU/t）"
+            ],
+            [
+              "有机发酵消耗",
+              "§<link;ecera:organic_fermenter#overview;有机发酵机> 每次消耗 50 mB，产出 `30 × H` mB 沼气"
+            ]
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "培养液容器物品",
+          "items": [
+            {
+              "item": "ecera:culture_medium_cell",
+              "label": "培养液单元"
+            },
+            {
+              "item": "ecera:basic_culture_medium_cell",
+              "label": "基本培养液单元"
+            },
+            {
+              "item": "ecera:culture_medium_bucket",
+              "label": "培养液桶"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemical_routes",
+      "title": "化学反应池生物发酵与浸矿路线",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中，培养液支持生物糠母液回流产沼气、合成气生物联合精炼以及矿渣生物浸出多种金属粉。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "反应名称",
+            "输入（流体 + 物品）",
+            "产出（流体 + 物品）",
+            "耗时与功耗"
+          ],
+          "rows": [
+            [
+              "厌氧生物质消化（40% 母液回流）",
+              "250 mB 培养液 + 250 mB 水 + 2 生物糠 + 1 植物球",
+              "750 mB 沼气 + 100 mB 培养液 + 2 肥料",
+              "140 刻 · 8 EU/t"
+            ],
+            [
+              "合成气生物联合精炼（需流体罐扩展升级）",
+              "400 mB 水煤气 + 200 mB 培养液 + 200 mB 蒸汽 + 2 生物糠 + 1 灰烬",
+              "300 mB 天然气 + 250 mB 沼气 + 200 mB 蒸馏水 + 2 肥料",
+              "180 刻 · 16 EU/t"
+            ],
+            [
+              "矿渣生物浸出回收（需物体托盘升级）",
+              "500 mB 培养液 + 200 mB 氧气 + 2 矿渣 + 2 石粉 + 2 沙砾 + 1 骨粉 + 1 硫粉",
+              "铁/铜/锡小撮粉各 2 + 铅/锂小撮粉各 1 + 2 肥料 + 300 mB 水",
+              "200 刻 · 16 EU/t"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "natural_gas",
+  "category": "fluids_resources",
+  "order": 30,
+  "title": "天然气",
+  "summary": "高功率清洁燃气燃料，在燃气发电机中以 64 EU/t 高功率输出（每桶 10,000 EU），涵盖流体本体、天然气单元与天然气桶。",
+  "icon": "ecera:natural_gas_cell",
+  "tags": [
+    "natural_gas",
+    "natural_gas_cell",
+    "natural_gas_bucket",
+    "gas",
+    "fuel",
+    "天然气",
+    "天然气单元",
+    "天然气桶"
+  ],
+  "item_bindings": [
+    "ecera:natural_gas",
+    "ecera:natural_gas_cell",
+    "ecera:natural_gas_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与物性参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "天然气（`ecera:natural_gas`）是环保纪元单机发电功率最高的气体燃料（`#c:natural_gas`、`#ecera:gas_fuel`）。装入 §<item;ecera:natural_gas_cell>（排空返还 §<item;mhera:fluid_cell>）或 §<item;ecera:natural_gas_bucket> 后可投入燃气发电机与气炉使用；在 §<item;ecera:gas_generator> 中输出功率达 64 EU/t，是水煤气与沼气的两倍。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值"
+          ],
+          "rows": [
+            [
+              "流体物性",
+              "密度 -600 · 粘度 350 · 温度 290 K · 光照 0"
+            ],
+            [
+              "主要来源",
+              "3 块 §<item;ecera:methane_ice_cluster> 装罐或反应池解离，以及水煤气萨巴蒂尔甲烷化"
+            ],
+            [
+              "燃气发电机热值",
+              "64 EU/t · 10,000 EU / 1,000 mB（10 EU/mB）"
+            ],
+            [
+              "气炉烧炼消耗",
+              "50 mB / 件（每 1,000 mB 烧炼 20 件）"
+            ]
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "天然气容器物品",
+          "items": [
+            {
+              "item": "ecera:natural_gas_cell",
+              "label": "天然气单元"
+            },
+            {
+              "item": "ecera:natural_gas_bucket",
+              "label": "天然气桶"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemical_routes",
+      "title": "重整制氢与湿法镀膜用途",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中，天然气既是制取氢气与煤粉的化工原料，也用作光辉玻璃板与光辉铱铁合金板湿法工艺的还原保护气。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "反应名称",
+            "输入（流体 + 物品）",
+            "产出（流体 + 物品）",
+            "耗时与功耗"
+          ],
+          "rows": [
+            [
+              "蒸汽甲烷重整",
+              "250 mB 天然气 + 500 mB 蒸汽",
+              "200 mB 水煤气 + 400 mB 氢气",
+              "100 刻 · 8 EU/t"
+            ],
+            [
+              "甲烷热解制碳",
+              "250 mB 天然气 + 500 mB 蒸汽",
+              "500 mB 氢气 + 250 mB 热水 + 1 煤粉",
+              "100 刻 · 8 EU/t"
+            ],
+            [
+              "光辉玻璃湿法镀膜（需流体罐扩展升级）",
+              "500 mB 蒸馏水 + 250 mB 天然气 + 250 mB 冷却液 + 6 强化玻璃 + 2 萤石粉 + 1 小块阳光化合物",
+              "8 光辉玻璃板 + 500 mB 热水 + 250 mB 蒸汽",
+              "160 刻 · 16 EU/t"
+            ],
+            [
+              "光辉强化板湿法退火（需物体托盘升级）",
+              "500 mB 冷却液 + 250 mB 天然气 + 1 强化铱铁合金板 + 1 小块阳光化合物 + 2 红石 + 1 萤石粉 + 1 工业钻石",
+              "1 光辉铱铁合金板 + 1 矿渣 + 250 mB 热水",
+              "200 刻 · 16 EU/t"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

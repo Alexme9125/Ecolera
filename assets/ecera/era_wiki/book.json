@@ -9,8 +9,8 @@
     "en_us": "Ecolera"
   },
   "subtitle": {
-    "zh_cn": "高级太阳能与动能机组，3×3×3 巨型机器及清洁燃气指南",
-    "en_us": "Advanced solar panels, kinetic generators, 3x3x3 giant machines, and clean gas"
+    "zh_cn": "高级光伏与动能发电，3×3×3 巨型机器及清洁燃气工业参考手册",
+    "en_us": "Reference manual for high-tier solar power, kinetic generators, 3x3x3 giant machines, and clean gas"
   },
-  "landing_entry": "ecera:solar_panels"
+  "landing_entry": "ecera:overview"
 }

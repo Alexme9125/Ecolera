@@ -1,0 +1,87 @@
+{
+  "id": "giant_recycler_unit",
+  "category": "processing_machines",
+  "order": 50,
+  "title": "Giant Recycler Unit",
+  "summary": "Structural unit block that forms a 3x3x3 Giant Recycler processing up to 27 items every 45 ticks at 1 EU/t per op, with an independent 1/8 scrap roll per operation.",
+  "icon": "ecera:giant_recycler_unit",
+  "tags": [
+    "giant_recycler_unit",
+    "giant",
+    "recycler",
+    "scrap",
+    "multiblock"
+  ],
+  "item_bindings": [
+    "ecera:giant_recycler_unit"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and scrap probability",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Twenty-seven §<item;ecera:giant_recycler_unit> blocks arranged in a solid `3x3x3` cube form a Giant Recycler built for bulk §<item;mhera:scrap> production to supply §<link;mhera:matter_generator#overview;UU-Matter> lines. Each operation takes 45 ticks (2.25 s) at 1 EU/t, and every completed item inside a 3-item lane batch rolls its own independent `1/8` (12.5%) chance to yield Scrap."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Multiblock size",
+              "27 Giant Recycler Units (solid 3x3x3)"
+            ],
+            [
+              "Parallelism",
+              "9 lanes x up to 3 batch (27 concurrent operations)"
+            ],
+            [
+              "Base cost per operation",
+              "45 ticks (2.25 s) at 1 EU/t (45 EU/op)"
+            ],
+            [
+              "Full 27-op base draw",
+              "27 EU/t"
+            ],
+            [
+              "Scrap chance",
+              "Independent 1/8 (12.5%) roll per completed operation"
+            ],
+            [
+              "Base input tier and buffer",
+              "Tier 3 (HV, 512 EU/p) · 32,000 EU"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assembly_and_ports",
+      "title": "Crafting, assembly, and ports",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Shapelessly combine 1 §<item;mhera:recycler> with 1 §<item;ecera:megastructure_component> per unit block."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:giant_recycler_unit",
+          "title": "Giant Recycler Unit recipe"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Place 27 identical unit blocks in a solid `3x3x3` cube to form the multiblock. The bottom-center core stores the shared inventory and upgrades; right-clicking any of the 27 blocks opens the panel, and breaking any block dissolves the cube and drops stored items. Units carry the `relocation_not_supported` tag.",
+            "Nine independent lanes (`3x3` input grid mapped to a `3x3` output grid) each process up to 3 operations per batch (1 or 2 when fewer inputs or output spaces exist), up to 27 concurrent operations. Enabling Auto-Spread Inputs distributes inserted items evenly across all 9 input slots.",
+            "Any outer face of the `3x3x3` cube accepts EU cables. Hoppers and pipes connect only through the 8 outward horizontal faces on the 4 bottom corner blocks; the Port Access button configures each of the 8 ports as Full, Input Only, Output Only, or Blocked.",
+            "Four upgrade slots accept §<item;mhera:overclocker_upgrade> (`0.7^n` ticks, `1.6^n` EU/t per op), §<item;mhera:transformer_upgrade> (`+1` tier each up to Tier 14), §<item;mhera:energy_storage_upgrade> (`+10,000 EU` each), item Ejector and Pulling upgrades, and the Redstone Inverter Upgrade."
+          ]
+        }
+      ]
+    }
+  ]
+}

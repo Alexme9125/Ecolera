@@ -1,0 +1,120 @@
+{
+  "id": "durable_wind_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 10,
+  "title": "Durable Wind Kinetic Generator",
+  "summary": "Low-wear wind turbine unit delivering 80% of standard KU/t output while cutting rotor durability wear to 50% (doubling rotor lifespan).",
+  "icon": "ecera:durable_wind_kinetic_generator",
+  "tags": [
+    "durable_wind_kinetic_generator",
+    "wind",
+    "kinetic",
+    "rotor"
+  ],
+  "item_bindings": [
+    "ecera:durable_wind_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:durable_wind_kinetic_generator> trades a modest portion of peak kinetic output for doubled rotor longevity. Placed horizontally with a rotor on its front face, it delivers KU/t from its rear face into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (`4 KU = 1 EU`). Output scales to 80% of base wind KU while rotor wear drops to 50%."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and behavior"
+          ],
+          "rows": [
+            [
+              "KU output multiplier",
+              "80% (`round(baseKu * 0.80)`)"
+            ],
+            [
+              "Rotor wear multiplier",
+              "50% (0.5 durability per 20 active ticks in safe wind)"
+            ],
+            [
+              "Over-wind wear rate",
+              "2.0 durability/s (`4.0 * 0.50`) above rotor safe MCW"
+            ],
+            [
+              "Kinetic output face",
+              "Rear face opposite the spinning rotor"
+            ],
+            [
+              "Wind strength (MCW)",
+              "`clamp(hubY - 64, 0, 200)` plus periodic offset, x1.2 in rain, x1.5 in thunder"
+            ]
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Compatible rotor",
+            "Swept diameter",
+            "Rating",
+            "Safe wind limit",
+            "Lifespan within safe wind"
+          ],
+          "rows": [
+            [
+              "Wooden Rotor",
+              "5 blocks",
+              "70%",
+              "60 MCW",
+              "6 h"
+            ],
+            [
+              "Bronze / Iron Rotor",
+              "7 blocks",
+              "100%",
+              "75 MCW",
+              "48 h"
+            ],
+            [
+              "Steel Rotor",
+              "9 blocks",
+              "120%",
+              "90 MCW",
+              "96 h"
+            ],
+            [
+              "Carbon Rotor",
+              "11 blocks",
+              "150%",
+              "110 MCW",
+              "336 h (14 d)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting and installation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted from 1 §<item;mhera:wind_kinetic_generator>, 4 §<item;mhera:alloy>, 2 Steel Plates, and 2 Rubber. It can later be upgraded directly into a §<item;ecera:precision_wind_kinetic_generator>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:durable_wind_kinetic_generator",
+          "title": "Durable Wind Kinetic Generator recipe"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Every block inside the circular disk swept by the installed rotor must have an empty collision shape, or the turbine halts with an obstructed status and zero rotor wear.",
+            "A fractional wear accumulator tracks 0.5-point increments every 20 active ticks without rounding drift. Hoppers or item pipes can swap rotors automatically on permitted faces."
+          ]
+        }
+      ]
+    }
+  ]
+}

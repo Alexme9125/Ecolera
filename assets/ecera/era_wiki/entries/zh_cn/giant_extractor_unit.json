@@ -1,0 +1,89 @@
+{
+  "id": "giant_extractor_unit",
+  "category": "processing_machines",
+  "order": 40,
+  "title": "巨型提取机元件",
+  "summary": "组装 3×3×3 巨型提取机的多方块结构元件，支持 9 路 × 3 份并行提取橡胶树脂与分离流体单元。",
+  "icon": "ecera:giant_extractor_unit",
+  "tags": [
+    "giant_extractor_unit",
+    "giant",
+    "extractor",
+    "multiblock",
+    "巨型提取机元件",
+    "巨型提取机",
+    "多方块"
+  ],
+  "item_bindings": [
+    "ecera:giant_extractor_unit"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与运行参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:giant_extractor_unit> 用于拼装 `3×3×3` 巨型提取机，完整复用机电纪元 §<link;mhera:extractor#overview;提取机> 的全部配方，适合大规模处理橡胶木、粘性树脂及各类提取工序。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值"
+          ],
+          "rows": [
+            [
+              "成型结构需求",
+              "27 块巨型提取机元件（实心 3×3×3）"
+            ],
+            [
+              "并发规模",
+              "9 路通道 × 每路最多 3 份（最高 27 份并发）"
+            ],
+            [
+              "单份基础耗时与功耗",
+              "300 刻（15 秒）· 2 EU/t（600 EU/份）"
+            ],
+            [
+              "27 份满载基础功耗",
+              "54 EU/t"
+            ],
+            [
+              "基础耐压与内置储能",
+              "Tier 3（HV，512 EU/包）· 32,000 EU"
+            ],
+            [
+              "共享物品栏槽位",
+              "9 输入 + 9 输出 + 1 电池槽 + 4 升级槽"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assembly_and_ports",
+      "title": "合成、搭建与端口规则",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "由 1 台 §<item;mhera:extractor> 与 1 个 §<item;ecera:megastructure_component> 无序合成。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:giant_extractor_unit",
+          "title": "巨型提取机元件合成"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "成型条件为 27 块相同元件摆成实心 `3×3×3` 立方体，底层中心块作为核心保存共享物品栏与升级；右键结构任意一格均可打开控制界面，破坏任意一格时结构解体并由核心掉出内部物品。元件带有 `relocation_not_supported` 防搬运标签。",
+            "界面设有 9 条独立处理通道（`3×3` 输入格对应 `3×3` 输出格），每条通道单批最多同时处理 3 份原料（不足 3 份时按实际 1 或 2 份运行），整机最高并发 27 份。开启「自动平摊输入」后，放入或管线送入的物品会自动均分至 9 个输入格。",
+            "3×3×3 结构的任意外表面均可连接 EU 导线供电；物品管与漏斗仅通过底层 4 个角块的 8 个朝外水平端口进出，点击界面右侧「接口权限」齿轮可逐一将 8 个端口切换为输入与输出共通或仅输入，也可设为仅输出或禁用。",
+            "4 个升级槽支持 §<item;mhera:overclocker_upgrade>（单份耗时 `×0.7^n`，单份功耗 `×1.6^n`）、§<item;mhera:transformer_upgrade>（耐压等级 `+n`，最高 Tier 14）、§<item;mhera:energy_storage_upgrade>（每张 `+10,000 EU`）以及物品弹出、抽入与红石反转升级。"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "sunnarium_alloy",
+  "category": "materials_components",
+  "order": 30,
+  "title": "阳光合金",
+  "summary": "由 8 块高级合金包裹 1 个阳光化合物制成的高强度材料，用于制造富集阳光合金及两台精密动能发生机。",
+  "icon": "ecera:sunnarium_alloy",
+  "tags": [
+    "sunnarium_alloy",
+    "sunnarium",
+    "alloy",
+    "阳光合金",
+    "精密动能"
+  ],
+  "item_bindings": [
+    "ecera:sunnarium_alloy"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "合成配方与用途",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:sunnarium_alloy> 由中心 1 个 §<item;ecera:sunnarium> 与周围 8 块 §<item;mhera:alloy> 合成。主要用于继续合成 §<item;ecera:enriched_sunnarium_alloy>，以及制造 §<item;ecera:precision_wind_kinetic_generator> 与 §<item;ecera:precision_water_kinetic_generator>（关闭 `hardRecipes` 配置时也用于终极混合太阳能发电机）。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:sunnarium_alloy",
+          "title": "阳光合金合成"
+        }
+      ]
+    }
+  ]
+}

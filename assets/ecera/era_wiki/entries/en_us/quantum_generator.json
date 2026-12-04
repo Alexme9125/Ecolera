@@ -1,0 +1,75 @@
+{
+  "id": "quantum_generator",
+  "category": "solar_generators",
+  "order": 50,
+  "title": "Quantum Generator",
+  "summary": "Creative-only configurable EU source with adjustable output up to 2,097,152 EU/t, selectable voltage tiers from Tier 1 to Tier 6 (MAX), and redstone shutoff.",
+  "icon": "ecera:quantum_generator",
+  "tags": [
+    "quantum_generator",
+    "creative",
+    "power",
+    "generator"
+  ],
+  "item_bindings": [
+    "ecera:quantum_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:quantum_generator> is a six-sided creative EU source built for grid testing and creative builds, with no survival crafting recipe. Newly placed blocks start active (light level 6) at 512 EU/t and Tier 3 (HV, 512 EU/p), even when placed by non-player automation."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value and behavior"
+          ],
+          "rows": [
+            [
+              "Availability",
+              "Creative inventory and commands only (no survival recipe)"
+            ],
+            [
+              "Default settings",
+              "512 EU/t at Tier 3 (512 EU/p)"
+            ],
+            [
+              "Configurable output range",
+              "0 to 2,097,152 EU/t (64 packets x 32,768 EU/p)"
+            ],
+            [
+              "Selectable voltage tiers",
+              "Tier 1 (32), Tier 2 (128), Tier 3 (512), Tier 4 (2,048), Tier 5 (8,192), Tier 6 MAX (32,768 EU/p)"
+            ],
+            [
+              "Multi-packet splitting",
+              "Up to 64 equal packets per tick, each capped at the selected tier packet size"
+            ],
+            [
+              "Redstone control",
+              "Active when unpowered; any redstone signal (> 0) halts output"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "title": "Interface controls",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Clicking the six output buttons adjusts production by `-100 / -10 / -1 / +1 / +10 / +100` EU/t. Holding Shift multiplies each step by 5 (`-500 / -50 / -5 / +5 / +50 / +500` EU/t).",
+            "Whenever configured EU/t exceeds the single-packet cap of the chosen tier, the engine splits output across `ceil(production / packetCap)` packets (up to 64 packets per tick) so downstream machines never receive an over-voltage packet."
+          ]
+        }
+      ]
+    }
+  ]
+}

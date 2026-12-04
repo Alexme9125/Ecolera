@@ -1,0 +1,119 @@
+{
+  "id": "water_gas",
+  "category": "fluids_resources",
+  "order": 20,
+  "title": "水煤气",
+  "summary": "由水与煤粉气化制得的基础清洁燃气（每桶发电 10,000 EU @ 32 EU/t），涵盖流体本体、水煤气单元与水煤气桶。",
+  "icon": "ecera:water_gas_cell",
+  "tags": [
+    "water_gas",
+    "water_gas_cell",
+    "water_gas_bucket",
+    "gas",
+    "fuel",
+    "水煤气",
+    "水煤气单元",
+    "水煤气桶"
+  ],
+  "item_bindings": [
+    "ecera:water_gas",
+    "ecera:water_gas_cell",
+    "ecera:water_gas_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与物性参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "水煤气（`ecera:water_gas`）是环保纪元的基础合成气燃料，归入 `#c:water_gas` 与 `#ecera:gas_fuel` 流体标签。除了通过流体管道直接输送外，也可装入 §<item;ecera:water_gas_cell>（排空后返还 §<item;mhera:fluid_cell>）或 §<item;ecera:water_gas_bucket>（1,000 mB）周转。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值"
+          ],
+          "rows": [
+            [
+              "流体物性",
+              "密度 -400 · 粘度 400 · 温度 310 K · 光照 2"
+            ],
+            [
+              "水煤气机产出",
+              "100 mB 水 + 1 煤粉 + 1,000 EU（200 刻）产出 1,000 mB"
+            ],
+            [
+              "燃气发电机热值",
+              "32 EU/t · 10,000 EU / 1,000 mB（10 EU/mB）"
+            ],
+            [
+              "气炉烧炼消耗",
+              "50 mB / 件（每 1,000 mB 烧炼 20 件）"
+            ]
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "水煤气容器物品",
+          "items": [
+            {
+              "item": "ecera:water_gas_cell",
+              "label": "水煤气单元"
+            },
+            {
+              "item": "ecera:water_gas_bucket",
+              "label": "水煤气桶"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemical_routes",
+      "title": "化学反应池深加工路线",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中，水煤气既可由天然气蒸汽重整副产（250 mB 天然气 + 500 mB 蒸汽产出 200 mB 水煤气与 400 mB 氢气，100 刻 @ 8 EU/t），也可作为合成气原料参与四条下游化工反应。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "反应名称",
+            "输入（流体 + 物品）",
+            "产出（流体 + 物品）",
+            "耗时与功耗"
+          ],
+          "rows": [
+            [
+              "萨巴蒂尔甲烷化",
+              "500 mB 水煤气 + 250 mB 氢气",
+              "400 mB 天然气 + 150 mB 蒸馏水",
+              "120 刻 · 8 EU/t"
+            ],
+            [
+              "费托合成制杂酚油",
+              "500 mB 水煤气 + 250 mB 氢气",
+              "350 mB 杂酚油 + 150 mB 热水",
+              "120 刻 · 8 EU/t"
+            ],
+            [
+              "水煤气变换固碳（CCUS）",
+              "400 mB 水煤气 + 400 mB 蒸汽 + 1 灰烬",
+              "500 mB 氢气 + 200 mB 蒸馏水 + 1 肥料",
+              "120 刻 · 8 EU/t"
+            ],
+            [
+              "合成气生物联合精炼（需流体罐扩展升级）",
+              "400 mB 水煤气 + 200 mB 培养液 + 200 mB 蒸汽 + 2 生物糠 + 1 灰烬",
+              "300 mB 天然气 + 250 mB 沼气 + 200 mB 蒸馏水 + 2 肥料",
+              "180 刻 · 16 EU/t"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

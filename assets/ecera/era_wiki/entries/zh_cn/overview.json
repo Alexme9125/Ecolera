@@ -1,0 +1,122 @@
+{
+  "id": "overview",
+  "category": "overview",
+  "order": 10,
+  "title": "环保纪元系统总览",
+  "summary": "环保纪元在机电纪元电网与流体体系之上，扩展四级高级太阳能与六台动能发生机，并加入五座 3×3×3 巨型多方块机器以及清洁燃气工业线。",
+  "icon": "ecera:ultimate_hybrid_solar_panel",
+  "tags": [
+    "overview",
+    "ecolera",
+    "ecera",
+    "环保纪元",
+    "总览",
+    "新能源",
+    "巨型机器",
+    "燃气"
+  ],
+  "item_bindings": [],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "模块构成与电网规则",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "环保纪元（`ecera`）是机电纪元的新能源与重型加工扩展模组。模组围绕高级光伏发电与物质重组展开，同时提供风力与流体动能机组、3×3×3 巨型并行机器以及清洁燃气产线。所有发电与用电方块直接接入 §<link;mhera:getting_started#overview;机电纪元 EU 电网>，并遵守电压分包、扳手拆卸与面权限规则。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "技术分支",
+            "代表设备",
+            "电压或能量制式",
+            "主要产出与用途"
+          ],
+          "rows": [
+            [
+              "高级光伏与电动头盔",
+              "高级至量子太阳能发电机",
+              "LV (Tier 1) 至 IV (Tier 5)",
+              "昼夜连续 EU 发电与随身装备充能"
+            ],
+            [
+              "风力与流体动能",
+              "耐用、超频与精密动能发生机",
+              "KU/t（经动能发电机按 4:1 转 EU）",
+              "高空风电与天然河海流发电"
+            ],
+            [
+              "物质重组与巨型工业",
+              "分子重组仪与五种 3×3×3 巨型机器",
+              "Tier 14 受电 / HV (Tier 3) 基准",
+              "合成阳光化合物与铱矿，27 份并行加工"
+            ],
+            [
+              "清洁燃气与湿法化工",
+              "水煤气机、气炉、燃气发电机等",
+              "LV 用电 / MV 发电 / 燃气直接供热",
+              "水煤气、天然气与沼气制备及 15 条反应池配方"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "高压太阳能与燃气发电的降压要求",
+          "text": "混合太阳能发电机与燃气发电机输出 MV（Tier 2，128 EU/包），终极混合太阳能输出 HV（Tier 3，512 EU/包），量子太阳能输出 IV（Tier 5，8,192 EU/包）。连接低压机器前需串联 §<link;mhera:lv_transformer#overview;变压器> 逐级降压，或在用电机器中安装 §<item;mhera:transformer_upgrade>。"
+        }
+      ]
+    },
+    {
+      "id": "progression",
+      "title": "阶段发展路线",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "前期阶段可建造 §<item;ecera:water_gas_machine> 将煤粉与水气化为水煤气，或使用 §<item;ecera:culture_incubator> 与 §<item;ecera:organic_fermenter> 将骨粉、腐肉和食物发酵为沼气，再送入 §<item;ecera:gas_furnace> 烧炼矿物或通入 §<item;ecera:gas_generator> 稳定输出 32 至 64 EU/t 中压电力。深海与冻洋海底还可直接开采 §<item;ecera:methane_ice_cluster> 装罐制取天然气。",
+            "中期阶段可利用 §<item;ecera:durable_wind_kinetic_generator> 与 §<item;ecera:overclocked_water_kinetic_generator> 放大动能产出，同时量产 §<item;ecera:megastructure_component> 将单格加工机器升级为 9 路 × 3 份并行的 3×3×3 巨型机器，并在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中启用合成气变换、冷媒配制与湿法镀膜配方。",
+            "中后期建成 §<item;ecera:molecular_transformer> 后，可消耗高额 EU 将萤石粉与整块萤石转化为阳光化合物系列，并将铁锭重组为 §<item;mhera:iridium_ore>；借此进一步制造 §<item;ecera:hybrid_solar_panel> 至 §<item;ecera:quantum_solar_panel> 各级光伏阵列，同时解锁精密动能机组与三顶太阳能头盔。"
+          ]
+        },
+        {
+          "type": "item_showcase",
+          "title": "各分支核心设备索引",
+          "items": [
+            {
+              "item": "ecera:advanced_solar_panel",
+              "label": "高级太阳能",
+              "target": "ecera:advanced_solar_panel#overview"
+            },
+            {
+              "item": "ecera:precision_wind_kinetic_generator",
+              "label": "精密风力机",
+              "target": "ecera:precision_wind_kinetic_generator#overview"
+            },
+            {
+              "item": "ecera:molecular_transformer",
+              "label": "分子重组仪",
+              "target": "ecera:molecular_transformer#overview"
+            },
+            {
+              "item": "ecera:giant_macerator_unit",
+              "label": "巨型打粉机元件",
+              "target": "ecera:giant_macerator_unit#overview"
+            },
+            {
+              "item": "ecera:water_gas_machine",
+              "label": "水煤气机",
+              "target": "ecera:water_gas_machine#overview"
+            },
+            {
+              "item": "ecera:gas_generator",
+              "label": "燃气发电机",
+              "target": "ecera:gas_generator#overview"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
