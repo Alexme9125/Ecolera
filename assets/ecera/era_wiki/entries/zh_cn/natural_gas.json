@@ -27,7 +27,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "天然气（`ecera:natural_gas`）是环保纪元单机发电功率最高的气体燃料（`#c:natural_gas`、`#ecera:gas_fuel`）。装入 §<item;ecera:natural_gas_cell>（排空返还 §<item;mhera:fluid_cell>）或 §<item;ecera:natural_gas_bucket> 后可投入燃气发电机与气炉使用；在 §<item;ecera:gas_generator> 中输出功率达 64 EU/t，是水煤气与沼气的两倍。"
+          "text": "天然气（`ecera:natural_gas`）是环保纪元单机发电功率最高的气体燃料（`#c:natural_gas`、`#ecera:gas_fuel`）。装入 §<item;ecera:natural_gas_cell>（排空返还 §<item;mhera:fluid_cell>）或 §<item;ecera:natural_gas_bucket> 后可投入燃气发电机与气炉使用；在 §<item;ecera:gas_generator> 中输出功率达 64 EU/t，是水煤气与沼气的两倍。天然气也可通过装罐机灌入机电纪元的 §<item;mhera:high_pressure_flamethrower> 作为火焰喷射燃料。"
         },
         {
           "type": "table",
@@ -51,6 +51,10 @@
             [
               "气炉烧炼消耗",
               "50 mB / 件（每 1,000 mB 烧炼 20 件）"
+            ],
+            [
+              "高压火焰喷射器燃料",
+              "10 mB/t · 射程 8.0 格 / 半角 24° · 火焰伤害 6.0 / 点燃 6 秒"
             ]
           ]
         },

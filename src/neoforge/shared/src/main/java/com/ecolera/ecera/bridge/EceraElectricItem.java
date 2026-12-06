@@ -1,15 +1,14 @@
 package com.ecolera.ecera.bridge;
 
+import com.machinera.mhera.power.EuItem;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * Implemented by Ecolera rechargeable electric items (such as the Solar Helmets) so Machinera's
  * energy storage charging slots, charge pads, battery packs, and armor absorption interact with
- * them natively.
- *
- * <p>Hooked into {@code com.machinera.mhera.gameplay.PortableGear} via Mixin.
+ * them natively via {@link EuItem}.
  */
-public interface EceraElectricItem {
+public interface EceraElectricItem extends EuItem {
 
     /** Returns the maximum EU storage capacity of this item stack. */
     double eceraCapacity(ItemStack stack);
@@ -17,7 +16,7 @@ public interface EceraElectricItem {
     /** Returns the per-tick EU transfer limit of this item stack. */
     double eceraTransferLimit(ItemStack stack);
 
-    /** Returns the IC2 voltage tier (1=LV, 2=MV, 3=HV, 4=EV, 5=IV) of this item stack. */
+    /** Returns the voltage tier (1=LV, 2=MV, 3=HV, 4=EV, 5=IV) of this item stack. */
     int eceraTier(ItemStack stack);
 
     /** Returns {@code true} if this item can discharge into machines or other items. */
@@ -62,4 +61,46 @@ public interface EceraElectricItem {
             int chargerTier,
             boolean ignoreLimit,
             boolean simulate);
+
+    // ---- Machinera EuItem bridge ----
+
+    @Override
+    default double getStoredEu(ItemStack stack) {
+        return eceraStored(stack);
+    }
+
+    @Override
+    default void setStoredEu(ItemStack stack, double eu) {
+        eceraSetStored(stack, eu);
+    }
+
+    @Override
+    default double getMaxEu(ItemStack stack) {
+        return eceraCapacity(stack);
+    }
+
+    @Override
+    default double getTransferLimit(ItemStack stack) {
+        return eceraTransferLimit(stack);
+    }
+
+    @Override
+    default int getEuTier(ItemStack stack) {
+        return eceraTier(stack);
+    }
+
+    @Override
+    default boolean canProvideEu(ItemStack stack) {
+        return eceraCanProvide(stack);
+    }
+
+    @Override
+    default double chargeEu(ItemStack stack, double offer, int tier) {
+        return eceraCharge(stack, offer, tier, false, false);
+    }
+
+    @Override
+    default double dischargeEu(ItemStack stack, double requested, double bufferCapacity, int tier) {
+        return eceraDischarge(stack, requested, tier, false, false);
+    }
 }

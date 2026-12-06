@@ -5,6 +5,8 @@ import com.ecolera.ecera.bridge.EceraWrenchHelper;
 import com.ecolera.ecera.common.giant.GiantMachineKind;
 import com.machinera.mhera.wrench.WrenchTarget;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,7 +44,7 @@ import org.jetbrains.annotations.Nullable;
  * Unit block for all 5 3x3x3 Giant Machines (Macerator, Compressor, Recycler, Extractor, Ore
  * Washing Plant). Placing 27 matching units in a solid 3x3x3 cube automatically forms the machine.
  */
-public final class GiantMachineBlock extends Block
+public class GiantMachineBlock extends Block
         implements EntityBlock, EceraPowerConnectable, WrenchTarget {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -53,15 +55,25 @@ public final class GiantMachineBlock extends Block
     public static final EnumProperty<GiantPortVisual> PORT_MODE =
             EnumProperty.create("port_mode", GiantPortVisual.class);
 
-    private final GiantMachineKind kind;
+    private final GiantMachineType machineType;
+    private final Supplier<? extends BlockEntityType<? extends GiantMachineBlockEntity>>
+            blockEntityType;
 
     public GiantMachineBlock(GiantMachineKind kind) {
-        super(
-                Properties.of(Material.METAL)
-                        .strength(4.5f, 12.0f)
-                        .sound(SoundType.METAL)
-                        .requiresCorrectToolForDrops());
-        this.kind = kind;
+        this(GiantMachineType.byKind(kind));
+    }
+
+    public GiantMachineBlock(GiantMachineType machineType) {
+        this(defaultProperties(), machineType, GiantRegistry.GIANT_MACHINE_BE);
+    }
+
+    public GiantMachineBlock(
+            Properties properties,
+            GiantMachineType machineType,
+            Supplier<? extends BlockEntityType<? extends GiantMachineBlockEntity>> blockEntityType) {
+        super(properties);
+        this.machineType = Objects.requireNonNull(machineType, "machineType");
+        this.blockEntityType = Objects.requireNonNull(blockEntityType, "blockEntityType");
         registerDefaultState(
                 stateDefinition
                         .any()
@@ -72,8 +84,24 @@ public final class GiantMachineBlock extends Block
                         .setValue(PORT_MODE, GiantPortVisual.FULL));
     }
 
-    public GiantMachineKind kind() {
-        return kind;
+    public static Properties defaultProperties() {
+        return Properties.of(Material.METAL)
+                .strength(4.5f, 12.0f)
+                .sound(SoundType.METAL)
+                .requiresCorrectToolForDrops();
+    }
+
+    public GiantMachineType machineType() {
+        return machineType;
+    }
+
+    public @Nullable GiantMachineKind kind() {
+        return machineType.legacyKind();
+    }
+
+    protected Supplier<? extends BlockEntityType<? extends GiantMachineBlockEntity>>
+            blockEntityType() {
+        return blockEntityType;
     }
 
     @Override
@@ -116,7 +144,7 @@ public final class GiantMachineBlock extends Block
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level instanceof ServerLevel serverLevel) {
             GiantMachineBlockEntity.tryFormMultiblock(
-                    serverLevel, pos, kind, state.getValue(FACING));
+                    serverLevel, pos, machineType, state.getValue(FACING));
         }
     }
 
@@ -130,7 +158,7 @@ public final class GiantMachineBlock extends Block
         super.onPlace(state, level, pos, oldState, isMoving);
         if (!oldState.is(this) && level instanceof ServerLevel serverLevel) {
             GiantMachineBlockEntity.tryFormMultiblock(
-                    serverLevel, pos, kind, state.getValue(FACING));
+                    serverLevel, pos, machineType, state.getValue(FACING));
         }
     }
 
@@ -147,7 +175,7 @@ public final class GiantMachineBlock extends Block
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new GiantMachineBlockEntity(pos, state, kind);
+        return new GiantMachineBlockEntity(blockEntityType.get(), pos, state, machineType);
     }
 
     @Override
@@ -156,7 +184,7 @@ public final class GiantMachineBlock extends Block
         if (level.isClientSide) {
             return null;
         }
-        return type == GiantRegistry.GIANT_MACHINE_BE.get()
+        return type == blockEntityType.get()
                 ? (lvl, pos, st, be) -> ((GiantMachineBlockEntity) be).serverTick()
                 : null;
     }
@@ -198,7 +226,7 @@ public final class GiantMachineBlock extends Block
             }
             if (level instanceof ServerLevel serverLevel
                     && GiantMachineBlockEntity.tryFormMultiblock(
-                            serverLevel, pos, kind, state.getValue(FACING))) {
+                            serverLevel, pos, machineType, state.getValue(FACING))) {
                 GiantMachineBlockEntity newlyFormed = unit.resolveCore();
                 if (newlyFormed != null && player instanceof ServerPlayer serverPlayer) {
                     NetworkHooks.openScreen(serverPlayer, newlyFormed, newlyFormed.getBlockPos());

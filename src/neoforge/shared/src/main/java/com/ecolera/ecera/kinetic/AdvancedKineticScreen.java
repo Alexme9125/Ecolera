@@ -1,5 +1,7 @@
 package com.ecolera.ecera.kinetic;
 
+import com.ecolera.ecera.common.kinetic.KineticMachineTier;
+import com.ecolera.ecera.common.kinetic.KineticTierSpec;
 import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.solar.EceraDataSync;
 import com.ecolera.ecera.solar.EceraGuiCanvas;
@@ -41,10 +43,9 @@ public final class AdvancedKineticScreen extends EceraScreenBase<AdvancedKinetic
 
         // Tier badge sprite (34x12)
         int badgeV =
-                switch (menu.kineticTier()) {
-                    case DURABLE -> 32;
-                    case OVERCLOCKED -> 46;
-                    case PRECISION -> 60;
+                switch (menu.kineticTierSpec().badgeVariant()) {
+                    case 1 -> 46;
+                    case 2 -> 60;
                     default -> 32;
                 };
         canvas.blit(TEX, BADGE_X, BADGE_Y, 180, badgeV, BADGE_W, BADGE_H);
@@ -178,13 +179,16 @@ public final class AdvancedKineticScreen extends EceraScreenBase<AdvancedKinetic
                 && relMouseY < DUR_Y + DUR_H
                 && menu.rotorMax() > 0) {
             double pct = menu.rotorPercent();
+            KineticTierSpec tierSpec = menu.kineticTierSpec();
+            KineticMachineTier legacy = tierSpec.legacyTier();
             double wearMult =
-                    switch (menu.kineticTier()) {
-                        case DURABLE -> EceraConfig.durableKineticWearMultiplier();
-                        case OVERCLOCKED -> EceraConfig.overclockedKineticWearMultiplier();
-                        case PRECISION -> EceraConfig.precisionKineticWearMultiplier();
-                        case STANDARD -> menu.kineticTier().wearMultiplier();
-                    };
+                    legacy == KineticMachineTier.DURABLE
+                            ? EceraConfig.durableKineticWearMultiplier()
+                            : (legacy == KineticMachineTier.OVERCLOCKED
+                                    ? EceraConfig.overclockedKineticWearMultiplier()
+                                    : (legacy == KineticMachineTier.PRECISION
+                                            ? EceraConfig.precisionKineticWearMultiplier()
+                                            : tierSpec.wearMultiplier()));
             double hours = wearMult > 0.0 ? (menu.rotorRemaining() / wearMult) / 3600.0 : 0.0;
             return List.of(
                     Component.translatable(
@@ -200,14 +204,7 @@ public final class AdvancedKineticScreen extends EceraScreenBase<AdvancedKinetic
                 && relMouseX < BADGE_X + BADGE_W
                 && relMouseY >= BADGE_Y
                 && relMouseY < BADGE_Y + BADGE_H) {
-            String key =
-                    switch (menu.kineticTier()) {
-                        case DURABLE -> "tooltip.ecera.kinetic.durable";
-                        case OVERCLOCKED -> "tooltip.ecera.kinetic.overclocked";
-                        case PRECISION -> "tooltip.ecera.kinetic.precision";
-                        default -> "tooltip.ecera.kinetic.durable";
-                    };
-            return List.of(Component.translatable(key));
+            return List.of(Component.translatable(menu.kineticTierSpec().tooltipKey()));
         }
         return List.of();
     }

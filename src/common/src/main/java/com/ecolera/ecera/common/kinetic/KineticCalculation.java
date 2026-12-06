@@ -20,6 +20,11 @@ public final class KineticCalculation {
      * @return scaled integer KU ({@code >= 0})
      */
     public static int scaleOutput(double baseKu, KineticMachineTier tier) {
+        return scaleOutput(baseKu, (KineticTierSpec) tier);
+    }
+
+    /** Scales a base wind or water KU value by any {@link KineticTierSpec} output multiplier. */
+    public static int scaleOutput(double baseKu, KineticTierSpec tier) {
         Objects.requireNonNull(tier, "tier");
         if (baseKu <= 0.0 || !Double.isFinite(baseKu)) {
             return 0;
@@ -35,6 +40,11 @@ public final class KineticCalculation {
      * @return exact scaled KU ({@code >= 0.0})
      */
     public static double scaleOutputExact(double baseKu, KineticMachineTier tier) {
+        return scaleOutputExact(baseKu, (KineticTierSpec) tier);
+    }
+
+    /** Scales a base wind or water KU value by any {@link KineticTierSpec} without integer rounding. */
+    public static double scaleOutputExact(double baseKu, KineticTierSpec tier) {
         Objects.requireNonNull(tier, "tier");
         if (baseKu <= 0.0 || !Double.isFinite(baseKu)) {
             return 0.0;
@@ -54,6 +64,12 @@ public final class KineticCalculation {
         return Double.isFinite(windStrengthMcw) && windStrengthMcw > rotor.maxSafeWind();
     }
 
+    /** Tests whether wind strength exceeds any {@link EceraRotorDefinition}'s safe MCW limit. */
+    public static boolean isOverWind(double windStrengthMcw, EceraRotorDefinition rotor) {
+        Objects.requireNonNull(rotor, "rotor");
+        return rotor.isOverWind(windStrengthMcw);
+    }
+
     /**
      * Returns whether the given rotor is permitted inside a Water Kinetic Generator.
      *
@@ -61,6 +77,11 @@ public final class KineticCalculation {
      * @return {@code true} for bronze/iron/steel/carbon; {@code false} for wooden rotor
      */
     public static boolean canUseInWater(RotorSpec rotor) {
+        return Objects.requireNonNull(rotor, "rotor").waterAllowed();
+    }
+
+    /** Returns whether any {@link EceraRotorDefinition} is permitted inside a Water Kinetic Generator. */
+    public static boolean canUseInWater(EceraRotorDefinition rotor) {
         return Objects.requireNonNull(rotor, "rotor").waterAllowed();
     }
 
@@ -85,6 +106,11 @@ public final class KineticCalculation {
      * @return durability points per 20 active ticks
      */
     public static double effectiveWearPerSecond(boolean overWind, KineticMachineTier tier) {
+        return effectiveWearPerSecond(overWind, (KineticTierSpec) tier);
+    }
+
+    /** Computes the effective wear rate per 20 active ticks for any {@link KineticTierSpec}. */
+    public static double effectiveWearPerSecond(boolean overWind, KineticTierSpec tier) {
         Objects.requireNonNull(tier, "tier");
         double base = overWind ? RotorWearAccumulator.OVERWIND_BASE_WEAR : RotorWearAccumulator.NORMAL_BASE_WEAR;
         return base * tier.wearMultiplier();

@@ -2,6 +2,7 @@ package com.ecolera.ecera.giant;
 
 import com.ecolera.ecera.common.giant.BlockFace;
 import com.ecolera.ecera.common.giant.BlockPos3;
+import com.ecolera.ecera.common.giant.GiantStructureValidator;
 import com.ecolera.ecera.common.giant.MultiblockBounds;
 import com.ecolera.ecera.common.giant.MultiblockGeometry;
 import com.machinera.mhera.logistics.TransportBlock;
@@ -57,41 +58,49 @@ public final class GiantMultiblockController {
     }
 
     /**
-     * Checks whether the newly placed unformed unit at {@code origin} completes a solid 3x3x3 cube
-     * of identical unformed {@link GiantUnitBlock}s, and if so forms the multiblock immediately.
+     * Checks whether the newly placed unformed unit at {@code origin} completes a valid 3x3x3
+     * structure for {@code type} (homogeneous 27-block cube by default, or custom heterogeneous
+     * layout via {@link GiantMachineType#structureValidator()}), and if so forms the multiblock.
      */
     public static boolean tryForm(
             ServerLevel level, BlockPos origin, GiantMachineType type, Direction structureFacing) {
         Direction horizontalFacing =
                 structureFacing.getAxis().isHorizontal() ? structureFacing : Direction.NORTH;
+        BlockFace blockFace = toBlockFace(horizontalFacing);
         var found =
-                MultiblockGeometry.find3x3x3(
-                        toPos3(origin),
-                        candidate -> {
-                            BlockPos p = toBlockPos(candidate);
-                            if (!level.hasChunkAt(p)) {
-                                return false;
-                            }
-                            BlockState st = level.getBlockState(p);
-                            return st.getBlock() instanceof GiantUnitBlock unit
-                                    && unit.machineType() == type
-                                    && !st.getValue(GiantUnitBlock.FORMED);
-                        });
+                type.isHomogeneousStructure()
+                        ? MultiblockGeometry.find3x3x3(
+                                toPos3(origin),
+                                candidate -> {
+                                    BlockPos p = toBlockPos(candidate);
+                                    if (!level.hasChunkAt(p)) {
+                                        return false;
+                                    }
+                                    BlockState st = level.getBlockState(p);
+                                    return st.getBlock() instanceof GiantUnitBlock unit
+                                            && unit.machineType() == type
+                                            && !st.getValue(GiantUnitBlock.FORMED);
+                                })
+                        : findHeterogeneous3x3x3(level, origin, type, blockFace);
         if (found.isEmpty()) {
             return false;
         }
         MultiblockBounds bounds = found.get();
         BlockPos corePos = toBlockPos(bounds.core());
-        BlockPos frontPos = toBlockPos(bounds.frontCenter(toBlockFace(horizontalFacing)));
+        BlockPos frontPos = toBlockPos(bounds.frontCenter(blockFace));
 
-        // Step 1: update all 27 blockstates and bind every BlockEntity to corePos.
+        // Step 1: update all GiantUnitBlock members and bind every GiantUnitBlockEntity to corePos.
+        // Passive structural casings in heterogeneous multiblocks remain intact.
         for (BlockPos3 p3 : bounds.allPositions()) {
             BlockPos pos = toBlockPos(p3);
+            BlockState current = level.getBlockState(pos);
+            if (!(current.getBlock() instanceof GiantUnitBlock)) {
+                continue;
+            }
             GiantBlockRole role =
                     pos.equals(frontPos)
                             ? GiantBlockRole.FRONT
                             : GiantBlockRole.fromBoundsRole(bounds.roleOf(p3));
-            BlockState current = level.getBlockState(pos);
             BlockState formedState =
                     current.setValue(GiantUnitBlock.FACING, horizontalFacing)
                             .setValue(GiantUnitBlock.FORMED, true)
@@ -104,10 +113,10 @@ public final class GiantMultiblockController {
             }
         }
 
-        // Step 2: attach all 27 formed BEs to Machinera EnergyNetwork and refresh corner pipes/caps.
+        // Step 2: attach all formed BEs to Machinera EnergyNetwork and refresh corner pipes/caps.
         for (BlockPos3 p3 : bounds.allPositions()) {
             BlockPos pos = toBlockPos(p3);
-            if (level.getBlockEntity(pos) instanceof GiantUnitBlockEntity be) {
+            if (level.getBlockEntity(pos) instanceof GiantUnitBlockEntity be && be.isFormed()) {
                 WorldEnergy.connect(be);
                 be.invalidateCapabilities();
                 if (be.role() == GiantBlockRole.CORNER) {
@@ -116,6 +125,41 @@ public final class GiantMultiblockController {
             }
         }
         return true;
+    }
+
+    private static java.util.Optional<MultiblockBounds> findHeterogeneous3x3x3(
+            ServerLevel level, BlockPos origin, GiantMachineType type, BlockFace facing) {
+        GiantStructureValidator baseValidator = type.structureValidator();
+        GiantStructureValidator wrapped =
+                (bounds, face, idAt) -> {
+                    BlockPos cPos = toBlockPos(bounds.core());
+                    if (!level.hasChunkAt(cPos)) {
+                        return false;
+                    }
+                    BlockState cState = level.getBlockState(cPos);
+                    if (!(cState.getBlock() instanceof GiantUnitBlock coreUnit)
+                            || coreUnit.machineType() != type
+                            || cState.getValue(GiantUnitBlock.FORMED)) {
+                        return false;
+                    }
+                    return baseValidator.validate(bounds, face, idAt);
+                };
+        return MultiblockGeometry.find3x3x3(
+                toPos3(origin),
+                facing,
+                candidate -> {
+                    BlockPos p = toBlockPos(candidate);
+                    if (!level.hasChunkAt(p)) {
+                        return "";
+                    }
+                    BlockState st = level.getBlockState(p);
+                    if (st.getBlock() instanceof GiantUnitBlock
+                            && st.getValue(GiantUnitBlock.FORMED)) {
+                        return "";
+                    }
+                    return GiantGasPlatform.blockId(st.getBlock());
+                },
+                wrapped);
     }
 
     /**

@@ -48,7 +48,15 @@ FORBIDDEN_SOURCE_PATTERNS = (
     re.compile(r"\bfunc_\d+_[a-zA-Z]+_?\b"),
     re.compile(r"\bfield_\d+_[a-zA-Z]+_?\b"),
     re.compile(r"/Users/alex/"),
+    re.compile(r"\bprivateLookupIn\b"),
+    re.compile(r"workshop-recipes\.tsv"),
+    re.compile(r'Class\.forName\s*\(\s*"com\.machinera\.'),
+    re.compile(r"\bsetAccessible\s*\("),
+    re.compile(r"@Mixin\b"),
 )
+
+REQUIRED_SPI_SERVICE = "META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider"
+EXPECTED_SPI_IMPL = "com.ecolera.ecera.bridge.EceraMachineraExtension"
 
 ALLOWED_JARS = {
     "gradle/wrapper/gradle-wrapper.jar",
@@ -83,9 +91,38 @@ def audit_cleanroom() -> list[str]:
     for path in java_files:
         text = path.read_text(encoding="utf-8")
         rel = path.relative_to(REPO_ROOT)
+        is_test = "src/test/" in rel.as_posix()
         for rx in FORBIDDEN_SOURCE_PATTERNS:
+            if is_test and rx.pattern in {
+                r"\bprivateLookupIn\b",
+                r"workshop-recipes\.tsv",
+                r"\bsetAccessible\s*\(",
+                r"@Mixin\b",
+            }:
+                continue
             if rx.search(text):
                 errors.append(f"Forbidden pattern {rx.pattern!r} in {rel}")
+
+    # Enforce 0-Mixin / 0-refmap source tree across all targets.
+    for src_root in (REPO_ROOT / "src", REPO_ROOT / "forge-1.19.2"):
+        if src_root.is_dir():
+            for p in src_root.rglob("*"):
+                if any(part in {"build", ".gradle"} for part in p.parts):
+                    continue
+                if p.is_file() and (p.name.endswith(".mixins.json") or p.name.endswith("refmap.json")):
+                    errors.append(f"Forbidden Mixin/refmap file in source tree: {p.relative_to(REPO_ROOT)}")
+                if p.is_dir() and p.name == "mixin" and "com/ecolera/ecera/mixin" in p.as_posix():
+                    errors.append(f"Forbidden Mixin package directory in source tree: {p.relative_to(REPO_ROOT)}")
+
+    for spi_rel in (
+        f"src/neoforge/metadata/{REQUIRED_SPI_SERVICE}",
+        f"forge-1.19.2/forge/1.19.2/src/main/resources/{REQUIRED_SPI_SERVICE}",
+    ):
+        spi_path = REPO_ROOT / spi_rel
+        if not spi_path.is_file():
+            errors.append(f"Missing MachineraExtensionProvider SPI file: {spi_rel}")
+        elif EXPECTED_SPI_IMPL not in spi_path.read_text(encoding="utf-8"):
+            errors.append(f"Expected {EXPECTED_SPI_IMPL} in {spi_rel}")
 
     # Also verify no hardcoded personal local path leaks in docs/scripts/configs.
     for rel in tracked:
@@ -162,15 +199,21 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
             if legal not in names:
                 errors.append(f"Missing legal file {legal} in {jar_path.name}")
 
-        if "ecera.mixins.json" not in names:
-            errors.append(f"Missing ecera.mixins.json in {jar_path.name}")
+        for name in sorted(names):
+            if name.endswith(".mixins.json") or name.endswith("refmap.json"):
+                errors.append(f"Forbidden Mixin/refmap resource in {jar_path.name}: {name}")
+            if name.startswith("com/ecolera/ecera/mixin/"):
+                errors.append(f"Forbidden Mixin class in {jar_path.name}: {name}")
+
+        if REQUIRED_SPI_SERVICE not in names:
+            errors.append(f"Missing {REQUIRED_SPI_SERVICE} in {jar_path.name}")
         else:
-            mixin_cfg = json.loads(zf.read("ecera.mixins.json").decode("utf-8"))
-            pkg = mixin_cfg.get("package", "").replace(".", "/")
-            for m in mixin_cfg.get("mixins", []) + mixin_cfg.get("client", []):
-                cls = f"{pkg}/{m.replace('.', '/')}.class"
-                if cls not in names:
-                    errors.append(f"Declared Mixin class missing in {jar_path.name}: {cls}")
+            spi_text = zf.read(REQUIRED_SPI_SERVICE).decode("utf-8")
+            if EXPECTED_SPI_IMPL not in spi_text:
+                errors.append(f"Missing {EXPECTED_SPI_IMPL} in {REQUIRED_SPI_SERVICE} of {jar_path.name}")
+        spi_class = EXPECTED_SPI_IMPL.replace(".", "/") + ".class"
+        if spi_class not in names:
+            errors.append(f"Missing compiled SPI provider class {spi_class} in {jar_path.name}")
 
         meta_path = "META-INF/mods.toml" if is_forge else "META-INF/neoforge.mods.toml"
         if meta_path not in names:
@@ -181,13 +224,15 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
                 errors.append(f"Unexpanded template placeholder in {meta_path} of {jar_path.name}")
             if 'modId="ecera"' not in meta_text and 'modId = "ecera"' not in meta_text:
                 errors.append(f"Missing ecera modId in {meta_path}")
+            if "[[mixins]]" in meta_text or "ecera.mixins.json" in meta_text:
+                errors.append(f"Forbidden Mixin declaration in {meta_path} of {jar_path.name}")
+            if 'versionRange="[3.0.0,)"' not in meta_text:
+                errors.append(f"Expected Machinera [3.0.0,) dependency range in {meta_path} of {jar_path.name}")
 
         if is_forge:
-            if "ecera.refmap.json" not in names:
-                errors.append(f"Missing ecera.refmap.json in {jar_path.name}")
             manifest = zf.read("META-INF/MANIFEST.MF").decode("utf-8") if "META-INF/MANIFEST.MF" in names else ""
-            if "MixinConfigs: ecera.mixins.json" not in manifest:
-                errors.append(f"Missing MixinConfigs manifest entry in {jar_path.name}")
+            if "MixinConfigs" in manifest:
+                errors.append(f"Forbidden MixinConfigs manifest entry in {jar_path.name}")
             for name in sorted(names):
                 if name.startswith(("data/c/", "data/neoforge/", "data/ecera/recipe/", "data/ecera/loot_table/")):
                     errors.append(f"1.21+ data path leaked into Forge 1.19.2 JAR {jar_path.name}: {name}")
@@ -240,7 +285,7 @@ def read_mod_version() -> str:
         for line in props.read_text(encoding="utf-8").splitlines():
             if line.startswith("mod_version="):
                 return line.split("=", 1)[1].strip()
-    return "2.2.2"
+    return "3.0.0"
 
 
 def default_release_jars() -> list[tuple[str, Path]]:

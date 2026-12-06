@@ -1,15 +1,25 @@
 package com.ecolera.ecera.kinetic;
 
+import com.ecolera.ecera.api.EceraTelemetryProvider;
 import com.ecolera.ecera.bridge.EceraKineticSource;
 import com.ecolera.ecera.bridge.EceraRotorHooks;
+import com.ecolera.ecera.common.kinetic.EceraRotorDefinition;
+import com.ecolera.ecera.common.kinetic.EceraRotorRegistry;
 import com.ecolera.ecera.common.kinetic.KineticCalculation;
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
+import com.ecolera.ecera.common.kinetic.KineticTierRegistry;
+import com.ecolera.ecera.common.kinetic.KineticTierSpec;
 import com.ecolera.ecera.common.kinetic.RotorSpec;
 import com.ecolera.ecera.common.kinetic.RotorWearAccumulator;
 import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
+import com.machinera.mhera.equipment.WindMeter;
+import com.machinera.mhera.power.WindMeterTarget;
 import java.util.ArrayDeque;
 import java.util.HashSet;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -30,6 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.capabilities.Capability;
@@ -47,8 +58,8 @@ import org.jetbrains.annotations.Nullable;
  * natively out of the shaft face ({@code facing.getOpposite()}), while the 3D spinning rotor
  * renders on the front face ({@code facing}).
  */
-public final class AdvancedKineticBlockEntity extends BlockEntity
-        implements EceraKineticSource, MenuProvider {
+public class AdvancedKineticBlockEntity extends BlockEntity
+        implements EceraKineticSource, WindMeterTarget, MenuProvider, EceraTelemetryProvider {
 
     public static final int STATUS_OK = 0;
     public static final int STATUS_NO_ROTOR = 1;
@@ -60,7 +71,7 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
     private static final int MIN_NATURAL_WATER_BLOCKS = 24;
 
     private final boolean water;
-    private final KineticMachineTier tier;
+    private final KineticTierSpec tierSpec;
     private final RotorWearAccumulator wearAccumulator = new RotorWearAccumulator();
 
     private int currentKu;
@@ -71,8 +82,8 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
     private long lastWaterCheckTick = Long.MIN_VALUE;
     private long drawnTick = Long.MIN_VALUE;
 
-    // Client-synced 3D rotor render fields (0=none, 1=wood, 2=iron, 3=bronze, 4=steel, 5=carbon)
-    private int visualRotorType;
+    // Client-synced 3D rotor render fields (string rotor definition ID + speed; no ordinal coupling)
+    private String visualRotorId = "";
     private int visualRotorSpeed;
 
     private final ItemStackHandler rotorSlot =
@@ -114,7 +125,10 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
                         case 3 -> pctTenths;
                         case 4 -> remHoursTenths;
                         case 5 -> water ? 1 : 0;
-                        case 6 -> tier.ordinal();
+                        case 6 -> {
+                            int idx = KineticTierRegistry.DEFAULT.indexOf(tierSpec);
+                            yield idx >= 0 ? idx : KineticMachineTier.DURABLE.ordinal();
+                        }
                         default -> 0;
                     };
                 }
@@ -130,27 +144,47 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
 
     public AdvancedKineticBlockEntity(BlockPos pos, BlockState state) {
         this(
+                SolarKineticRegistry.ADVANCED_KINETIC_BE.get(),
                 pos,
                 state,
                 state.getBlock() instanceof AdvancedKineticBlock block && block.isWater(),
                 state.getBlock() instanceof AdvancedKineticBlock block
-                        ? block.tier()
+                        ? block.tierSpec()
                         : KineticMachineTier.DURABLE);
     }
 
     public AdvancedKineticBlockEntity(
             BlockPos pos, BlockState state, boolean water, KineticMachineTier tier) {
-        super(SolarKineticRegistry.ADVANCED_KINETIC_BE.get(), pos, state);
+        this(
+                SolarKineticRegistry.ADVANCED_KINETIC_BE.get(),
+                pos,
+                state,
+                water,
+                (KineticTierSpec) tier);
+    }
+
+    public AdvancedKineticBlockEntity(
+            BlockEntityType<?> type,
+            BlockPos pos,
+            BlockState state,
+            boolean water,
+            KineticTierSpec tierSpec) {
+        super(type, pos, state);
         this.water = water;
-        this.tier = tier;
+        this.tierSpec = tierSpec != null ? tierSpec : KineticMachineTier.DURABLE;
     }
 
     public boolean isWater() {
         return water;
     }
 
+    public KineticTierSpec tierSpec() {
+        return tierSpec;
+    }
+
     public KineticMachineTier tier() {
-        return tier;
+        KineticMachineTier legacy = tierSpec.legacyTier();
+        return legacy != null ? legacy : KineticMachineTier.DURABLE;
     }
 
     public Direction rotorFace() {
@@ -165,8 +199,31 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
         return rotorFace().getOpposite();
     }
 
+    /** Returns the client-synced open rotor definition for 3D rendering, or {@code null}. */
+    public @Nullable EceraRotorDefinition getVisualRotorDefinition() {
+        if (visualRotorId == null || visualRotorId.isEmpty()) {
+            return null;
+        }
+        return EceraRotorRegistry.DEFAULT.byId(visualRotorId).orElse(null);
+    }
+
+    /** Backward-compatible legacy numeric rotor code (0 when empty or custom addon rotor). */
     public int visualRotorType() {
-        return visualRotorType;
+        EceraRotorDefinition def = getVisualRotorDefinition();
+        if (def == null) {
+            return 0;
+        }
+        RotorSpec spec = def.legacySpec();
+        if (spec == null) {
+            return 0;
+        }
+        return switch (spec) {
+            case WOOD -> 1;
+            case IRON -> 2;
+            case BRONZE -> 3;
+            case STEEL -> 4;
+            case CARBON -> 5;
+        };
     }
 
     public int visualRotorSpeed() {
@@ -196,21 +253,31 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
     }
 
     private double configuredOutputMultiplier() {
-        return switch (tier) {
-            case DURABLE -> EceraConfig.durableKineticOutputMultiplier();
-            case OVERCLOCKED -> EceraConfig.overclockedKineticOutputMultiplier();
-            case PRECISION -> EceraConfig.precisionKineticOutputMultiplier();
-            default -> tier.outputMultiplier();
-        };
+        KineticMachineTier legacy = tierSpec.legacyTier();
+        if (legacy == KineticMachineTier.DURABLE) {
+            return EceraConfig.durableKineticOutputMultiplier();
+        }
+        if (legacy == KineticMachineTier.OVERCLOCKED) {
+            return EceraConfig.overclockedKineticOutputMultiplier();
+        }
+        if (legacy == KineticMachineTier.PRECISION) {
+            return EceraConfig.precisionKineticOutputMultiplier();
+        }
+        return tierSpec.outputMultiplier();
     }
 
     private double configuredWearMultiplier() {
-        return switch (tier) {
-            case DURABLE -> EceraConfig.durableKineticWearMultiplier();
-            case OVERCLOCKED -> EceraConfig.overclockedKineticWearMultiplier();
-            case PRECISION -> EceraConfig.precisionKineticWearMultiplier();
-            default -> tier.wearMultiplier();
-        };
+        KineticMachineTier legacy = tierSpec.legacyTier();
+        if (legacy == KineticMachineTier.DURABLE) {
+            return EceraConfig.durableKineticWearMultiplier();
+        }
+        if (legacy == KineticMachineTier.OVERCLOCKED) {
+            return EceraConfig.overclockedKineticWearMultiplier();
+        }
+        if (legacy == KineticMachineTier.PRECISION) {
+            return EceraConfig.precisionKineticWearMultiplier();
+        }
+        return tierSpec.wearMultiplier();
     }
 
     public void serverTick() {
@@ -218,17 +285,17 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
             return;
         }
         ItemStack rotor = rotorSlot.getStackInSlot(0);
-        RotorSpec spec = EceraRotorHooks.lookup(rotor);
-        if (spec == null || (water && !spec.waterAllowed())) {
+        EceraRotorDefinition def = EceraRotorHooks.lookupDefinition(rotor);
+        if (def == null || (water && !def.waterAllowed())) {
             currentKu = 0;
             currentWindMcw = 0;
             overWind = false;
             statusCode = STATUS_NO_ROTOR;
-            updateVisualAndBlockState(serverLevel, 0, 0, false);
+            updateVisualAndBlockState(serverLevel, "", 0, false);
             return;
         }
 
-        int baseKu = water ? sampleWaterKu(serverLevel, spec) : sampleWindKu(serverLevel, spec);
+        int baseKu = water ? sampleWaterKu(serverLevel, def) : sampleWindKu(serverLevel, def);
         currentKu =
                 baseKu > 0
                         ? Math.max(1, (int) Math.round(baseKu * configuredOutputMultiplier()))
@@ -247,12 +314,13 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
             }
         }
 
-        int rType = rotorVisualId(rotorSlot.getStackInSlot(0));
-        int rSpeed = spinning ? Math.min(200, Math.max(1, currentKu)) : 0;
-        updateVisualAndBlockState(serverLevel, rType, rSpeed, spinning);
+        EceraRotorDefinition afterDef = EceraRotorHooks.lookupDefinition(rotorSlot.getStackInSlot(0));
+        String rId = afterDef == null ? "" : afterDef.id();
+        int rSpeed = spinning && afterDef != null ? Math.min(200, Math.max(1, currentKu)) : 0;
+        updateVisualAndBlockState(serverLevel, rId, rSpeed, spinning && afterDef != null);
     }
 
-    private int sampleWindKu(ServerLevel level, RotorSpec spec) {
+    private int sampleWindKu(ServerLevel level, EceraRotorDefinition def) {
         Direction rotorDir = rotorFace();
         if (!rotorDir.getAxis().isHorizontal()) {
             currentWindMcw = 0;
@@ -260,7 +328,7 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
             statusCode = STATUS_OBSTRUCTED;
             return 0;
         }
-        int diameter = spec.windDiameter();
+        int diameter = def.windDiameter();
         if (!isRotorSweepClear(level, rotorDir, diameter, false)) {
             currentWindMcw = 0;
             overWind = false;
@@ -274,16 +342,16 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
             wind = (int) Math.round(wind * 1.2);
         }
         currentWindMcw = wind;
-        overWind = KineticCalculation.isOverWind(wind, spec);
+        overWind = KineticCalculation.isOverWind(wind, def);
         statusCode = overWind ? STATUS_OVERWIND : STATUS_OK;
 
-        double ku = (wind * (double) spec.rating()) / 100.0;
+        double ku = (wind * (double) def.rating()) / 100.0;
         return Math.max(0, (int) Math.round(ku));
     }
 
-    private int sampleWaterKu(ServerLevel level, RotorSpec spec) {
+    private int sampleWaterKu(ServerLevel level, EceraRotorDefinition def) {
         Direction rotorDir = rotorFace();
-        int diameter = spec.waterDiameter();
+        int diameter = def.waterDiameter();
         if (!isRotorSweepClear(level, rotorDir, diameter, true)) {
             currentWindMcw = 0;
             overWind = false;
@@ -313,7 +381,7 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
         currentWindMcw = flow;
         overWind = false;
         statusCode = STATUS_OK;
-        return Math.max(1, (int) Math.round((flow * (double) spec.rating()) / 100.0));
+        return Math.max(1, (int) Math.round((flow * (double) def.rating()) / 100.0));
     }
 
     private boolean isRotorSweepClear(
@@ -393,24 +461,12 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
         return naturalWaterCount >= MIN_NATURAL_WATER_BLOCKS;
     }
 
-    private static int rotorVisualId(ItemStack stack) {
-        RotorSpec spec = EceraRotorHooks.lookup(stack);
-        if (spec == null) {
-            return 0;
-        }
-        return switch (spec) {
-            case WOOD -> 1;
-            case IRON -> 2;
-            case BRONZE -> 3;
-            case STEEL -> 4;
-            case CARBON -> 5;
-        };
-    }
-
     private void updateVisualAndBlockState(
-            ServerLevel serverLevel, int rType, int rSpeed, boolean active) {
-        boolean visualChanged = rType != visualRotorType || rSpeed != visualRotorSpeed;
-        visualRotorType = rType;
+            ServerLevel serverLevel, String rId, int rSpeed, boolean active) {
+        String normalized = rId == null ? "" : rId;
+        boolean visualChanged =
+                !Objects.equals(normalized, visualRotorId) || rSpeed != visualRotorSpeed;
+        visualRotorId = normalized;
         visualRotorSpeed = rSpeed;
         BlockState state = getBlockState();
         if (state.hasProperty(AdvancedKineticBlock.ACTIVE)
@@ -423,6 +479,17 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
         if (visualChanged) {
             syncVisuals();
         }
+    }
+
+    private static String legacyRotorIdFromCode(int code) {
+        return switch (code) {
+            case 1 -> EceraRotorRegistry.WOOD.id();
+            case 2 -> EceraRotorRegistry.IRON.id();
+            case 3 -> EceraRotorRegistry.BRONZE.id();
+            case 4 -> EceraRotorRegistry.STEEL.id();
+            case 5 -> EceraRotorRegistry.CARBON.id();
+            default -> "";
+        };
     }
 
     private void syncVisuals() {
@@ -444,6 +511,37 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
         }
         drawnTick = now;
         return Math.min(maxRequestedKu, currentKu);
+    }
+
+    @Override
+    public boolean isKineticSource() {
+        return true;
+    }
+
+    @Override
+    public int currentKineticOutput() {
+        return currentKu;
+    }
+
+    @Override
+    public int maxKineticOutput() {
+        return currentKu;
+    }
+
+    @Override
+    public WindMeter.Reading readWindMeter(ServerLevel level) {
+        if (water) {
+            return null;
+        }
+        if (EceraRotorHooks.lookupDefinition(rotorSlot.getStackInSlot(0)) == null) {
+            return new WindMeter.Reading(
+                    Component.translatable("item.mhera.wind_meter.missing_rotor"), false);
+        }
+        return new WindMeter.Reading(
+                Component.translatable(
+                        "item.mhera.wind_meter.kinetic",
+                        String.format(Locale.ROOT, "%.1f", (double) currentKu)),
+                true);
     }
 
     // ---- Capabilities, NBT, Client Sync & MenuProvider ----
@@ -475,7 +573,8 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
         tag.put("Rotor", rotorSlot.serializeNBT());
         tag.putInt("WearTicks", wearAccumulator.activeTickCounter());
         tag.putDouble("FractionalWear", wearAccumulator.fractionalWear());
-        tag.putInt("VisualRotorType", visualRotorType);
+        tag.putString("VisualRotorId", visualRotorId == null ? "" : visualRotorId);
+        tag.putInt("VisualRotorType", visualRotorType());
         tag.putInt("VisualRotorSpeed", visualRotorSpeed);
     }
 
@@ -486,16 +585,38 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
             rotorSlot.deserializeNBT(tag.getCompound("Rotor"));
         }
         wearAccumulator.restore(tag.getInt("WearTicks"), tag.getDouble("FractionalWear"));
-        visualRotorType = tag.getInt("VisualRotorType");
+        String savedId = tag.getString("VisualRotorId");
+        if (!savedId.isEmpty()) {
+            visualRotorId = savedId;
+        } else {
+            visualRotorId = legacyRotorIdFromCode(tag.getInt("VisualRotorType"));
+            if (visualRotorId.isEmpty()) {
+                EceraRotorDefinition installed =
+                        EceraRotorHooks.lookupDefinition(rotorSlot.getStackInSlot(0));
+                if (installed != null) {
+                    visualRotorId = installed.id();
+                }
+            }
+        }
         visualRotorSpeed = tag.getInt("VisualRotorSpeed");
     }
 
     @Override
     public CompoundTag getUpdateTag() {
         CompoundTag tag = super.getUpdateTag();
-        tag.putInt("VisualRotorType", visualRotorType);
+        tag.putString("VisualRotorId", visualRotorId == null ? "" : visualRotorId);
+        tag.putInt("VisualRotorType", visualRotorType());
         tag.putInt("VisualRotorSpeed", visualRotorSpeed);
         return tag;
+    }
+
+    @Override
+    public void handleUpdateTag(CompoundTag tag) {
+        super.handleUpdateTag(tag);
+        String savedId = tag.getString("VisualRotorId");
+        visualRotorId =
+                !savedId.isEmpty() ? savedId : legacyRotorIdFromCode(tag.getInt("VisualRotorType"));
+        visualRotorSpeed = tag.getInt("VisualRotorSpeed");
     }
 
     @Override
@@ -505,24 +626,72 @@ public final class AdvancedKineticBlockEntity extends BlockEntity
 
     @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition).inflate(6.0);
+        EceraRotorDefinition def = getVisualRotorDefinition();
+        double inflate = def != null ? Math.max(6.0, def.diameter(water) * 0.65) : 6.0;
+        return new AABB(worldPosition).inflate(inflate);
     }
 
     @Override
     public Component getDisplayName() {
-        String prefix =
-                switch (tier) {
-                    case DURABLE -> "durable";
-                    case OVERCLOCKED -> "overclocked";
-                    case PRECISION -> "precision";
-                    default -> "durable";
-                };
-        return Component.translatable(
-                "container.ecera." + prefix + "_" + (water ? "water" : "wind") + "_kinetic_generator");
+        KineticMachineTier legacy = tierSpec.legacyTier();
+        if (legacy != null) {
+            String prefix =
+                    switch (legacy) {
+                        case DURABLE -> "durable";
+                        case OVERCLOCKED -> "overclocked";
+                        case PRECISION -> "precision";
+                        default -> "durable";
+                    };
+            return Component.translatable(
+                    "container.ecera." + prefix + "_" + (water ? "water" : "wind") + "_kinetic_generator");
+        }
+        return getBlockState().getBlock().getName();
     }
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
         return new AdvancedKineticMenu(containerId, playerInv, this, syncData);
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, @Nullable Direction hitSide) {
+        tag.putInt("Ku", currentKu());
+        ItemStack rotor = rotorSlot().getStackInSlot(0);
+        int max = EceraRotorHooks.maxDurability(rotor);
+        if (max > 0) {
+            int rem = Math.max(0, max - rotor.getDamageValue());
+            tag.putDouble("RotorPct", (rem * 100.0) / max);
+            tag.putDouble("RotorHrs", rem / 3600.0);
+        }
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            CompoundTag tag, @Nullable Direction hitSide, Consumer<Component> out) {
+        if (tag.contains("RotorPct")) {
+            out.accept(
+                    Component.translatable(
+                            "jade.ecera.rotor_life",
+                            String.format(Locale.ROOT, "%.1f", tag.getDouble("RotorPct")),
+                            String.format(Locale.ROOT, "%.1f", tag.getDouble("RotorHrs"))));
+        }
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(@Nullable Direction hitSide, Consumer<Component> out) {
+        ItemStack rotor = rotorSlot().getStackInSlot(0);
+        int max = EceraRotorHooks.maxDurability(rotor);
+        if (max > 0) {
+            int rem = Math.max(0, max - rotor.getDamageValue());
+            double pct = (rem * 100.0) / max;
+            double hrs = rem / 3600.0;
+            out.accept(
+                    Component.translatable(
+                            "top.ecera.rotor_life",
+                            String.format(Locale.ROOT, "%.1f", pct),
+                            String.format(Locale.ROOT, "%.1f", hrs)));
+        }
     }
 }

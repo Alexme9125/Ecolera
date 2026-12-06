@@ -2,8 +2,12 @@ package com.ecolera.ecera.kinetic;
 
 import com.ecolera.ecera.bridge.EceraWrenchHelper;
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
+import com.ecolera.ecera.common.kinetic.KineticTierSpec;
+import com.ecolera.ecera.solar.SolarKineticRegistry;
 import com.machinera.mhera.wrench.WrenchTarget;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,16 +49,28 @@ public class AdvancedKineticBlock extends Block implements EntityBlock, WrenchTa
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
     private final boolean water;
-    private final KineticMachineTier tier;
+    private final KineticTierSpec tierSpec;
+    private final Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>>
+            blockEntityType;
 
     protected AdvancedKineticBlock(boolean water, KineticMachineTier tier) {
-        super(
-                Properties.of(Material.METAL)
-                        .strength(3.5f, 6.0f)
-                        .sound(SoundType.METAL)
-                        .requiresCorrectToolForDrops());
+        this(defaultProperties(), water, (KineticTierSpec) tier, SolarKineticRegistry.ADVANCED_KINETIC_BE);
+    }
+
+    protected AdvancedKineticBlock(boolean water, KineticTierSpec tierSpec) {
+        this(defaultProperties(), water, tierSpec, SolarKineticRegistry.ADVANCED_KINETIC_BE);
+    }
+
+    protected AdvancedKineticBlock(
+            Properties properties,
+            boolean water,
+            KineticTierSpec tierSpec,
+            Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>>
+                    blockEntityType) {
+        super(properties);
         this.water = water;
-        this.tier = tier;
+        this.tierSpec = Objects.requireNonNull(tierSpec, "tierSpec");
+        this.blockEntityType = Objects.requireNonNull(blockEntityType, "blockEntityType");
         registerDefaultState(
                 stateDefinition
                         .any()
@@ -62,20 +78,61 @@ public class AdvancedKineticBlock extends Block implements EntityBlock, WrenchTa
                         .setValue(ACTIVE, Boolean.FALSE));
     }
 
+    public static Properties defaultProperties() {
+        return Properties.of(Material.METAL)
+                .strength(3.5f, 6.0f)
+                .sound(SoundType.METAL)
+                .requiresCorrectToolForDrops();
+    }
+
     public static AdvancedKineticBlock wind(KineticMachineTier tier) {
         return new WindBlock(tier);
+    }
+
+    public static AdvancedKineticBlock wind(KineticTierSpec tierSpec) {
+        return new WindBlock(tierSpec);
+    }
+
+    public static AdvancedKineticBlock wind(
+            Properties properties,
+            KineticTierSpec tierSpec,
+            Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>>
+                    blockEntityType) {
+        return new WindBlock(properties, tierSpec, blockEntityType);
     }
 
     public static AdvancedKineticBlock water(KineticMachineTier tier) {
         return new WaterBlock(tier);
     }
 
+    public static AdvancedKineticBlock water(KineticTierSpec tierSpec) {
+        return new WaterBlock(tierSpec);
+    }
+
+    public static AdvancedKineticBlock water(
+            Properties properties,
+            KineticTierSpec tierSpec,
+            Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>>
+                    blockEntityType) {
+        return new WaterBlock(properties, tierSpec, blockEntityType);
+    }
+
     public boolean isWater() {
         return water;
     }
 
+    public KineticTierSpec tierSpec() {
+        return tierSpec;
+    }
+
     public KineticMachineTier tier() {
-        return tier;
+        KineticMachineTier legacy = tierSpec.legacyTier();
+        return legacy != null ? legacy : KineticMachineTier.DURABLE;
+    }
+
+    protected Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>>
+            blockEntityType() {
+        return blockEntityType;
     }
 
     public DirectionProperty facingProperty() {
@@ -104,7 +161,7 @@ public class AdvancedKineticBlock extends Block implements EntityBlock, WrenchTa
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new AdvancedKineticBlockEntity(pos, state, water, tier);
+        return new AdvancedKineticBlockEntity(blockEntityType.get(), pos, state, water, tierSpec);
     }
 
     @Override
@@ -113,7 +170,7 @@ public class AdvancedKineticBlock extends Block implements EntityBlock, WrenchTa
         if (level.isClientSide) {
             return null;
         }
-        return type == com.ecolera.ecera.solar.SolarKineticRegistry.ADVANCED_KINETIC_BE.get()
+        return type == blockEntityType.get()
                 ? (lvl, pos, st, be) -> ((AdvancedKineticBlockEntity) be).serverTick()
                 : null;
     }
@@ -154,19 +211,19 @@ public class AdvancedKineticBlock extends Block implements EntityBlock, WrenchTa
             @Nullable BlockGetter level,
             List<Component> tooltip,
             TooltipFlag flag) {
-        String key =
-                switch (tier) {
-                    case DURABLE -> "tooltip.ecera.kinetic.durable";
-                    case OVERCLOCKED -> "tooltip.ecera.kinetic.overclocked";
-                    case PRECISION -> "tooltip.ecera.kinetic.precision";
-                    default -> "tooltip.ecera.kinetic.durable";
-                };
-        tooltip.add(Component.translatable(key).withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.translatable(tierSpec.tooltipKey()).withStyle(ChatFormatting.AQUA));
     }
 
     private static final class WindBlock extends AdvancedKineticBlock {
-        WindBlock(KineticMachineTier tier) {
-            super(false, tier);
+        WindBlock(KineticTierSpec tierSpec) {
+            super(false, tierSpec);
+        }
+
+        WindBlock(
+                Properties properties,
+                KineticTierSpec tierSpec,
+                Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>> beType) {
+            super(properties, false, tierSpec, beType);
         }
 
         @Override
@@ -176,8 +233,15 @@ public class AdvancedKineticBlock extends Block implements EntityBlock, WrenchTa
     }
 
     private static final class WaterBlock extends AdvancedKineticBlock {
-        WaterBlock(KineticMachineTier tier) {
-            super(true, tier);
+        WaterBlock(KineticTierSpec tierSpec) {
+            super(true, tierSpec);
+        }
+
+        WaterBlock(
+                Properties properties,
+                KineticTierSpec tierSpec,
+                Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>> beType) {
+            super(properties, true, tierSpec, beType);
         }
 
         @Override

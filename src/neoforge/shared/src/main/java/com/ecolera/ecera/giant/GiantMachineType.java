@@ -1,8 +1,10 @@
 package com.ecolera.ecera.giant;
 
+import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.giant.GiantMachineKind;
 import com.ecolera.ecera.common.giant.GiantMachineRegistry;
 import com.ecolera.ecera.common.giant.GiantMachineSpec;
+import com.ecolera.ecera.common.giant.GiantStructureValidator;
 import com.ecolera.ecera.config.EceraConfig;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -49,17 +51,63 @@ public final class GiantMachineType {
     private final GiantMachineSpec spec;
     private final GiantRecipeAdapter recipeAdapter;
     private final String containerTitleKey;
+    private final GiantStructureValidator structureValidator;
+    private final boolean builtIn;
 
     public GiantMachineType(
             GiantMachineSpec spec, GiantRecipeAdapter recipeAdapter, String containerTitleKey) {
+        this(spec, recipeAdapter, containerTitleKey, defaultValidatorFor(spec), false);
+    }
+
+    public GiantMachineType(
+            GiantMachineSpec spec,
+            GiantRecipeAdapter recipeAdapter,
+            String containerTitleKey,
+            GiantStructureValidator structureValidator) {
+        this(
+                spec,
+                recipeAdapter,
+                containerTitleKey,
+                structureValidator == null ? defaultValidatorFor(spec) : structureValidator,
+                false);
+    }
+
+    private GiantMachineType(
+            GiantMachineSpec spec,
+            GiantRecipeAdapter recipeAdapter,
+            String containerTitleKey,
+            GiantStructureValidator structureValidator,
+            boolean builtIn) {
         this.spec = Objects.requireNonNull(spec, "spec");
         this.recipeAdapter = Objects.requireNonNull(recipeAdapter, "recipeAdapter");
         this.containerTitleKey = Objects.requireNonNull(containerTitleKey, "containerTitleKey");
+        this.structureValidator = Objects.requireNonNull(structureValidator, "structureValidator");
+        this.builtIn = builtIn;
+    }
+
+    private static GiantStructureValidator defaultValidatorFor(GiantMachineSpec spec) {
+        Objects.requireNonNull(spec, "spec");
+        return GiantMachineRegistry.DEFAULT
+                .validatorFor(spec.id())
+                .orElseGet(
+                        () -> {
+                            String blockId =
+                                    spec.unitBlockPath().contains(":")
+                                            ? spec.unitBlockPath()
+                                            : EceraIds.MOD_ID + ":" + spec.unitBlockPath();
+                            return GiantStructureValidator.homogeneous(blockId);
+                        });
     }
 
     private static GiantMachineType registerBuiltIn(
             GiantMachineSpec spec, GiantRecipeAdapter adapter) {
-        var type = new GiantMachineType(spec, adapter, "container.ecera.giant_" + spec.id());
+        var type =
+                new GiantMachineType(
+                        spec,
+                        adapter,
+                        "container.ecera.giant_" + spec.id(),
+                        defaultValidatorFor(spec),
+                        true);
         BY_ID.put(spec.id(), type);
         BY_UNIT_PATH.put(spec.unitBlockPath(), type);
         return type;
@@ -79,11 +127,29 @@ public final class GiantMachineType {
                     "Duplicate GiantMachineType unitBlockPath: " + type.unitBlockPath());
         }
         if (GiantMachineRegistry.DEFAULT.byId(type.id()).isEmpty()) {
-            GiantMachineRegistry.DEFAULT.register(type.spec());
+            GiantMachineRegistry.DEFAULT.register(type.spec(), type.structureValidator());
         }
         BY_ID.put(type.id(), type);
         BY_UNIT_PATH.put(type.unitBlockPath(), type);
         return type;
+    }
+
+    /**
+     * Convenience overload creating and registering a custom addon {@link GiantMachineType} with an
+     * optional heterogeneous {@link GiantStructureValidator}.
+     */
+    public static synchronized GiantMachineType register(
+            GiantMachineSpec spec,
+            String containerTitleKey,
+            GiantRecipeAdapter recipeAdapter,
+            GiantStructureValidator validator) {
+        return register(new GiantMachineType(spec, recipeAdapter, containerTitleKey, validator));
+    }
+
+    /** Resolves one of the 5 built-in {@link GiantMachineKind} values to its {@link GiantMachineType}. */
+    public static GiantMachineType byKind(GiantMachineKind kind) {
+        Objects.requireNonNull(kind, "kind");
+        return byId(kind.id()).orElse(MACERATOR);
     }
 
     public static synchronized Optional<GiantMachineType> byId(String id) {
@@ -103,28 +169,35 @@ public final class GiantMachineType {
     }
 
     /**
-     * Returns a {@link GiantMachineSpec} reflecting live {@link EceraConfig} balance overrides
-     * (base tier and ore washer water tank capacity).
+     * Returns a {@link GiantMachineSpec} reflecting live {@link EceraConfig} balance overrides for
+     * Ecolera's 5 built-in giant machine types. External addon specs are returned untouched so
+     * global built-in config sliders never overwrite custom addon tiers or fluid capacities.
      */
     public GiantMachineSpec effectiveSpec() {
+        if (!builtIn) {
+            return spec;
+        }
         int baseTier = Math.max(1, EceraConfig.giantBaseTier());
         int waterCap =
                 spec.usesWater()
                         ? Math.max(spec.waterPerOperationMb(), EceraConfig.giantWasherWaterCapacity())
-                        : 0;
+                        : spec.waterTankCapacityMb();
         if (baseTier == spec.baseTier() && waterCap == spec.waterTankCapacityMb()) {
             return spec;
         }
-        return new GiantMachineSpec(
-                spec.id(),
-                spec.unitBlockPath(),
-                spec.sourceMachineId(),
-                spec.baseOperationTicks(),
-                spec.baseEuPerTick(),
-                baseTier,
-                waterCap,
-                spec.waterPerOperationMb(),
-                spec.scrapChanceDenominator());
+        return spec.withBuiltInConfigOverrides(baseTier, waterCap);
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public GiantStructureValidator structureValidator() {
+        return structureValidator;
+    }
+
+    public boolean isHomogeneousStructure() {
+        return structureValidator.isHomogeneous();
     }
 
     public GiantRecipeAdapter recipeAdapter() {

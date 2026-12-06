@@ -2,6 +2,7 @@ package com.ecolera.ecera.common.giant;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -76,6 +77,50 @@ public final class MultiblockGeometry {
                     BlockPos3 candidateCore = new BlockPos3(minX + 1, minY, minZ + 1);
                     if (validate3x3x3(candidateCore, isMatchingUnit)) {
                         return Optional.of(boundsFromCore(candidateCore));
+                    }
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Validates a 3x3x3 structure centered on bottom-center {@code core} using a pluggable
+     * {@link GiantStructureValidator} (supporting both homogeneous and heterogeneous multiblocks).
+     */
+    public static boolean validate3x3x3(
+            BlockPos3 core,
+            BlockFace facing,
+            Function<BlockPos3, String> blockIdAt,
+            GiantStructureValidator validator) {
+        Objects.requireNonNull(core, "core");
+        Objects.requireNonNull(blockIdAt, "blockIdAt");
+        Objects.requireNonNull(validator, "validator");
+        return validator.validate(boundsFromCore(core), facing, blockIdAt);
+    }
+
+    /**
+     * Locates a valid 3x3x3 structure containing {@code origin} validated by an arbitrary
+     * {@link GiantStructureValidator} (including heterogeneous layouts with distinct casings/cores).
+     */
+    public static Optional<MultiblockBounds> find3x3x3(
+            BlockPos3 origin,
+            BlockFace facing,
+            Function<BlockPos3, String> blockIdAt,
+            GiantStructureValidator validator) {
+        Objects.requireNonNull(origin, "origin");
+        Objects.requireNonNull(blockIdAt, "blockIdAt");
+        Objects.requireNonNull(validator, "validator");
+        for (int oy = -2; oy <= 0; oy++) {
+            int minY = origin.y() + oy;
+            for (int oz = -2; oz <= 0; oz++) {
+                int minZ = origin.z() + oz;
+                for (int ox = -2; ox <= 0; ox++) {
+                    int minX = origin.x() + ox;
+                    BlockPos3 candidateCore = new BlockPos3(minX + 1, minY, minZ + 1);
+                    MultiblockBounds bounds = boundsFromCore(candidateCore);
+                    if (validator.validate(bounds, facing, blockIdAt)) {
+                        return Optional.of(bounds);
                     }
                 }
             }

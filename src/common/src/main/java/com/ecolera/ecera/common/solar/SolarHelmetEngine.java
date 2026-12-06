@@ -13,7 +13,7 @@ import java.util.Objects;
  * ({@code FEET -> LEGS -> CHEST -> OFFHAND -> MAIN -> SELF}), and evaluates Quantum Helmet
  * oxygen/cure/auto-feed thresholds.
  */
-public final class SolarHelmetEngine {
+public class SolarHelmetEngine {
 
     /** Air supply threshold at or below which underwater oxygen refill triggers (out of 300). */
     public static final int OXYGEN_REFILL_TRIGGER_AIR = 100;
@@ -129,7 +129,7 @@ public final class SolarHelmetEngine {
         }
     }
 
-    private final SolarHelmetSpec spec;
+    private final SolarHelmetDefinition definition;
     private final int dayPower;
     private final int nightPower;
     private final int checkSkyInterval;
@@ -138,30 +138,40 @@ public final class SolarHelmetEngine {
     private int currentGenerating;
     private int tickCounter;
 
+    /** Creates a helmet engine from any {@link SolarHelmetDefinition} with default rates. */
+    public SolarHelmetEngine(SolarHelmetDefinition definition) {
+        this(
+                Objects.requireNonNull(definition, "definition"),
+                definition.defaultDayPower(),
+                definition.defaultNightPower(),
+                EceraConfigDefaults.SOLAR_SKY_CHECK_INTERVAL_TICKS
+        );
+    }
+
     /**
      * Creates a helmet engine with default power rates and 128-tick sky refresh cadence.
      *
      * @param spec helmet specification
      */
     public SolarHelmetEngine(SolarHelmetSpec spec) {
-        this(
-                Objects.requireNonNull(spec, "spec"),
-                spec.defaultDayPower(),
-                spec.defaultNightPower(),
-                EceraConfigDefaults.SOLAR_SKY_CHECK_INTERVAL_TICKS
-        );
+        this((SolarHelmetDefinition) spec);
     }
 
     /**
      * Creates a helmet engine with custom configured day/night rates and sky check interval.
-     *
-     * @param spec             helmet specification
-     * @param dayPower         daytime EU/t ({@code >= 0})
-     * @param nightPower       nighttime/rain EU/t ({@code >= 0})
-     * @param checkSkyInterval sky check interval in ticks ({@code >= 1})
      */
-    public SolarHelmetEngine(SolarHelmetSpec spec, int dayPower, int nightPower, int checkSkyInterval) {
-        this.spec = Objects.requireNonNull(spec, "spec");
+    public SolarHelmetEngine(
+            SolarHelmetSpec spec, int dayPower, int nightPower, int checkSkyInterval) {
+        this((SolarHelmetDefinition) spec, dayPower, nightPower, checkSkyInterval);
+    }
+
+    /**
+     * Creates a helmet engine for any {@link SolarHelmetDefinition} with custom configured
+     * day/night rates and sky check interval.
+     */
+    public SolarHelmetEngine(
+            SolarHelmetDefinition definition, int dayPower, int nightPower, int checkSkyInterval) {
+        this.definition = Objects.requireNonNull(definition, "definition");
         if (dayPower < 0) {
             throw new IllegalArgumentException("dayPower must be >= 0");
         }
@@ -218,7 +228,7 @@ public final class SolarHelmetEngine {
             if (remaining <= 0.0) {
                 break;
             }
-            double raw = router.chargeSlot(slot, remaining, spec.tier());
+            double raw = router.chargeSlot(slot, remaining, definition.tier());
             double accepted = sanitizeAccepted(raw, remaining);
             remaining -= accepted;
             if (slot == ChargeTargetSlot.SELF) {
@@ -255,7 +265,7 @@ public final class SolarHelmetEngine {
             int foodLevel,
             boolean hasCanFood
     ) {
-        if (!spec.hasQuantumAbilities() || !Double.isFinite(storedEu) || storedEu <= 0.0) {
+        if (!definition.hasQuantumAbilities() || !Double.isFinite(storedEu) || storedEu <= 0.0) {
             return QuantumAbilityPlan.NONE;
         }
 
@@ -313,13 +323,18 @@ public final class SolarHelmetEngine {
         if (damageAmount <= 0.0 || !Double.isFinite(damageAmount) || storedEu <= 0.0 || !Double.isFinite(storedEu)) {
             return 0.0;
         }
-        double required = Math.ceil(damageAmount * spec.damageAbsorptionRatio()) * spec.euPerDamage();
+        double required = Math.ceil(damageAmount * definition.damageAbsorptionRatio()) * definition.euPerDamage();
         return storedEu >= required ? required : 0.0;
     }
 
-    /** Returns the helmet specification. */
+    /** Returns the open {@link SolarHelmetDefinition} backing this engine. */
+    public SolarHelmetDefinition definition() {
+        return definition;
+    }
+
+    /** Returns the legacy {@link SolarHelmetSpec} if built-in, or {@code null} for custom helmets. */
     public SolarHelmetSpec spec() {
-        return spec;
+        return definition.legacySpec();
     }
 
     /** Returns the configured daytime EU/t. */

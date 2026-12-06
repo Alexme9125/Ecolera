@@ -1,5 +1,10 @@
 package com.ecolera.ecera.gas;
 
+import com.ecolera.ecera.api.EceraTelemetryFormat;
+import com.ecolera.ecera.api.EceraTelemetryProvider;
+import com.ecolera.ecera.api.EceraTelemetryReader;
+import com.ecolera.ecera.common.gas.GasFuelDefinition;
+import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
 import com.ecolera.ecera.common.gas.GasFurnaceEngine;
 import com.ecolera.ecera.common.gas.GasMachineOutcome;
@@ -10,24 +15,30 @@ import com.ecolera.ecera.giant.EceraFluidTankView;
 import com.ecolera.ecera.giant.EceraUpgradeHelper;
 import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantGasPlatform;
+import com.ecolera.ecera.solar.EceraDataSync;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.logistics.FluidContents;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Gas Furnace ({@code ecc2:gas_furnace}): pure gas-driven smelting (no EU required) consuming
- * strictly 50 mB of {@code water_gas}, {@code natural_gas}, or {@code mhera:biogas} per smelted item.
+ * Gas Furnace ({@code ecera:gas_furnace}): pure gas-driven smelting (no EU required) consuming
+ * per-fuel {@code furnaceMbPerItem} (default 50 mB) of any registered combustible gas fuel per
+ * smelted item while strictly preserving the original stored {@code fluidId}.
  */
-public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
+public class GasFurnaceBlockEntity extends GasMachineBlockEntityBase
+        implements EceraTelemetryProvider {
 
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_OUTPUT = 1;
@@ -42,10 +53,17 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
     private static final int[] INPUT_SLOTS = {SLOT_INPUT};
     private static final int[] OUTPUT_SLOTS = {SLOT_OUTPUT, SLOT_GAS_CELL_OUT};
 
-    private final GasFurnaceEngine engine = new GasFurnaceEngine();
+    private final GasFurnaceEngine engine;
 
     public GasFurnaceBlockEntity(BlockPos pos, BlockState state) {
-        super(GiantGasModule.GAS_FURNACE_BE.get(), pos, state, INVENTORY_SIZE);
+        this(GiantGasModule.GAS_FURNACE_BE.get(), pos, state, new GasFurnaceEngine());
+    }
+
+    /** Extensible constructor for addon gas furnaces with custom {@link BlockEntityType} and engine. */
+    public GasFurnaceBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state, GasFurnaceEngine engine) {
+        super(type, pos, state, INVENTORY_SIZE);
+        this.engine = engine != null ? engine : new GasFurnaceEngine();
     }
 
     @Override
@@ -62,16 +80,16 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
             changed = true;
         }
 
-        // Drain gas cell / bucket from slot 2 -> 3
+        // Drain gas cell / bucket from slot 2 -> 3 preserving original fluidId
         changed |=
                 drainContainerSlot(
                         SLOT_GAS_CELL_IN,
                         SLOT_GAS_CELL_OUT,
                         this::acceptsGasFluid,
-                        GasFurnaceEngine.GAS_TANK_CAPACITY_MB - engine.gasMb(),
+                        engine.tankCapacityMb() - engine.gasMb(),
                         (fid, amt) ->
-                                GiantGasPlatform.resolveGasFuel(fid)
-                                        .ifPresent(spec -> engine.fillGas(spec, amt, false)));
+                                GiantGasPlatform.resolveGasFuelDefinition(fid)
+                                        .ifPresent(resolved -> engine.fillGas(resolved, amt, false)));
 
         // Resolve vanilla smelting recipe
         ItemStack input = items.get(SLOT_INPUT);
@@ -112,10 +130,10 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
                         endpoints,
                         this::acceptsGasFluid,
                         (fid, amt) ->
-                                GiantGasPlatform.resolveGasFuel(fid)
-                                        .map(spec -> engine.fillGas(spec, amt, false))
+                                GiantGasPlatform.resolveGasFuelDefinition(fid)
+                                        .map(resolved -> engine.fillGas(resolved, amt, false))
                                         .orElse(0),
-                        () -> GasFurnaceEngine.GAS_TANK_CAPACITY_MB - engine.gasMb(),
+                        () -> engine.tankCapacityMb() - engine.gasMb(),
                         null,
                         null,
                         null);
@@ -127,12 +145,12 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
     }
 
     private boolean acceptsGasFluid(String fluidId) {
-        var specOpt = GiantGasPlatform.resolveGasFuel(fluidId);
-        if (specOpt.isEmpty()) {
+        var resolvedOpt = GiantGasPlatform.resolveGasFuelDefinition(fluidId);
+        if (resolvedOpt.isEmpty()) {
             return false;
         }
-        GasFuelSpec current = engine.currentFuel();
-        return engine.gasMb() <= 0 || current == null || current == specOpt.get();
+        String currentFluidId = engine.storedFluidId();
+        return engine.gasMb() <= 0 || currentFluidId.isEmpty() || currentFluidId.equals(fluidId);
     }
 
     @Override
@@ -145,9 +163,7 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
 
             @Override
             public String fluidId(int tank) {
-                return tank == 0 && engine.gasMb() > 0 && engine.currentFuel() != null
-                        ? engine.currentFuel().fluidId()
-                        : "";
+                return tank == 0 && engine.gasMb() > 0 ? engine.storedFluidId() : "";
             }
 
             @Override
@@ -157,7 +173,7 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
 
             @Override
             public int tankCapacity(int tank) {
-                return tank == 0 ? GasFurnaceEngine.GAS_TANK_CAPACITY_MB : 0;
+                return tank == 0 ? engine.tankCapacityMb() : 0;
             }
 
             @Override
@@ -180,8 +196,8 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
                 if (tank != -1 && tank != 0) {
                     return 0;
                 }
-                return GiantGasPlatform.resolveGasFuel(fluidId)
-                        .map(spec -> engine.fillGas(spec, amount, simulate))
+                return GiantGasPlatform.resolveGasFuelDefinition(fluidId)
+                        .map(resolved -> engine.fillGas(resolved, amount, simulate))
                         .orElse(0);
             }
 
@@ -193,9 +209,19 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
             @Override
             public void restoreSnapshot(Snapshot snapshot) {
                 if (snapshot.amounts().length > 0 && snapshot.fluidIds().length > 0) {
-                    GasFuelSpec spec = GasFuelSpec.byFluidId(snapshot.fluidIds()[0]).orElse(null);
+                    String fid = snapshot.fluidIds()[0];
+                    GasFuelDefinition def =
+                            fid == null || fid.isEmpty()
+                                    ? null
+                                    : GiantGasPlatform.resolveGasFuelDefinition(fid)
+                                            .map(r -> r.definition())
+                                            .orElseGet(
+                                                    () ->
+                                                            GasFuelRegistry.DEFAULT.resolveOrFallback(
+                                                                    fid, fid));
                     engine.restoreState(
-                            spec,
+                            def,
+                            fid,
                             snapshot.amounts()[0],
                             engine.progress(),
                             engine.gasSpentOnCurrentItem());
@@ -253,8 +279,9 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
     @Override
     protected void saveState(EceraDataWriter out) {
         out.putItems("ecera_items", items);
-        out.putString(
-                "ecera_fuel", engine.currentFuel() == null ? "" : engine.currentFuel().fluidId());
+        out.putString("ecera_fuel", engine.storedFluidId());
+        GasFuelDefinition def = engine.currentFuelDefinition();
+        out.putString("ecera_fuel_def", def == null ? "" : def.id());
         out.putInt("ecera_gas", engine.gasMb());
         out.putInt("ecera_progress", engine.progress());
         out.putInt("ecera_spent", engine.gasSpentOnCurrentItem());
@@ -268,9 +295,20 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
                 EceraUpgradeHelper.readProfile(
                                 items.subList(UPGRADE_START, UPGRADE_START + UPGRADE_COUNT))
                         .overclockers());
-        GasFuelSpec fuel = GasFuelSpec.byFluidId(in.getString("ecera_fuel", "")).orElse(null);
+        String savedFluid = in.getString("ecera_fuel", "");
+        String savedDef = in.getString("ecera_fuel_def", "");
+        GasFuelDefinition def =
+                savedFluid.isEmpty() && savedDef.isEmpty()
+                        ? null
+                        : GiantGasPlatform.resolveGasFuelDefinition(savedFluid)
+                                .map(r -> r.definition())
+                                .orElseGet(
+                                        () ->
+                                                GasFuelRegistry.DEFAULT.resolveOrFallback(
+                                                        savedFluid, savedDef));
         engine.restoreState(
-                fuel,
+                def,
+                savedFluid,
                 in.getInt("ecera_gas", 0),
                 in.getInt("ecera_progress", 0),
                 in.getInt("ecera_spent", 0));
@@ -284,6 +322,18 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
 
     public GasFuelSpec currentFuel() {
         return engine.currentFuel();
+    }
+
+    public GasFuelDefinition currentFuelDefinition() {
+        return engine.currentFuelDefinition();
+    }
+
+    public String storedFluidId() {
+        return engine.storedFluidId();
+    }
+
+    public int tankCapacityMb() {
+        return engine.tankCapacityMb();
     }
 
     public int gasMb() {
@@ -304,13 +354,84 @@ public final class GasFurnaceBlockEntity extends GasMachineBlockEntityBase {
 
     @Override
     public List<FluidContents> fluidContents() {
-        GasFuelSpec fuel = engine.currentFuel();
+        String fid = engine.storedFluidId();
         return List.of(
-                engine.gasMb() > 0 && fuel != null
+                engine.gasMb() > 0 && !fid.isEmpty()
                         ? new FluidContents(
-                                GiantGasPlatform.fluidDisplayName(fuel.fluidId()),
+                                GiantGasPlatform.fuelDisplayName(
+                                        engine.currentFuelDefinition(), fid),
                                 engine.gasMb(),
-                                GasFurnaceEngine.GAS_TANK_CAPACITY_MB)
-                        : FluidContents.empty(GasFurnaceEngine.GAS_TANK_CAPACITY_MB));
+                                engine.tankCapacityMb())
+                        : FluidContents.empty(engine.tankCapacityMb()));
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, Direction hitSide) {
+        GasFuelDefinition def = currentFuelDefinition();
+        tag.putString("FuelKey", EceraTelemetryFormat.legacyFuelKey(currentFuel()));
+        tag.putString("FuelFluidId", gasMb() > 0 ? storedFluidId() : "");
+        tag.putString("FuelDefId", def == null ? "" : def.id());
+        tag.putInt("F1Amt", gasMb());
+        tag.putInt("F1Cap", tankCapacityMb());
+        tag.putInt("Prog", EceraTelemetryFormat.progressPercent(progress(), operationTicks()));
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            EceraTelemetryReader tag, Direction hitSide, Consumer<Component> out) {
+        Component label =
+                EceraTelemetryFormat.gasFuelLabel(
+                        tag.getString("FuelKey", "gui.ecera.gas.empty"),
+                        tag.getString("FuelFluidId", ""),
+                        tag.getString("FuelDefId", ""));
+        emitTelemetry(
+                out,
+                true,
+                label,
+                tag.getInt("F1Amt", 0),
+                tag.getInt("F1Cap", GasFurnaceEngine.GAS_TANK_CAPACITY_MB),
+                tag.getInt("Prog", 0));
+    }
+
+    @Override
+    public boolean hasDirectServerTelemetry() {
+        return true;
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(Direction hitSide, Consumer<Component> out) {
+        Component label =
+                gasMb() > 0
+                        ? GiantGasPlatform.fuelDisplayName(currentFuelDefinition(), storedFluidId())
+                        : Component.translatable("gui.ecera.gas.empty");
+        emitTelemetry(
+                out,
+                false,
+                label,
+                gasMb(),
+                tankCapacityMb(),
+                EceraTelemetryFormat.progressPercent(progress(), operationTicks()));
+    }
+
+    private static void emitTelemetry(
+            Consumer<Component> out,
+            boolean jade,
+            Component fuelLabel,
+            int gasMb,
+            int gasCap,
+            int progressPct) {
+        out.accept(
+                Component.translatable(
+                        jade ? "jade.ecera.fluid" : "top.ecera.fluid",
+                        fuelLabel,
+                        EceraDataSync.formatInt(gasMb),
+                        EceraDataSync.formatInt(gasCap)));
+        if (progressPct > 0) {
+            out.accept(
+                    Component.translatable(
+                            jade ? "jade.ecera.progress" : "top.ecera.progress", progressPct));
+        }
     }
 }

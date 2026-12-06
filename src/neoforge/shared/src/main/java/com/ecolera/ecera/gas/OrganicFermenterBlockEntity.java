@@ -1,7 +1,13 @@
 package com.ecolera.ecera.gas;
 
+import com.ecolera.ecera.api.EceraTelemetryFormat;
+import com.ecolera.ecera.api.EceraTelemetryProvider;
+import com.ecolera.ecera.api.EceraTelemetryReader;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.gas.GasMachineOutcome;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
+import com.ecolera.ecera.common.gas.GasProcessRecipe;
+import com.ecolera.ecera.common.gas.GasProcessRegistry;
 import com.ecolera.ecera.common.gas.OrganicFermenterEngine;
 import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.giant.EceraDataReader;
@@ -10,32 +16,36 @@ import com.ecolera.ecera.giant.EceraFluidTankView;
 import com.ecolera.ecera.giant.EceraUpgradeHelper;
 import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantGasPlatform;
+import com.ecolera.ecera.solar.EceraDataSync;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.energy.graph.EnergyGraph;
-import com.machinera.mhera.gameplay.PortableGear;
+import com.machinera.mhera.power.EuItems;
 import com.machinera.mhera.logistics.FluidContents;
 import com.machinera.mhera.platform.CapabilityFacade;
 import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldPowerPort;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Organic Fermenter ({@code ecc2:organic_fermenter}): LV Tier 1; ferments {@code 50 mB
- * ecc2:culture_medium + any edible item (nutrition H > 0) + 200 EU / 100t -> 30 * H mB ic2:biogas},
- * automatically returning food containers (bowls, glass bottles, etc.) to the return slot.
+ * Organic Fermenter ({@code ecera:organic_fermenter}): LV Tier 1; ferments {@code 50 mB
+ * ecera:culture_medium + any edible item (nutrition H > 0) + 200 EU / 100t -> 30 * H mB mhera:biogas},
+ * plus explicit custom recipes registered in {@link GasProcessRegistry}.
  */
-public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
-        implements WorldPowerPort, EuBuffer {
+public class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
+        implements WorldPowerPort, EuBuffer, EceraTelemetryProvider {
 
     public static final int SLOT_FOOD_INPUT = 0;
     public static final int SLOT_CONTAINER_RETURN = 1;
@@ -60,7 +70,12 @@ public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
     private final OrganicFermenterEngine engine = new OrganicFermenterEngine();
 
     public OrganicFermenterBlockEntity(BlockPos pos, BlockState state) {
-        super(GiantGasModule.ORGANIC_FERMENTER_BE.get(), pos, state, INVENTORY_SIZE);
+        this(GiantGasModule.ORGANIC_FERMENTER_BE.get(), pos, state);
+    }
+
+    /** Extensible constructor for addon subclasses supplying a custom {@link BlockEntityType}. */
+    public OrganicFermenterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, INVENTORY_SIZE);
     }
 
     @Override
@@ -79,7 +94,7 @@ public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
         ItemStack battery = items.get(SLOT_BATTERY);
         if (!battery.isEmpty() && engine.demandedEu() > 0.0) {
             double drawn =
-                    PortableGear.discharge(
+                    EuItems.discharge(
                             battery, engine.demandedEu(), engine.energyCapacity(), engine.inputTier());
             if (drawn > 0.0) {
                 engine.injectEu(drawn);
@@ -109,7 +124,7 @@ public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
                         engine.biogasMb(),
                         amt -> engine.drainBiogas(amt, false));
 
-        // Ferment food + culture_medium -> ic2:biogas + container remainder
+        // Ferment food or explicit custom GasProcessRegistry recipe + culture_medium -> biogas
         engine.configure(
                 EceraConfig.organicFermenterBiogasPerHunger(),
                 EceraConfig.organicFermenterCulturePerOp());
@@ -118,14 +133,35 @@ public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
                         && !level.hasNeighborSignal(worldPosition);
         ItemStack food = items.get(SLOT_FOOD_INPUT);
         int nutrition = redstoneBlocked ? 0 : GiantGasPlatform.foodNutrition(food);
+        GasProcessRecipe customRecipe = redstoneBlocked ? null : matchExplicitRecipe(food, nutrition);
         ItemStack remainder =
-                nutrition > 0 ? GiantGasPlatform.foodContainerRemainder(food) : ItemStack.EMPTY;
+                (nutrition > 0 || customRecipe != null)
+                        ? GiantGasPlatform.foodContainerRemainder(food)
+                        : ItemStack.EMPTY;
         boolean canAcceptRemainder =
                 remainder.isEmpty() || canMergeIntoSlot(SLOT_CONTAINER_RETURN, remainder);
 
-        GasMachineOutcome outcome = engine.tick(nutrition, canAcceptRemainder);
+        GasMachineOutcome outcome;
+        int consumeCount = 1;
+        if (customRecipe != null) {
+            consumeCount = customRecipe.inputCount();
+            int yieldMb =
+                    customRecipe.resolveOutputMb(
+                            nutrition, OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB);
+            outcome =
+                    engine.tickCustom(
+                            true,
+                            Math.max(1, Math.abs(customRecipe.id().hashCode())),
+                            yieldMb,
+                            customRecipe.inputFluidMb(),
+                            customRecipe.baseEuPerTick(),
+                            customRecipe.ticks(),
+                            canAcceptRemainder);
+        } else {
+            outcome = engine.tick(nutrition, canAcceptRemainder);
+        }
         if (outcome == GasMachineOutcome.COMPLETED) {
-            food.shrink(1);
+            food.shrink(consumeCount);
             if (!remainder.isEmpty()) {
                 mergeIntoSlot(SLOT_CONTAINER_RETURN, remainder);
             }
@@ -134,7 +170,7 @@ public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
             changed = true;
         }
 
-        // Execute IC2 item & fluid upgrades
+        // Execute item & fluid upgrades
         var endpoints = sixSideEndpoints();
         changed |=
                 EceraUpgradeHelper.executeItemUpgrades(
@@ -144,7 +180,7 @@ public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
                         this,
                         INPUT_SLOTS,
                         OUTPUT_SLOTS,
-                        stack -> GiantGasPlatform.foodNutrition(stack) > 0);
+                        OrganicFermenterBlockEntity::isAcceptedInput);
         changed |=
                 EceraUpgradeHelper.executeFluidUpgrades(
                         level,
@@ -295,17 +331,47 @@ public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
         return MachineAccess.connects(this, side) ? ALL_AUTOMATED_SLOTS : EMPTY_SLOTS;
     }
 
+    public static boolean isAcceptedInput(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        int nutrition = GiantGasPlatform.foodNutrition(stack);
+        if (nutrition > 0) {
+            return true;
+        }
+        return GasProcessRegistry.DEFAULT.acceptsInputItem(
+                GasProcessMachine.ORGANIC_FERMENTER,
+                GiantGasPlatform.itemId(stack),
+                nutrition,
+                tag -> GiantGasPlatform.hasItemTag(stack, tag));
+    }
+
+    private static GasProcessRecipe matchExplicitRecipe(ItemStack stack, int nutrition) {
+        if (stack == null || stack.isEmpty()) {
+            return null;
+        }
+        return GasProcessRegistry.DEFAULT
+                .matchItem(
+                        GasProcessMachine.ORGANIC_FERMENTER,
+                        GiantGasPlatform.itemId(stack),
+                        stack.getCount(),
+                        nutrition,
+                        tag -> GiantGasPlatform.hasItemTag(stack, tag))
+                .filter(recipe -> !recipe.isFoodNutritionRecipe())
+                .orElse(null);
+    }
+
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return switch (slot) {
-            case SLOT_FOOD_INPUT -> GiantGasPlatform.foodNutrition(stack) > 0;
+            case SLOT_FOOD_INPUT -> isAcceptedInput(stack);
             case SLOT_CULTURE_CELL_IN ->
                     GiantGasPlatform.isDrainableContainer(
                             stack, GiantGasPlatform::isCultureMediumFluid);
             case SLOT_BIOGAS_CELL_IN ->
                     GiantGasPlatform.isFillableContainer(stack, EceraIds.MHERA_BIOGAS_ID);
             case SLOT_BATTERY ->
-                    PortableGear.canDischarge(stack, engine.inputTier())
+                    EuItems.canDischarge(stack, engine.inputTier())
                             || GiantGasPlatform.isRedstoneDust(stack);
             case 7, 8, 9, 10 -> EceraUpgradeHelper.isAcceptedUpgrade(stack, true, true);
             default -> false;
@@ -318,7 +384,7 @@ public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
             return false;
         }
         if (slot == SLOT_BATTERY) {
-            return PortableGear.canSupplyCharge(stack, engine.inputTier())
+            return EuItems.canSupplyCharge(stack, engine.inputTier())
                     || GiantGasPlatform.isRedstoneDust(stack);
         }
         return (slot == SLOT_FOOD_INPUT
@@ -337,7 +403,7 @@ public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
 
     @Override
     public int automationLimit(int slot, ItemStack stack) {
-        return slot == SLOT_BATTERY ? PortableGear.powerSlotLimit(stack) : stack.getMaxStackSize();
+        return slot == SLOT_BATTERY ? EuItems.powerSlotLimit(stack) : stack.getMaxStackSize();
     }
 
     @Override
@@ -418,5 +484,81 @@ public final class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
                                 engine.biogasMb(),
                                 OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB)
                         : FluidContents.empty(OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB));
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, Direction hitSide) {
+        tag.putLong("Eu", Math.round(storedEu()));
+        tag.putLong("EuMax", Math.round(energyCapacity()));
+        tag.putInt("F1Amt", cultureMb());
+        tag.putInt("F1Cap", OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB);
+        tag.putInt("F2Amt", biogasMb());
+        tag.putInt("F2Cap", OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB);
+        tag.putInt("Prog", EceraTelemetryFormat.progressPercent(progress(), operationTicks()));
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            EceraTelemetryReader tag, Direction hitSide, Consumer<Component> out) {
+        emitTelemetry(
+                out,
+                true,
+                tag.getLong("Eu", 0L),
+                tag.getLong("EuMax", 0L),
+                tag.getInt("F1Amt", 0),
+                tag.getInt("F1Cap", OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB),
+                tag.getInt("F2Amt", 0),
+                tag.getInt("F2Cap", OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB),
+                tag.getInt("Prog", 0));
+    }
+
+    @Override
+    public boolean hasDirectServerTelemetry() {
+        return true;
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(Direction hitSide, Consumer<Component> out) {
+        emitTelemetry(
+                out,
+                false,
+                Math.round(storedEu()),
+                Math.round(energyCapacity()),
+                cultureMb(),
+                OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB,
+                biogasMb(),
+                OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB,
+                EceraTelemetryFormat.progressPercent(progress(), operationTicks()));
+    }
+
+    private static void emitTelemetry(
+            Consumer<Component> out,
+            boolean jade,
+            long eu,
+            long euMax,
+            int cultureMb,
+            int cultureCap,
+            int biogasMb,
+            int biogasCap,
+            int progressPct) {
+        out.accept(
+                Component.translatable(
+                        jade ? "jade.ecera.fluid" : "top.ecera.fluid",
+                        Component.translatable("gui.ecera.gas.culture_medium"),
+                        EceraDataSync.formatInt(cultureMb),
+                        EceraDataSync.formatInt(cultureCap)));
+        out.accept(
+                Component.translatable(
+                        jade ? "jade.ecera.fluid" : "top.ecera.fluid",
+                        Component.translatable("gui.ecera.gas.biogas"),
+                        EceraDataSync.formatInt(biogasMb),
+                        EceraDataSync.formatInt(biogasCap)));
+        if (progressPct > 0) {
+            out.accept(
+                    Component.translatable(
+                            jade ? "jade.ecera.progress" : "top.ecera.progress", progressPct));
+        }
     }
 }

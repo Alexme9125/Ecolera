@@ -1,52 +1,63 @@
 package com.ecolera.ecera.bridge;
 
+import com.ecolera.ecera.common.kinetic.EceraRotorDefinition;
+import com.ecolera.ecera.common.kinetic.EceraRotorRegistry;
 import com.ecolera.ecera.common.kinetic.RotorSpec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Rotor specification lookups, wind sampling, and damage application helpers used by Ecolera's
- * six Advanced Wind/Water Kinetic Generators in Forge 1.19.2.
- *
- * <p>Vanilla Machinera wind/water rotor durability registration, wear ticking, and item tooltips are
- * implemented natively by base Machinera.
+ * Advanced Wind/Water Kinetic Generators in Forge 1.19.2 — backed by {@link EceraRotorRegistry}.
  */
 public final class EceraRotorHooks {
 
     private EceraRotorHooks() {}
 
-    /** Looks up the {@link RotorSpec} for an item stack, or {@code null} if not a rotor. */
-    public static RotorSpec lookup(ItemStack stack) {
+    /** Looks up the open {@link EceraRotorDefinition} for an item stack, or {@code null}. */
+    public static @Nullable EceraRotorDefinition lookupDefinition(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
-        return RotorSpec.byItemId(EceraBridgePlatform.itemId(stack)).orElse(null);
+        return lookupDefinition(EceraBridgePlatform.itemId(stack));
+    }
+
+    /** Looks up the open {@link EceraRotorDefinition} by item registry ID, or {@code null}. */
+    public static @Nullable EceraRotorDefinition lookupDefinition(String itemId) {
+        return EceraRotorRegistry.DEFAULT.byItemId(itemId).orElse(null);
+    }
+
+    /** Looks up the legacy {@link RotorSpec} for an item stack, or {@code null} for custom/non-rotors. */
+    public static @Nullable RotorSpec lookup(ItemStack stack) {
+        EceraRotorDefinition def = lookupDefinition(stack);
+        return def == null ? null : def.legacySpec();
     }
 
     public static boolean isRotor(ItemStack stack) {
-        return lookup(stack) != null;
+        return lookupDefinition(stack) != null;
     }
 
     public static boolean isWaterRotor(ItemStack stack) {
-        var spec = lookup(stack);
-        return spec != null && spec.waterAllowed();
+        var def = lookupDefinition(stack);
+        return def != null && def.waterAllowed();
     }
 
     public static int maxDurability(ItemStack stack) {
-        var spec = lookup(stack);
-        if (spec == null) {
+        var def = lookupDefinition(stack);
+        if (def == null) {
             return 0;
         }
         int itemMax = stack.getMaxDamage();
-        return itemMax > 0 ? itemMax : spec.maxDurability();
+        return itemMax > 0 ? itemMax : def.maxDurability();
     }
 
     public static int maxSafeWind(ItemStack stack) {
-        var spec = lookup(stack);
-        return spec == null ? 0 : spec.maxSafeWind();
+        var def = lookupDefinition(stack);
+        return def == null ? 0 : def.maxSafeWind();
     }
 
     /**

@@ -1,27 +1,37 @@
 package com.ecolera.ecera.solar;
 
-import com.ecolera.ecera.bridge.EceraArmorSuitBridge;
-import com.ecolera.ecera.bridge.EceraElectricItem;
+import com.ecolera.ecera.api.EceraSolarHelmet;
+import com.ecolera.ecera.common.solar.SolarHelmetDefinition;
 import com.ecolera.ecera.common.solar.SolarHelmetSpec;
+import java.util.Objects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * NeoForge 26.x component-equippable Solar Helmet item (Advanced, Hybrid, or Ultimate Hybrid)
- * implementing both {@link EceraElectricItem} and {@link EceraArmorSuitBridge}.
+ * NeoForge 26.x component-equippable Solar Helmet item (built-in or addon
+ * {@link SolarHelmetDefinition}) implementing {@link EceraSolarHelmet}.
  */
-public final class SolarHelmetItem extends Item
-        implements EceraElectricItem, EceraArmorSuitBridge {
+public class SolarHelmetItem extends Item implements EceraSolarHelmet {
 
-    private final SolarHelmetSpec spec;
+    private final SolarHelmetDefinition definition;
 
     public SolarHelmetItem(SolarHelmetSpec spec, Properties properties) {
+        this((SolarHelmetDefinition) spec, properties);
+    }
+
+    public SolarHelmetItem(SolarHelmetDefinition definition, Properties properties) {
         super(properties);
-        this.spec = spec;
+        this.definition = Objects.requireNonNull(definition, "definition");
+    }
+
+    @Override
+    public SolarHelmetDefinition helmetDefinition() {
+        return definition;
     }
 
     public SolarHelmetSpec spec() {
-        return spec;
+        SolarHelmetSpec legacy = definition.legacySpec();
+        return legacy != null ? legacy : SolarHelmetSpec.ADVANCED;
     }
 
     @Override
@@ -31,7 +41,7 @@ public final class SolarHelmetItem extends Item
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return SolarHelmetLogic.barWidth(stack, spec);
+        return SolarHelmetLogic.barWidth(stack, definition);
     }
 
     @Override
@@ -43,17 +53,17 @@ public final class SolarHelmetItem extends Item
 
     @Override
     public double eceraCapacity(ItemStack stack) {
-        return spec.capacity();
+        return definition.capacity();
     }
 
     @Override
     public double eceraTransferLimit(ItemStack stack) {
-        return spec.transferLimit();
+        return definition.transferLimit();
     }
 
     @Override
     public int eceraTier(ItemStack stack) {
-        return spec.tier();
+        return definition.tier();
     }
 
     @Override
@@ -63,12 +73,12 @@ public final class SolarHelmetItem extends Item
 
     @Override
     public double eceraStored(ItemStack stack) {
-        return SolarHelmetLogic.stored(stack, spec);
+        return SolarHelmetLogic.stored(stack, definition);
     }
 
     @Override
     public void eceraSetStored(ItemStack stack, double eu) {
-        SolarHelmetLogic.setStored(stack, spec, eu);
+        SolarHelmetLogic.setStored(stack, definition, eu);
     }
 
     @Override
@@ -78,7 +88,7 @@ public final class SolarHelmetItem extends Item
             int chargerTier,
             boolean ignoreLimit,
             boolean simulate) {
-        return SolarHelmetLogic.charge(stack, spec, offer, chargerTier, ignoreLimit, simulate);
+        return SolarHelmetLogic.charge(stack, definition, offer, chargerTier, ignoreLimit, simulate);
     }
 
     @Override
@@ -95,6 +105,6 @@ public final class SolarHelmetItem extends Item
 
     @Override
     public SuitClass eceraSuitClass(ItemStack stack) {
-        return SolarHelmetLogic.suitClass(spec);
+        return SolarHelmetLogic.suitClass(definition);
     }
 }

@@ -137,6 +137,11 @@ public enum RotorSpec {
         return (clamped / wearMultiplier) / 3600.0;
     }
 
+    /** Returns the open {@link EceraRotorDefinition} corresponding to this built-in rotor. */
+    public EceraRotorDefinition toDefinition() {
+        return EceraRotorRegistry.DEFAULT.forLegacySpec(this);
+    }
+
     /**
      * Looks up a {@link RotorSpec} by its full IC2 item ID (e.g. {@code "mhera:steel_rotor"}).
      *

@@ -1,6 +1,7 @@
 package com.ecolera.ecera.client;
 
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
+import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.giant.GiantCornerPort;
 import com.ecolera.ecera.common.giant.PortAccessMode;
 import com.ecolera.ecera.config.EceraConfig;
@@ -114,12 +115,22 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
                         mouseX,
                         mouseY);
             } else if (menu.usesWater() && isHovering(130, 25, 16, 72, mouseX, mouseY)) {
-                renderTooltip(
-                        poseStack,
-                        Component.translatable(
-                                "gui.ecera.giant.water", menu.waterMb(), menu.waterCapacityMb()),
-                        mouseX,
-                        mouseY);
+                String fid = menu.inputFluidId();
+                Component tooltip =
+                        (fid.isEmpty() || EceraIds.MINECRAFT_WATER_ID.equals(fid))
+                                ? Component.translatable(
+                                        "gui.ecera.giant.water",
+                                        menu.waterMb(),
+                                        menu.waterCapacityMb())
+                                : Component.empty()
+                                        .append(EceraBridgePlatform.fluidDisplayName(fid))
+                                        .append(
+                                                ": "
+                                                        + menu.waterMb()
+                                                        + " / "
+                                                        + menu.waterCapacityMb()
+                                                        + " mB");
+                renderTooltip(poseStack, tooltip, mouseX, mouseY);
             } else if (isHovering(80, 25, 14, 52, mouseX, mouseY)) {
                 renderTooltip(
                         poseStack,

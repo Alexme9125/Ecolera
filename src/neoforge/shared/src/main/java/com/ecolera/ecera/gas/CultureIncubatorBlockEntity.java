@@ -1,25 +1,34 @@
 package com.ecolera.ecera.gas;
 
+import com.ecolera.ecera.api.EceraTelemetryFormat;
+import com.ecolera.ecera.api.EceraTelemetryProvider;
+import com.ecolera.ecera.api.EceraTelemetryReader;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.gas.CultureIncubatorEngine;
 import com.ecolera.ecera.common.gas.GasMachineOutcome;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
+import com.ecolera.ecera.common.gas.GasProcessRecipe;
+import com.ecolera.ecera.common.gas.GasProcessRegistry;
 import com.ecolera.ecera.giant.EceraDataReader;
 import com.ecolera.ecera.giant.EceraDataWriter;
 import com.ecolera.ecera.giant.EceraFluidTankView;
 import com.ecolera.ecera.giant.EceraUpgradeHelper;
 import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantGasPlatform;
+import com.ecolera.ecera.solar.EceraDataSync;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.energy.graph.EnergyGraph;
-import com.machinera.mhera.gameplay.PortableGear;
+import com.machinera.mhera.power.EuItems;
 import com.machinera.mhera.logistics.FluidContents;
 import com.machinera.mhera.platform.CapabilityFacade;
 import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldPowerPort;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
@@ -27,16 +36,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Culture Incubator ({@code ecc2:culture_incubator}): LV Tier 1; converts {@code 1 bone_meal or
- * rotten_flesh + 100 mB water + 200 EU / 100t -> 100 mB ecc2:culture_medium}, filling both
- * universal ({@code mhera:fluid_cell -> ecc2:culture_medium_cell}) and basic ({@code mhera:empty_cell
- * -> ecc2:basic_culture_medium_cell}) fluid cells.
+ * Culture Incubator ({@code ecera:culture_incubator}): LV Tier 1; converts {@code 1 bone_meal or
+ * rotten_flesh + 100 mB water + 200 EU / 100t -> 100 mB ecera:culture_medium}, plus custom recipes
+ * registered in {@link GasProcessRegistry}.
  */
-public final class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
-        implements WorldPowerPort, EuBuffer {
+public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
+        implements WorldPowerPort, EuBuffer, EceraTelemetryProvider {
 
     public static final int SLOT_BONEMEAL = 0;
     public static final int SLOT_WATER_CELL_IN = 1;
@@ -58,7 +67,12 @@ public final class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
     private final CultureIncubatorEngine engine = new CultureIncubatorEngine();
 
     public CultureIncubatorBlockEntity(BlockPos pos, BlockState state) {
-        super(GiantGasModule.CULTURE_INCUBATOR_BE.get(), pos, state, INVENTORY_SIZE);
+        this(GiantGasModule.CULTURE_INCUBATOR_BE.get(), pos, state);
+    }
+
+    /** Extensible constructor for addon subclasses supplying a custom {@link BlockEntityType}. */
+    public CultureIncubatorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, INVENTORY_SIZE);
     }
 
     @Override
@@ -77,7 +91,7 @@ public final class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
         ItemStack battery = items.get(SLOT_BATTERY);
         if (!battery.isEmpty() && engine.demandedEu() > 0.0) {
             double drawn =
-                    PortableGear.discharge(
+                    EuItems.discharge(
                             battery, engine.demandedEu(), engine.energyCapacity(), engine.inputTier());
             if (drawn > 0.0) {
                 engine.injectEu(drawn);
@@ -107,14 +121,26 @@ public final class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
                         engine.cultureMb(),
                         amt -> engine.drainCulture(amt, false));
 
-        // Process bone meal / rotten flesh + water -> culture_medium
+        // Process nutrient + water -> culture_medium via GasProcessRegistry
         boolean redstoneBlocked =
                 EceraUpgradeHelper.hasRedstoneInverter(upgrades)
                         && !level.hasNeighborSignal(worldPosition);
-        boolean hasNutrient = !redstoneBlocked && isNutrientInput(items.get(SLOT_BONEMEAL));
-        GasMachineOutcome outcome = engine.tick(hasNutrient);
-        if (outcome == GasMachineOutcome.COMPLETED) {
-            items.get(SLOT_BONEMEAL).shrink(1);
+        ItemStack inputStack = items.get(SLOT_BONEMEAL);
+        GasProcessRecipe matched = matchProcessRecipe(inputStack);
+        GasMachineOutcome outcome;
+        if (matched != null) {
+            outcome =
+                    engine.tickCustom(
+                            !redstoneBlocked,
+                            matched.inputFluidMb(),
+                            matched.outputFluidMb(),
+                            matched.baseEuPerTick(),
+                            matched.ticks());
+        } else {
+            outcome = engine.tick(false);
+        }
+        if (outcome == GasMachineOutcome.COMPLETED && matched != null) {
+            inputStack.shrink(matched.inputCount());
             changed = true;
         } else if (outcome == GasMachineOutcome.WORKING) {
             changed = true;
@@ -154,11 +180,41 @@ public final class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
      * Bone Meal, or Rotten Flesh).
      */
     public static boolean isNutrientInput(ItemStack stack) {
-        return stack != null
-                && !stack.isEmpty()
-                && (GiantGasPlatform.hasItemTag(stack, EceraIds.TAG_CULTURE_NUTRIENTS)
-                        || stack.is(Items.BONE_MEAL)
-                        || stack.is(Items.ROTTEN_FLESH));
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        if (GiantGasPlatform.hasItemTag(stack, EceraIds.TAG_CULTURE_NUTRIENTS)
+                || stack.is(Items.BONE_MEAL)
+                || stack.is(Items.ROTTEN_FLESH)) {
+            return true;
+        }
+        return GasProcessRegistry.DEFAULT.acceptsInputItem(
+                GasProcessMachine.CULTURE_INCUBATOR,
+                GiantGasPlatform.itemId(stack),
+                0,
+                tag -> GiantGasPlatform.hasItemTag(stack, tag));
+    }
+
+    private static GasProcessRecipe matchProcessRecipe(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return null;
+        }
+        var found =
+                GasProcessRegistry.DEFAULT.matchItem(
+                        GasProcessMachine.CULTURE_INCUBATOR,
+                        GiantGasPlatform.itemId(stack),
+                        stack.getCount(),
+                        0,
+                        tag -> GiantGasPlatform.hasItemTag(stack, tag));
+        if (found.isPresent()) {
+            return found.get();
+        }
+        if (stack.is(Items.BONE_MEAL) || stack.is(Items.ROTTEN_FLESH)) {
+            return GasProcessRegistry.DEFAULT
+                    .byId(GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR.id())
+                    .orElse(GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR);
+        }
+        return null;
     }
 
     // ---- WorldPowerPort & EuBuffer ----
@@ -302,7 +358,7 @@ public final class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
             case SLOT_CULTURE_CELL_IN ->
                     GiantGasPlatform.isFillableContainer(stack, EceraIds.CULTURE_MEDIUM_ID);
             case SLOT_BATTERY ->
-                    PortableGear.canDischarge(stack, engine.inputTier())
+                    EuItems.canDischarge(stack, engine.inputTier())
                             || GiantGasPlatform.isRedstoneDust(stack);
             case 6, 7, 8, 9 -> EceraUpgradeHelper.isAcceptedUpgrade(stack, true, true);
             default -> false;
@@ -315,7 +371,7 @@ public final class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
             return false;
         }
         if (slot == SLOT_BATTERY) {
-            return PortableGear.canSupplyCharge(stack, engine.inputTier())
+            return EuItems.canSupplyCharge(stack, engine.inputTier())
                     || GiantGasPlatform.isRedstoneDust(stack);
         }
         return (slot == SLOT_BONEMEAL
@@ -332,7 +388,7 @@ public final class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
 
     @Override
     public int automationLimit(int slot, ItemStack stack) {
-        return slot == SLOT_BATTERY ? PortableGear.powerSlotLimit(stack) : stack.getMaxStackSize();
+        return slot == SLOT_BATTERY ? EuItems.powerSlotLimit(stack) : stack.getMaxStackSize();
     }
 
     @Override
@@ -411,5 +467,81 @@ public final class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
                                 engine.cultureMb(),
                                 CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB)
                         : FluidContents.empty(CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB));
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, Direction hitSide) {
+        tag.putLong("Eu", Math.round(storedEu()));
+        tag.putLong("EuMax", Math.round(energyCapacity()));
+        tag.putInt("F1Amt", waterMb());
+        tag.putInt("F1Cap", CultureIncubatorEngine.WATER_TANK_CAPACITY_MB);
+        tag.putInt("F2Amt", cultureMb());
+        tag.putInt("F2Cap", CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB);
+        tag.putInt("Prog", EceraTelemetryFormat.progressPercent(progress(), operationTicks()));
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            EceraTelemetryReader tag, Direction hitSide, Consumer<Component> out) {
+        emitTelemetry(
+                out,
+                true,
+                tag.getLong("Eu", 0L),
+                tag.getLong("EuMax", 0L),
+                tag.getInt("F1Amt", 0),
+                tag.getInt("F1Cap", CultureIncubatorEngine.WATER_TANK_CAPACITY_MB),
+                tag.getInt("F2Amt", 0),
+                tag.getInt("F2Cap", CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB),
+                tag.getInt("Prog", 0));
+    }
+
+    @Override
+    public boolean hasDirectServerTelemetry() {
+        return true;
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(Direction hitSide, Consumer<Component> out) {
+        emitTelemetry(
+                out,
+                false,
+                Math.round(storedEu()),
+                Math.round(energyCapacity()),
+                waterMb(),
+                CultureIncubatorEngine.WATER_TANK_CAPACITY_MB,
+                cultureMb(),
+                CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB,
+                EceraTelemetryFormat.progressPercent(progress(), operationTicks()));
+    }
+
+    private static void emitTelemetry(
+            Consumer<Component> out,
+            boolean jade,
+            long eu,
+            long euMax,
+            int waterMb,
+            int waterCap,
+            int cultureMb,
+            int cultureCap,
+            int progressPct) {
+        out.accept(
+                Component.translatable(
+                        jade ? "jade.ecera.fluid" : "top.ecera.fluid",
+                        Component.translatable("gui.ecera.gas.water"),
+                        EceraDataSync.formatInt(waterMb),
+                        EceraDataSync.formatInt(waterCap)));
+        out.accept(
+                Component.translatable(
+                        jade ? "jade.ecera.fluid" : "top.ecera.fluid",
+                        Component.translatable("gui.ecera.gas.culture_medium"),
+                        EceraDataSync.formatInt(cultureMb),
+                        EceraDataSync.formatInt(cultureCap)));
+        if (progressPct > 0) {
+            out.accept(
+                    Component.translatable(
+                            jade ? "jade.ecera.progress" : "top.ecera.progress", progressPct));
+        }
     }
 }

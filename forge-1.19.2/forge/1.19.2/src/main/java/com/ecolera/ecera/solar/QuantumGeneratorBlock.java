@@ -4,6 +4,8 @@ import com.ecolera.ecera.bridge.EceraPowerConnectable;
 import com.ecolera.ecera.bridge.EceraWrenchHelper;
 import com.machinera.mhera.wrench.WrenchTarget;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,23 +37,37 @@ import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 /** Creative-only configurable multi-packet EU generator block (no survival recipe). */
-public final class QuantumGeneratorBlock extends Block
+public class QuantumGeneratorBlock extends Block
         implements EntityBlock, EceraPowerConnectable, WrenchTarget {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
+    private final Supplier<? extends BlockEntityType<? extends QuantumGeneratorBlockEntity>>
+            blockEntityType;
+
     public QuantumGeneratorBlock() {
-        super(
-                Properties.of(Material.METAL)
-                        .strength(4.0f, 12.0f)
-                        .sound(SoundType.METAL)
-                        .requiresCorrectToolForDrops());
+        this(defaultProperties(), SolarKineticRegistry.QUANTUM_GENERATOR_BE);
+    }
+
+    public QuantumGeneratorBlock(
+            Properties properties,
+            Supplier<? extends BlockEntityType<? extends QuantumGeneratorBlockEntity>>
+                    blockEntityType) {
+        super(properties);
+        this.blockEntityType = Objects.requireNonNull(blockEntityType, "blockEntityType");
         registerDefaultState(
                 stateDefinition
                         .any()
                         .setValue(FACING, Direction.NORTH)
                         .setValue(ACTIVE, Boolean.TRUE));
+    }
+
+    public static Properties defaultProperties() {
+        return Properties.of(Material.METAL)
+                .strength(4.0f, 12.0f)
+                .sound(SoundType.METAL)
+                .requiresCorrectToolForDrops();
     }
 
     @Override
@@ -89,7 +105,7 @@ public final class QuantumGeneratorBlock extends Block
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new QuantumGeneratorBlockEntity(pos, state);
+        return new QuantumGeneratorBlockEntity(blockEntityType.get(), pos, state);
     }
 
     @Override
@@ -98,7 +114,7 @@ public final class QuantumGeneratorBlock extends Block
         if (level.isClientSide) {
             return null;
         }
-        return type == SolarKineticRegistry.QUANTUM_GENERATOR_BE.get()
+        return type == blockEntityType.get()
                 ? (lvl, pos, st, be) -> ((QuantumGeneratorBlockEntity) be).serverTick()
                 : null;
     }

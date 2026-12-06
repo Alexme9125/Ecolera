@@ -2,7 +2,10 @@ package com.ecolera.ecera.bridge;
 
 import com.ecolera.ecera.Ecolera;
 import com.ecolera.ecera.common.config.EceraIds;
+import com.ecolera.ecera.common.gas.GasFuelDefinition;
+import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
+import com.ecolera.ecera.common.gas.ResolvedGasFuel;
 import com.ecolera.ecera.common.giant.GiantCornerPort;
 import com.ecolera.ecera.common.giant.PortAccessMode;
 import java.util.ArrayList;
@@ -180,6 +183,59 @@ public final class EceraBridgePlatform {
         }
         Fluid fluid = stack.getFluid();
         return GasFuelSpec.resolve(fluidId(fluid), "forge", tag -> hasFluidTag(fluid, tag));
+    }
+
+    /**
+     * Resolves a Forge {@link FluidStack} against {@link GasFuelRegistry#DEFAULT}, strictly
+     * preserving the original fluid ID for third-party {@code #ecera:gas_fuel} and addon fluids.
+     */
+    public static Optional<ResolvedGasFuel> resolveGasFuelDefinition(FluidStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return Optional.empty();
+        }
+        Fluid fluid = stack.getFluid();
+        return GasFuelRegistry.DEFAULT.resolve(fluidId(fluid), "forge", tag -> hasFluidTag(fluid, tag));
+    }
+
+    /** Returns the numeric vanilla registry ID of {@code fluidId}, or {@code 0} if empty. */
+    public static int fluidRegistryId(String fluidId) {
+        Fluid fluid = findFluid(fluidId);
+        return fluid == Fluids.EMPTY ? 0 : Registry.FLUID.getId(fluid);
+    }
+
+    /** Looks up a registered {@link Fluid} from its numeric vanilla registry ID. */
+    public static Fluid fluidByRegistryId(int registryId) {
+        if (registryId <= 0) {
+            return Fluids.EMPTY;
+        }
+        Fluid fluid = Registry.FLUID.byId(registryId);
+        return fluid == null ? Fluids.EMPTY : fluid;
+    }
+
+    /** Returns the localized display name for any registered fluid ID. */
+    public static Component fluidDisplayName(String fluidId) {
+        Fluid fluid = findFluid(fluidId);
+        if (fluid == Fluids.EMPTY) {
+            return Component.translatable("gui.ecera.gas.empty");
+        }
+        return fluid.getFluidType().getDescription();
+    }
+
+    /** Returns the localized display name for a resolved gas fuel definition and stored fluid ID. */
+    public static Component fuelDisplayName(GasFuelDefinition def, String actualFluidId) {
+        if (actualFluidId != null && !actualFluidId.isEmpty()) {
+            if (def != null && def.hasDisplayNameKey() && actualFluidId.equals(def.fluidId())) {
+                return Component.translatable(def.displayNameKey());
+            }
+            Fluid fluid = findFluid(actualFluidId);
+            if (fluid != Fluids.EMPTY) {
+                return fluid.getFluidType().getDescription();
+            }
+        }
+        if (def != null && def.hasDisplayNameKey()) {
+            return Component.translatable(def.displayNameKey());
+        }
+        return Component.translatable("gui.ecera.gas.empty");
     }
 
     /** Returns a copy of {@code stack} with stack count set to {@code count}. */

@@ -1,10 +1,12 @@
 package com.ecolera.ecera.kinetic;
 
-import com.ecolera.ecera.common.kinetic.RotorSpec;
+import com.ecolera.ecera.common.kinetic.EceraRotorDefinition;
+import com.ecolera.ecera.common.kinetic.EceraRotorRegistry;
 import com.ecolera.ecera.config.EceraConfig;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.EnumMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -21,20 +23,28 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** NeoForge 26.x 3D spinning rotor renderer for Advanced Wind &amp; Water Kinetic Generators. */
+/**
+ * NeoForge 26.x 3D spinning rotor renderer for Advanced Wind &amp; Water Kinetic Generators,
+ * dynamically resolving arbitrary {@code namespace:path} blade textures from {@link EceraRotorDefinition}.
+ */
 public final class AdvancedRotorRenderer
         implements BlockEntityRenderer<AdvancedKineticBlockEntity, AdvancedRotorRenderer.State> {
 
-    private final AdvancedRotorModel model = new AdvancedRotorModel();
-    private final EnumMap<RotorSpec, RenderType> layers = new EnumMap<>(RotorSpec.class);
+    private static final Identifier FALLBACK_TEXTURE =
+            Identifier.parse(EceraRotorRegistry.IRON.textureLocation());
 
-    public AdvancedRotorRenderer(BlockEntityRendererProvider.Context context) {
-        for (RotorSpec spec : RotorSpec.values()) {
-            var tex =
-                    Identifier.fromNamespaceAndPath(
-                            "mhera", AdvancedRotorModel.ic2TexturePath(spec));
-            layers.put(spec, RenderTypes.entityCutoutCull(tex));
-        }
+    private final AdvancedRotorModel model = new AdvancedRotorModel();
+    private final Map<String, RenderType> layers = new ConcurrentHashMap<>();
+
+    public AdvancedRotorRenderer(BlockEntityRendererProvider.Context context) {}
+
+    private RenderType layerFor(EceraRotorDefinition def) {
+        return layers.computeIfAbsent(
+                def.textureLocation(),
+                loc -> {
+                    Identifier parsed = Identifier.tryParse(loc);
+                    return RenderTypes.entityCutoutCull(parsed != null ? parsed : FALLBACK_TEXTURE);
+                });
     }
 
     @Override
@@ -50,11 +60,12 @@ public final class AdvancedRotorRenderer
             Vec3 camera,
             CrumblingOverlay crumbling) {
         BlockEntityRenderer.super.extractRenderState(be, state, partialTick, camera, crumbling);
-        state.spec = be.getVisualRotorSpec();
+        state.definition = be.getVisualRotorDefinition();
         state.waterType = be.isWaterType();
         state.angle =
-                model.angle(be, state.spec, partialTick, EceraConfig.enableRotorRenderAnimation());
-        if (state.spec != null) {
+                model.angle(
+                        be, state.definition, partialTick, EceraConfig.enableRotorRenderAnimation());
+        if (state.definition != null) {
             state.face = be.getRotorFace();
             var level = be.getLevel();
             if (level != null) {
@@ -73,11 +84,11 @@ public final class AdvancedRotorRenderer
             PoseStack pose,
             SubmitNodeCollector collector,
             CameraRenderState camera) {
-        if (state.spec == null) {
+        if (state.definition == null) {
             return;
         }
-        var parts = model.parts(state.waterType, state.spec);
-        var layer = layers.get(state.spec);
+        var parts = model.parts(state.waterType, state.definition);
+        var layer = layerFor(state.definition);
 
         pose.pushPose();
         AdvancedRotorModel.translateToHub(pose, state.face);
@@ -104,7 +115,7 @@ public final class AdvancedRotorRenderer
     }
 
     public static final class State extends BlockEntityRenderState {
-        RotorSpec spec;
+        EceraRotorDefinition definition;
         boolean waterType;
         Direction face = Direction.NORTH;
         float angle;

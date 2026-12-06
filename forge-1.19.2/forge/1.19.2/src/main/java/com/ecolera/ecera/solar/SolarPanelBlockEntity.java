@@ -1,10 +1,12 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.api.EceraTelemetryProvider;
 import com.ecolera.ecera.bridge.EceraEnergyHelper;
 import com.ecolera.ecera.common.solar.ChargeSink;
 import com.ecolera.ecera.common.solar.SkyCondition;
 import com.ecolera.ecera.common.solar.SolarPanelEngine;
 import com.ecolera.ecera.common.solar.SolarTier;
+import com.ecolera.ecera.common.solar.SolarTierSpec;
 import com.ecolera.ecera.config.EceraConfig;
 import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.power.EuBuffer;
@@ -12,6 +14,7 @@ import com.machinera.mhera.power.WorldEnergy;
 import com.machinera.mhera.power.WorldPowerPort;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -27,6 +30,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -37,12 +41,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /** BlockEntity for all 4 ASP 2 Solar Panels, wired to Machinera {@link WorldEnergy} and 4 charge slots. */
-public final class SolarPanelBlockEntity extends BlockEntity
-        implements WorldPowerPort, EuBuffer, MenuProvider {
+public class SolarPanelBlockEntity extends BlockEntity
+        implements WorldPowerPort, EuBuffer, MenuProvider, EceraTelemetryProvider {
 
     public static final int CHARGE_SLOT_COUNT = 4;
 
-    private final SolarTier solarTier;
+    private final SolarTierSpec solarTierSpec;
     private final SolarPanelEngine engine;
     private long lastTick = Long.MIN_VALUE;
 
@@ -95,62 +99,108 @@ public final class SolarPanelBlockEntity extends BlockEntity
 
     public SolarPanelBlockEntity(BlockPos pos, BlockState state) {
         this(
+                SolarKineticRegistry.SOLAR_PANEL_BE.get(),
                 pos,
                 state,
                 state.getBlock() instanceof SolarPanelBlock block
-                        ? block.solarTier()
+                        ? block.solarTierSpec()
                         : SolarTier.ADVANCED);
     }
 
     public SolarPanelBlockEntity(BlockPos pos, BlockState state, SolarTier solarTier) {
-        super(SolarKineticRegistry.SOLAR_PANEL_BE.get(), pos, state);
-        this.solarTier = solarTier;
+        this(SolarKineticRegistry.SOLAR_PANEL_BE.get(), pos, state, (SolarTierSpec) solarTier);
+    }
+
+    public SolarPanelBlockEntity(
+            BlockEntityType<?> type,
+            BlockPos pos,
+            BlockState state,
+            SolarTierSpec solarTierSpec) {
+        super(type, pos, state);
+        this.solarTierSpec = solarTierSpec != null ? solarTierSpec : SolarTier.ADVANCED;
         this.engine =
                 new SolarPanelEngine(
-                        configuredDayPower(solarTier),
-                        configuredNightPower(solarTier),
-                        configuredStorage(solarTier),
-                        configuredTier(solarTier));
+                        configuredDayPower(this.solarTierSpec),
+                        configuredNightPower(this.solarTierSpec),
+                        configuredStorage(this.solarTierSpec),
+                        configuredTier(this.solarTierSpec));
     }
 
-    public static int configuredDayPower(SolarTier tier) {
-        return switch (tier) {
-            case ADVANCED -> EceraConfig.advancedSolarGenDay();
-            case HYBRID -> EceraConfig.hybridSolarGenDay();
-            case ULTIMATE_HYBRID -> EceraConfig.ultimateSolarGenDay();
-            case QUANTUM -> EceraConfig.quantumSolarGenDay();
-        };
+    public static int configuredDayPower(SolarTierSpec spec) {
+        SolarTier legacy = spec.legacyTier();
+        if (legacy == SolarTier.ADVANCED) {
+            return EceraConfig.advancedSolarGenDay();
+        }
+        if (legacy == SolarTier.HYBRID) {
+            return EceraConfig.hybridSolarGenDay();
+        }
+        if (legacy == SolarTier.ULTIMATE_HYBRID) {
+            return EceraConfig.ultimateSolarGenDay();
+        }
+        if (legacy == SolarTier.QUANTUM) {
+            return EceraConfig.quantumSolarGenDay();
+        }
+        return spec.defaultDayPower();
     }
 
-    public static int configuredNightPower(SolarTier tier) {
-        return switch (tier) {
-            case ADVANCED -> EceraConfig.advancedSolarGenNight();
-            case HYBRID -> EceraConfig.hybridSolarGenNight();
-            case ULTIMATE_HYBRID -> EceraConfig.ultimateSolarGenNight();
-            case QUANTUM -> EceraConfig.quantumSolarGenNight();
-        };
+    public static int configuredNightPower(SolarTierSpec spec) {
+        SolarTier legacy = spec.legacyTier();
+        if (legacy == SolarTier.ADVANCED) {
+            return EceraConfig.advancedSolarGenNight();
+        }
+        if (legacy == SolarTier.HYBRID) {
+            return EceraConfig.hybridSolarGenNight();
+        }
+        if (legacy == SolarTier.ULTIMATE_HYBRID) {
+            return EceraConfig.ultimateSolarGenNight();
+        }
+        if (legacy == SolarTier.QUANTUM) {
+            return EceraConfig.quantumSolarGenNight();
+        }
+        return spec.defaultNightPower();
     }
 
-    public static int configuredStorage(SolarTier tier) {
-        return switch (tier) {
-            case ADVANCED -> EceraConfig.advancedSolarStorage();
-            case HYBRID -> EceraConfig.hybridSolarStorage();
-            case ULTIMATE_HYBRID -> EceraConfig.ultimateSolarStorage();
-            case QUANTUM -> EceraConfig.quantumSolarStorage();
-        };
+    public static int configuredStorage(SolarTierSpec spec) {
+        SolarTier legacy = spec.legacyTier();
+        if (legacy == SolarTier.ADVANCED) {
+            return EceraConfig.advancedSolarStorage();
+        }
+        if (legacy == SolarTier.HYBRID) {
+            return EceraConfig.hybridSolarStorage();
+        }
+        if (legacy == SolarTier.ULTIMATE_HYBRID) {
+            return EceraConfig.ultimateSolarStorage();
+        }
+        if (legacy == SolarTier.QUANTUM) {
+            return EceraConfig.quantumSolarStorage();
+        }
+        return spec.defaultMaxStorage();
     }
 
-    public static int configuredTier(SolarTier tier) {
-        return switch (tier) {
-            case ADVANCED -> EceraConfig.advancedSolarTier();
-            case HYBRID -> EceraConfig.hybridSolarTier();
-            case ULTIMATE_HYBRID -> EceraConfig.ultimateSolarTier();
-            case QUANTUM -> EceraConfig.quantumSolarTier();
-        };
+    public static int configuredTier(SolarTierSpec spec) {
+        SolarTier legacy = spec.legacyTier();
+        if (legacy == SolarTier.ADVANCED) {
+            return EceraConfig.advancedSolarTier();
+        }
+        if (legacy == SolarTier.HYBRID) {
+            return EceraConfig.hybridSolarTier();
+        }
+        if (legacy == SolarTier.ULTIMATE_HYBRID) {
+            return EceraConfig.ultimateSolarTier();
+        }
+        if (legacy == SolarTier.QUANTUM) {
+            return EceraConfig.quantumSolarTier();
+        }
+        return spec.defaultTier();
+    }
+
+    public SolarTierSpec solarTierSpec() {
+        return solarTierSpec;
     }
 
     public SolarTier solarTier() {
-        return solarTier;
+        SolarTier legacy = solarTierSpec.legacyTier();
+        return legacy != null ? legacy : SolarTier.ADVANCED;
     }
 
     public SolarPanelEngine engine() {
@@ -319,11 +369,36 @@ public final class SolarPanelBlockEntity extends BlockEntity
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("container.ecera." + solarTier.blockPath());
+        if (solarTierSpec.legacyTier() != null) {
+            return Component.translatable("container.ecera." + solarTierSpec.blockPath());
+        }
+        return getBlockState().getBlock().getName();
     }
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
         return new SolarPanelMenu(containerId, playerInv, this, syncData);
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, @Nullable Direction hitSide) {
+        tag.putLong("Eu", (long) Math.floor(engine.storage()));
+        tag.putLong("EuMax", engine.maxStorage());
+        tag.putInt("Gen", engine.currentGenerating());
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            CompoundTag tag, @Nullable Direction hitSide, Consumer<Component> out) {
+        if (tag.contains("Gen")) {
+            out.accept(Component.translatable("jade.ecera.generating", tag.getInt("Gen")));
+        }
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(@Nullable Direction hitSide, Consumer<Component> out) {
+        out.accept(Component.translatable("top.ecera.generating", engine.currentGenerating()));
     }
 }

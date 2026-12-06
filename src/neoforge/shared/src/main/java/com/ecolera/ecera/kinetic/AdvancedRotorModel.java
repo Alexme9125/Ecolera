@@ -1,9 +1,13 @@
 package com.ecolera.ecera.kinetic;
 
+import com.ecolera.ecera.common.kinetic.EceraRotorDefinition;
+import com.ecolera.ecera.common.kinetic.EceraRotorRegistry;
 import com.ecolera.ecera.common.kinetic.RotorSpec;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -17,10 +21,10 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Shared 3D rotor geometry, extended bounding-box calculation, and frame-rate-independent smooth
- * angular motion for all six Advanced Wind &amp; Water Kinetic Generators.
+ * angular motion for all Advanced Wind &amp; Water Kinetic Generators.
  *
- * <p>Uses Machinera's native rotor model textures ({@code mhera:textures/items/rotor/*_rotor_model.png})
- * and matches Machinera's 4-blade pitched hub dimensions across 4–11 block diameters.
+ * <p>Lazily bakes and caches 4-blade pitched hub meshes for any {@link EceraRotorDefinition}
+ * registered in {@link EceraRotorRegistry}, without closed {@code EnumMap} coupling.
  */
 public final class AdvancedRotorModel {
 
@@ -28,46 +32,32 @@ public final class AdvancedRotorModel {
 
     private static final double HUB_OFFSET = 0.875;
 
-    private final EnumMap<RotorSpec, Parts> windParts = new EnumMap<>(RotorSpec.class);
-    private final EnumMap<RotorSpec, Parts> waterParts = new EnumMap<>(RotorSpec.class);
+    private final Map<String, Parts> partsCache = new ConcurrentHashMap<>();
     private final WeakHashMap<AdvancedKineticBlockEntity, Motion> motions = new WeakHashMap<>();
 
     public AdvancedRotorModel() {
-        for (RotorSpec spec : RotorSpec.values()) {
-            Parts wind = bake(spec, spec.windDiameter());
-            windParts.put(spec, wind);
-            Parts water =
-                    spec.waterDiameter() == spec.windDiameter()
-                            ? wind
-                            : bake(spec, spec.waterDiameter());
-            waterParts.put(spec, water);
+        for (EceraRotorDefinition def : EceraRotorRegistry.DEFAULT.all()) {
+            parts(false, def);
+            parts(true, def);
         }
     }
 
+    /** Returns (lazily baking if needed) the 3D shaft/wheel mesh parts for any rotor definition. */
+    public Parts parts(boolean waterType, EceraRotorDefinition def) {
+        Objects.requireNonNull(def, "def");
+        int diameter = def.diameter(waterType);
+        String key = def.bladeWidth() + "x" + diameter;
+        return partsCache.computeIfAbsent(key, ignored -> bake(def.bladeWidth(), diameter));
+    }
+
+    /** Backward-compatible overload for built-in {@link RotorSpec}. */
     public Parts parts(boolean waterType, RotorSpec spec) {
-        return (waterType ? waterParts : windParts).get(spec);
+        return parts(waterType, EceraRotorRegistry.DEFAULT.forLegacySpec(spec));
     }
 
-    /** Returns the Machinera texture path (relative to {@code mhera:}) for {@code spec}. */
+    /** Returns the legacy Machinera texture path (relative to {@code mhera:}) for {@code spec}. */
     public static String ic2TexturePath(RotorSpec spec) {
-        String material =
-                switch (spec) {
-                    case WOOD -> "wood";
-                    case BRONZE -> "bronze";
-                    case IRON -> "iron";
-                    case STEEL -> "steel";
-                    case CARBON -> "carbon";
-                };
-        return "textures/items/rotor/" + material + "_rotor_model.png";
-    }
-
-    private static int bladeWidth(RotorSpec spec) {
-        return switch (spec) {
-            case WOOD -> 8;
-            case BRONZE, IRON -> 10;
-            case STEEL -> 11;
-            case CARBON -> 12;
-        };
+        return EceraRotorRegistry.DEFAULT.forLegacySpec(spec).texturePath();
     }
 
     /** Translates {@code pose} from block origin to the rotor hub offset along {@code face}. */
@@ -82,8 +72,8 @@ public final class AdvancedRotorModel {
     public static AABB renderBounds(AdvancedKineticBlockEntity be) {
         BlockPos pos = be.getBlockPos();
         AABB base = new AABB(pos);
-        RotorSpec spec = be.getVisualRotorSpec();
-        if (spec == null) {
+        EceraRotorDefinition def = be.getVisualRotorDefinition();
+        if (def == null) {
             return base;
         }
         Direction face = be.getRotorFace();
@@ -93,7 +83,7 @@ public final class AdvancedRotorModel {
                                 face.getStepX() * HUB_OFFSET,
                                 face.getStepY() * HUB_OFFSET,
                                 face.getStepZ() * HUB_OFFSET);
-        double diameter = be.isWaterType() ? spec.waterDiameter() : spec.windDiameter();
+        double diameter = def.diameter(be.isWaterType());
         Direction.Axis axis = face.getAxis();
         AABB disk =
                 AABB.ofSize(
@@ -104,14 +94,14 @@ public final class AdvancedRotorModel {
         return base.minmax(disk);
     }
 
-    /** Advances and returns the smooth spin angle in degrees for {@code be}. */
+    /** Advances and returns the smooth spin angle in degrees for {@code be} and any rotor definition. */
     public float angle(
             AdvancedKineticBlockEntity be,
-            RotorSpec spec,
+            EceraRotorDefinition def,
             float partialTick,
             boolean animate) {
         var level = be.getLevel();
-        if (spec == null || level == null) {
+        if (def == null || level == null) {
             motions.remove(be);
             return 0.0f;
         }
@@ -119,14 +109,27 @@ public final class AdvancedRotorModel {
             return 0.0f;
         }
         Motion motion = motions.get(be);
-        if (motion == null || motion.spec != spec) {
-            motion = new Motion(spec, level.getGameTime(), partialTick);
+        if (motion == null || !def.id().equals(motion.rotorId)) {
+            motion = new Motion(def.id(), level.getGameTime(), partialTick);
             motions.put(be, motion);
         }
         return motion.advance(level.getGameTime(), partialTick, be.getVisualSpeedKu());
     }
 
-    private static Parts bake(RotorSpec spec, int diameter) {
+    /** Backward-compatible overload accepting {@link RotorSpec}. */
+    public float angle(
+            AdvancedKineticBlockEntity be,
+            RotorSpec spec,
+            float partialTick,
+            boolean animate) {
+        return angle(
+                be,
+                spec == null ? null : EceraRotorRegistry.DEFAULT.forLegacySpec(spec),
+                partialTick,
+                animate);
+    }
+
+    private static Parts bake(int bladeWidth, int diameter) {
         var mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
@@ -147,7 +150,7 @@ public final class AdvancedRotorModel {
                                 .addBox(-2.5f, -2.5f, 2.5f, 5.0f, 5.0f, 2.0f),
                         PartPose.ZERO);
 
-        float width = bladeWidth(spec);
+        float width = Math.max(4, bladeWidth);
         float radiusPx = diameter * 8.0f - 0.5f;
         float length = (float) Math.sqrt(Math.max(1.0, radiusPx * radiusPx - width * width * 0.25f));
         for (int i = 0; i < 4; i++) {
@@ -167,14 +170,14 @@ public final class AdvancedRotorModel {
     }
 
     private static final class Motion {
-        final RotorSpec spec;
+        final String rotorId;
         long lastTick;
         float lastPartial;
         float angle;
         float degreesPerTick;
 
-        Motion(RotorSpec spec, long tick, float partial) {
-            this.spec = spec;
+        Motion(String rotorId, long tick, float partial) {
+            this.rotorId = rotorId;
             this.lastTick = tick;
             this.lastPartial = partial;
         }

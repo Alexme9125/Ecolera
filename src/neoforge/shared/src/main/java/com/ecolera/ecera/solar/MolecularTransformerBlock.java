@@ -2,6 +2,8 @@ package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.bridge.EceraPowerConnectable;
 import com.machinera.mhera.wrench.WrenchTarget;
+import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -32,7 +34,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * active, connects to Machinera cables on all six faces, and renders its sleek 3D frame and animated
  * plasma core via a custom {@code BlockEntityRenderer}.
  */
-public final class MolecularTransformerBlock extends EceraBaseBlock
+public class MolecularTransformerBlock extends EceraBaseBlock
         implements EceraPowerConnectable, WrenchTarget {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -40,8 +42,19 @@ public final class MolecularTransformerBlock extends EceraBaseBlock
 
     private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
 
+    private final Supplier<? extends BlockEntityType<? extends MolecularTransformerBlockEntity>>
+            blockEntityType;
+
     public MolecularTransformerBlock(Properties properties) {
+        this(properties, SolarKineticModule.MOLECULAR_TRANSFORMER_BE);
+    }
+
+    public MolecularTransformerBlock(
+            Properties properties,
+            Supplier<? extends BlockEntityType<? extends MolecularTransformerBlockEntity>>
+                    blockEntityType) {
         super(properties);
+        this.blockEntityType = Objects.requireNonNull(blockEntityType, "blockEntityType");
         registerDefaultState(
                 stateDefinition
                         .any()
@@ -79,14 +92,13 @@ public final class MolecularTransformerBlock extends EceraBaseBlock
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new MolecularTransformerBlockEntity(pos, state);
+        return new MolecularTransformerBlockEntity(blockEntityType.get(), pos, state);
     }
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        if (SolarPlatform.isClient(level)
-                || type != SolarKineticModule.MOLECULAR_TRANSFORMER_BE.get()) {
+        if (SolarPlatform.isClient(level) || type != blockEntityType.get()) {
             return null;
         }
         return (lvl, pos, st, be) -> {

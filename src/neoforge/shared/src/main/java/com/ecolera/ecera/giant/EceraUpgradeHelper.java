@@ -1,9 +1,11 @@
 package com.ecolera.ecera.giant;
 
+import com.ecolera.ecera.api.EceraMachineUpgrade;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.giant.GiantUpgradeProfile;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.content.ProcessingUpgrades;
+import com.machinera.mhera.content.UpgradeIds;
 import com.machinera.mhera.world.MachineAutomation;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -25,16 +27,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  */
 public final class EceraUpgradeHelper {
 
-    public static final String OVERCLOCKER = "mhera:overclocker_upgrade";
-    public static final String TRANSFORMER = "mhera:transformer_upgrade";
-    public static final String ENERGY_STORAGE = "mhera:energy_storage_upgrade";
-    public static final String EJECTOR = "mhera:ejector_upgrade";
-    public static final String ADVANCED_EJECTOR = "mhera:advanced_ejector_upgrade";
-    public static final String PULLING = "mhera:pulling_upgrade";
-    public static final String ADVANCED_PULLING = "mhera:advanced_pulling_upgrade";
-    public static final String FLUID_EJECTOR = "mhera:fluid_ejector_upgrade";
-    public static final String FLUID_PULLING = "mhera:fluid_pulling_upgrade";
-    public static final String REDSTONE_INVERTER = "mhera:redstone_inverter_upgrade";
+    public static final String OVERCLOCKER = UpgradeIds.OVERCLOCKER;
+    public static final String TRANSFORMER = UpgradeIds.TRANSFORMER;
+    public static final String ENERGY_STORAGE = UpgradeIds.ENERGY_STORAGE;
+    public static final String EJECTOR = UpgradeIds.EJECTOR;
+    public static final String ADVANCED_EJECTOR = UpgradeIds.ADVANCED_EJECTOR;
+    public static final String PULLING = UpgradeIds.PULLING;
+    public static final String ADVANCED_PULLING = UpgradeIds.ADVANCED_PULLING;
+    public static final String FLUID_EJECTOR = UpgradeIds.FLUID_EJECTOR;
+    public static final String FLUID_PULLING = UpgradeIds.FLUID_PULLING;
+    public static final String REDSTONE_INVERTER = UpgradeIds.REDSTONE_INVERTER;
     public static final String PV_POWER = EceraIds.PV_POWER_UPGRADE_ID;
 
     /** Represents one physical world port face through which upgrades may push/pull. */
@@ -47,11 +49,23 @@ public final class EceraUpgradeHelper {
 
     private EceraUpgradeHelper() {}
 
-    /** Returns {@code true} if {@code stack} is an accepted IC2 machine upgrade. */
+    /** Returns {@code true} if {@code stack} is an accepted machine upgrade. */
     public static boolean isAcceptedUpgrade(
             ItemStack stack, boolean allowElectrical, boolean allowFluid) {
+        return isAcceptedUpgrade(stack, allowElectrical, allowFluid, false);
+    }
+
+    /**
+     * Returns {@code true} if {@code stack} is an accepted machine upgrade (built-in Machinera/PV
+     * upgrades or any addon item implementing {@link EceraMachineUpgrade}).
+     */
+    public static boolean isAcceptedUpgrade(
+            ItemStack stack, boolean allowElectrical, boolean allowFluid, boolean allowPvSolar) {
         if (stack == null || stack.isEmpty()) {
             return false;
+        }
+        if (stack.getItem() instanceof EceraMachineUpgrade custom) {
+            return custom.isAcceptedBy(stack, allowElectrical, allowFluid, allowPvSolar);
         }
         return switch (GiantGasPlatform.itemId(stack)) {
             case OVERCLOCKER,
@@ -63,6 +77,7 @@ public final class EceraUpgradeHelper {
                     true;
             case TRANSFORMER, ENERGY_STORAGE -> allowElectrical;
             case FLUID_EJECTOR, FLUID_PULLING -> allowFluid;
+            case PV_POWER -> allowPvSolar;
             default -> false;
         };
     }
@@ -74,6 +89,12 @@ public final class EceraUpgradeHelper {
         int es = 0;
         for (ItemStack stack : upgradeSlots) {
             if (stack.isEmpty()) {
+                continue;
+            }
+            if (stack.getItem() instanceof EceraMachineUpgrade custom) {
+                oc += Math.max(0, custom.overclockerValue(stack));
+                tf += Math.max(0, custom.transformerValue(stack));
+                es += Math.max(0, custom.storageValue(stack));
                 continue;
             }
             switch (GiantGasPlatform.itemId(stack)) {
@@ -93,7 +114,7 @@ public final class EceraUpgradeHelper {
                 && PV_POWER.equals(GiantGasPlatform.itemId(stack));
     }
 
-    /** Counts installed PV Power Upgrades across {@code upgradeSlots}. */
+    /** Counts installed built-in PV Power Upgrades across {@code upgradeSlots}. */
     public static int countPvPowerUpgrades(List<ItemStack> upgradeSlots) {
         int total = 0;
         for (ItemStack stack : upgradeSlots) {
@@ -104,10 +125,31 @@ public final class EceraUpgradeHelper {
         return total;
     }
 
+    /** Sums additive daytime PV EU/t bonuses from custom {@link EceraMachineUpgrade} stacks. */
+    public static double customPvSolarBonusEuPerTick(List<ItemStack> upgradeSlots) {
+        double bonus = 0.0;
+        for (ItemStack stack : upgradeSlots) {
+            if (!stack.isEmpty() && stack.getItem() instanceof EceraMachineUpgrade custom) {
+                double val = custom.pvSolarBonusEuPerTick(stack);
+                if (Double.isFinite(val) && val > 0.0) {
+                    bonus += val;
+                }
+            }
+        }
+        return bonus;
+    }
+
     /** Returns {@code true} if at least one Redstone Inverter Upgrade is installed. */
     public static boolean hasRedstoneInverter(List<ItemStack> upgradeSlots) {
         for (ItemStack stack : upgradeSlots) {
-            if (!stack.isEmpty() && REDSTONE_INVERTER.equals(GiantGasPlatform.itemId(stack))) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+            if (stack.getItem() instanceof EceraMachineUpgrade custom
+                    && custom.isRedstoneInverter(stack)) {
+                return true;
+            }
+            if (REDSTONE_INVERTER.equals(GiantGasPlatform.itemId(stack))) {
                 return true;
             }
         }
@@ -131,32 +173,46 @@ public final class EceraUpgradeHelper {
             if (upgrade.isEmpty()) {
                 continue;
             }
-            String id = GiantGasPlatform.itemId(upgrade);
-            boolean eject = EJECTOR.equals(id) || ADVANCED_EJECTOR.equals(id);
-            boolean pull = PULLING.equals(id) || ADVANCED_PULLING.equals(id);
-            if (!eject && !pull) {
-                continue;
+            boolean eject;
+            boolean pull;
+            List<Direction> allowedFaces;
+            int limit;
+            if (upgrade.getItem() instanceof EceraMachineUpgrade custom) {
+                eject = custom.isItemEjector(upgrade);
+                pull = custom.isItemPuller(upgrade);
+                if (!eject && !pull) {
+                    continue;
+                }
+                List<Direction> customFaces = custom.allowedFaces(upgrade);
+                allowedFaces =
+                        customFaces != null ? customFaces : List.of(Direction.values());
+                limit = Math.max(1, custom.itemTransferLimit(upgrade));
+            } else {
+                String id = GiantGasPlatform.itemId(upgrade);
+                eject = EJECTOR.equals(id) || ADVANCED_EJECTOR.equals(id);
+                pull = PULLING.equals(id) || ADVANCED_PULLING.equals(id);
+                if (!eject && !pull) {
+                    continue;
+                }
+                allowedFaces = MachineAutomation.faces(upgrade);
+                limit = ProcessingUpgrades.transferLimit(upgrade.getCount());
             }
-            List<Direction> allowedFaces = MachineAutomation.faces(upgrade);
-            int limit = ProcessingUpgrades.transferLimit(upgrade.getCount());
             for (PortEndpoint ep : endpoints) {
                 if (!allowedFaces.contains(ep.outwardFace())) {
                     continue;
                 }
-                if (eject && !ep.allowsOutput()) {
-                    continue;
-                }
-                if (pull && !ep.allowsInput()) {
-                    continue;
-                }
-                if (!MachineAccess.allowsUpgrade(ep.hostEntity(), ep.outwardFace(), eject, false)) {
-                    continue;
-                }
                 BlockPos neighbor = ep.pos().relative(ep.outwardFace());
                 Direction targetFace = ep.outwardFace().getOpposite();
-                if (eject) {
+                if (eject
+                        && ep.allowsOutput()
+                        && MachineAccess.allowsUpgrade(
+                                ep.hostEntity(), ep.outwardFace(), true, false)) {
                     changed |= ejectItems(level, neighbor, targetFace, inventory, outputSlots, limit);
-                } else {
+                }
+                if (pull
+                        && ep.allowsInput()
+                        && MachineAccess.allowsUpgrade(
+                                ep.hostEntity(), ep.outwardFace(), false, false)) {
                     changed |=
                             pullItems(
                                     level,
@@ -191,30 +247,42 @@ public final class EceraUpgradeHelper {
             if (upgrade.isEmpty()) {
                 continue;
             }
-            String id = GiantGasPlatform.itemId(upgrade);
-            boolean eject = FLUID_EJECTOR.equals(id);
-            boolean pull = FLUID_PULLING.equals(id);
-            if (!eject && !pull) {
-                continue;
+            boolean eject;
+            boolean pull;
+            List<Direction> allowedFaces;
+            int rateMb;
+            if (upgrade.getItem() instanceof EceraMachineUpgrade custom) {
+                eject = custom.isFluidEjector(upgrade);
+                pull = custom.isFluidPuller(upgrade);
+                if (!eject && !pull) {
+                    continue;
+                }
+                List<Direction> customFaces = custom.allowedFaces(upgrade);
+                allowedFaces =
+                        customFaces != null ? customFaces : List.of(Direction.values());
+                rateMb = Math.max(1, custom.fluidTransferBudgetMb(upgrade));
+            } else {
+                String id = GiantGasPlatform.itemId(upgrade);
+                eject = FLUID_EJECTOR.equals(id);
+                pull = FLUID_PULLING.equals(id);
+                if (!eject && !pull) {
+                    continue;
+                }
+                allowedFaces = MachineAutomation.faces(upgrade);
+                rateMb = Math.min(8_000, 1_000 * Math.max(1, upgrade.getCount()));
             }
-            List<Direction> allowedFaces = MachineAutomation.faces(upgrade);
-            int rateMb = Math.min(8_000, 1_000 * Math.max(1, upgrade.getCount()));
             for (PortEndpoint ep : endpoints) {
                 if (!allowedFaces.contains(ep.outwardFace())) {
                     continue;
                 }
-                if (eject && !ep.allowsOutput()) {
-                    continue;
-                }
-                if (pull && !ep.allowsInput()) {
-                    continue;
-                }
-                if (!MachineAccess.allowsUpgrade(ep.hostEntity(), ep.outwardFace(), eject, true)) {
-                    continue;
-                }
                 BlockPos neighbor = ep.pos().relative(ep.outwardFace());
                 Direction targetFace = ep.outwardFace().getOpposite();
-                if (eject && ejectFluidIdSupplier != null && ejectAvailableSupplier != null) {
+                if (eject
+                        && ep.allowsOutput()
+                        && ejectFluidIdSupplier != null
+                        && ejectAvailableSupplier != null
+                        && MachineAccess.allowsUpgrade(
+                                ep.hostEntity(), ep.outwardFace(), true, true)) {
                     String fid = ejectFluidIdSupplier.get();
                     int avail = ejectAvailableSupplier.getAsInt();
                     if (fid != null && !fid.isEmpty() && avail > 0) {
@@ -226,7 +294,13 @@ public final class EceraUpgradeHelper {
                             changed = true;
                         }
                     }
-                } else if (pull && pullFluidFilter != null && pullRoomSupplier != null) {
+                }
+                if (pull
+                        && ep.allowsInput()
+                        && pullFluidFilter != null
+                        && pullRoomSupplier != null
+                        && MachineAccess.allowsUpgrade(
+                                ep.hostEntity(), ep.outwardFace(), false, true)) {
                     int room = pullRoomSupplier.getAsInt();
                     if (room > 0) {
                         var pulled =

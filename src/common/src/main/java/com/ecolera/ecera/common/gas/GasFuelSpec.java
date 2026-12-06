@@ -90,6 +90,33 @@ public enum GasFuelSpec {
         return euPerTick / euPerMb();
     }
 
+    /** Returns the localization key for this built-in fuel's display name. */
+    public String displayNameKey() {
+        return switch (this) {
+            case WATER_GAS -> "gui.ecera.gas.water_gas";
+            case NATURAL_GAS -> "gui.ecera.gas.natural_gas";
+            case BIOGAS -> "gui.ecera.gas.biogas";
+        };
+    }
+
+    /** Returns the immutable {@link GasFuelDefinition} corresponding to this built-in fuel. */
+    public GasFuelDefinition toDefinition() {
+        return switch (this) {
+            case WATER_GAS -> GasFuelRegistry.WATER_GAS;
+            case NATURAL_GAS -> GasFuelRegistry.NATURAL_GAS;
+            case BIOGAS -> GasFuelRegistry.BIOGAS;
+        };
+    }
+
+    /**
+     * Resolves an arbitrary fluid ID through {@link GasFuelRegistry#DEFAULT}, strictly preserving
+     * the original fluid ID for third-party {@code #ecera:gas_fuel} and addon fluids.
+     */
+    public static Optional<ResolvedGasFuel> resolvePreservingFluidId(
+            String fluidId, String commonNamespace, Predicate<String> hasFluidTag) {
+        return GasFuelRegistry.DEFAULT.resolve(fluidId, commonNamespace, hasFluidTag);
+    }
+
     /**
      * Looks up a {@link GasFuelSpec} by its full fluid resource ID.
      *

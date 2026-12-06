@@ -503,7 +503,7 @@ public final class EceraJeiPlugin implements IModPlugin {
                 double mouseY) {
             flame.draw(graphics, 34, 15);
             Font font = Minecraft.getInstance().font;
-            Component fuelName = Component.translatable(CompatTelemetry.fuelLangKey(recipe.spec()));
+            Component fuelName = recipe.displayName();
             graphics.drawString(font, fuelName, 54, 10, 0xFF1E3A52, false);
             graphics.drawString(
                     font,
@@ -590,7 +590,7 @@ public final class EceraJeiPlugin implements IModPlugin {
                 double mouseY) {
             flame.draw(graphics, 34, 15);
             Font font = Minecraft.getInstance().font;
-            Component fuelName = Component.translatable(CompatTelemetry.fuelLangKey(recipe.spec()));
+            Component fuelName = recipe.displayName();
             Component stats =
                     Component.translatable(
                             "jei.ecera.fuel_output",

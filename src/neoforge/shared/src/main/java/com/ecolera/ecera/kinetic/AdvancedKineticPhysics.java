@@ -1,5 +1,7 @@
 package com.ecolera.ecera.kinetic;
 
+import com.ecolera.ecera.common.kinetic.EceraRotorDefinition;
+import com.ecolera.ecera.common.kinetic.EceraRotorRegistry;
 import com.ecolera.ecera.common.kinetic.RotorSpec;
 import java.util.ArrayDeque;
 import java.util.HashSet;
@@ -40,6 +42,19 @@ public final class AdvancedKineticPhysics {
     /** Evaluates wind clearance, altitude/variation wind strength (MCW), and base KU. */
     public static Sample sampleWind(
             ServerLevel level, BlockPos machinePos, Direction rotorFace, RotorSpec rotor) {
+        return sampleWind(
+                level,
+                machinePos,
+                rotorFace,
+                rotor == null ? null : EceraRotorRegistry.DEFAULT.forLegacySpec(rotor));
+    }
+
+    /** Evaluates wind clearance, altitude/variation wind strength (MCW), and base KU for any rotor. */
+    public static Sample sampleWind(
+            ServerLevel level,
+            BlockPos machinePos,
+            Direction rotorFace,
+            EceraRotorDefinition rotor) {
         if (rotor == null) {
             return Sample.inactive(Status.NO_ROTOR);
         }
@@ -72,6 +87,21 @@ public final class AdvancedKineticPhysics {
             BlockPos machinePos,
             Direction rotorFace,
             RotorSpec rotor,
+            boolean naturalWaterConnected) {
+        return sampleWater(
+                level,
+                machinePos,
+                rotorFace,
+                rotor == null ? null : EceraRotorRegistry.DEFAULT.forLegacySpec(rotor),
+                naturalWaterConnected);
+    }
+
+    /** Evaluates water wheel clearance, immersion, natural river/ocean connectivity, and base KU for any rotor. */
+    public static Sample sampleWater(
+            ServerLevel level,
+            BlockPos machinePos,
+            Direction rotorFace,
+            EceraRotorDefinition rotor,
             boolean naturalWaterConnected) {
         if (rotor == null || !rotor.waterAllowed()) {
             return Sample.inactive(Status.NO_ROTOR);

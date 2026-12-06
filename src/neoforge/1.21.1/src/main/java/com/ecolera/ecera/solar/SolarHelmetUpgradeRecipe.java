@@ -1,5 +1,6 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.api.EceraSolarHelmet;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -40,7 +41,7 @@ public final class SolarHelmetUpgradeRecipe implements CraftingRecipe {
     public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
         ItemStack result = delegate.assemble(input, registries);
         for (ItemStack stack : input.items()) {
-            if (!stack.isEmpty() && stack.getItem() instanceof SolarHelmetItem) {
+            if (!stack.isEmpty() && stack.getItem() instanceof EceraSolarHelmet) {
                 SolarHelmetHandler.copyHelmetUpgradeData(stack, result);
                 break;
             }

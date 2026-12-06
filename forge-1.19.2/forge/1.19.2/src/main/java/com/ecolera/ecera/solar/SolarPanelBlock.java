@@ -3,8 +3,11 @@ package com.ecolera.ecera.solar;
 import com.ecolera.ecera.bridge.EceraPowerConnectable;
 import com.ecolera.ecera.bridge.EceraWrenchHelper;
 import com.ecolera.ecera.common.solar.SolarTier;
+import com.ecolera.ecera.common.solar.SolarTierSpec;
 import com.machinera.mhera.wrench.WrenchTarget;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,25 +39,52 @@ import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 /** Block for the four high-tier solar panel tiers (Advanced / Hybrid / Ultimate Hybrid / Quantum). */
-public final class SolarPanelBlock extends Block
+public class SolarPanelBlock extends Block
         implements EntityBlock, EceraPowerConnectable, WrenchTarget {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-    private final SolarTier solarTier;
+    private final SolarTierSpec solarTierSpec;
+    private final Supplier<? extends BlockEntityType<? extends SolarPanelBlockEntity>>
+            blockEntityType;
 
     public SolarPanelBlock(SolarTier solarTier) {
-        super(
-                Properties.of(Material.METAL)
-                        .strength(3.5f, 6.0f)
-                        .sound(SoundType.METAL)
-                        .requiresCorrectToolForDrops());
-        this.solarTier = solarTier;
+        this((SolarTierSpec) solarTier);
+    }
+
+    public SolarPanelBlock(SolarTierSpec solarTierSpec) {
+        this(defaultProperties(), solarTierSpec, SolarKineticRegistry.SOLAR_PANEL_BE);
+    }
+
+    public SolarPanelBlock(
+            Properties properties,
+            SolarTierSpec solarTierSpec,
+            Supplier<? extends BlockEntityType<? extends SolarPanelBlockEntity>> blockEntityType) {
+        super(properties);
+        this.solarTierSpec = Objects.requireNonNull(solarTierSpec, "solarTierSpec");
+        this.blockEntityType = Objects.requireNonNull(blockEntityType, "blockEntityType");
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
+    public static Properties defaultProperties() {
+        return Properties.of(Material.METAL)
+                .strength(3.5f, 6.0f)
+                .sound(SoundType.METAL)
+                .requiresCorrectToolForDrops();
+    }
+
+    public SolarTierSpec solarTierSpec() {
+        return solarTierSpec;
+    }
+
     public SolarTier solarTier() {
-        return solarTier;
+        SolarTier legacy = solarTierSpec.legacyTier();
+        return legacy != null ? legacy : SolarTier.ADVANCED;
+    }
+
+    protected Supplier<? extends BlockEntityType<? extends SolarPanelBlockEntity>>
+            blockEntityType() {
+        return blockEntityType;
     }
 
     @Override
@@ -74,7 +104,7 @@ public final class SolarPanelBlock extends Block
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new SolarPanelBlockEntity(pos, state, solarTier);
+        return new SolarPanelBlockEntity(blockEntityType.get(), pos, state, solarTierSpec);
     }
 
     @Override
@@ -83,7 +113,7 @@ public final class SolarPanelBlock extends Block
         if (level.isClientSide) {
             return null;
         }
-        return type == SolarKineticRegistry.SOLAR_PANEL_BE.get()
+        return type == blockEntityType.get()
                 ? (lvl, pos, st, be) -> ((SolarPanelBlockEntity) be).serverTick()
                 : null;
     }
@@ -124,10 +154,10 @@ public final class SolarPanelBlock extends Block
             @Nullable BlockGetter level,
             List<Component> tooltip,
             TooltipFlag flag) {
-        int day = SolarPanelBlockEntity.configuredDayPower(solarTier);
-        int night = SolarPanelBlockEntity.configuredNightPower(solarTier);
-        int storage = SolarPanelBlockEntity.configuredStorage(solarTier);
-        int tier = SolarPanelBlockEntity.configuredTier(solarTier);
+        int day = SolarPanelBlockEntity.configuredDayPower(solarTierSpec);
+        int night = SolarPanelBlockEntity.configuredNightPower(solarTierSpec);
+        int storage = SolarPanelBlockEntity.configuredStorage(solarTierSpec);
+        int tier = SolarPanelBlockEntity.configuredTier(solarTierSpec);
         tooltip.add(
                 Component.translatable("tooltip.ecera.solar.generation", day, night)
                         .withStyle(ChatFormatting.YELLOW));

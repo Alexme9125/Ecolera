@@ -2,11 +2,22 @@ package com.ecolera.ecera.compat;
 
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
 import com.ecolera.ecera.common.config.EceraIds;
+import com.ecolera.ecera.common.gas.GasFuelDefinition;
+import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
+import com.ecolera.ecera.common.gas.GasProcessRecipe;
+import com.ecolera.ecera.common.gas.GasProcessRegistry;
+import com.ecolera.ecera.common.giant.GiantMachineEngine;
+import com.ecolera.ecera.common.giant.GiantMachineSpec;
+import com.ecolera.ecera.common.solar.SolarTier;
 import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.gas.GasRegistry;
+import com.ecolera.ecera.giant.GiantMachineType;
+import com.ecolera.ecera.giant.GiantRegistry;
 import com.ecolera.ecera.solar.MolecularTransformerRecipe;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
+import net.minecraftforge.registries.ForgeRegistries;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -58,10 +69,26 @@ public final class EceraJeiPlugin implements IModPlugin {
     public static final RecipeType<SimpleProcessEntry> FERMENTER_TYPE =
             RecipeType.create("ecera", "organic_fermenter", SimpleProcessEntry.class);
 
+    public static final RecipeType<GiantMachineEntry> GIANT_TYPE =
+            RecipeType.create("ecera", "giant_machine", GiantMachineEntry.class);
+
     public record GasFuelEntry(FluidStack fluid, int euPerBucket, int euPerTick) {}
 
     public record SimpleProcessEntry(
             List<ItemStack> inputItems, FluidStack inputFluid, FluidStack outputFluid, int euCost) {}
+
+    public record GiantMachineEntry(
+            GiantMachineType type,
+            ItemStack unitCube,
+            ItemStack sourceIcon,
+            int lanes,
+            int batchPerLane,
+            int baseTier,
+            int maxPacketEu,
+            int baseEuPerTick,
+            int baseTicks,
+            int waterPerOpMb,
+            int scrapDenom) {}
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -88,84 +115,245 @@ public final class EceraJeiPlugin implements IModPlugin {
                         gui,
                         FERMENTER_TYPE,
                         "jei.ecera.category.organic_fermenter",
-                        new ItemStack(GasRegistry.ORGANIC_FERMENTER.get())));
+                        new ItemStack(GasRegistry.ORGANIC_FERMENTER.get())),
+                new GiantMachineCategory(gui));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         var level = Minecraft.getInstance().level;
+        Map<ResourceLocation, MolecularTransformerRecipe> mtById = new LinkedHashMap<>();
         if (level != null) {
-            List<MolecularTransformerRecipe> mtRecipes =
+            for (MolecularTransformerRecipe recipe :
                     level.getRecipeManager()
-                            .getAllRecipesFor(SolarKineticRegistry.MT_RECIPE_TYPE.get())
-                            .stream()
-                            .filter(MolecularTransformerRecipe::isAvailable)
-                            .toList();
-            registration.addRecipes(MT_TYPE, mtRecipes);
+                            .getAllRecipesFor(SolarKineticRegistry.MT_RECIPE_TYPE.get())) {
+                if (recipe.isAvailable()) {
+                    mtById.put(recipe.getId(), recipe);
+                }
+            }
+        }
+        for (MolecularTransformerRecipe addon : MolecularTransformerRecipe.allAddonRecipes()) {
+            if (addon.isAvailable()) {
+                mtById.putIfAbsent(addon.getId(), addon);
+            }
+        }
+        if (!mtById.isEmpty()) {
+            registration.addRecipes(MT_TYPE, new ArrayList<>(mtById.values()));
         }
 
         List<GasFuelEntry> fuels = new ArrayList<>();
-        for (GasFuelSpec spec : GasFuelSpec.values()) {
-            Fluid fluid = EceraBridgePlatform.findFluid(spec.fluidId());
+        for (GasFuelDefinition def : GasFuelRegistry.DEFAULT.all()) {
+            Fluid fluid = resolveFuelFluid(def);
             if (fluid != Fluids.EMPTY) {
-                int euPerBucket =
-                        switch (spec) {
-                            case WATER_GAS -> EceraConfig.waterGasEnergyPerBucket();
-                            case NATURAL_GAS -> EceraConfig.naturalGasEnergyPerBucket();
-                            case BIOGAS -> EceraConfig.biogasEnergyPerBucket();
-                        };
-                int euPerTick =
-                        switch (spec) {
-                            case WATER_GAS -> EceraConfig.waterGasOutputEuPerTick();
-                            case NATURAL_GAS -> EceraConfig.naturalGasOutputEuPerTick();
-                            case BIOGAS -> EceraConfig.biogasOutputEuPerTick();
-                        };
-                fuels.add(new GasFuelEntry(new FluidStack(fluid, 1000), euPerBucket, euPerTick));
+                fuels.add(
+                        new GasFuelEntry(
+                                new FluidStack(fluid, 1000),
+                                effectiveEuPerBucket(def),
+                                effectiveEuPerTick(def)));
             }
         }
         registration.addRecipes(GAS_GEN_TYPE, fuels);
 
-        registration.addRecipes(
-                WATER_GAS_TYPE,
-                List.of(
+        List<SimpleProcessEntry> waterGasEntries = new ArrayList<>();
+        for (GasProcessRecipe recipe :
+                GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.WATER_GAS_MACHINE)) {
+            List<ItemStack> inputs =
+                    GasProcessRegistry.DEFAULT_WATER_GAS.id().equals(recipe.id())
+                            ? collectCoalDustInputs()
+                            : resolveSpecStacks(recipe.inputItemOrTag(), recipe.inputCount());
+            Fluid inFluid = resolveFluidOrDefault(recipe.inputFluidOrTag(), Fluids.WATER);
+            Fluid outFluid =
+                    resolveFluidOrDefault(recipe.outputFluidId(), GasRegistry.WATER_GAS.get());
+            if (!inputs.isEmpty() && inFluid != Fluids.EMPTY && outFluid != Fluids.EMPTY) {
+                waterGasEntries.add(
                         new SimpleProcessEntry(
-                                collectCoalDustInputs(),
-                                new FluidStack(Fluids.WATER, 100),
-                                new FluidStack(GasRegistry.WATER_GAS.get(), 1000),
-                                1000)));
+                                inputs,
+                                new FluidStack(inFluid, recipe.inputFluidMb()),
+                                new FluidStack(outFluid, recipe.outputFluidMb()),
+                                recipe.euCost()));
+            }
+        }
+        registration.addRecipes(WATER_GAS_TYPE, waterGasEntries);
 
-        registration.addRecipes(
-                CULTURE_TYPE,
-                List.of(
+        List<SimpleProcessEntry> cultureEntries = new ArrayList<>();
+        for (GasProcessRecipe recipe :
+                GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.CULTURE_INCUBATOR)) {
+            List<ItemStack> inputs =
+                    GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR.id().equals(recipe.id())
+                            ? collectCultureNutrientInputs()
+                            : resolveSpecStacks(recipe.inputItemOrTag(), recipe.inputCount());
+            Fluid inFluid = resolveFluidOrDefault(recipe.inputFluidOrTag(), Fluids.WATER);
+            Fluid outFluid =
+                    resolveFluidOrDefault(recipe.outputFluidId(), GasRegistry.CULTURE_MEDIUM.get());
+            if (!inputs.isEmpty() && inFluid != Fluids.EMPTY && outFluid != Fluids.EMPTY) {
+                cultureEntries.add(
                         new SimpleProcessEntry(
-                                collectCultureNutrientInputs(),
-                                new FluidStack(Fluids.WATER, 100),
-                                new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), 100),
-                                200)));
+                                inputs,
+                                new FluidStack(inFluid, recipe.inputFluidMb()),
+                                new FluidStack(outFluid, recipe.outputFluidMb()),
+                                recipe.euCost()));
+            }
+        }
+        registration.addRecipes(CULTURE_TYPE, cultureEntries);
 
         Fluid biogas = EceraBridgePlatform.findFluid(EceraIds.MHERA_BIOGAS_ID);
+        List<SimpleProcessEntry> fermenterEntries = new ArrayList<>();
         if (biogas != Fluids.EMPTY) {
             int cultureCost = EceraConfig.organicFermenterCulturePerOp();
             int perHunger = EceraConfig.organicFermenterBiogasPerHunger();
-            registration.addRecipes(
-                    FERMENTER_TYPE,
-                    List.of(
-                            new SimpleProcessEntry(
-                                    List.of(new ItemStack(Items.APPLE)),
-                                    new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
-                                    new FluidStack(biogas, 4 * perHunger),
-                                    200),
-                            new SimpleProcessEntry(
-                                    List.of(new ItemStack(Items.BREAD)),
-                                    new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
-                                    new FluidStack(biogas, 5 * perHunger),
-                                    200),
-                            new SimpleProcessEntry(
-                                    List.of(new ItemStack(Items.COOKED_BEEF)),
-                                    new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
-                                    new FluidStack(biogas, 8 * perHunger),
-                                    200)));
+            fermenterEntries.add(
+                    new SimpleProcessEntry(
+                            List.of(new ItemStack(Items.APPLE)),
+                            new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
+                            new FluidStack(biogas, 4 * perHunger),
+                            200));
+            fermenterEntries.add(
+                    new SimpleProcessEntry(
+                            List.of(new ItemStack(Items.BREAD)),
+                            new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
+                            new FluidStack(biogas, 5 * perHunger),
+                            200));
+            fermenterEntries.add(
+                    new SimpleProcessEntry(
+                            List.of(new ItemStack(Items.COOKED_BEEF)),
+                            new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
+                            new FluidStack(biogas, 8 * perHunger),
+                            200));
         }
+        for (GasProcessRecipe recipe :
+                GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.ORGANIC_FERMENTER)) {
+            if (recipe.isFoodNutritionRecipe()) {
+                continue;
+            }
+            List<ItemStack> inputs = resolveSpecStacks(recipe.inputItemOrTag(), recipe.inputCount());
+            Fluid inFluid =
+                    resolveFluidOrDefault(
+                            recipe.inputFluidOrTag(), GasRegistry.CULTURE_MEDIUM.get());
+            Fluid outFluid = resolveFluidOrDefault(recipe.outputFluidId(), biogas);
+            if (!inputs.isEmpty()
+                    && inFluid != Fluids.EMPTY
+                    && outFluid != Fluids.EMPTY
+                    && recipe.outputFluidMb() > 0) {
+                fermenterEntries.add(
+                        new SimpleProcessEntry(
+                                inputs,
+                                new FluidStack(inFluid, recipe.inputFluidMb()),
+                                new FluidStack(outFluid, recipe.outputFluidMb()),
+                                recipe.euCost()));
+            }
+        }
+        if (!fermenterEntries.isEmpty()) {
+            registration.addRecipes(FERMENTER_TYPE, fermenterEntries);
+        }
+
+        List<GiantMachineEntry> giantEntries = new ArrayList<>();
+        for (GiantMachineType type : GiantMachineType.all()) {
+            var blockSupplier = GiantRegistry.giantUnitBlock(type);
+            if (blockSupplier == null) {
+                continue;
+            }
+            GiantMachineSpec spec = type.effectiveSpec();
+            ItemStack unitCube = new ItemStack(blockSupplier.get(), 27);
+            Item srcItem = EceraBridgePlatform.findItem(spec.sourceMachineId());
+            ItemStack sourceIcon =
+                    srcItem != null ? new ItemStack(srcItem, 1) : new ItemStack(blockSupplier.get(), 1);
+            giantEntries.add(
+                    new GiantMachineEntry(
+                            type,
+                            unitCube,
+                            sourceIcon,
+                            GiantMachineEngine.LANE_COUNT,
+                            EceraConfig.giantMaxBatchPerLane(),
+                            spec.baseTier(),
+                            (int) Math.round(SolarTier.packetSize(spec.baseTier())),
+                            spec.baseEuPerTick(),
+                            spec.baseOperationTicks(),
+                            spec.waterPerOperationMb(),
+                            spec.scrapChanceDenominator()));
+        }
+        if (!giantEntries.isEmpty()) {
+            registration.addRecipes(GIANT_TYPE, giantEntries);
+        }
+    }
+
+    private static Fluid resolveFuelFluid(GasFuelDefinition def) {
+        if (!def.fluidId().isEmpty()) {
+            Fluid exact = EceraBridgePlatform.findFluid(def.fluidId());
+            if (exact != Fluids.EMPTY) {
+                return exact;
+            }
+        }
+        if (!def.fluidTag().isEmpty()) {
+            for (Fluid candidate : ForgeRegistries.FLUIDS) {
+                if (candidate != Fluids.EMPTY
+                        && EceraBridgePlatform.hasFluidTag(candidate, def.fluidTag())) {
+                    return candidate;
+                }
+            }
+        }
+        return Fluids.EMPTY;
+    }
+
+    private static Fluid resolveFluidOrDefault(String idOrTag, Fluid fallback) {
+        if (idOrTag == null || idOrTag.isEmpty()) {
+            return fallback;
+        }
+        if (idOrTag.startsWith("#")) {
+            String tag = idOrTag.substring(1);
+            for (Fluid candidate : ForgeRegistries.FLUIDS) {
+                if (candidate != Fluids.EMPTY && EceraBridgePlatform.hasFluidTag(candidate, tag)) {
+                    return candidate;
+                }
+            }
+            return fallback;
+        }
+        Fluid exact = EceraBridgePlatform.findFluid(idOrTag);
+        return exact != Fluids.EMPTY ? exact : fallback;
+    }
+
+    private static List<ItemStack> resolveSpecStacks(String spec, int count) {
+        if (spec == null || spec.isEmpty() || count <= 0) {
+            return List.of();
+        }
+        if (spec.startsWith("#")) {
+            return EceraBridgePlatform.allItemsInTag(spec.substring(1), count);
+        }
+        Item item = EceraBridgePlatform.findItem(spec);
+        return item == null || item == Items.AIR ? List.of() : List.of(new ItemStack(item, count));
+    }
+
+    private static int effectiveEuPerBucket(GasFuelDefinition def) {
+        GasFuelSpec legacy = def.legacySpec();
+        if (legacy == GasFuelSpec.WATER_GAS
+                && def.euPerBucket() == GasFuelRegistry.WATER_GAS.euPerBucket()) {
+            return EceraConfig.waterGasEnergyPerBucket();
+        }
+        if (legacy == GasFuelSpec.NATURAL_GAS
+                && def.euPerBucket() == GasFuelRegistry.NATURAL_GAS.euPerBucket()) {
+            return EceraConfig.naturalGasEnergyPerBucket();
+        }
+        if (legacy == GasFuelSpec.BIOGAS
+                && def.euPerBucket() == GasFuelRegistry.BIOGAS.euPerBucket()) {
+            return EceraConfig.biogasEnergyPerBucket();
+        }
+        return def.euPerBucket();
+    }
+
+    private static int effectiveEuPerTick(GasFuelDefinition def) {
+        GasFuelSpec legacy = def.legacySpec();
+        if (legacy == GasFuelSpec.WATER_GAS
+                && def.euPerTick() == GasFuelRegistry.WATER_GAS.euPerTick()) {
+            return EceraConfig.waterGasOutputEuPerTick();
+        }
+        if (legacy == GasFuelSpec.NATURAL_GAS
+                && def.euPerTick() == GasFuelRegistry.NATURAL_GAS.euPerTick()) {
+            return EceraConfig.naturalGasOutputEuPerTick();
+        }
+        if (legacy == GasFuelSpec.BIOGAS
+                && def.euPerTick() == GasFuelRegistry.BIOGAS.euPerTick()) {
+            return EceraConfig.biogasOutputEuPerTick();
+        }
+        return def.euPerTick();
     }
 
     private static List<ItemStack> collectCoalDustInputs() {
@@ -214,6 +402,12 @@ public final class EceraJeiPlugin implements IModPlugin {
                 new ItemStack(GasRegistry.CULTURE_INCUBATOR.get()), CULTURE_TYPE);
         registration.addRecipeCatalyst(
                 new ItemStack(GasRegistry.ORGANIC_FERMENTER.get()), FERMENTER_TYPE);
+        for (GiantMachineType type : GiantMachineType.all()) {
+            var blockSupplier = GiantRegistry.giantUnitBlock(type);
+            if (blockSupplier != null) {
+                registration.addRecipeCatalyst(new ItemStack(blockSupplier.get()), GIANT_TYPE);
+            }
+        }
     }
 
     private static final class MtCategory implements IRecipeCategory<MolecularTransformerRecipe> {
@@ -387,6 +581,83 @@ public final class EceraJeiPlugin implements IModPlugin {
             var font = Minecraft.getInstance().font;
             Component text = Component.translatable("jei.ecera.energy_cost", recipe.euCost());
             font.draw(poseStack, text, 58, 18, 0xFF334455);
+        }
+    }
+
+    private static final class GiantMachineCategory implements IRecipeCategory<GiantMachineEntry> {
+        private final IDrawable bg;
+        private final IDrawable icon;
+
+        GiantMachineCategory(IGuiHelper gui) {
+            this.bg = gui.createBlankDrawable(176, 48);
+            this.icon =
+                    gui.createDrawableItemStack(
+                            new ItemStack(GiantRegistry.GIANT_MACERATOR_UNIT.get()));
+        }
+
+        @Override
+        public RecipeType<GiantMachineEntry> getRecipeType() {
+            return GIANT_TYPE;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("jei.ecera.category.giant_machine");
+        }
+
+        @Override
+        public IDrawable getBackground() {
+            return bg;
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public void setRecipe(
+                IRecipeLayoutBuilder builder, GiantMachineEntry entry, IFocusGroup focuses) {
+            builder.addSlot(RecipeIngredientRole.INPUT, 8, 8).addItemStack(entry.unitCube());
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 152, 8).addItemStack(entry.sourceIcon());
+        }
+
+        @Override
+        public void draw(
+                GiantMachineEntry entry,
+                IRecipeSlotsView slotsView,
+                PoseStack poseStack,
+                double mouseX,
+                double mouseY) {
+            var font = Minecraft.getInstance().font;
+            Component specLine =
+                    entry.waterPerOpMb() > 0
+                            ? Component.translatable(
+                                    "jei.ecera.giant.spec_water",
+                                    entry.lanes(),
+                                    entry.batchPerLane(),
+                                    entry.baseEuPerTick(),
+                                    entry.baseTicks(),
+                                    entry.waterPerOpMb())
+                            : entry.scrapDenom() > 0
+                                    ? Component.translatable(
+                                            "jei.ecera.giant.spec_scrap",
+                                            entry.lanes(),
+                                            entry.batchPerLane(),
+                                            entry.baseEuPerTick(),
+                                            entry.baseTicks(),
+                                            entry.scrapDenom())
+                                    : Component.translatable(
+                                            "jei.ecera.giant.spec",
+                                            entry.lanes(),
+                                            entry.batchPerLane(),
+                                            entry.baseEuPerTick(),
+                                            entry.baseTicks());
+            Component powerLine =
+                    Component.translatable(
+                            "jei.ecera.giant.power", entry.baseTier(), entry.maxPacketEu());
+            font.draw(poseStack, specLine, 6, 28, 0xFF334455);
+            font.draw(poseStack, powerLine, 6, 38, 0xFF334455);
         }
     }
 }

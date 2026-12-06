@@ -1,15 +1,13 @@
 package com.ecolera.ecera.gas;
 
 import com.ecolera.ecera.common.gas.GasFuelSpec;
-import com.ecolera.ecera.common.gas.GasFurnaceEngine;
 import com.ecolera.ecera.giant.EceraCanvas;
 import com.ecolera.ecera.giant.EceraScreenBase;
-import com.ecolera.ecera.giant.GiantGasPlatform;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
-/** GUI screen for {@code ecc2:gas_furnace} ({@code gas_furnace.png}, 176x166). */
+/** GUI screen for {@code ecera:gas_furnace} ({@code gas_furnace.png}, 176x166). */
 public final class GasFurnaceScreen extends EceraScreenBase<GasFurnaceMenu> {
 
     private static final String TEX = "textures/gui/gas_furnace.png";
@@ -23,15 +21,11 @@ public final class GasFurnaceScreen extends EceraScreenBase<GasFurnaceMenu> {
         c.blit(TEX, 0, 0, 0, 0, 176, 166);
 
         // Gas tank [16, 22, 16, 50]
-        GasFuelSpec fuel = menu.currentFuel();
-        int gasH = (menu.gasMb() * 50) / GasFurnaceEngine.GAS_TANK_CAPACITY_MB;
-        if (gasH > 0 && fuel != null) {
-            c.drawFluid(
-                    GiantGasPlatform.fluidRegistryId(fuel.fluidId()),
-                    16,
-                    22 + (50 - gasH),
-                    16,
-                    gasH);
+        int tankCap = Math.max(1, menu.tankCapacityMb());
+        int gasH = (int) Math.min(50L, ((long) menu.gasMb() * 50L) / tankCap);
+        int fluidRegId = menu.storedFluidRegistryId();
+        if (gasH > 0 && fluidRegId > 0) {
+            c.drawFluid(fluidRegId, 16, 22 + (50 - gasH), 16, gasH);
         }
         c.blit(TEX, 16, 22, 180, 36, 16, 50);
 
@@ -56,28 +50,21 @@ public final class GasFurnaceScreen extends EceraScreenBase<GasFurnaceMenu> {
     protected void drawTooltips(
             EceraCanvas c, int relMouseX, int relMouseY, int screenX, int screenY) {
         if (relMouseX >= 14 && relMouseX < 34 && relMouseY >= 20 && relMouseY < 74) {
-            GasFuelSpec fuel = menu.currentFuel();
-            Component name =
-                    fuel == null
-                            ? Component.translatable("gui.ecera.gas.empty")
-                            : fuelName(fuel);
             c.renderTooltip(
                     List.of(
                             Component.translatable(
                                     "gui.ecera.gas.tank",
-                                    name,
+                                    menu.storedFluidDisplayName(),
                                     menu.gasMb(),
-                                    GasFurnaceEngine.GAS_TANK_CAPACITY_MB)),
+                                    menu.tankCapacityMb())),
                     screenX,
                     screenY);
         }
     }
 
     static Component fuelName(GasFuelSpec fuel) {
-        return switch (fuel) {
-            case WATER_GAS -> Component.translatable("gui.ecera.gas.water_gas");
-            case NATURAL_GAS -> Component.translatable("gui.ecera.gas.natural_gas");
-            case BIOGAS -> Component.translatable("gui.ecera.gas.biogas");
-        };
+        return fuel == null
+                ? Component.translatable("gui.ecera.gas.empty")
+                : Component.translatable(fuel.displayNameKey());
     }
 }

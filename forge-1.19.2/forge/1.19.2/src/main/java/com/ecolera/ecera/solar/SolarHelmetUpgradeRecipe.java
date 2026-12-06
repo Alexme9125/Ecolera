@@ -1,10 +1,12 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.api.EceraSolarHelmet;
 import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -36,8 +38,7 @@ public final class SolarHelmetUpgradeRecipe implements CraftingRecipe {
         ItemStack result = delegate.assemble(container);
         for (int i = 0; i < container.getContainerSize(); i++) {
             ItemStack ingredient = container.getItem(i);
-            if (!ingredient.isEmpty()
-                    && ingredient.getItem() == SolarKineticRegistry.HYBRID_SOLAR_HELMET.get()) {
+            if (!ingredient.isEmpty() && ingredient.getItem() instanceof EceraSolarHelmet) {
                 copyHelmetUpgradeData(ingredient, result);
                 break;
             }
@@ -45,14 +46,25 @@ public final class SolarHelmetUpgradeRecipe implements CraftingRecipe {
         return result;
     }
 
-    /** Copies custom dye color and stored EU from a Hybrid Solar Helmet to an upgraded helmet. */
+    /**
+     * Copies stored EU (and custom leather dye color when both helmets are dyeable) from any
+     * source {@link EceraSolarHelmet} to any compatible target {@link EceraSolarHelmet}.
+     */
     public static void copyHelmetUpgradeData(ItemStack source, ItemStack target) {
-        if (!(source.getItem() instanceof DyeableSolarHelmetItem sourceHelmet)
-                || !(target.getItem() instanceof DyeableSolarHelmetItem targetHelmet)) {
+        if (source.isEmpty() || target.isEmpty()) {
             return;
         }
-        if (sourceHelmet.hasCustomColor(source)) {
-            targetHelmet.setColor(target, sourceHelmet.getColor(source));
+        if (!(source.getItem() instanceof EceraSolarHelmet sourceHelmet)
+                || !(target.getItem() instanceof EceraSolarHelmet targetHelmet)) {
+            return;
+        }
+        if (!sourceHelmet.canInheritUpgradeDataTo(target)) {
+            return;
+        }
+        if (sourceHelmet instanceof DyeableLeatherItem srcDye
+                && targetHelmet instanceof DyeableLeatherItem dstDye
+                && srcDye.hasCustomColor(source)) {
+            dstDye.setColor(target, srcDye.getColor(source));
         }
         double priorEu = sourceHelmet.eceraStored(source);
         if (priorEu > 0.0) {

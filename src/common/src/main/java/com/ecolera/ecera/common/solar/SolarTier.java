@@ -2,11 +2,12 @@ package com.ecolera.ecera.common.solar;
 
 import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import com.ecolera.ecera.common.config.EceraIds;
+import java.util.Locale;
 
 /**
  * Canonical high-tier solar panel tiers and IC2 voltage tier packet sizing.
  */
-public enum SolarTier {
+public enum SolarTier implements SolarTierSpec {
 
     /** Advanced Solar Panel: 8/1 EU/t, 32,000 EU, Tier 1 (LV, 32 EU/t). */
     ADVANCED(
@@ -58,34 +59,51 @@ public enum SolarTier {
         this.defaultTier = defaultTier;
     }
 
+    /** Returns the unique lowercase identifier for this built-in solar tier. */
+    @Override
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
     /** Returns the canonical block registry path (without namespace). */
+    @Override
     public String blockPath() {
         return blockPath;
     }
 
     /** Returns the default daytime generation rate in EU/t. */
+    @Override
     public int defaultDayPower() {
         return defaultDayPower;
     }
 
     /** Returns the default nighttime/rain generation rate in EU/t. */
+    @Override
     public int defaultNightPower() {
         return defaultNightPower;
     }
 
     /** Returns the default internal EU storage capacity. */
+    @Override
     public int defaultMaxStorage() {
         return defaultMaxStorage;
     }
 
     /** Returns the default IC2 output power tier. */
+    @Override
     public int defaultTier() {
         return defaultTier;
     }
 
     /** Returns the default maximum single-packet EU output for this solar tier. */
+    @Override
     public double defaultPacketSize() {
         return packetSize(defaultTier);
+    }
+
+    @Override
+    public SolarTier legacyTier() {
+        return this;
     }
 
     /**

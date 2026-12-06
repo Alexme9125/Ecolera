@@ -1,5 +1,6 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.api.EceraTelemetryProvider;
 import com.ecolera.ecera.bridge.EceraEnergyHelper;
 import com.ecolera.ecera.common.solar.MolecularTransformerEngine;
 import com.machinera.mhera.access.MachineAccess;
@@ -9,6 +10,7 @@ import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldEnergy;
 import com.machinera.mhera.power.WorldPowerPort;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -25,6 +27,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -38,8 +41,12 @@ import org.jetbrains.annotations.Nullable;
  * BlockEntity for the Molecular Transformer (unlimited Tier 14 input, exact EU acceptance &
  * remainder return, zero item loss on full output, non-overflowing idle counter, 3D plasma BER).
  */
-public final class MolecularTransformerBlockEntity extends BlockEntity
-        implements WorldPowerPort, EuBuffer, MachineAccessTarget, MenuProvider {
+public class MolecularTransformerBlockEntity extends BlockEntity
+        implements WorldPowerPort,
+                EuBuffer,
+                MachineAccessTarget,
+                MenuProvider,
+                EceraTelemetryProvider {
 
     private final MolecularTransformerEngine engine = new MolecularTransformerEngine();
     private final MachinePortCache portCache = new MachinePortCache(this);
@@ -134,7 +141,12 @@ public final class MolecularTransformerBlockEntity extends BlockEntity
             };
 
     public MolecularTransformerBlockEntity(BlockPos pos, BlockState state) {
-        super(SolarKineticRegistry.MOLECULAR_TRANSFORMER_BE.get(), pos, state);
+        this(SolarKineticRegistry.MOLECULAR_TRANSFORMER_BE.get(), pos, state);
+    }
+
+    public MolecularTransformerBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     public MolecularTransformerEngine engine() {
@@ -217,6 +229,11 @@ public final class MolecularTransformerBlockEntity extends BlockEntity
                         .getAllRecipesFor(SolarKineticRegistry.MT_RECIPE_TYPE.get())) {
             if (recipe.matches(probe, level)) {
                 return recipe;
+            }
+        }
+        for (var addon : MolecularTransformerRecipe.allAddonRecipes()) {
+            if (addon.matches(probe, level)) {
+                return addon;
             }
         }
         return null;
@@ -318,9 +335,11 @@ public final class MolecularTransformerBlockEntity extends BlockEntity
 
     @Override
     public EuBuffer.Reading bufferedEu() {
-        double cap = engine.totalEu() > 0.0 ? engine.totalEu() : 1.0;
+        if (engine.totalEu() <= 0.0) {
+            return new EuBuffer.Reading(0.0, 0.0);
+        }
         double stored = engine.isWorking() ? engine.energyUsed() + engine.energyIn() : 0.0;
-        return new EuBuffer.Reading(stored, cap);
+        return new EuBuffer.Reading(stored, engine.totalEu());
     }
 
     // ---- NBT, Client Sync & MenuProvider ----
@@ -384,5 +403,29 @@ public final class MolecularTransformerBlockEntity extends BlockEntity
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
         return new MolecularTransformerMenu(containerId, playerInv, this, syncData);
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, @Nullable Direction hitSide) {
+        if (engine.isWorking()) {
+            tag.putInt("Prog", engine.progressPercent());
+        }
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            CompoundTag tag, @Nullable Direction hitSide, Consumer<Component> out) {
+        if (tag.contains("Prog")) {
+            out.accept(Component.translatable("jade.ecera.progress", tag.getInt("Prog")));
+        }
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(@Nullable Direction hitSide, Consumer<Component> out) {
+        if (engine.isWorking()) {
+            out.accept(Component.translatable("top.ecera.progress", engine.progressPercent()));
+        }
     }
 }

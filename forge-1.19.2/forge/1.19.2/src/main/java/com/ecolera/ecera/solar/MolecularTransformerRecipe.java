@@ -1,8 +1,13 @@
 package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
+import com.ecolera.ecera.common.solar.MolecularTransformerRecipeDefinition;
+import com.ecolera.ecera.common.solar.MolecularTransformerRegistry;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
@@ -17,6 +22,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.Nullable;
 
@@ -63,6 +69,85 @@ public final class MolecularTransformerRecipe implements Recipe<Container> {
 
     public long energy() {
         return energy;
+    }
+
+    /**
+     * Resolves all programmatic addon recipes registered via
+     * {@link MolecularTransformerRegistry#registerAddon(MolecularTransformerRecipeDefinition)} that
+     * satisfy their optional {@code requiredMod} predicate.
+     */
+    public static List<MolecularTransformerRecipe> allAddonRecipes() {
+        List<MolecularTransformerRecipeDefinition> defs =
+                MolecularTransformerRegistry.DEFAULT.addonRecipes();
+        if (defs.isEmpty()) {
+            return List.of();
+        }
+        var out = new ArrayList<MolecularTransformerRecipe>(defs.size());
+        for (MolecularTransformerRecipeDefinition def : defs) {
+            if (def.hasRequiredMod() && !ModList.get().isLoaded(def.requiredMod())) {
+                continue;
+            }
+            MolecularTransformerRecipe converted = fromDefinition(def);
+            if (converted != null && converted.isAvailable()) {
+                out.add(converted);
+            }
+        }
+        return out;
+    }
+
+    private static @Nullable MolecularTransformerRecipe fromDefinition(
+            MolecularTransformerRecipeDefinition def) {
+        ResourceLocation id = ResourceLocation.tryParse(def.id());
+        if (id == null) {
+            id = EceraBridgePlatform.rl("addon_mt/" + def.id().replaceAll("[^a-z0-9/._-]", "_"));
+        }
+        List<Ingredient> parts = new ArrayList<>(def.inputItemsOrTags().size());
+        for (String spec : def.inputItemsOrTags()) {
+            if (spec.startsWith("#")) {
+                ResourceLocation tagRl = ResourceLocation.tryParse(spec.substring(1));
+                if (tagRl != null) {
+                    parts.add(Ingredient.of(TagKey.create(Registry.ITEM_REGISTRY, tagRl)));
+                }
+            } else {
+                Item item = EceraBridgePlatform.findItem(spec);
+                if (item != null) {
+                    parts.add(Ingredient.of(item));
+                }
+            }
+        }
+        if (parts.isEmpty()) {
+            return null;
+        }
+        Ingredient combined =
+                parts.size() == 1
+                        ? parts.get(0)
+                        : Ingredient.merge(parts);
+        if (def.isOutputTag()) {
+            ResourceLocation outTagRl = ResourceLocation.tryParse(def.outputTagId());
+            if (outTagRl == null) {
+                return null;
+            }
+            return new MolecularTransformerRecipe(
+                    id,
+                    combined,
+                    def.inputCount(),
+                    ItemStack.EMPTY,
+                    TagKey.create(Registry.ITEM_REGISTRY, outTagRl),
+                    def.outputCount(),
+                    def.energyEu());
+        }
+        Item outItem = EceraBridgePlatform.findItem(def.outputItemOrTag());
+        if (outItem == null) {
+            return null;
+        }
+        return new MolecularTransformerRecipe(
+                id,
+                combined,
+                def.inputCount(),
+                new ItemStack(outItem, def.outputCount()),
+                null,
+                def.outputCount(),
+                def.energyEu());
     }
 
     /** Resolves the output {@link ItemStack}, querying the output tag lazily when tag-based. */
@@ -147,8 +232,11 @@ public final class MolecularTransformerRecipe implements Recipe<Container> {
 
         @Override
         public MolecularTransformerRecipe fromJson(ResourceLocation id, JsonObject json) {
-            JsonObject inputObj = GsonHelper.getAsJsonObject(json, "input");
-            Ingredient input = Ingredient.fromJson(inputObj);
+            JsonElement inputEl = json.get("input");
+            if (inputEl == null) {
+                throw new JsonSyntaxException("Missing 'input' in Molecular Transformer recipe " + id);
+            }
+            Ingredient input = Ingredient.fromJson(inputEl);
             int inputCount = GsonHelper.getAsInt(json, "input_count", 1);
             if (inputCount <= 0) {
                 throw new JsonSyntaxException("Molecular Transformer input_count must be > 0");

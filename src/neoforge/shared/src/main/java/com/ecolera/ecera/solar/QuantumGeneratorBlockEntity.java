@@ -1,14 +1,22 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.api.EceraTelemetryProvider;
+import com.ecolera.ecera.api.EceraTelemetryReader;
 import com.ecolera.ecera.common.solar.QuantumGeneratorEngine;
+import com.ecolera.ecera.common.solar.SolarTier;
 import com.ecolera.ecera.config.EceraConfig;
 import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.platform.CapabilityFacade.Face;
 import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldEnergy;
 import com.machinera.mhera.power.WorldPowerPort;
+import java.util.Locale;
 import java.util.Set;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.MenuProvider;
@@ -17,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -25,8 +34,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>Emits exact multi-packet EU across all six faces with a no-op {@link #draw(double)} (creative
  * infinite source) and redstone-inverted active control.
  */
-public final class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
-        implements WorldPowerPort, EuBuffer, MenuProvider {
+public class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
+        implements WorldPowerPort, EuBuffer, MenuProvider, EceraTelemetryProvider {
 
     private static final Set<Face> ALL_FACES = Set.of(Face.values());
     private static final EnergyGraph.Ports SOURCE_PORTS =
@@ -36,7 +45,12 @@ public final class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
     private long lastTickedGameTime = Long.MIN_VALUE;
 
     public QuantumGeneratorBlockEntity(BlockPos pos, BlockState state) {
-        super(SolarKineticModule.QUANTUM_GENERATOR_BE.get(), pos, state);
+        this(SolarKineticModule.QUANTUM_GENERATOR_BE.get(), pos, state);
+    }
+
+    public QuantumGeneratorBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
         this.engine =
                 new QuantumGeneratorEngine(
                         EceraConfig.quantumGeneratorDefaultProduction(),
@@ -189,5 +203,85 @@ public final class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
         return new QuantumGeneratorMenu(containerId, playerInv, this);
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, Direction hitSide) {
+        tag.putBoolean("Active", isActive());
+        tag.putInt("Prod", getProduction());
+        tag.putInt("Tier", getTier());
+        tag.putInt("Packets", getPacketCount());
+        tag.putDouble("PerPacket", getOfferedPerPacket());
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            EceraTelemetryReader tag, Direction hitSide, Consumer<Component> out) {
+        emitTelemetry(
+                out,
+                true,
+                tag.getBoolean("Active", false),
+                tag.getInt("Prod", 0),
+                tag.getInt("Tier", 1),
+                tag.getInt("Packets", 1),
+                tag.getDouble("PerPacket", 0.0));
+    }
+
+    @Override
+    public boolean hasDirectServerTelemetry() {
+        return true;
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(Direction hitSide, Consumer<Component> out) {
+        emitTelemetry(
+                out,
+                false,
+                isActive(),
+                getProduction(),
+                getTier(),
+                getPacketCount(),
+                getOfferedPerPacket());
+    }
+
+    private static void emitTelemetry(
+            Consumer<Component> out,
+            boolean jade,
+            boolean active,
+            int production,
+            int tier,
+            int packets,
+            double perPacket) {
+        out.accept(
+                Component.translatable(
+                                active
+                                        ? "gui.ecera.quantum_generator.active"
+                                        : "gui.ecera.quantum_generator.stopped")
+                        .withStyle(active ? ChatFormatting.GREEN : ChatFormatting.RED));
+        out.accept(
+                Component.translatable(
+                        jade ? "jade.ecera.generating" : "top.ecera.generating",
+                        EceraDataSync.formatInt(active ? production : 0)));
+        Component tierText =
+                tier >= 6
+                        ? Component.translatable("gui.ecera.quantum_generator.tier_max")
+                        : Component.literal(String.valueOf(tier));
+        long packetCap = Math.round(SolarTier.packetSize(tier));
+        out.accept(
+                Component.translatable(
+                                "gui.ecera.quantum_generator.tier",
+                                tierText,
+                                EceraDataSync.formatInt(packetCap))
+                        .withStyle(ChatFormatting.AQUA));
+        String perPacketStr =
+                perPacket == Math.rint(perPacket)
+                        ? EceraDataSync.formatInt(Math.round(perPacket))
+                        : String.format(Locale.ROOT, "%.1f", perPacket);
+        out.accept(
+                Component.translatable(
+                                "gui.ecera.quantum_generator.packets", packets, perPacketStr)
+                        .withStyle(ChatFormatting.GRAY));
     }
 }

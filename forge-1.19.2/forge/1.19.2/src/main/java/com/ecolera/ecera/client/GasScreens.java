@@ -21,6 +21,9 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 
 /** All five pixel-aligned GUI screens for the Water Gas, Natural Gas, and Biogas machines. */
 public final class GasScreens {
@@ -33,15 +36,22 @@ public final class GasScreens {
 
     private GasScreens() {}
 
-    private static int fuelColor(GasFuelSpec fuel) {
-        if (fuel == null) {
+    private static int fuelColor(Fluid fluid) {
+        if (fluid == null || fluid == Fluids.EMPTY) {
             return COLOR_WATER_GAS;
         }
-        return switch (fuel) {
-            case WATER_GAS -> COLOR_WATER_GAS;
-            case NATURAL_GAS -> COLOR_NATURAL_GAS;
-            case BIOGAS -> COLOR_BIOGAS;
-        };
+        String fid = EceraBridgePlatform.fluidId(fluid);
+        if (EceraIds.WATER_GAS_ID.equals(fid)) {
+            return COLOR_WATER_GAS;
+        }
+        if (EceraIds.NATURAL_GAS_ID.equals(fid)) {
+            return COLOR_NATURAL_GAS;
+        }
+        if (EceraIds.MHERA_BIOGAS_ID.equals(fid)) {
+            return COLOR_BIOGAS;
+        }
+        int tint = IClientFluidTypeExtensions.of(fluid).getTintColor();
+        return tint == 0xFFFFFFFF || tint == 0 ? 0xD04EC8E8 : tint;
     }
 
     private static void drawFluidBar(
@@ -186,9 +196,9 @@ public final class GasScreens {
                         poseStack,
                         Component.translatable(
                                 "gui.ecera.gas.tank",
-                                EceraBridgePlatform.fuelName(menu.currentFuel()),
+                                menu.storedFluidDisplayName(),
                                 menu.gasMb(),
-                                GasFurnaceEngine.GAS_TANK_CAPACITY_MB),
+                                menu.tankCapacityMb()),
                         mouseX,
                         mouseY);
             }
@@ -208,8 +218,8 @@ public final class GasScreens {
                     16,
                     50,
                     menu.gasMb(),
-                    GasFurnaceEngine.GAS_TANK_CAPACITY_MB,
-                    fuelColor(menu.currentFuel()));
+                    menu.tankCapacityMb(),
+                    fuelColor(menu.storedFluid()));
 
             RenderSystem.setShaderTexture(0, TEX);
             blit(poseStack, leftPos + 16, topPos + 22, 180, 36, 16, 50);
@@ -249,9 +259,9 @@ public final class GasScreens {
                         poseStack,
                         Component.translatable(
                                 "gui.ecera.gas.tank",
-                                EceraBridgePlatform.fuelName(menu.currentFuel()),
+                                menu.storedFluidDisplayName(),
                                 menu.gasMb(),
-                                GasGeneratorEngine.GAS_TANK_CAPACITY_MB),
+                                menu.tankCapacityMb()),
                         mouseX,
                         mouseY);
             }
@@ -271,8 +281,8 @@ public final class GasScreens {
                     16,
                     50,
                     menu.gasMb(),
-                    GasGeneratorEngine.GAS_TANK_CAPACITY_MB,
-                    fuelColor(menu.currentFuel()));
+                    menu.tankCapacityMb(),
+                    fuelColor(menu.storedFluid()));
 
             RenderSystem.setShaderTexture(0, TEX);
             blit(poseStack, leftPos + 20, topPos + 22, 180, 36, 16, 50);
@@ -280,7 +290,12 @@ public final class GasScreens {
             if (menu.isActive()) {
                 blit(poseStack, leftPos + 76, topPos + 36, 180, 0, 14, 14);
             }
-            int euW = (int) Math.min(24L, ((long) menu.storedEu() * 24L) / (long) GasGeneratorEngine.EU_CAPACITY);
+            int euW =
+                    (int)
+                            Math.min(
+                                    24L,
+                                    ((long) menu.storedEu() * 24L)
+                                            / Math.max(1L, menu.euCapacity()));
             if (euW > 0) {
                 blit(poseStack, leftPos + 98, topPos + 24, 180, 18, euW, 14);
             }
@@ -294,8 +309,7 @@ public final class GasScreens {
             int x = (int) (75 / 0.7f);
             font.draw(
                     poseStack,
-                    Component.translatable(
-                            "gui.ecera.gas.fuel", EceraBridgePlatform.fuelName(menu.currentFuel())),
+                    Component.translatable("gui.ecera.gas.fuel", menu.storedFluidDisplayName()),
                     x,
                     (int) (57 / 0.7f),
                     0x8DF0FF);

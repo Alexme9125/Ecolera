@@ -1,11 +1,13 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.api.EceraSolarHelmet;
 import com.ecolera.ecera.common.config.EceraConfigDefaults;
+import com.ecolera.ecera.common.solar.SolarHelmetDefinition;
 import com.ecolera.ecera.common.solar.SolarHelmetEngine;
-import com.ecolera.ecera.common.solar.SolarHelmetSpec;
+import com.ecolera.ecera.common.solar.SolarTier;
 import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.kinetic.AdvancedKineticBlock;
-import com.machinera.mhera.gameplay.PortableGear;
+import com.machinera.mhera.power.EuItems;
 import com.machinera.mhera.industrial.Radiation;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -54,7 +56,10 @@ public final class SolarHelmetHandler {
     private static volatile Method curiosGetEquipped;
 
     private record TrackedHelmet(
-            SolarHelmetSpec spec, int dayPower, int nightPower, SolarHelmetEngine engine) {}
+            SolarHelmetDefinition definition,
+            int dayPower,
+            int nightPower,
+            SolarHelmetEngine engine) {}
 
     private SolarHelmetHandler() {}
 
@@ -74,7 +79,7 @@ public final class SolarHelmetHandler {
             return;
         }
         ItemStack head = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (!(head.getItem() instanceof SolarHelmetItem helmet)) {
+        if (!(head.getItem() instanceof EceraSolarHelmet helmet)) {
             PLAYER_ENGINES.remove(player.getUUID());
             return;
         }
@@ -82,8 +87,8 @@ public final class SolarHelmetHandler {
             return;
         }
 
-        SolarHelmetSpec spec = helmet.spec();
-        SolarHelmetEngine engine = engineFor(player.getUUID(), spec);
+        SolarHelmetDefinition def = helmet.helmetDefinition();
+        SolarHelmetEngine engine = engineFor(player.getUUID(), def);
 
         boolean hasSky = level.dimensionType().hasSkyLight();
         var headPos = player.blockPosition().above();
@@ -102,30 +107,30 @@ public final class SolarHelmetHandler {
                 (slot, offerEu, helmetTier) ->
                         routeCharge(player, head, helmet, slot, offerEu, helmetTier));
 
-        if (spec.hasQuantumAbilities()) {
+        if (def.hasQuantumAbilities()) {
             applyQuantumAbilities(player, head, helmet, engine);
         }
     }
 
-    private static SolarHelmetEngine engineFor(UUID playerId, SolarHelmetSpec spec) {
-        int day = SolarHelmetLogic.configuredDayPower(spec);
-        int night = SolarHelmetLogic.configuredNightPower(spec);
+    private static SolarHelmetEngine engineFor(UUID playerId, SolarHelmetDefinition def) {
+        int day = SolarHelmetLogic.configuredDayPower(def);
+        int night = SolarHelmetLogic.configuredNightPower(def);
         return PLAYER_ENGINES
                 .compute(
                         playerId,
                         (id, existing) -> {
                             if (existing != null
-                                    && existing.spec() == spec
+                                    && existing.definition().id().equals(def.id())
                                     && existing.dayPower() == day
                                     && existing.nightPower() == night) {
                                 return existing;
                             }
                             return new TrackedHelmet(
-                                    spec,
+                                    def,
                                     day,
                                     night,
                                     new SolarHelmetEngine(
-                                            spec,
+                                            def,
                                             day,
                                             night,
                                             EceraConfigDefaults.SOLAR_SKY_CHECK_INTERVAL_TICKS));
@@ -136,7 +141,7 @@ public final class SolarHelmetHandler {
     private static double routeCharge(
             ServerPlayer player,
             ItemStack headStack,
-            SolarHelmetItem helmet,
+            EceraSolarHelmet helmet,
             SolarHelmetEngine.ChargeTargetSlot target,
             double offerEu,
             int helmetTier) {
@@ -155,7 +160,7 @@ public final class SolarHelmetHandler {
         if (stack.isEmpty() || offerEu <= 0.0) {
             return 0.0;
         }
-        return PortableGear.charge(stack, offerEu, tier);
+        return EuItems.charge(stack, offerEu, tier);
     }
 
     private static double chargeMainInventory(ServerPlayer player, double offerEu, int tier) {
@@ -168,7 +173,7 @@ public final class SolarHelmetHandler {
         for (int i = 0; i < mainSize && remaining > 0.0; i++) {
             ItemStack stack = inv.getItem(i);
             if (!stack.isEmpty()) {
-                double accepted = PortableGear.charge(stack, remaining, tier);
+                double accepted = EuItems.charge(stack, remaining, tier);
                 if (accepted > 0.0) {
                     remaining -= accepted;
                 }
@@ -217,7 +222,7 @@ public final class SolarHelmetHandler {
             for (int i = 0; i < slots && remaining > 0.0; i++) {
                 Object rawStack = getStack.invoke(equipped, i);
                 if (rawStack instanceof ItemStack stack && !stack.isEmpty()) {
-                    double accepted = PortableGear.charge(stack, remaining, tier);
+                    double accepted = EuItems.charge(stack, remaining, tier);
                     if (accepted > 0.0) {
                         remaining -= accepted;
                     }
@@ -233,7 +238,7 @@ public final class SolarHelmetHandler {
     private static void applyQuantumAbilities(
             ServerPlayer player,
             ItemStack headStack,
-            SolarHelmetItem helmet,
+            EceraSolarHelmet helmet,
             SolarHelmetEngine engine) {
         double storedEu = helmet.eceraStored(headStack);
         if (storedEu <= 0.0) {
@@ -316,36 +321,38 @@ public final class SolarHelmetHandler {
     }
 
     /**
-     * Copies stored EU and leather dye color from a Hybrid Solar Helmet onto a freshly assembled
-     * Ultimate Hybrid Solar Helmet inside {@link SolarHelmetUpgradeRecipe}.
+     * Copies stored EU (and leather dye color when both helmets are dyeable) from any source
+     * {@link EceraSolarHelmet} onto any compatible target {@link EceraSolarHelmet} inside
+     * {@link SolarHelmetUpgradeRecipe}.
      */
-    public static void copyHelmetUpgradeData(ItemStack inputHybrid, ItemStack outputUltimate) {
-        if (inputHybrid.isEmpty() || outputUltimate.isEmpty()) {
+    public static void copyHelmetUpgradeData(ItemStack inputHelmet, ItemStack outputHelmet) {
+        if (inputHelmet.isEmpty() || outputHelmet.isEmpty()) {
             return;
         }
-        if (!(inputHybrid.getItem() instanceof SolarHelmetItem inHelmet)
-                || inHelmet.spec() != SolarHelmetSpec.HYBRID) {
+        if (!(inputHelmet.getItem() instanceof EceraSolarHelmet inHelmet)
+                || !(outputHelmet.getItem() instanceof EceraSolarHelmet outHelmet)) {
             return;
         }
-        if (!(outputUltimate.getItem() instanceof SolarHelmetItem outHelmet)
-                || outHelmet.spec() != SolarHelmetSpec.ULTIMATE_HYBRID) {
+        if (!inHelmet.canInheritUpgradeDataTo(outputHelmet)) {
             return;
         }
-        var dyed = inputHybrid.get(DataComponents.DYED_COLOR);
-        if (dyed != null) {
-            outputUltimate.set(DataComponents.DYED_COLOR, dyed);
+        if (inHelmet.helmetDefinition().isDyeable() && outHelmet.helmetDefinition().isDyeable()) {
+            var dyed = inputHelmet.get(DataComponents.DYED_COLOR);
+            if (dyed != null) {
+                outputHelmet.set(DataComponents.DYED_COLOR, dyed);
+            }
         }
-        double priorEu = inHelmet.eceraStored(inputHybrid);
+        double priorEu = inHelmet.eceraStored(inputHelmet);
         if (priorEu > 0.0) {
-            outHelmet.eceraSetStored(outputUltimate, priorEu);
+            outHelmet.eceraSetStored(outputHelmet, priorEu);
         }
     }
 
     private static void onArmorAttributes(ItemAttributeModifierEvent event) {
-        if (!(event.getItemStack().getItem() instanceof SolarHelmetItem helmet)) {
+        if (!(event.getItemStack().getItem() instanceof EceraSolarHelmet helmet)) {
             return;
         }
-        boolean quantum = helmet.spec().hasQuantumAbilities();
+        boolean quantum = helmet.helmetDefinition().hasQuantumAbilities();
         double armor = 3.0;
         double toughness = quantum ? 3.0 : 2.0;
         event.addModifier(
@@ -361,29 +368,29 @@ public final class SolarHelmetHandler {
     private static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         List<Component> tooltip = event.getToolTip();
-        if (stack.getItem() instanceof SolarHelmetItem helmet) {
-            SolarHelmetSpec spec = helmet.spec();
+        if (stack.getItem() instanceof EceraSolarHelmet helmet) {
+            SolarHelmetDefinition def = helmet.helmetDefinition();
             tooltip.add(
                     Component.translatable(
                                     "tooltip.ecera.helmet.energy",
                                     EceraDataSync.formatInt(Math.round(helmet.eceraStored(stack))),
-                                    EceraDataSync.formatInt(spec.capacity()),
-                                    spec.tier())
+                                    EceraDataSync.formatInt(def.capacity()),
+                                    def.tier())
                             .withStyle(ChatFormatting.AQUA));
             tooltip.add(
                     Component.translatable(
                                     "tooltip.ecera.helmet.generation",
-                                    EceraDataSync.formatInt(SolarHelmetLogic.configuredDayPower(spec)),
+                                    EceraDataSync.formatInt(SolarHelmetLogic.configuredDayPower(def)),
                                     EceraDataSync.formatInt(
-                                            SolarHelmetLogic.configuredNightPower(spec)))
+                                            SolarHelmetLogic.configuredNightPower(def)))
                             .withStyle(ChatFormatting.GOLD));
             tooltip.add(
                     Component.translatable(
-                                    spec.hasQuantumAbilities()
+                                    def.hasQuantumAbilities()
                                             ? "tooltip.ecera.helmet.quantum_suit"
                                             : "tooltip.ecera.helmet.nano_suit")
                             .withStyle(ChatFormatting.GRAY));
-            if (spec.isDyeable()) {
+            if (def.isDyeable()) {
                 tooltip.add(
                         Component.translatable("tooltip.ecera.helmet.dyeable")
                                 .withStyle(ChatFormatting.DARK_AQUA));
@@ -393,35 +400,11 @@ public final class SolarHelmetHandler {
         if (stack.getItem() instanceof BlockItem blockItem) {
             var block = blockItem.getBlock();
             if (block instanceof SolarPanelBlock solarBlock) {
-                var tier = solarBlock.getSolarTier();
-                int day =
-                        switch (tier) {
-                            case ADVANCED -> EceraConfig.advancedSolarGenDay();
-                            case HYBRID -> EceraConfig.hybridSolarGenDay();
-                            case ULTIMATE_HYBRID -> EceraConfig.ultimateSolarGenDay();
-                            case QUANTUM -> EceraConfig.quantumSolarGenDay();
-                        };
-                int night =
-                        switch (tier) {
-                            case ADVANCED -> EceraConfig.advancedSolarGenNight();
-                            case HYBRID -> EceraConfig.hybridSolarGenNight();
-                            case ULTIMATE_HYBRID -> EceraConfig.ultimateSolarGenNight();
-                            case QUANTUM -> EceraConfig.quantumSolarGenNight();
-                        };
-                int cap =
-                        switch (tier) {
-                            case ADVANCED -> EceraConfig.advancedSolarStorage();
-                            case HYBRID -> EceraConfig.hybridSolarStorage();
-                            case ULTIMATE_HYBRID -> EceraConfig.ultimateSolarStorage();
-                            case QUANTUM -> EceraConfig.quantumSolarStorage();
-                        };
-                int outTier =
-                        switch (tier) {
-                            case ADVANCED -> EceraConfig.advancedSolarTier();
-                            case HYBRID -> EceraConfig.hybridSolarTier();
-                            case ULTIMATE_HYBRID -> EceraConfig.ultimateSolarTier();
-                            case QUANTUM -> EceraConfig.quantumSolarTier();
-                        };
+                var tierSpec = solarBlock.getSolarTierSpec();
+                int day = SolarPanelBlockEntity.configuredDayPower(tierSpec);
+                int night = SolarPanelBlockEntity.configuredNightPower(tierSpec);
+                int cap = SolarPanelBlockEntity.configuredStorage(tierSpec);
+                int outTier = SolarPanelBlockEntity.configuredTier(tierSpec);
                 tooltip.add(
                         Component.translatable(
                                         "tooltip.ecera.solar.generation",
@@ -434,9 +417,7 @@ public final class SolarHelmetHandler {
                                         EceraDataSync.formatInt(cap),
                                         outTier,
                                         EceraDataSync.formatInt(
-                                                Math.round(
-                                                        com.ecolera.ecera.common.solar.SolarTier
-                                                                .packetSize(outTier))))
+                                                Math.round(SolarTier.packetSize(outTier))))
                                 .withStyle(ChatFormatting.AQUA));
             } else if (block instanceof QuantumGeneratorBlock) {
                 tooltip.add(
@@ -450,14 +431,9 @@ public final class SolarHelmetHandler {
                         Component.translatable("tooltip.ecera.molecular_transformer.desc")
                                 .withStyle(ChatFormatting.AQUA));
             } else if (block instanceof AdvancedKineticBlock kineticBlock) {
-                String tierKey =
-                        switch (kineticBlock.getKineticTier()) {
-                            case DURABLE -> "tooltip.ecera.kinetic.durable";
-                            case OVERCLOCKED -> "tooltip.ecera.kinetic.overclocked";
-                            case PRECISION -> "tooltip.ecera.kinetic.precision";
-                            default -> "tooltip.ecera.kinetic.durable";
-                        };
-                tooltip.add(Component.translatable(tierKey).withStyle(ChatFormatting.AQUA));
+                tooltip.add(
+                        Component.translatable(kineticBlock.getKineticTierSpec().tooltipKey())
+                                .withStyle(ChatFormatting.AQUA));
             }
         }
     }

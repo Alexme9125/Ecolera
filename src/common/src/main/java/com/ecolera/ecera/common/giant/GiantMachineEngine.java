@@ -98,10 +98,13 @@ public final class GiantMachineEngine {
     private int baseTier;
     private int maxBatchPerLane = MAX_BATCH_PER_LANE;
     private int waterTankCapacityMb;
+    private int outputFluidTankCapacityMb;
     private double storedEu;
     private int waterMb;
+    private int outputFluidMb;
     private double lastTickEuConsumed;
     private int lastActiveTotalBatch;
+    private int lastTickOutputFluidMb;
     private boolean active;
     private boolean autoSpreadInputs;
 
@@ -122,7 +125,10 @@ public final class GiantMachineEngine {
     public GiantMachineEngine(GiantMachineSpec spec) {
         this.spec = Objects.requireNonNull(spec, "spec");
         this.baseTier = spec.baseTier();
-        this.waterTankCapacityMb = spec.waterTankCapacityMb();
+        this.waterTankCapacityMb =
+                spec.usesInputFluid() ? spec.inputFluid().tankCapacityMb() : spec.waterTankCapacityMb();
+        this.outputFluidTankCapacityMb =
+                spec.usesOutputFluid() ? spec.outputFluid().tankCapacityMb() : 0;
     }
 
     /** Returns the configured maximum batch size per lane ({@code 1..64}). */
@@ -140,14 +146,19 @@ public final class GiantMachineEngine {
         this.baseTier = Math.max(1, Math.min(14, baseTier));
     }
 
-    /** Configures the water tank capacity in mB (effective only for water-using specs). */
+    /** Configures the input fluid tank capacity in mB (effective only for input-fluid-using specs). */
     public void setWaterTankCapacityMb(int capacityMb) {
-        if (!spec.usesWater()) {
+        setInputFluidTankCapacityMb(capacityMb);
+    }
+
+    /** Configures the generalized input fluid tank capacity in mB. */
+    public void setInputFluidTankCapacityMb(int capacityMb) {
+        if (!spec.usesInputFluid()) {
             this.waterTankCapacityMb = 0;
             this.waterMb = 0;
             return;
         }
-        this.waterTankCapacityMb = Math.max(spec.waterPerOperationMb(), capacityMb);
+        this.waterTankCapacityMb = Math.max(spec.inputFluid().perOperationMb(), capacityMb);
         this.waterMb = Math.min(this.waterMb, this.waterTankCapacityMb);
     }
 
@@ -162,10 +173,12 @@ public final class GiantMachineEngine {
 
         int opTicks = operationTicks();
         double euPerOp = upgradedEuPerTick();
-        int waterPerOp = spec.waterPerOperationMb();
-        boolean usesWater = spec.usesWater();
+        boolean usesInputFluid = spec.usesInputFluid();
+        int inputFluidPerOp = usesInputFluid ? spec.inputFluid().perOperationMb() : 0;
+        boolean usesOutputFluid = spec.usesOutputFluid();
+        int outputFluidPerOp = usesOutputFluid ? spec.outputFluid().perOperationMb() : 0;
 
-        // Pass 1: validate already-running lanes against input availability and compute already-committed water.
+        // Pass 1: validate already-running lanes against input availability and compute already-committed fluid.
         // Transient output fullness pauses the lane instead of resetting progress and wasting EU.
         int committedWater = 0;
         for (int i = 0; i < LANE_COUNT; i++) {
@@ -179,14 +192,14 @@ public final class GiantMachineEngine {
                     if (inputAvail < batchSize[i]) {
                         batchSize[i] = inputAvail;
                     }
-                    if (usesWater) {
-                        committedWater += batchSize[i] * waterPerOp;
+                    if (usesInputFluid) {
+                        committedWater += batchSize[i] * inputFluidPerOp;
                     }
                 }
             }
         }
 
-        // Pass 2: start idle lanes that have inputs, output space, and uncommitted water.
+        // Pass 2: start idle lanes that have inputs, output space, and uncommitted input fluid.
         for (int i = 0; i < LANE_COUNT; i++) {
             if (batchSize[i] == 0) {
                 int avail = clampBatch(handler.availableBatch(i, maxBatchPerLane), maxBatchPerLane);
@@ -194,28 +207,34 @@ public final class GiantMachineEngine {
                     continue;
                 }
                 int startBatch = avail;
-                if (usesWater) {
-                    int freeWater = Math.max(0, waterMb - committedWater);
-                    int waterCap = freeWater / waterPerOp;
-                    startBatch = Math.min(startBatch, waterCap);
+                if (usesInputFluid) {
+                    int freeFluid = Math.max(0, waterMb - committedWater);
+                    int fluidCap = freeFluid / inputFluidPerOp;
+                    startBatch = Math.min(startBatch, fluidCap);
+                }
+                if (usesOutputFluid) {
+                    int outRoom = Math.max(0, outputFluidTankCapacityMb - outputFluidMb);
+                    int outCap = outRoom / outputFluidPerOp;
+                    startBatch = Math.min(startBatch, outCap);
                 }
                 if (startBatch > 0) {
                     batchSize[i] = startBatch;
                     progress[i] = 0;
-                    if (usesWater) {
-                        committedWater += startBatch * waterPerOp;
+                    if (usesInputFluid) {
+                        committedWater += startBatch * inputFluidPerOp;
                     }
                 }
             }
         }
 
         // Pass 3: advance lanes that have output space and can afford their EU cost
-        // (or finalize already-finished lanes waiting on output space or water).
+        // (or finalize already-finished lanes waiting on output space or fluids).
         int activeLanesCount = 0;
         int activeBatchSum = 0;
         int completedOpsTotal = 0;
         double euSpent = 0.0;
         int waterSpent = 0;
+        int outputFluidProduced = 0;
 
         for (int i = 0; i < LANE_COUNT; i++) {
             int batch = batchSize[i];
@@ -226,6 +245,9 @@ public final class GiantMachineEngine {
             if (progress[i] < opTicks) {
                 if (clampBatch(handler.availableBatch(i, batch), batch) <= 0) {
                     // Output full while inputs still exist: pause and preserve progress/EU.
+                    continue;
+                }
+                if (usesOutputFluid && outputFluidMb + outputFluidPerOp > outputFluidTankCapacityMb) {
                     continue;
                 }
                 double laneCost = batch * euPerOp;
@@ -241,15 +263,24 @@ public final class GiantMachineEngine {
             }
 
             if (progress[i] >= opTicks) {
-                int waterNeeded = usesWater ? batch * waterPerOp : 0;
-                if (!usesWater || waterMb >= waterNeeded) {
+                int fluidNeeded = usesInputFluid ? batch * inputFluidPerOp : 0;
+                if (!usesInputFluid || waterMb >= fluidNeeded) {
                     // Re-verify output/input availability right before completion to guarantee zero loss.
                     int finalOps = clampBatch(handler.availableBatch(i, batch), batch);
+                    if (usesOutputFluid && finalOps > 0) {
+                        int outRoom = Math.max(0, outputFluidTankCapacityMb - outputFluidMb);
+                        finalOps = Math.min(finalOps, outRoom / outputFluidPerOp);
+                    }
                     if (finalOps > 0) {
-                        int actualWater = usesWater ? finalOps * waterPerOp : 0;
-                        if (!usesWater || waterMb >= actualWater) {
-                            waterMb -= actualWater;
-                            waterSpent += actualWater;
+                        int actualFluid = usesInputFluid ? finalOps * inputFluidPerOp : 0;
+                        if (!usesInputFluid || waterMb >= actualFluid) {
+                            waterMb -= actualFluid;
+                            waterSpent += actualFluid;
+                            if (usesOutputFluid) {
+                                int produced = finalOps * outputFluidPerOp;
+                                outputFluidMb = Math.min(outputFluidTankCapacityMb, outputFluidMb + produced);
+                                outputFluidProduced += produced;
+                            }
                             handler.completeOperations(i, finalOps);
                             completedOpsTotal += finalOps;
                             progress[i] = 0;
@@ -266,6 +297,7 @@ public final class GiantMachineEngine {
 
         this.lastTickEuConsumed = euSpent;
         this.lastActiveTotalBatch = activeBatchSum;
+        this.lastTickOutputFluidMb = outputFluidProduced;
         this.active = activeLanesCount > 0 || completedOpsTotal > 0;
         return new TickSummary(activeLanesCount, activeBatchSum, completedOpsTotal, euSpent, waterSpent);
     }
@@ -335,32 +367,52 @@ public final class GiantMachineEngine {
         return amount - accepted;
     }
 
-    // --- Water Tank API (Ore Washer & water-using addons) ---
+    // --- Fluid Tank API (Ore Washer water & generalized addon input/output fluids) ---
 
-    /** Returns the water tank capacity in mB ({@code 0} if machine does not use water). */
+    /** Returns the input fluid tank capacity in mB ({@code 0} if machine does not consume a fluid). */
     public int waterTankCapacityMb() {
         return waterTankCapacityMb;
     }
 
-    /** Returns the current stored water in mB. */
+    /** Alias for {@link #waterTankCapacityMb()} for generalized input-fluid giant machines. */
+    public int inputFluidTankCapacityMb() {
+        return waterTankCapacityMb;
+    }
+
+    /** Returns the current stored input fluid in mB. */
     public int waterMb() {
         return waterMb;
     }
 
-    /** Sets stored water in mB, clamped to {@code [0, waterTankCapacityMb()]}. */
+    /** Alias for {@link #waterMb()} for generalized input-fluid giant machines. */
+    public int inputFluidMb() {
+        return waterMb;
+    }
+
+    /** Sets stored input fluid in mB, clamped to {@code [0, inputFluidTankCapacityMb()]}. */
     public void setWaterMb(int mb) {
         this.waterMb = Math.max(0, Math.min(waterTankCapacityMb, mb));
     }
 
+    /** Alias for {@link #setWaterMb(int)}. */
+    public void setInputFluidMb(int mb) {
+        setWaterMb(mb);
+    }
+
     /**
-     * Fills water into the internal tank.
+     * Fills the internal input fluid tank (water or custom addon input fluid).
      *
-     * @param amountMb amount of water to insert in mB
+     * @param amountMb amount of fluid to insert in mB
      * @param simulate if {@code true}, calculates accepted amount without mutating state
-     * @return accepted mB ({@code 0} for non-water machines)
+     * @return accepted mB ({@code 0} for machines without an input fluid tank)
      */
     public int fillWater(int amountMb, boolean simulate) {
-        if (!spec.usesWater() || amountMb <= 0) {
+        return fillInputFluid(amountMb, simulate);
+    }
+
+    /** Fills the generalized input fluid tank and returns accepted mB. */
+    public int fillInputFluid(int amountMb, boolean simulate) {
+        if (!spec.usesInputFluid() || amountMb <= 0) {
             return 0;
         }
         int room = Math.max(0, waterTankCapacityMb - waterMb);
@@ -372,13 +424,18 @@ public final class GiantMachineEngine {
     }
 
     /**
-     * Drains water from the internal tank.
+     * Drains the internal input fluid tank.
      *
      * @param maxDrainMb maximum mB to drain
      * @param simulate   if {@code true}, calculates drained amount without mutating state
      * @return drained mB
      */
     public int drainWater(int maxDrainMb, boolean simulate) {
+        return drainInputFluid(maxDrainMb, simulate);
+    }
+
+    /** Drains the generalized input fluid tank and returns drained mB. */
+    public int drainInputFluid(int maxDrainMb, boolean simulate) {
         if (maxDrainMb <= 0 || waterMb <= 0) {
             return 0;
         }
@@ -387,6 +444,38 @@ public final class GiantMachineEngine {
             waterMb -= drained;
         }
         return drained;
+    }
+
+    /** Returns the output fluid tank capacity in mB ({@code 0} if machine produces no output fluid). */
+    public int outputFluidTankCapacityMb() {
+        return outputFluidTankCapacityMb;
+    }
+
+    /** Returns the current stored output fluid in mB. */
+    public int outputFluidMb() {
+        return outputFluidMb;
+    }
+
+    /** Sets stored output fluid in mB clamped to {@code [0, outputFluidTankCapacityMb()]}. */
+    public void setOutputFluidMb(int mb) {
+        this.outputFluidMb = Math.max(0, Math.min(outputFluidTankCapacityMb, mb));
+    }
+
+    /** Drains produced output fluid from the output tank and returns drained mB. */
+    public int drainOutputFluid(int maxDrainMb, boolean simulate) {
+        if (maxDrainMb <= 0 || outputFluidMb <= 0) {
+            return 0;
+        }
+        int drained = Math.min(outputFluidMb, maxDrainMb);
+        if (!simulate) {
+            outputFluidMb -= drained;
+        }
+        return drained;
+    }
+
+    /** Returns output fluid produced on the most recent tick in mB. */
+    public int lastTickOutputFluidMb() {
+        return lastTickOutputFluidMb;
     }
 
     // --- Upgrades & Derived Parameters ---

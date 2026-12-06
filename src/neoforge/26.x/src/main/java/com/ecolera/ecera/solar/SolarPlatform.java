@@ -1,11 +1,15 @@
 package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.Ecolera;
+import com.ecolera.ecera.common.solar.MolecularTransformerRecipeDefinition;
+import com.ecolera.ecera.common.solar.MolecularTransformerRegistry;
 import com.ecolera.ecera.common.solar.SolarHelmetSpec;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachinePorts;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.Direction;
@@ -36,6 +40,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -254,24 +259,56 @@ public final class SolarPlatform {
                         holder.id().identifier().toString(), recipe);
             }
         }
+        for (SolarKineticModule.MatchedMtRecipe addon : addonMolecularTransformerRecipes()) {
+            if (addon.recipe().matchesStack(input)) {
+                return addon;
+            }
+        }
         return null;
     }
 
     public static List<SolarKineticModule.MatchedMtRecipe> allMolecularTransformerRecipes(
             Level level) {
+        Map<String, SolarKineticModule.MatchedMtRecipe> byId = new LinkedHashMap<>();
         if (level instanceof ServerLevel server) {
             var type = SolarKineticModule.MOLECULAR_TRANSFORMER_RECIPE_TYPE.get();
-            var out = new ArrayList<SolarKineticModule.MatchedMtRecipe>();
             for (RecipeHolder<MolecularTransformerRecipe> holder :
                     server.recipeAccess().recipeMap().byType(type)) {
                 if (holder.value().isAvailable()) {
-                    out.add(
+                    byId.put(
+                            holder.id().identifier().toString(),
                             new SolarKineticModule.MatchedMtRecipe(
                                     holder.id().identifier().toString(), holder.value()));
                 }
             }
-            return out;
+        } else {
+            for (SolarKineticModule.MatchedMtRecipe synced : clientMtRecipes) {
+                byId.put(synced.id(), synced);
+            }
         }
-        return clientMtRecipes;
+        for (SolarKineticModule.MatchedMtRecipe addon : addonMolecularTransformerRecipes()) {
+            if (addon.recipe().isAvailable()) {
+                byId.putIfAbsent(addon.id(), addon);
+            }
+        }
+        return new ArrayList<>(byId.values());
+    }
+
+    private static List<SolarKineticModule.MatchedMtRecipe> addonMolecularTransformerRecipes() {
+        List<MolecularTransformerRecipeDefinition> defs =
+                MolecularTransformerRegistry.DEFAULT.addonRecipes();
+        if (defs.isEmpty()) {
+            return List.of();
+        }
+        var result = new ArrayList<SolarKineticModule.MatchedMtRecipe>(defs.size());
+        for (MolecularTransformerRecipeDefinition def : defs) {
+            if (def.hasRequiredMod() && !ModList.get().isLoaded(def.requiredMod())) {
+                continue;
+            }
+            var recipe =
+                    new MolecularTransformerRecipe(MolecularTransformerSpec.fromDefinition(def));
+            result.add(new SolarKineticModule.MatchedMtRecipe(def.id(), recipe));
+        }
+        return result;
     }
 }

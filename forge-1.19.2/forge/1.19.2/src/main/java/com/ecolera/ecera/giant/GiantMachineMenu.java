@@ -41,17 +41,24 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
     private final @Nullable GiantMachineBlockEntity serverCore;
 
     public GiantMachineMenu(int id, Inventory playerInv, FriendlyByteBuf buf) {
+        this(id, playerInv, buf.readBlockPos());
+    }
+
+    private GiantMachineMenu(int id, Inventory playerInv, BlockPos pos) {
         this(
                 id,
                 playerInv,
-                buf.readBlockPos(),
-                createClientHandler(),
+                pos,
+                createClientHandler(
+                        playerInv.player.level.getBlockEntity(pos) instanceof GiantMachineBlockEntity be
+                                ? be
+                                : null),
                 new SimpleContainerData(GiantMachineBlockEntity.SYNC_DATA_COUNT),
                 true,
                 null);
     }
 
-    private static ItemStackHandler createClientHandler() {
+    private static ItemStackHandler createClientHandler(@Nullable GiantMachineBlockEntity clientBe) {
         return new ItemStackHandler(GiantMachineBlockEntity.TOTAL_SLOTS) {
             @Override
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
@@ -68,7 +75,11 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
                 }
                 if (slot == GiantMachineBlockEntity.WASHER_IN_SLOT) {
                     return FluidUtil.getFluidContained(EceraBridgePlatform.copyWithCount(stack, 1))
-                            .map(EceraBridgePlatform::isWaterFluid)
+                            .map(
+                                    fs ->
+                                            clientBe != null
+                                                    ? clientBe.matchesInputFluid(fs)
+                                                    : !fs.isEmpty())
                             .orElse(false);
                 }
                 return false;
@@ -84,7 +95,7 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
                 core.getBlockPos(),
                 core.inventory(),
                 data,
-                core.kind().spec().usesWater(),
+                core.usesInputFluid(),
                 core);
     }
 
@@ -224,6 +235,15 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
 
     public boolean usesWater() {
         return hasWaterSlots && (data.get(30) & 1) != 0;
+    }
+
+    public int inputFluidRegistryId() {
+        return data.get(31);
+    }
+
+    public String inputFluidId() {
+        int id = data.get(31);
+        return id > 0 ? EceraBridgePlatform.fluidId(EceraBridgePlatform.fluidByRegistryId(id)) : "";
     }
 
     public boolean isAutoSpreadEnabled() {

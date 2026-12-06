@@ -1,10 +1,14 @@
 package com.ecolera.ecera.gas;
 
+import com.ecolera.ecera.api.EceraTelemetryProvider;
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
 import com.ecolera.ecera.bridge.EceraEnergyHelper;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.gas.CultureIncubatorEngine;
 import com.ecolera.ecera.common.gas.GasMachineOutcome;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
+import com.ecolera.ecera.common.gas.GasProcessRecipe;
+import com.ecolera.ecera.common.gas.GasProcessRegistry;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachineAccessTarget;
 import com.machinera.mhera.access.MachinePortCache;
@@ -14,6 +18,7 @@ import com.machinera.mhera.power.WorldEnergy;
 import com.machinera.mhera.power.WorldPowerPort;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -31,6 +36,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.Capability;
@@ -49,12 +55,13 @@ import org.jetbrains.annotations.Nullable;
  * -> 100 mB ecc2:culture_medium} (LV Tier 1, 8,000 mB water & culture tanks, fills both universal
  * and basic IC2 cells into {@code culture_medium_cell} / {@code basic_culture_medium_cell}).
  */
-public final class CultureIncubatorBlockEntity extends BlockEntity
+public class CultureIncubatorBlockEntity extends BlockEntity
         implements GasMachineBlock.TickableMachine,
                 WorldPowerPort,
                 EuBuffer,
                 MachineAccessTarget,
-                MenuProvider {
+                MenuProvider,
+                EceraTelemetryProvider {
 
     public static final int SLOT_BONEMEAL = 0;
     public static final int SLOT_WATER_IN = 1;
@@ -234,19 +241,54 @@ public final class CultureIncubatorBlockEntity extends BlockEntity
     private static final int[] UPGRADE_OUT_SLOTS = {SLOT_WATER_OUT, SLOT_CULTURE_OUT};
 
     public CultureIncubatorBlockEntity(BlockPos pos, BlockState state) {
-        super(GasRegistry.CULTURE_INCUBATOR_BE.get(), pos, state);
+        this(GasRegistry.CULTURE_INCUBATOR_BE.get(), pos, state);
+    }
+
+    /** Extensible constructor for addon subclasses supplying a custom {@link BlockEntityType}. */
+    public CultureIncubatorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     /**
-     * Returns {@code true} if {@code stack} is an accepted nutrient input ({@code #ecc2:culture_nutrients},
-     * Bone Meal, or Rotten Flesh).
+     * Returns {@code true} if {@code stack} is an accepted nutrient input ({@code #ecera:culture_nutrients},
+     * Bone Meal, Rotten Flesh, or any registered Culture Incubator recipe input).
      */
     public static boolean isNutrientInput(ItemStack stack) {
-        return stack != null
-                && !stack.isEmpty()
-                && (EceraBridgePlatform.hasItemTag(stack, EceraIds.TAG_CULTURE_NUTRIENTS)
-                        || stack.is(Items.BONE_MEAL)
-                        || stack.is(Items.ROTTEN_FLESH));
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        if (EceraBridgePlatform.hasItemTag(stack, EceraIds.TAG_CULTURE_NUTRIENTS)
+                || stack.is(Items.BONE_MEAL)
+                || stack.is(Items.ROTTEN_FLESH)) {
+            return true;
+        }
+        return GasProcessRegistry.DEFAULT.acceptsInputItem(
+                GasProcessMachine.CULTURE_INCUBATOR,
+                EceraBridgePlatform.itemId(stack),
+                0,
+                tag -> EceraBridgePlatform.hasItemTag(stack, tag));
+    }
+
+    private static GasProcessRecipe matchProcessRecipe(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return null;
+        }
+        var found =
+                GasProcessRegistry.DEFAULT.matchItem(
+                        GasProcessMachine.CULTURE_INCUBATOR,
+                        EceraBridgePlatform.itemId(stack),
+                        stack.getCount(),
+                        0,
+                        tag -> EceraBridgePlatform.hasItemTag(stack, tag));
+        if (found.isPresent()) {
+            return found.get();
+        }
+        if (stack.is(Items.BONE_MEAL) || stack.is(Items.ROTTEN_FLESH)) {
+            return GasProcessRegistry.DEFAULT
+                    .byId(GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR.id())
+                    .orElse(GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR);
+        }
+        return null;
     }
 
     public CultureIncubatorEngine engine() {
@@ -308,12 +350,23 @@ public final class CultureIncubatorBlockEntity extends BlockEntity
             setChanged();
         }
 
-        boolean hasNutrient =
-                GasUpgradeAutomation.isRunAllowed(serverLevel, worldPosition, upgrades)
-                        && isNutrientInput(inventory.getStackInSlot(SLOT_BONEMEAL));
-        var outcome = engine.tick(hasNutrient);
-        if (outcome == GasMachineOutcome.COMPLETED) {
-            inventory.extractItem(SLOT_BONEMEAL, 1, false);
+        boolean runAllowed = GasUpgradeAutomation.isRunAllowed(serverLevel, worldPosition, upgrades);
+        ItemStack inputStack = inventory.getStackInSlot(SLOT_BONEMEAL);
+        GasProcessRecipe matched = matchProcessRecipe(inputStack);
+        GasMachineOutcome outcome;
+        if (matched != null) {
+            outcome =
+                    engine.tickCustom(
+                            runAllowed,
+                            matched.inputFluidMb(),
+                            matched.outputFluidMb(),
+                            matched.baseEuPerTick(),
+                            matched.ticks());
+        } else {
+            outcome = engine.tick(false);
+        }
+        if (outcome == GasMachineOutcome.COMPLETED && matched != null) {
+            inventory.extractItem(SLOT_BONEMEAL, matched.inputCount(), false);
             setChanged();
         } else if (outcome == GasMachineOutcome.WORKING) {
             setChanged();
@@ -494,5 +547,54 @@ public final class CultureIncubatorBlockEntity extends BlockEntity
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
         return new CultureIncubatorMenu(containerId, playerInv, this, syncData);
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, @Nullable Direction hitSide) {
+        tag.putLong("Eu", (long) Math.floor(engine.storedEu()));
+        tag.putLong("EuMax", (long) Math.floor(engine.energyCapacity()));
+        tag.putInt("F1Amt", engine.waterMb());
+        tag.putInt("F1Cap", CultureIncubatorEngine.WATER_TANK_CAPACITY_MB);
+        tag.putInt("F2Amt", engine.cultureMb());
+        tag.putInt("F2Cap", CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB);
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            CompoundTag tag, @Nullable Direction hitSide, Consumer<Component> out) {
+        if (tag.contains("F1Cap")) {
+            out.accept(
+                    Component.translatable(
+                            "jade.ecera.fluid",
+                            Component.translatable("gui.ecera.gas.water"),
+                            tag.getInt("F1Amt"),
+                            tag.getInt("F1Cap")));
+        }
+        if (tag.contains("F2Cap")) {
+            out.accept(
+                    Component.translatable(
+                            "jade.ecera.fluid",
+                            Component.translatable("gui.ecera.gas.culture_medium"),
+                            tag.getInt("F2Amt"),
+                            tag.getInt("F2Cap")));
+        }
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(@Nullable Direction hitSide, Consumer<Component> out) {
+        out.accept(
+                Component.translatable(
+                        "top.ecera.fluid",
+                        Component.translatable("gui.ecera.gas.water"),
+                        engine.waterMb(),
+                        CultureIncubatorEngine.WATER_TANK_CAPACITY_MB));
+        out.accept(
+                Component.translatable(
+                        "top.ecera.fluid",
+                        Component.translatable("gui.ecera.gas.culture_medium"),
+                        engine.cultureMb(),
+                        CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB));
     }
 }

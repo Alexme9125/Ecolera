@@ -13,7 +13,7 @@ import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** NeoForge 1.21.1 platform helpers used by shared Ecolera Mixins and bridge classes. */
+/** NeoForge 1.21.1 platform helpers used by shared Ecolera bridge classes. */
 public final class EceraBridgePlatform {
 
     private EceraBridgePlatform() {}

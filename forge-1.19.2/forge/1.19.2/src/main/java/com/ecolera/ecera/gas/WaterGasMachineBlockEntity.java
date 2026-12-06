@@ -1,9 +1,13 @@
 package com.ecolera.ecera.gas;
 
+import com.ecolera.ecera.api.EceraTelemetryProvider;
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
 import com.ecolera.ecera.bridge.EceraEnergyHelper;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.gas.GasMachineOutcome;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
+import com.ecolera.ecera.common.gas.GasProcessRecipe;
+import com.ecolera.ecera.common.gas.GasProcessRegistry;
 import com.ecolera.ecera.common.gas.WaterGasEngine;
 import com.ecolera.ecera.config.EceraConfig;
 import com.machinera.mhera.access.MachineAccess;
@@ -15,6 +19,8 @@ import com.machinera.mhera.power.WorldEnergy;
 import com.machinera.mhera.power.WorldPowerPort;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -36,6 +42,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.Capability;
@@ -53,12 +60,13 @@ import org.jetbrains.annotations.Nullable;
  * Water Gas Machine BlockEntity: {@code 100 mB water + 1 coal dust + 1000 EU / 200t -> 1000 mB
  * ecc2:water_gas}, with integrated 2 EU/t top solar + LV grid input + 4 IC2 upgrade slots.
  */
-public final class WaterGasMachineBlockEntity extends BlockEntity
+public class WaterGasMachineBlockEntity extends BlockEntity
         implements GasMachineBlock.TickableMachine,
                 WorldPowerPort,
                 EuBuffer,
                 MachineAccessTarget,
-                MenuProvider {
+                MenuProvider,
+                EceraTelemetryProvider {
 
     public static final int SLOT_COAL_DUST = 0;
     public static final int SLOT_WATER_IN = 1;
@@ -83,7 +91,7 @@ public final class WaterGasMachineBlockEntity extends BlockEntity
                 @Override
                 public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                     return switch (slot) {
-                        case SLOT_COAL_DUST -> isCoalDust(stack);
+                        case SLOT_COAL_DUST -> isAcceptedInput(stack);
                         case SLOT_WATER_IN, SLOT_GAS_IN ->
                                 FluidUtil.getFluidHandler(EceraBridgePlatform.copyWithCount(stack, 1))
                                         .isPresent();
@@ -240,7 +248,12 @@ public final class WaterGasMachineBlockEntity extends BlockEntity
     private static final int[] UPGRADE_OUT_SLOTS = {SLOT_WATER_OUT, SLOT_GAS_OUT};
 
     public WaterGasMachineBlockEntity(BlockPos pos, BlockState state) {
-        super(GasRegistry.WATER_GAS_MACHINE_BE.get(), pos, state);
+        this(GasRegistry.WATER_GAS_MACHINE_BE.get(), pos, state);
+    }
+
+    /** Extensible constructor for addon subclasses supplying a custom {@link BlockEntityType}. */
+    public WaterGasMachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
         engine.setSolarEuPerTick(EceraConfig.waterGasSolarEuPerTick());
     }
 
@@ -252,6 +265,43 @@ public final class WaterGasMachineBlockEntity extends BlockEntity
         return "mhera:coal_dust".equals(id) || stack.is(COAL_DUST_TAG);
     }
 
+    /** Returns {@code true} if {@code stack} is coal dust or matches any registered Water Gas recipe. */
+    public static boolean isAcceptedInput(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        if (isCoalDust(stack)) {
+            return true;
+        }
+        return GasProcessRegistry.DEFAULT.acceptsInputItem(
+                GasProcessMachine.WATER_GAS_MACHINE,
+                EceraBridgePlatform.itemId(stack),
+                0,
+                tag -> EceraBridgePlatform.hasItemTag(stack, tag));
+    }
+
+    private static GasProcessRecipe matchProcessRecipe(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return null;
+        }
+        var found =
+                GasProcessRegistry.DEFAULT.matchItem(
+                        GasProcessMachine.WATER_GAS_MACHINE,
+                        EceraBridgePlatform.itemId(stack),
+                        stack.getCount(),
+                        0,
+                        tag -> EceraBridgePlatform.hasItemTag(stack, tag));
+        if (found.isPresent()) {
+            return found.get();
+        }
+        if (isCoalDust(stack)) {
+            return GasProcessRegistry.DEFAULT
+                    .byId(GasProcessRegistry.DEFAULT_WATER_GAS.id())
+                    .orElse(GasProcessRegistry.DEFAULT_WATER_GAS);
+        }
+        return null;
+    }
+
     /** Returns {@code true} if {@code stack} is a Water Gas Machine PV Power Upgrade. */
     public static boolean isPvPowerUpgrade(ItemStack stack) {
         return stack != null
@@ -261,7 +311,7 @@ public final class WaterGasMachineBlockEntity extends BlockEntity
 
     /** Returns {@code true} if {@code stack} is an accepted upgrade for the Water Gas Machine. */
     public static boolean isAcceptedUpgrade(ItemStack stack) {
-        return EceraEnergyHelper.isUpgradeItem(stack) || isPvPowerUpgrade(stack);
+        return EceraEnergyHelper.isUpgradeItem(stack, true, true, true);
     }
 
     /** Counts installed PV Power Upgrades across {@code upgrades}. */
@@ -302,6 +352,8 @@ public final class WaterGasMachineBlockEntity extends BlockEntity
         List<ItemStack> upgrades = collectUpgrades();
         engine.setUpgrades(EceraEnergyHelper.readUpgradeProfile(upgrades));
         engine.setSolarPowerUpgrades(countPvPowerUpgrades(upgrades));
+        engine.setCustomSolarBonusEuPerTick(
+                EceraEnergyHelper.customPvSolarBonusEuPerTick(upgrades));
 
         // Discharge battery
         ItemStack battery = inventory.getStackInSlot(SLOT_BATTERY);
@@ -346,12 +398,28 @@ public final class WaterGasMachineBlockEntity extends BlockEntity
         Biome biome = serverLevel.getBiome(above).value();
         boolean canRain = biome.getPrecipitation() != Biome.Precipitation.NONE;
 
-        boolean hasCoal =
-                GasUpgradeAutomation.isRunAllowed(serverLevel, worldPosition, upgrades)
-                        && isCoalDust(inventory.getStackInSlot(SLOT_COAL_DUST));
-        var outcome = engine.tick(hasCoal, hasSky, seesSky, isDay, isRaining, canRain);
-        if (outcome == GasMachineOutcome.COMPLETED) {
-            inventory.extractItem(SLOT_COAL_DUST, 1, false);
+        boolean runAllowed = GasUpgradeAutomation.isRunAllowed(serverLevel, worldPosition, upgrades);
+        ItemStack inputStack = inventory.getStackInSlot(SLOT_COAL_DUST);
+        GasProcessRecipe matched = matchProcessRecipe(inputStack);
+        GasMachineOutcome outcome;
+        if (matched != null) {
+            outcome =
+                    engine.tickCustom(
+                            runAllowed,
+                            matched.inputFluidMb(),
+                            matched.outputFluidMb(),
+                            matched.baseEuPerTick(),
+                            matched.ticks(),
+                            hasSky,
+                            seesSky,
+                            isDay,
+                            isRaining,
+                            canRain);
+        } else {
+            outcome = engine.tick(false, hasSky, seesSky, isDay, isRaining, canRain);
+        }
+        if (outcome == GasMachineOutcome.COMPLETED && matched != null) {
+            inventory.extractItem(SLOT_COAL_DUST, matched.inputCount(), false);
             setChanged();
         } else if (outcome == GasMachineOutcome.WORKING || engine.isSolarActive()) {
             setChanged();
@@ -366,7 +434,7 @@ public final class WaterGasMachineBlockEntity extends BlockEntity
                             upgrades,
                             UPGRADE_IN_SLOTS,
                             UPGRADE_OUT_SLOTS,
-                            WaterGasMachineBlockEntity::isCoalDust);
+                            WaterGasMachineBlockEntity::isAcceptedInput);
             moved |=
                     GasUpgradeAutomation.executeFluidUpgrades(
                             serverLevel,
@@ -412,6 +480,8 @@ public final class WaterGasMachineBlockEntity extends BlockEntity
         List<ItemStack> upgrades = collectUpgrades();
         engine.setUpgrades(EceraEnergyHelper.readUpgradeProfile(upgrades));
         engine.setSolarPowerUpgrades(countPvPowerUpgrades(upgrades));
+        engine.setCustomSolarBonusEuPerTick(
+                EceraEnergyHelper.customPvSolarBonusEuPerTick(upgrades));
     }
 
     @Override
@@ -534,5 +604,79 @@ public final class WaterGasMachineBlockEntity extends BlockEntity
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
         return new WaterGasMachineMenu(containerId, playerInv, this, syncData);
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, @Nullable Direction hitSide) {
+        tag.putLong("Eu", (long) Math.floor(engine.storedEu()));
+        tag.putLong("EuMax", (long) Math.floor(engine.energyCapacity()));
+        tag.putBoolean("Solar", engine.isSolarActive());
+        tag.putInt("SolarDeci", (int) Math.round(engine.effectiveSolarEuPerTick() * 10.0));
+        tag.putInt("F1Amt", engine.waterMb());
+        tag.putInt("F1Cap", WaterGasEngine.WATER_TANK_CAPACITY_MB);
+        tag.putInt("F2Amt", engine.waterGasMb());
+        tag.putInt("F2Cap", WaterGasEngine.GAS_TANK_CAPACITY_MB);
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            CompoundTag tag, @Nullable Direction hitSide, Consumer<Component> out) {
+        if (tag.contains("Solar")) {
+            boolean solarActive = tag.getBoolean("Solar");
+            int solarDeci =
+                    tag.contains("SolarDeci")
+                            ? tag.getInt("SolarDeci")
+                            : WaterGasEngine.SOLAR_EU_PER_TICK * 10;
+            out.accept(
+                    (solarActive
+                                    ? Component.translatable(
+                                            "gui.ecera.gas.solar_active",
+                                            WaterGasEngine.formatSolarRateDeci(solarDeci))
+                                    : Component.translatable("gui.ecera.gas.solar_inactive"))
+                            .withStyle(solarActive ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
+        }
+        if (tag.contains("F1Cap")) {
+            out.accept(
+                    Component.translatable(
+                            "jade.ecera.fluid",
+                            Component.translatable("gui.ecera.gas.water"),
+                            tag.getInt("F1Amt"),
+                            tag.getInt("F1Cap")));
+        }
+        if (tag.contains("F2Cap")) {
+            out.accept(
+                    Component.translatable(
+                            "jade.ecera.fluid",
+                            Component.translatable("gui.ecera.gas.water_gas"),
+                            tag.getInt("F2Amt"),
+                            tag.getInt("F2Cap")));
+        }
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(@Nullable Direction hitSide, Consumer<Component> out) {
+        boolean solarActive = engine.isSolarActive();
+        out.accept(
+                (solarActive
+                                ? Component.translatable(
+                                        "gui.ecera.gas.solar_active",
+                                        WaterGasEngine.formatSolarRate(
+                                                engine.effectiveSolarEuPerTick()))
+                                : Component.translatable("gui.ecera.gas.solar_inactive"))
+                        .withStyle(solarActive ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
+        out.accept(
+                Component.translatable(
+                        "top.ecera.fluid",
+                        Component.translatable("gui.ecera.gas.water"),
+                        engine.waterMb(),
+                        WaterGasEngine.WATER_TANK_CAPACITY_MB));
+        out.accept(
+                Component.translatable(
+                        "top.ecera.fluid",
+                        Component.translatable("gui.ecera.gas.water_gas"),
+                        engine.waterGasMb(),
+                        WaterGasEngine.GAS_TANK_CAPACITY_MB));
     }
 }

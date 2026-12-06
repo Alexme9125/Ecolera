@@ -1,12 +1,15 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.api.EceraTelemetryProvider;
 import com.ecolera.ecera.bridge.EceraEnergyHelper;
 import com.ecolera.ecera.common.solar.QuantumGeneratorEngine;
 import com.ecolera.ecera.config.EceraConfig;
 import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.power.WorldEnergy;
 import com.machinera.mhera.power.WorldPowerPort;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -17,11 +20,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 /** BlockEntity for the creative multi-packet Quantum Generator (redstone-inverted, Tier 1..6 MAX). */
-public final class QuantumGeneratorBlockEntity extends BlockEntity
-        implements WorldPowerPort, MenuProvider {
+public class QuantumGeneratorBlockEntity extends BlockEntity
+        implements WorldPowerPort, MenuProvider, EceraTelemetryProvider {
 
     private final QuantumGeneratorEngine engine;
     private long lastTick = Long.MIN_VALUE;
@@ -51,7 +56,12 @@ public final class QuantumGeneratorBlockEntity extends BlockEntity
             };
 
     public QuantumGeneratorBlockEntity(BlockPos pos, BlockState state) {
-        super(SolarKineticRegistry.QUANTUM_GENERATOR_BE.get(), pos, state);
+        this(SolarKineticRegistry.QUANTUM_GENERATOR_BE.get(), pos, state);
+    }
+
+    public QuantumGeneratorBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
         this.engine =
                 new QuantumGeneratorEngine(
                         EceraConfig.quantumGeneratorDefaultProduction(),
@@ -189,5 +199,27 @@ public final class QuantumGeneratorBlockEntity extends BlockEntity
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
         return new QuantumGeneratorMenu(containerId, playerInv, worldPosition, syncData);
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, @Nullable Direction hitSide) {
+        tag.putInt("Gen", engine.isActive() ? engine.production() : 0);
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            CompoundTag tag, @Nullable Direction hitSide, Consumer<Component> out) {
+        if (tag.contains("Gen")) {
+            out.accept(Component.translatable("jade.ecera.generating", tag.getInt("Gen")));
+        }
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(@Nullable Direction hitSide, Consumer<Component> out) {
+        out.accept(
+                Component.translatable(
+                        "top.ecera.generating", engine.isActive() ? engine.production() : 0));
     }
 }
