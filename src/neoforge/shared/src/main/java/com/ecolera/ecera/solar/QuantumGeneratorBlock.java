@@ -2,6 +2,8 @@ package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.bridge.EceraPowerConnectable;
 import com.machinera.mhera.wrench.WrenchTarget;
+import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -29,14 +31,25 @@ import net.minecraft.world.phys.BlockHitResult;
  * <p>Uses redstone-inverted active logic: defaults to {@code active = true} when unpowered,
  * including non-player placement via {@code /setblock} or structure blocks.
  */
-public final class QuantumGeneratorBlock extends EceraBaseBlock
+public class QuantumGeneratorBlock extends EceraBaseBlock
         implements EceraPowerConnectable, WrenchTarget {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
+    private final Supplier<? extends BlockEntityType<? extends QuantumGeneratorBlockEntity>>
+            blockEntityType;
+
     public QuantumGeneratorBlock(Properties properties) {
+        this(properties, SolarKineticModule.QUANTUM_GENERATOR_BE);
+    }
+
+    public QuantumGeneratorBlock(
+            Properties properties,
+            Supplier<? extends BlockEntityType<? extends QuantumGeneratorBlockEntity>>
+                    blockEntityType) {
         super(properties);
+        this.blockEntityType = Objects.requireNonNull(blockEntityType, "blockEntityType");
         registerDefaultState(
                 stateDefinition
                         .any()
@@ -86,14 +99,13 @@ public final class QuantumGeneratorBlock extends EceraBaseBlock
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new QuantumGeneratorBlockEntity(pos, state);
+        return new QuantumGeneratorBlockEntity(blockEntityType.get(), pos, state);
     }
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        if (SolarPlatform.isClient(level)
-                || type != SolarKineticModule.QUANTUM_GENERATOR_BE.get()) {
+        if (SolarPlatform.isClient(level) || type != blockEntityType.get()) {
             return null;
         }
         return (lvl, pos, st, be) -> {

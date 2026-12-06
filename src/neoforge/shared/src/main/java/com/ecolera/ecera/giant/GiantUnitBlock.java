@@ -2,6 +2,8 @@ package com.ecolera.ecera.giant;
 
 import com.ecolera.ecera.bridge.EceraPowerConnectable;
 import com.machinera.mhera.wrench.WrenchTarget;
+import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -29,7 +31,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
  * Placeable unit block for 3x3x3 Giant Machines. Placing 27 matching units in a solid 3x3x3 cube
  * automatically forms the multiblock; breaking any of the 27 dissolves it safely.
  */
-public final class GiantUnitBlock extends EceraBlockBase
+public class GiantUnitBlock extends EceraBlockBase
         implements EntityBlock, EceraPowerConnectable, WrenchTarget {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -41,10 +43,20 @@ public final class GiantUnitBlock extends EceraBlockBase
             EnumProperty.create("port_mode", GiantPortVisual.class);
 
     private final GiantMachineType machineType;
+    private final Supplier<? extends BlockEntityType<? extends GiantUnitBlockEntity>>
+            blockEntityType;
 
     public GiantUnitBlock(Properties properties, GiantMachineType machineType) {
+        this(properties, machineType, GiantGasModule.GIANT_UNIT_BE);
+    }
+
+    public GiantUnitBlock(
+            Properties properties,
+            GiantMachineType machineType,
+            Supplier<? extends BlockEntityType<? extends GiantUnitBlockEntity>> blockEntityType) {
         super(properties);
-        this.machineType = machineType;
+        this.machineType = Objects.requireNonNull(machineType, "machineType");
+        this.blockEntityType = Objects.requireNonNull(blockEntityType, "blockEntityType");
         registerDefaultState(
                 stateDefinition
                         .any()
@@ -57,6 +69,11 @@ public final class GiantUnitBlock extends EceraBlockBase
 
     public GiantMachineType machineType() {
         return machineType;
+    }
+
+    protected Supplier<? extends BlockEntityType<? extends GiantUnitBlockEntity>>
+            blockEntityType() {
+        return blockEntityType;
     }
 
     @Override
@@ -141,8 +158,7 @@ public final class GiantUnitBlock extends EceraBlockBase
             }
             return false;
         }
-        if (core.machineType().spec().usesWater()
-                && unitBe.exchangeHeldFluid(player, hand, hitFace)) {
+        if (core.usesAnyFluid() && unitBe.exchangeHeldFluid(player, hand, hitFace)) {
             return true;
         }
         if (player instanceof ServerPlayer serverPlayer) {
@@ -153,13 +169,13 @@ public final class GiantUnitBlock extends EceraBlockBase
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new GiantUnitBlockEntity(pos, state);
+        return new GiantUnitBlockEntity(blockEntityType.get(), pos, state);
     }
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        if (!(level instanceof ServerLevel) || type != GiantGasModule.GIANT_UNIT_BE.get()) {
+        if (!(level instanceof ServerLevel) || type != blockEntityType.get()) {
             return null;
         }
         return (lvl, p, st, be) -> ((GiantUnitBlockEntity) be).serverTick((ServerLevel) lvl, st);

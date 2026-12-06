@@ -1,34 +1,33 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.common.solar.MolecularTransformerRecipeDefinition;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Version-independent data payload for {@code ecc2:molecular_transformer} JSON recipes.
+ * Version-independent data payload for {@code ecera:molecular_transformer} JSON and programmatic
+ * recipes.
  *
- * <p>Matches {@code assets-gen/generate_data.py}'s exact schema:
- * <pre>{@code
- * {
- *   "type": "ecera:molecular_transformer",
- *   "input": { "item": "..." } | { "tag": "..." },
- *   "input_count": 1,
- *   "output": { "id": "...", "count": 1 } | { "tag": "...", "count": 1 },
- *   "energy": 9000000
- * }
- * }</pre>
- * Gracefully handles optional external-mod tags or items that have no runtime match.
+ * <p>Accepts both a single {@code "input"} object ({@code { "item": "..." }} / {@code { "tag": "..." }})
+ * and a multi-entry JSON array of {@code "input"} objects (matching Forge 1.19.2 multi-entry
+ * {@code Ingredient} semantics).
  */
-public record MolecularTransformerSpec(
-        EntryRef input, int inputCount, EntryRef output, long energy) {
+public final class MolecularTransformerSpec {
 
     /** Reference to either an explicit item ID or an item tag (with optional count). */
     public record EntryRef(Optional<String> itemId, Optional<String> tagId, int count) {
@@ -48,6 +47,28 @@ public record MolecularTransformerSpec(
                                                                 .forGetter(EntryRef::count))
                                                 .apply(instance, EntryRef::new))
                         .validate(EntryRef::validate);
+
+        public static final Codec<List<EntryRef>> MULTI_INPUT_CODEC =
+                Codec.either(INPUT_CODEC.listOf(), INPUT_CODEC)
+                        .flatComapMap(
+                                either -> either.map(list -> list, List::of),
+                                list -> {
+                                    if (list == null || list.isEmpty()) {
+                                        return DataResult.error(
+                                                () -> "Molecular Transformer input list must not be empty");
+                                    }
+                                    return DataResult.success(
+                                            list.size() == 1
+                                                    ? Either.right(list.get(0))
+                                                    : Either.left(list));
+                                })
+                        .validate(
+                                list ->
+                                        (list == null || list.isEmpty())
+                                                ? DataResult.error(
+                                                        () ->
+                                                                "Molecular Transformer input must contain at least one entry")
+                                                : DataResult.success(List.copyOf(list)));
 
         public static final Codec<EntryRef> OUTPUT_CODEC =
                 RecordCodecBuilder.<EntryRef>create(
@@ -93,6 +114,15 @@ public record MolecularTransformerSpec(
                             int count = buf.readVarInt();
                             return new EntryRef(item, tag, Math.max(1, count));
                         });
+
+        public static EntryRef fromSpecString(String spec, int count) {
+            if (spec != null && spec.startsWith("#")) {
+                return new EntryRef(
+                        Optional.empty(), Optional.of(spec.substring(1).trim()), Math.max(1, count));
+            }
+            return new EntryRef(
+                    Optional.of(spec == null ? "" : spec.trim()), Optional.empty(), Math.max(1, count));
+        }
 
         private static DataResult<EntryRef> validate(EntryRef ref) {
             if (ref.itemId().isEmpty() && ref.tagId().isEmpty()) {
@@ -147,9 +177,9 @@ public record MolecularTransformerSpec(
             RecordCodecBuilder.mapCodec(
                     instance ->
                             instance.group(
-                                            EntryRef.INPUT_CODEC
+                                            EntryRef.MULTI_INPUT_CODEC
                                                     .fieldOf("input")
-                                                    .forGetter(MolecularTransformerSpec::input),
+                                                    .forGetter(MolecularTransformerSpec::inputs),
                                             Codec.INT
                                                     .optionalFieldOf("input_count", 1)
                                                     .forGetter(MolecularTransformerSpec::inputCount),
@@ -164,35 +194,93 @@ public record MolecularTransformerSpec(
     public static final StreamCodec<RegistryFriendlyByteBuf, MolecularTransformerSpec>
             STREAM_CODEC =
                     StreamCodec.composite(
-                            EntryRef.STREAM_CODEC,
-                            MolecularTransformerSpec::input,
-                            net.minecraft.network.codec.ByteBufCodecs.VAR_INT,
+                            EntryRef.STREAM_CODEC.apply(ByteBufCodecs.list()),
+                            MolecularTransformerSpec::inputs,
+                            ByteBufCodecs.VAR_INT,
                             MolecularTransformerSpec::inputCount,
                             EntryRef.STREAM_CODEC,
                             MolecularTransformerSpec::output,
-                            net.minecraft.network.codec.ByteBufCodecs.VAR_LONG,
+                            ByteBufCodecs.VAR_LONG,
                             MolecularTransformerSpec::energy,
                             MolecularTransformerSpec::new);
 
-    public MolecularTransformerSpec {
-        inputCount = Math.max(1, inputCount);
+    private final List<EntryRef> inputs;
+    private final int inputCount;
+    private final EntryRef output;
+    private final long energy;
+
+    /** Backward-compatible single-input constructor. */
+    public MolecularTransformerSpec(EntryRef input, int inputCount, EntryRef output, long energy) {
+        this(List.of(Objects.requireNonNull(input, "input")), inputCount, output, energy);
     }
 
-    /** Returns {@code true} if both input and output resolve to live items and {@code energy > 0}. */
+    /** Multi-entry input constructor supporting single items, tags, or lists of alternatives. */
+    public MolecularTransformerSpec(
+            List<EntryRef> inputs, int inputCount, EntryRef output, long energy) {
+        Objects.requireNonNull(inputs, "inputs");
+        if (inputs.isEmpty()) {
+            throw new IllegalArgumentException("inputs must not be empty");
+        }
+        this.inputs = List.copyOf(inputs);
+        this.inputCount = Math.max(1, inputCount);
+        this.output = Objects.requireNonNull(output, "output");
+        this.energy = energy;
+    }
+
+    /** Converts a programmatic {@link MolecularTransformerRecipeDefinition} into a runtime spec. */
+    public static MolecularTransformerSpec fromDefinition(
+            MolecularTransformerRecipeDefinition def) {
+        Objects.requireNonNull(def, "def");
+        List<EntryRef> inputRefs = new ArrayList<>(def.inputItemsOrTags().size());
+        for (String entry : def.inputItemsOrTags()) {
+            inputRefs.add(EntryRef.fromSpecString(entry, def.inputCount()));
+        }
+        EntryRef outRef = EntryRef.fromSpecString(def.outputItemOrTag(), def.outputCount());
+        return new MolecularTransformerSpec(inputRefs, def.inputCount(), outRef, def.energyEu());
+    }
+
+    /** Returns the primary (first) input reference for backward compatibility. */
+    public EntryRef input() {
+        return inputs.get(0);
+    }
+
+    /** Returns all alternative input references accepted by this recipe. */
+    public List<EntryRef> inputs() {
+        return inputs;
+    }
+
+    public int inputCount() {
+        return inputCount;
+    }
+
+    public EntryRef output() {
+        return output;
+    }
+
+    public long energy() {
+        return energy;
+    }
+
+    /** Returns {@code true} if at least one input and the output resolve to live items and {@code energy > 0}. */
     public boolean isAvailable() {
         return energy > 0L
                 && !resolveOutput().isEmpty()
                 && !resolveInputExamples().isEmpty();
     }
 
-    /** Returns {@code true} if {@code stack} satisfies this recipe's input and count. */
+    /** Returns {@code true} if {@code stack} satisfies any input alternative and required count. */
     public boolean matchesStack(ItemStack stack) {
-        return energy > 0L
-                && stack != null
-                && !stack.isEmpty()
-                && stack.getCount() >= inputCount
-                && input.matches(stack)
-                && !resolveOutput().isEmpty();
+        if (energy <= 0L || stack == null || stack.isEmpty() || stack.getCount() < inputCount) {
+            return false;
+        }
+        boolean matched = false;
+        for (EntryRef ref : inputs) {
+            if (ref.matches(stack)) {
+                matched = true;
+                break;
+            }
+        }
+        return matched && !resolveOutput().isEmpty();
     }
 
     /** Resolves the concrete output stack, or {@link ItemStack#EMPTY} if unavailable. */
@@ -200,8 +288,38 @@ public record MolecularTransformerSpec(
         return output.resolveSingleStack(output.count());
     }
 
-    /** Resolves all matching input example stacks for JEI/EMI recipe displays. */
+    /** Resolves all matching unique input example stacks across all alternatives for JEI/EMI. */
     public List<ItemStack> resolveInputExamples() {
-        return input.resolveExamples(inputCount);
+        if (inputs.size() == 1) {
+            return inputs.get(0).resolveExamples(inputCount);
+        }
+        Map<Item, ItemStack> unique = new LinkedHashMap<>();
+        for (EntryRef ref : inputs) {
+            for (ItemStack example : ref.resolveExamples(inputCount)) {
+                if (!example.isEmpty()) {
+                    unique.putIfAbsent(example.getItem(), example);
+                }
+            }
+        }
+        return new ArrayList<>(unique.values());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof MolecularTransformerSpec other)) {
+            return false;
+        }
+        return inputCount == other.inputCount
+                && energy == other.energy
+                && inputs.equals(other.inputs)
+                && output.equals(other.output);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(inputs, inputCount, output, energy);
     }
 }

@@ -1,5 +1,7 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.api.EceraTelemetryProvider;
+import com.ecolera.ecera.api.EceraTelemetryReader;
 import com.ecolera.ecera.common.solar.MolecularTransformerEngine;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachineAccessTarget;
@@ -9,6 +11,8 @@ import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldEnergy;
 import com.machinera.mhera.power.WorldPowerPort;
 import java.util.Set;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -25,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -32,8 +37,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * (Tier 14 unlimited sink, exact {@link #receive(double)}, zero item loss on full output, capped
  * idle grace ticks, light level 12 while active).
  */
-public final class MolecularTransformerBlockEntity extends EceraSaveBlockEntity
-        implements WorldPowerPort, EuBuffer, MachineAccessTarget, WorldlyContainer, MenuProvider {
+public class MolecularTransformerBlockEntity extends EceraSaveBlockEntity
+        implements WorldPowerPort,
+                EuBuffer,
+                MachineAccessTarget,
+                WorldlyContainer,
+                MenuProvider,
+                EceraTelemetryProvider {
 
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_OUTPUT = 1;
@@ -54,7 +64,12 @@ public final class MolecularTransformerBlockEntity extends EceraSaveBlockEntity
     private boolean clientActive;
 
     public MolecularTransformerBlockEntity(BlockPos pos, BlockState state) {
-        super(SolarKineticModule.MOLECULAR_TRANSFORMER_BE.get(), pos, state);
+        this(SolarKineticModule.MOLECULAR_TRANSFORMER_BE.get(), pos, state);
+    }
+
+    public MolecularTransformerBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
     }
 
     /** Executes one server tick against live {@code ecc2:molecular_transformer} recipes. */
@@ -256,7 +271,10 @@ public final class MolecularTransformerBlockEntity extends EceraSaveBlockEntity
 
     @Override
     public EuBuffer.Reading bufferedEu() {
-        return new EuBuffer.Reading(engine.energyUsed(), Math.max(1.0, engine.totalEu()));
+        if (engine.totalEu() <= 0.0) {
+            return new EuBuffer.Reading(0.0, 0.0);
+        }
+        return new EuBuffer.Reading(engine.energyUsed(), engine.totalEu());
     }
 
     // ---- Persistence & Client Sync ----
@@ -403,5 +421,76 @@ public final class MolecularTransformerBlockEntity extends EceraSaveBlockEntity
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInv, Player player) {
         return new MolecularTransformerMenu(containerId, playerInv, this);
+    }
+
+    // ---- EceraTelemetryProvider ----
+
+    @Override
+    public void writeEceraTelemetry(CompoundTag tag, Direction hitSide) {
+        tag.putBoolean("Working", isWorking());
+        tag.putBoolean("Blocked", isOutputBlocked());
+        tag.putInt("Prog", getProgressPercent());
+        tag.putLong("EuUsed", Math.round(getEnergyUsed()));
+        tag.putLong("EuTotal", Math.round(getTotalEu()));
+        tag.putLong("EuIn", Math.round(getLastTickPower()));
+    }
+
+    @Override
+    public void appendEceraClientTelemetry(
+            EceraTelemetryReader tag, Direction hitSide, Consumer<Component> out) {
+        emitTelemetry(
+                out,
+                true,
+                tag.getBoolean("Working", false),
+                tag.getBoolean("Blocked", false),
+                tag.getInt("Prog", 0),
+                tag.getLong("EuUsed", 0L),
+                tag.getLong("EuTotal", 0L),
+                tag.getLong("EuIn", 0L));
+    }
+
+    @Override
+    public boolean hasDirectServerTelemetry() {
+        return true;
+    }
+
+    @Override
+    public void appendEceraServerTelemetry(Direction hitSide, Consumer<Component> out) {
+        emitTelemetry(
+                out,
+                false,
+                isWorking(),
+                isOutputBlocked(),
+                getProgressPercent(),
+                Math.round(getEnergyUsed()),
+                Math.round(getTotalEu()),
+                Math.round(getLastTickPower()));
+    }
+
+    private static void emitTelemetry(
+            Consumer<Component> out,
+            boolean jade,
+            boolean working,
+            boolean blocked,
+            int progressPct,
+            long euUsed,
+            long euTotal,
+            long euIn) {
+        if (working || blocked || euTotal > 0L) {
+            out.accept(
+                    Component.translatable(
+                            jade ? "jade.ecera.progress" : "top.ecera.progress", progressPct));
+            out.accept(
+                    Component.translatable(
+                                    "gui.ecera.mt.input_eu", EceraDataSync.formatInt(euIn))
+                            .withStyle(ChatFormatting.GREEN));
+            if (blocked) {
+                out.accept(
+                        Component.translatable("gui.ecera.mt.output_full")
+                                .withStyle(ChatFormatting.GOLD));
+            }
+        } else {
+            out.accept(Component.translatable("gui.ecera.mt.idle").withStyle(ChatFormatting.GRAY));
+        }
     }
 }

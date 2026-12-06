@@ -276,7 +276,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
             widgets.addTank(inputs.get(0), 8, 12, 18, 18, entry.mbPerOp());
             widgets.addTexture(EmiTexture.FULL_FLAME, 32, 14);
             widgets.addText(
-                    Component.translatable(CompatTelemetry.fuelLangKey(entry.spec())),
+                    entry.displayName(),
                     52,
                     9,
                     0xFF1E3A52,
@@ -307,7 +307,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
             widgets.addTank(inputs.get(0), 8, 12, 18, 18, entry.amountMb());
             widgets.addTexture(EmiTexture.FULL_FLAME, 32, 14);
             widgets.addText(
-                    Component.translatable(CompatTelemetry.fuelLangKey(entry.spec())),
+                    entry.displayName(),
                     52,
                     9,
                     0xFF1E3A52,

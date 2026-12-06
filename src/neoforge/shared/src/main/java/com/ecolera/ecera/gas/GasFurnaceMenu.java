@@ -1,5 +1,7 @@
 package com.ecolera.ecera.gas;
 
+import com.ecolera.ecera.common.gas.GasFuelDefinition;
+import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
 import com.ecolera.ecera.common.gas.GasFurnaceEngine;
 import com.ecolera.ecera.giant.EceraUpgradeHelper;
@@ -7,6 +9,7 @@ import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantGasPlatform;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -19,8 +22,9 @@ import net.minecraft.world.item.ItemStack;
 /** Container menu for {@code ecc2:gas_furnace} aligned to {@code gas_furnace.png}. */
 public final class GasFurnaceMenu extends DeviceAccessMenu {
 
-    // 0: progress (0..1000), 1: gasMb, 2: fuelOrdinal+1 (0=none), 3: active
-    private static final int DATA_COUNT = 4;
+    // 0: progress (0..1000), 1: gasMb, 2: fuelOrdinal+1 (legacy), 3: active,
+    // 4: fluidRegistryId, 5: tankCapacityMb
+    private static final int DATA_COUNT = 6;
 
     private final Container container;
     private final ContainerData data;
@@ -131,6 +135,8 @@ public final class GasFurnaceMenu extends DeviceAccessMenu {
                     case 1 -> be.gasMb();
                     case 2 -> be.currentFuel() == null ? 0 : be.currentFuel().ordinal() + 1;
                     case 3 -> be.isMachineActive() ? 1 : 0;
+                    case 4 -> GiantGasPlatform.fluidRegistryId(be.storedFluidId());
+                    case 5 -> be.tankCapacityMb();
                     default -> 0;
                 };
             }
@@ -189,14 +195,46 @@ public final class GasFurnaceMenu extends DeviceAccessMenu {
         return Math.max(0, Math.min(1000, data.get(0)));
     }
 
+    public int tankCapacityMb() {
+        int cap = data.get(5);
+        return cap > 0 ? cap : GasFurnaceEngine.GAS_TANK_CAPACITY_MB;
+    }
+
     public int gasMb() {
-        return Math.max(0, Math.min(GasFurnaceEngine.GAS_TANK_CAPACITY_MB, data.get(1)));
+        return Math.max(0, Math.min(tankCapacityMb(), data.get(1)));
     }
 
     public GasFuelSpec currentFuel() {
         int code = data.get(2);
         GasFuelSpec[] all = GasFuelSpec.values();
         return code >= 1 && code <= all.length ? all[code - 1] : null;
+    }
+
+    public int storedFluidRegistryId() {
+        int id = data.get(4);
+        if (id > 0) {
+            return id;
+        }
+        GasFuelSpec legacy = currentFuel();
+        return legacy != null ? GiantGasPlatform.fluidRegistryId(legacy.fluidId()) : 0;
+    }
+
+    public String storedFluidId() {
+        String fid = GiantGasPlatform.fluidIdByRegistryId(storedFluidRegistryId());
+        if (!fid.isEmpty()) {
+            return fid;
+        }
+        GasFuelSpec legacy = currentFuel();
+        return legacy != null ? legacy.fluidId() : "";
+    }
+
+    public Component storedFluidDisplayName() {
+        String fid = storedFluidId();
+        if (fid.isEmpty()) {
+            return Component.translatable("gui.ecera.gas.empty");
+        }
+        GasFuelDefinition def = GasFuelRegistry.DEFAULT.byFluidId(fid).orElse(null);
+        return GiantGasPlatform.fuelDisplayName(def, fid);
     }
 
     public boolean isMachineActive() {

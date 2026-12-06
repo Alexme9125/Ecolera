@@ -6,7 +6,7 @@ import com.ecolera.ecera.common.giant.GiantPortPermissions;
 import com.ecolera.ecera.common.giant.PortAccessMode;
 import com.ecolera.ecera.common.solar.SolarTier;
 import com.ecolera.ecera.config.EceraConfig;
-import com.machinera.mhera.gameplay.PortableGear;
+import com.machinera.mhera.power.EuItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -35,8 +35,9 @@ public final class GiantMachineMenu extends EceraMenuBase {
     // 26..27 : water mB (low16, high16)
     // 28..29 : water capacity mB (low16, high16)
     // 30     : packed 16-bit GiantPortPermissions
-    // 31     : flags bit0=usesWater, bit1=active, bit2=autoSpreadInputs
-    private static final int DATA_COUNT = 32;
+    // 31     : flags bit0=usesInputFluid, bit1=active, bit2=autoSpreadInputs
+    // 32     : input fluid registry ID (0 when none)
+    private static final int DATA_COUNT = 33;
 
     private static final int[][] INPUT_COORDS = {
         {13, 25}, {33, 25}, {53, 25},
@@ -67,22 +68,28 @@ public final class GiantMachineMenu extends EceraMenuBase {
                 core.coreInventory(),
                 createServerData(core),
                 core.getBlockPos(),
-                core.usesWater(),
+                core.usesInputFluid(),
                 core);
     }
 
     public static GiantMachineMenu fromNetwork(
             int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        boolean usesWater = false;
+        boolean usesInputFluid = false;
+        boolean usesAnyFluid = false;
         int tierHint = EceraConfig.giantBaseTier();
+        GiantUnitBlockEntity clientBe = null;
         if (playerInventory.player.level().getBlockEntity(pos)
                 instanceof GiantUnitBlockEntity be) {
-            usesWater = be.usesWater();
+            clientBe = be;
+            usesInputFluid = be.usesInputFluid();
+            usesAnyFluid = be.usesAnyFluid();
             tierHint = be.inputTier();
         }
-        final boolean waterFlag = usesWater;
+        final boolean fluidInFlag = usesInputFluid;
+        final boolean anyFluidFlag = usesAnyFluid;
         final int initialTier = tierHint;
+        final GiantUnitBlockEntity resolvedClientBe = clientBe;
         SimpleContainer clientContainer =
                 new SimpleContainer(GiantUnitBlockEntity.INVENTORY_SIZE) {
                     @Override
@@ -97,19 +104,22 @@ public final class GiantMachineMenu extends EceraMenuBase {
                             return true;
                         }
                         if (slot == GiantUnitBlockEntity.SLOT_BATTERY) {
-                            return PortableGear.canDischarge(stack, Math.max(initialTier, 14))
+                            return EuItems.canDischarge(stack, Math.max(initialTier, 14))
                                     || GiantGasPlatform.isRedstoneDust(stack);
                         }
                         if (slot >= GiantUnitBlockEntity.UPGRADE_START
                                 && slot
                                         < GiantUnitBlockEntity.UPGRADE_START
                                                 + GiantUnitBlockEntity.UPGRADE_COUNT) {
-                            return EceraUpgradeHelper.isAcceptedUpgrade(stack, true, waterFlag);
+                            return EceraUpgradeHelper.isAcceptedUpgrade(stack, true, anyFluidFlag);
                         }
                         if (slot == GiantUnitBlockEntity.SLOT_WASHER_IN) {
-                            return waterFlag
+                            return fluidInFlag
                                     && GiantGasPlatform.isDrainableContainer(
-                                            stack, GiantGasPlatform::isWaterFluid);
+                                            stack,
+                                            resolvedClientBe != null
+                                                    ? resolvedClientBe::matchesInputFluid
+                                                    : GiantGasPlatform::isWaterFluid);
                         }
                         return false;
                     }
@@ -120,7 +130,7 @@ public final class GiantMachineMenu extends EceraMenuBase {
                 clientContainer,
                 new SimpleContainerData(DATA_COUNT),
                 pos,
-                usesWater,
+                usesInputFluid,
                 null);
     }
 
@@ -255,9 +265,13 @@ public final class GiantMachineMenu extends EceraMenuBase {
                     case 29 -> EceraSyncData.high16(eng.waterTankCapacityMb());
                     case 30 -> EceraSyncData.low16(eng.portPermissions().packed());
                     case 31 ->
-                            (core.usesWater() ? 1 : 0)
+                            (core.usesInputFluid() ? 1 : 0)
                                     | (eng.isActive() ? 2 : 0)
                                     | (eng.isAutoSpreadInputs() ? 4 : 0);
+                    case 32 ->
+                            core.usesInputFluid()
+                                    ? GiantGasPlatform.fluidRegistryId(core.inputFluidId())
+                                    : 0;
                     default -> 0;
                 };
             }
@@ -319,11 +333,10 @@ public final class GiantMachineMenu extends EceraMenuBase {
                     slot.onQuickCraft(stack, copy);
                 }
             }
-            // 2. Water containers for Ore Washer
+            // 2. Fluid containers for water or addon input fluid giant machines
             if (!stack.isEmpty()
                     && usesWater()
-                    && GiantGasPlatform.isDrainableContainer(
-                            stack, GiantGasPlatform::isWaterFluid)) {
+                    && container.canPlaceItem(GiantUnitBlockEntity.SLOT_WASHER_IN, stack)) {
                 moveItemStackTo(
                         stack,
                         GiantUnitBlockEntity.SLOT_WASHER_IN,
@@ -425,6 +438,15 @@ public final class GiantMachineMenu extends EceraMenuBase {
     public boolean usesWater() {
         int flags = data.get(31);
         return initialUsesWater || (flags & 1) != 0;
+    }
+
+    public int inputFluidRegistryId() {
+        return data.get(32);
+    }
+
+    public String inputFluidId() {
+        int regId = data.get(32);
+        return regId > 0 ? GiantGasPlatform.fluidIdByRegistryId(regId) : "";
     }
 
     public boolean isMachineActive() {

@@ -1,10 +1,13 @@
 package com.ecolera.ecera.kinetic;
 
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
+import com.ecolera.ecera.common.kinetic.KineticTierSpec;
 import com.ecolera.ecera.solar.EceraBaseBlock;
 import com.ecolera.ecera.solar.SolarKineticModule;
 import com.ecolera.ecera.solar.SolarPlatform;
 import com.machinera.mhera.wrench.WrenchTarget;
+import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -28,19 +31,47 @@ public abstract class AdvancedKineticBlock extends EceraBaseBlock implements Wre
 
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
-    private final KineticMachineTier kineticTier;
+    private final KineticTierSpec kineticTierSpec;
     private final boolean waterType;
+    private final Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>>
+            blockEntityType;
 
     protected AdvancedKineticBlock(
             Properties properties, KineticMachineTier kineticTier, boolean waterType) {
-        super(properties);
-        this.kineticTier = kineticTier;
-        this.waterType = waterType;
+        this(properties, (KineticTierSpec) kineticTier, waterType, SolarKineticModule.KINETIC_GENERATOR_BE);
     }
 
-    /** Returns the operating tier (DURABLE, OVERCLOCKED, or PRECISION). */
+    protected AdvancedKineticBlock(
+            Properties properties, KineticTierSpec kineticTierSpec, boolean waterType) {
+        this(properties, kineticTierSpec, waterType, SolarKineticModule.KINETIC_GENERATOR_BE);
+    }
+
+    protected AdvancedKineticBlock(
+            Properties properties,
+            KineticTierSpec kineticTierSpec,
+            boolean waterType,
+            Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>>
+                    blockEntityType) {
+        super(properties);
+        this.kineticTierSpec = Objects.requireNonNull(kineticTierSpec, "kineticTierSpec");
+        this.waterType = waterType;
+        this.blockEntityType = Objects.requireNonNull(blockEntityType, "blockEntityType");
+    }
+
+    /** Returns the open {@link KineticTierSpec} driving this kinetic generator. */
+    public KineticTierSpec getKineticTierSpec() {
+        return kineticTierSpec;
+    }
+
+    /** Returns the built-in {@link KineticMachineTier} (falls back to DURABLE for custom addon tiers). */
     public KineticMachineTier getKineticTier() {
-        return kineticTier;
+        KineticMachineTier legacy = kineticTierSpec.legacyTier();
+        return legacy != null ? legacy : KineticMachineTier.DURABLE;
+    }
+
+    protected Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>>
+            blockEntityType() {
+        return blockEntityType;
     }
 
     /** Returns {@code true} for water kinetic generators and {@code false} for wind generators. */
@@ -58,13 +89,14 @@ public abstract class AdvancedKineticBlock extends EceraBaseBlock implements Wre
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new AdvancedKineticBlockEntity(pos, state, kineticTier, waterType);
+        return new AdvancedKineticBlockEntity(
+                blockEntityType.get(), pos, state, kineticTierSpec, waterType);
     }
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        if (SolarPlatform.isClient(level) || type != SolarKineticModule.KINETIC_GENERATOR_BE.get()) {
+        if (SolarPlatform.isClient(level) || type != blockEntityType.get()) {
             return null;
         }
         return (lvl, pos, st, be) -> {

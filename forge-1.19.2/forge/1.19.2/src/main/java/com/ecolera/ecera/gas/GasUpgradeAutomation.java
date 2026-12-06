@@ -1,9 +1,11 @@
 package com.ecolera.ecera.gas;
 
+import com.ecolera.ecera.api.EceraMachineUpgrade;
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
 import com.ecolera.ecera.bridge.EceraEnergyHelper;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.content.ProcessingUpgrades;
+import com.machinera.mhera.content.UpgradeIds;
 import com.machinera.mhera.world.MachineAutomation;
 import java.util.List;
 import java.util.function.IntSupplier;
@@ -61,20 +63,34 @@ public final class GasUpgradeAutomation {
             if (upgrade.isEmpty()) {
                 continue;
             }
-            String id = EceraBridgePlatform.itemId(upgrade);
-            boolean isEject =
-                    "mhera:ejector_upgrade".equals(id) || "mhera:advanced_ejector_upgrade".equals(id);
-            boolean isPull =
-                    "mhera:pulling_upgrade".equals(id) || "mhera:advanced_pulling_upgrade".equals(id);
-            if (!isEject && !isPull) {
-                continue;
-            }
-            int limit = Math.max(1, ProcessingUpgrades.transferLimit(upgrade.getCount()));
-            List<Direction> faces = MachineAutomation.faces(upgrade);
-            for (Direction face : faces) {
-                if (!MachineAccess.allowsUpgrade(be, face, isPull, false)) {
+            boolean isEject;
+            boolean isPull;
+            int limit;
+            List<Direction> faces;
+            if (upgrade.getItem() instanceof EceraMachineUpgrade custom) {
+                isEject = custom.isItemEjector(upgrade);
+                isPull = custom.isItemPuller(upgrade);
+                if (!isEject && !isPull) {
                     continue;
                 }
+                limit = Math.max(1, custom.itemTransferLimit(upgrade));
+                List<Direction> customFaces = custom.allowedFaces(upgrade);
+                faces = customFaces != null ? customFaces : List.of(Direction.values());
+            } else {
+                String id = EceraBridgePlatform.itemId(upgrade);
+                isEject =
+                        UpgradeIds.EJECTOR.equals(id)
+                                || UpgradeIds.ADVANCED_EJECTOR.equals(id);
+                isPull =
+                        UpgradeIds.PULLING.equals(id)
+                                || UpgradeIds.ADVANCED_PULLING.equals(id);
+                if (!isEject && !isPull) {
+                    continue;
+                }
+                limit = Math.max(1, ProcessingUpgrades.transferLimit(upgrade.getCount()));
+                faces = MachineAutomation.faces(upgrade);
+            }
+            for (Direction face : faces) {
                 BlockPos neighborPos = pos.relative(face);
                 if (!level.hasChunkAt(neighborPos)) {
                     continue;
@@ -90,11 +106,15 @@ public final class GasUpgradeAutomation {
                     continue;
                 }
                 IItemHandler remote = capOpt.get();
-                if (isEject && ejectItems(inventory, outputSlots, remote, limit)) {
+                if (isEject
+                        && MachineAccess.allowsUpgrade(be, face, true, false)
+                        && ejectItems(inventory, outputSlots, remote, limit)) {
                     changed = true;
                     break;
                 }
-                if (isPull && pullItems(inventory, inputSlots, remote, limit, inputFilter)) {
+                if (isPull
+                        && MachineAccess.allowsUpgrade(be, face, false, false)
+                        && pullItems(inventory, inputSlots, remote, limit, inputFilter)) {
                     changed = true;
                     break;
                 }
@@ -122,18 +142,33 @@ public final class GasUpgradeAutomation {
             if (upgrade.isEmpty()) {
                 continue;
             }
-            String id = EceraBridgePlatform.itemId(upgrade);
-            boolean isFluidEject = "mhera:fluid_ejector_upgrade".equals(id);
-            boolean isFluidPull = "mhera:fluid_pulling_upgrade".equals(id);
-            if (!isFluidEject && !isFluidPull) {
-                continue;
-            }
-            int budget = Math.max(FLUID_TRANSFER_PER_OP_MB, upgrade.getCount() * FLUID_TRANSFER_PER_OP_MB);
-            List<Direction> faces = MachineAutomation.faces(upgrade);
-            for (Direction face : faces) {
-                if (!MachineAccess.allowsUpgrade(be, face, isFluidPull, true)) {
+            boolean isFluidEject;
+            boolean isFluidPull;
+            int budget;
+            List<Direction> faces;
+            if (upgrade.getItem() instanceof EceraMachineUpgrade custom) {
+                isFluidEject = custom.isFluidEjector(upgrade);
+                isFluidPull = custom.isFluidPuller(upgrade);
+                if (!isFluidEject && !isFluidPull) {
                     continue;
                 }
+                budget = Math.max(1, custom.fluidTransferBudgetMb(upgrade));
+                List<Direction> customFaces = custom.allowedFaces(upgrade);
+                faces = customFaces != null ? customFaces : List.of(Direction.values());
+            } else {
+                String id = EceraBridgePlatform.itemId(upgrade);
+                isFluidEject = UpgradeIds.FLUID_EJECTOR.equals(id);
+                isFluidPull = UpgradeIds.FLUID_PULLING.equals(id);
+                if (!isFluidEject && !isFluidPull) {
+                    continue;
+                }
+                budget =
+                        Math.max(
+                                FLUID_TRANSFER_PER_OP_MB,
+                                upgrade.getCount() * FLUID_TRANSFER_PER_OP_MB);
+                faces = MachineAutomation.faces(upgrade);
+            }
+            for (Direction face : faces) {
                 BlockPos neighborPos = pos.relative(face);
                 if (!level.hasChunkAt(neighborPos)) {
                     continue;
@@ -149,7 +184,10 @@ public final class GasUpgradeAutomation {
                     continue;
                 }
                 IFluidHandler remote = capOpt.get();
-                if (isFluidEject && ejectSourceSupplier != null && onEjectedMb != null) {
+                if (isFluidEject
+                        && ejectSourceSupplier != null
+                        && onEjectedMb != null
+                        && MachineAccess.allowsUpgrade(be, face, true, true)) {
                     FluidStack avail = ejectSourceSupplier.get();
                     if (!avail.isEmpty()) {
                         FluidStack offer = avail.copy();
@@ -165,7 +203,8 @@ public final class GasUpgradeAutomation {
                 if (isFluidPull
                         && pullFilter != null
                         && pullRoomSupplier != null
-                        && onPulled != null) {
+                        && onPulled != null
+                        && MachineAccess.allowsUpgrade(be, face, false, true)) {
                     int room = Math.min(budget, pullRoomSupplier.getAsInt());
                     if (room > 0) {
                         FluidStack sim = remote.drain(room, IFluidHandler.FluidAction.SIMULATE);

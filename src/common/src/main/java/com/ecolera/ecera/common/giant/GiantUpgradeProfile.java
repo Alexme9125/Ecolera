@@ -62,7 +62,20 @@ public record GiantUpgradeProfile(int overclockers, int transformers, int storag
         if (baseEuPerTick <= 0) {
             throw new IllegalArgumentException("baseEuPerTick must be > 0");
         }
-        if (overclockers == 0) {
+        return euPerTickPerOp((double) baseEuPerTick);
+    }
+
+    /**
+     * Computes scaled EU/t per single active operation for fractional/custom recipe EU/t values.
+     *
+     * @param baseEuPerTick base EU/t ({@code >= 0.0})
+     * @return upgraded EU/t per operation
+     */
+    public double euPerTickPerOp(double baseEuPerTick) {
+        if (!Double.isFinite(baseEuPerTick) || baseEuPerTick < 0.0) {
+            throw new IllegalArgumentException("baseEuPerTick must be finite and >= 0");
+        }
+        if (baseEuPerTick == 0.0 || overclockers == 0) {
             return baseEuPerTick;
         }
         return baseEuPerTick * Math.pow(OVERCLOCKER_ENERGY_FACTOR, overclockers);

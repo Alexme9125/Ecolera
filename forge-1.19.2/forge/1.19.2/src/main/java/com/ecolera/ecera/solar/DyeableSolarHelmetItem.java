@@ -1,6 +1,7 @@
 package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.Ecolera;
+import com.ecolera.ecera.common.solar.SolarHelmetDefinition;
 import com.ecolera.ecera.common.solar.SolarHelmetSpec;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
@@ -14,14 +15,28 @@ import org.jetbrains.annotations.Nullable;
  * Dyeable Solar Helmet (Hybrid & Ultimate Hybrid tiers) implementing {@link DyeableLeatherItem}
  * with default white tint (preserving original pixel art when undyed) and overlay armor texture.
  */
-public final class DyeableSolarHelmetItem extends SolarHelmetItem implements DyeableLeatherItem {
+public class DyeableSolarHelmetItem extends SolarHelmetItem implements DyeableLeatherItem {
 
     private static final int DEFAULT_UNDYED_COLOR = 0xFFFFFF;
     private final String baseTextureName;
 
     public DyeableSolarHelmetItem(
             ArmorMaterial material, SolarHelmetSpec spec, String baseTextureName) {
-        super(material, spec, baseTextureName);
+        this(material, (SolarHelmetDefinition) spec, baseTextureName);
+    }
+
+    public DyeableSolarHelmetItem(
+            ArmorMaterial material, SolarHelmetDefinition definition, String baseTextureName) {
+        super(material, definition, baseTextureName);
+        this.baseTextureName = baseTextureName;
+    }
+
+    public DyeableSolarHelmetItem(
+            ArmorMaterial material,
+            SolarHelmetDefinition definition,
+            String baseTextureName,
+            Properties properties) {
+        super(material, definition, baseTextureName, properties);
         this.baseTextureName = baseTextureName;
     }
 

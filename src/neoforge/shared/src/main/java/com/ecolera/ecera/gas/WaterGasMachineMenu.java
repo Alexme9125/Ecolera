@@ -5,7 +5,7 @@ import com.ecolera.ecera.common.gas.WaterGasEngine;
 import com.ecolera.ecera.giant.EceraSyncData;
 import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantGasPlatform;
-import com.machinera.mhera.gameplay.PortableGear;
+import com.machinera.mhera.power.EuItems;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -49,7 +49,7 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
                                     GiantGasPlatform.isFillableContainer(
                                             stack, EceraIds.WATER_GAS_ID);
                             case WaterGasMachineBlockEntity.SLOT_BATTERY ->
-                                    PortableGear.canDischarge(stack, 14)
+                                    EuItems.canDischarge(stack, 14)
                                             || GiantGasPlatform.isRedstoneDust(stack);
                             case 6, 7, 8, 9 ->
                                     WaterGasMachineBlockEntity.isAcceptedUpgrade(stack);

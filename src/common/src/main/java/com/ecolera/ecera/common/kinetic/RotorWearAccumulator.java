@@ -37,6 +37,11 @@ public final class RotorWearAccumulator {
      * @return whole durability points to deduct from the rotor on this tick ({@code >= 0})
      */
     public int recordTick(boolean active, boolean overWind, KineticMachineTier tier) {
+        return recordTick(active, overWind, (KineticTierSpec) tier);
+    }
+
+    /** Records a single server tick for any {@link KineticTierSpec}. */
+    public int recordTick(boolean active, boolean overWind, KineticTierSpec tier) {
         return recordTick(active, overWind, Objects.requireNonNull(tier, "tier").wearMultiplier());
     }
 

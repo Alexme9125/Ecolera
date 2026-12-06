@@ -5,34 +5,100 @@ import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import java.util.Objects;
 
 /**
- * Extensible specification describing a 3x3x3 Giant Machine type.
+ * Extensible immutable specification describing a 3x3x3 Giant Machine type.
  *
  * <p>Third-party addons or future Ecolera expansions can construct custom {@code GiantMachineSpec}
- * instances and register them in {@link GiantMachineRegistry} without modifying engine code.
- *
- * @param id                     unique lowercase type identifier (e.g. {@code "macerator"})
- * @param unitBlockPath          block registry path of the unit block (e.g. {@code "giant_macerator_unit"})
- * @param sourceMachineId        corresponding single-block IC2 machine ID (e.g. {@code "mhera:macerator"})
- * @param baseOperationTicks     base ticks for one operation before overclockers ({@code > 0})
- * @param baseEuPerTick          base EU/t per active operation before overclockers ({@code > 0})
- * @param baseTier               base IC2 input voltage tier (default 3 = HV = 512 EU/t, {@code >= 1})
- * @param waterTankCapacityMb    internal water tank capacity in mB ({@code 0} if machine does not use water)
- * @param waterPerOperationMb    water consumed per single operation in mB ({@code 0} if machine does not use water)
- * @param scrapChanceDenominator denominator for independent scrap chance ({@code 8} for 1/8 recycler, {@code 0} if unused)
+ * instances—including arbitrary input and/or output fluid specifications ({@link GiantFluidSpec})
+ * beyond water—and register them in {@link GiantMachineRegistry} without modifying engine code.
  */
-public record GiantMachineSpec(
-        String id,
-        String unitBlockPath,
-        String sourceMachineId,
-        int baseOperationTicks,
-        int baseEuPerTick,
-        int baseTier,
-        int waterTankCapacityMb,
-        int waterPerOperationMb,
-        int scrapChanceDenominator
-) {
+public final class GiantMachineSpec {
 
-    public GiantMachineSpec {
+    private final String id;
+    private final String unitBlockPath;
+    private final String sourceMachineId;
+    private final int baseOperationTicks;
+    private final int baseEuPerTick;
+    private final int baseTier;
+    private final int waterTankCapacityMb;
+    private final int waterPerOperationMb;
+    private final int scrapChanceDenominator;
+    private final GiantFluidSpec inputFluid;
+    private final GiantFluidSpec outputFluid;
+
+    /**
+     * Backward-compatible 9-argument constructor preserving exact compatibility with water-based
+     * or dry Giant Machines.
+     */
+    public GiantMachineSpec(
+            String id,
+            String unitBlockPath,
+            String sourceMachineId,
+            int baseOperationTicks,
+            int baseEuPerTick,
+            int baseTier,
+            int waterTankCapacityMb,
+            int waterPerOperationMb,
+            int scrapChanceDenominator
+    ) {
+        this(
+                id,
+                unitBlockPath,
+                sourceMachineId,
+                baseOperationTicks,
+                baseEuPerTick,
+                baseTier,
+                waterTankCapacityMb,
+                waterPerOperationMb,
+                scrapChanceDenominator,
+                (waterTankCapacityMb > 0 && waterPerOperationMb > 0)
+                        ? GiantFluidSpec.water(waterTankCapacityMb, waterPerOperationMb)
+                        : GiantFluidSpec.NONE,
+                GiantFluidSpec.NONE
+        );
+    }
+
+    /**
+     * Generalized constructor supporting arbitrary input and/or output fluid specifications.
+     */
+    public GiantMachineSpec(
+            String id,
+            String unitBlockPath,
+            String sourceMachineId,
+            int baseOperationTicks,
+            int baseEuPerTick,
+            int baseTier,
+            int scrapChanceDenominator,
+            GiantFluidSpec inputFluid,
+            GiantFluidSpec outputFluid
+    ) {
+        this(
+                id,
+                unitBlockPath,
+                sourceMachineId,
+                baseOperationTicks,
+                baseEuPerTick,
+                baseTier,
+                (inputFluid != null && inputFluid.isPresent()) ? inputFluid.tankCapacityMb() : 0,
+                (inputFluid != null && inputFluid.isPresent()) ? inputFluid.perOperationMb() : 0,
+                scrapChanceDenominator,
+                inputFluid,
+                outputFluid
+        );
+    }
+
+    private GiantMachineSpec(
+            String id,
+            String unitBlockPath,
+            String sourceMachineId,
+            int baseOperationTicks,
+            int baseEuPerTick,
+            int baseTier,
+            int waterTankCapacityMb,
+            int waterPerOperationMb,
+            int scrapChanceDenominator,
+            GiantFluidSpec inputFluid,
+            GiantFluidSpec outputFluid
+    ) {
         Objects.requireNonNull(id, "id");
         Objects.requireNonNull(unitBlockPath, "unitBlockPath");
         Objects.requireNonNull(sourceMachineId, "sourceMachineId");
@@ -66,16 +132,122 @@ public record GiantMachineSpec(
         if (scrapChanceDenominator < 0) {
             throw new IllegalArgumentException("scrapChanceDenominator must be >= 0");
         }
+        this.id = id;
+        this.unitBlockPath = unitBlockPath;
+        this.sourceMachineId = sourceMachineId;
+        this.baseOperationTicks = baseOperationTicks;
+        this.baseEuPerTick = baseEuPerTick;
+        this.baseTier = baseTier;
+        this.inputFluid = inputFluid == null ? GiantFluidSpec.NONE : inputFluid;
+        this.outputFluid = outputFluid == null ? GiantFluidSpec.NONE : outputFluid;
+        this.waterTankCapacityMb = this.inputFluid.isPresent() ? this.inputFluid.tankCapacityMb() : waterTankCapacityMb;
+        this.waterPerOperationMb = this.inputFluid.isPresent() ? this.inputFluid.perOperationMb() : waterPerOperationMb;
+        this.scrapChanceDenominator = scrapChanceDenominator;
     }
 
-    /** Returns {@code true} if this giant machine requires water per operation (e.g. Ore Washer). */
+    public String id() {
+        return id;
+    }
+
+    public String unitBlockPath() {
+        return unitBlockPath;
+    }
+
+    public String sourceMachineId() {
+        return sourceMachineId;
+    }
+
+    public int baseOperationTicks() {
+        return baseOperationTicks;
+    }
+
+    public int baseEuPerTick() {
+        return baseEuPerTick;
+    }
+
+    public int baseTier() {
+        return baseTier;
+    }
+
+    /** Returns the input fluid tank capacity in mB ({@code 0} if machine does not consume a fluid). */
+    public int waterTankCapacityMb() {
+        return waterTankCapacityMb;
+    }
+
+    /** Returns the input fluid consumed per operation in mB ({@code 0} if unused). */
+    public int waterPerOperationMb() {
+        return waterPerOperationMb;
+    }
+
+    public int scrapChanceDenominator() {
+        return scrapChanceDenominator;
+    }
+
+    /** Returns the generalized input fluid specification ({@link GiantFluidSpec#NONE} if unused). */
+    public GiantFluidSpec inputFluid() {
+        return inputFluid;
+    }
+
+    /** Returns the generalized output fluid specification ({@link GiantFluidSpec#NONE} if unused). */
+    public GiantFluidSpec outputFluid() {
+        return outputFluid;
+    }
+
+    /** Returns {@code true} if this giant machine consumes any input fluid per operation. */
+    public boolean usesInputFluid() {
+        return inputFluid.isPresent();
+    }
+
+    /** Returns {@code true} if this giant machine produces an output fluid per operation. */
+    public boolean usesOutputFluid() {
+        return outputFluid.isPresent();
+    }
+
+    /**
+     * Returns {@code true} if this giant machine consumes an input fluid (historically water).
+     * For non-water custom fluid giant machines, use {@link #usesInputFluid()} and
+     * {@link #inputFluid()} to inspect the exact fluid ID/tag.
+     */
     public boolean usesWater() {
-        return waterPerOperationMb > 0 && waterTankCapacityMb > 0;
+        return inputFluid.isPresent() && inputFluid.isWater();
     }
 
     /** Returns {@code true} if this giant machine produces probabilistic recycler scrap. */
     public boolean isRecycler() {
         return scrapChanceDenominator > 0;
+    }
+
+    /** Returns a copy of this spec with overridden input and/or output fluid specs. */
+    public GiantMachineSpec withFluids(GiantFluidSpec newInputFluid, GiantFluidSpec newOutputFluid) {
+        return new GiantMachineSpec(
+                id,
+                unitBlockPath,
+                sourceMachineId,
+                baseOperationTicks,
+                baseEuPerTick,
+                baseTier,
+                scrapChanceDenominator,
+                newInputFluid,
+                newOutputFluid);
+    }
+
+    /**
+     * Returns a copy of this spec applying built-in global config overrides for {@code baseTier}
+     * and (for water-using machines only) {@code waterTankCapacityMb}.
+     */
+    public GiantMachineSpec withBuiltInConfigOverrides(int configuredBaseTier, int configuredWaterCapacity) {
+        GiantFluidSpec effectiveIn =
+                inputFluid.isWater() ? inputFluid.withTankCapacityMb(configuredWaterCapacity) : inputFluid;
+        return new GiantMachineSpec(
+                id,
+                unitBlockPath,
+                sourceMachineId,
+                baseOperationTicks,
+                baseEuPerTick,
+                Math.max(1, configuredBaseTier),
+                scrapChanceDenominator,
+                effectiveIn,
+                outputFluid);
     }
 
     /** Returns total EU required for a single un-upgraded operation ({@code baseOperationTicks * baseEuPerTick}). */
@@ -92,5 +264,55 @@ public record GiantMachineSpec(
                 * EceraConfigDefaults.GIANT_MAX_BATCH_PER_LANE
                 * singleOperationReserveEu();
         return (int) Math.max(EceraConfigDefaults.GIANT_MIN_BASE_STORAGE, fullParallelReserve);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof GiantMachineSpec other)) {
+            return false;
+        }
+        return baseOperationTicks == other.baseOperationTicks
+                && baseEuPerTick == other.baseEuPerTick
+                && baseTier == other.baseTier
+                && waterTankCapacityMb == other.waterTankCapacityMb
+                && waterPerOperationMb == other.waterPerOperationMb
+                && scrapChanceDenominator == other.scrapChanceDenominator
+                && id.equals(other.id)
+                && unitBlockPath.equals(other.unitBlockPath)
+                && sourceMachineId.equals(other.sourceMachineId)
+                && inputFluid.equals(other.inputFluid)
+                && outputFluid.equals(other.outputFluid);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(
+                id,
+                unitBlockPath,
+                sourceMachineId,
+                baseOperationTicks,
+                baseEuPerTick,
+                baseTier,
+                waterTankCapacityMb,
+                waterPerOperationMb,
+                scrapChanceDenominator,
+                inputFluid,
+                outputFluid);
+    }
+
+    @Override
+    public String toString() {
+        return "GiantMachineSpec[id=" + id
+                + ", unitBlockPath=" + unitBlockPath
+                + ", sourceMachineId=" + sourceMachineId
+                + ", baseOperationTicks=" + baseOperationTicks
+                + ", baseEuPerTick=" + baseEuPerTick
+                + ", baseTier=" + baseTier
+                + ", inputFluid=" + inputFluid
+                + ", outputFluid=" + outputFluid
+                + ", scrapChanceDenominator=" + scrapChanceDenominator + "]";
     }
 }

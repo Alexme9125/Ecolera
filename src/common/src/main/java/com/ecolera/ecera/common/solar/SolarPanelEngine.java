@@ -16,7 +16,7 @@ import java.util.Objects;
  *     <li>{@link #offeredEnergy()} equals {@code min(storage, SolarTier.packetSize(tier))}.</li>
  * </ul>
  */
-public final class SolarPanelEngine {
+public class SolarPanelEngine {
 
     private final int dayPower;
     private final int nightPower;
@@ -31,11 +31,11 @@ public final class SolarPanelEngine {
     private int tickCounter;
 
     /**
-     * Creates a panel engine with default settings from the given {@link SolarTier}.
+     * Creates a panel engine with default settings from any {@link SolarTierSpec} (built-in or addon).
      *
-     * @param tier preset solar tier
+     * @param tier solar tier specification
      */
-    public SolarPanelEngine(SolarTier tier) {
+    public SolarPanelEngine(SolarTierSpec tier) {
         this(
                 Objects.requireNonNull(tier, "tier").defaultDayPower(),
                 tier.defaultNightPower(),
@@ -43,6 +43,15 @@ public final class SolarPanelEngine {
                 tier.defaultTier(),
                 EceraConfigDefaults.SOLAR_SKY_CHECK_INTERVAL_TICKS
         );
+    }
+
+    /**
+     * Creates a panel engine with default settings from the given {@link SolarTier}.
+     *
+     * @param tier preset solar tier
+     */
+    public SolarPanelEngine(SolarTier tier) {
+        this((SolarTierSpec) tier);
     }
 
     /**

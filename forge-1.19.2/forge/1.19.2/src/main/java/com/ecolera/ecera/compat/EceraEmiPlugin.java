@@ -2,11 +2,22 @@ package com.ecolera.ecera.compat;
 
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
 import com.ecolera.ecera.common.config.EceraIds;
+import com.ecolera.ecera.common.gas.GasFuelDefinition;
+import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
+import com.ecolera.ecera.common.gas.GasProcessRecipe;
+import com.ecolera.ecera.common.gas.GasProcessRegistry;
+import com.ecolera.ecera.common.giant.GiantMachineEngine;
+import com.ecolera.ecera.common.giant.GiantMachineSpec;
+import com.ecolera.ecera.common.solar.SolarTier;
 import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.gas.GasRegistry;
+import com.ecolera.ecera.giant.GiantMachineType;
+import com.ecolera.ecera.giant.GiantRegistry;
 import com.ecolera.ecera.solar.MolecularTransformerRecipe;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
+import net.minecraftforge.registries.ForgeRegistries;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
@@ -56,6 +67,10 @@ public final class EceraEmiPlugin implements EmiPlugin {
                 new EmiRecipeCategory(
                         EceraBridgePlatform.rl("organic_fermenter"),
                         EmiStack.of(GasRegistry.ORGANIC_FERMENTER.get()));
+        EmiRecipeCategory giantCategory =
+                new EmiRecipeCategory(
+                        EceraBridgePlatform.rl("giant_machine"),
+                        EmiStack.of(GiantRegistry.GIANT_MACERATOR_UNIT.get()));
 
         registry.addCategory(mtCategory);
         registry.addWorkstation(
@@ -79,31 +94,87 @@ public final class EceraEmiPlugin implements EmiPlugin {
         registry.addWorkstation(
                 fermenterCategory, EmiStack.of(GasRegistry.ORGANIC_FERMENTER.get()));
 
+        registry.addCategory(giantCategory);
+        for (GiantMachineType type : GiantMachineType.all()) {
+            var blockSupplier = GiantRegistry.giantUnitBlock(type);
+            if (blockSupplier != null) {
+                registry.addWorkstation(giantCategory, EmiStack.of(blockSupplier.get()));
+                GiantMachineSpec spec = type.effectiveSpec();
+                Item srcItem = EceraBridgePlatform.findItem(spec.sourceMachineId());
+                ItemStack sourceIcon =
+                        srcItem != null
+                                ? new ItemStack(srcItem, 1)
+                                : new ItemStack(blockSupplier.get(), 1);
+                registry.addRecipe(
+                        new GiantEmiRecipe(
+                                giantCategory,
+                                EceraBridgePlatform.rl(
+                                        "emi/giant_machine/" + sanitizePath(spec.id())),
+                                EmiStack.of(new ItemStack(blockSupplier.get(), 27)),
+                                EmiStack.of(sourceIcon),
+                                spec));
+            }
+        }
+
+        Map<ResourceLocation, MolecularTransformerRecipe> mtById = new LinkedHashMap<>();
         for (MolecularTransformerRecipe recipe :
                 registry.getRecipeManager()
                         .getAllRecipesFor(SolarKineticRegistry.MT_RECIPE_TYPE.get())) {
             if (recipe.isAvailable()) {
-                registry.addRecipe(new MtEmiRecipe(mtCategory, recipe));
+                mtById.put(recipe.getId(), recipe);
+            }
+        }
+        for (MolecularTransformerRecipe addon : MolecularTransformerRecipe.allAddonRecipes()) {
+            if (addon.isAvailable()) {
+                mtById.putIfAbsent(addon.getId(), addon);
+            }
+        }
+        for (MolecularTransformerRecipe recipe : mtById.values()) {
+            registry.addRecipe(new MtEmiRecipe(mtCategory, recipe));
+        }
+
+        for (GasProcessRecipe recipe :
+                GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.WATER_GAS_MACHINE)) {
+            List<ItemStack> inputs =
+                    GasProcessRegistry.DEFAULT_WATER_GAS.id().equals(recipe.id())
+                            ? collectCoalDustInputs()
+                            : resolveSpecStacks(recipe.inputItemOrTag(), recipe.inputCount());
+            Fluid inFluid = resolveFluidOrDefault(recipe.inputFluidOrTag(), Fluids.WATER);
+            Fluid outFluid =
+                    resolveFluidOrDefault(recipe.outputFluidId(), GasRegistry.WATER_GAS.get());
+            if (!inputs.isEmpty() && inFluid != Fluids.EMPTY && outFluid != Fluids.EMPTY) {
+                registry.addRecipe(
+                        new ProcessEmiRecipe(
+                                waterGasCategory,
+                                EceraBridgePlatform.rl("emi/water_gas/" + sanitizePath(recipe.id())),
+                                itemChoices(inputs),
+                                EmiStack.of(inFluid, recipe.inputFluidMb()),
+                                EmiStack.of(outFluid, recipe.outputFluidMb()),
+                                recipe.euCost()));
             }
         }
 
-        registry.addRecipe(
-                new ProcessEmiRecipe(
-                        waterGasCategory,
-                        EceraBridgePlatform.rl("emi/water_gas/coal_dust"),
-                        itemChoices(collectCoalDustInputs()),
-                        EmiStack.of(Fluids.WATER, 100),
-                        EmiStack.of(GasRegistry.WATER_GAS.get(), 1000),
-                        1000));
-
-        registry.addRecipe(
-                new ProcessEmiRecipe(
-                        cultureCategory,
-                        EceraBridgePlatform.rl("emi/culture_incubator/nutrients"),
-                        itemChoices(collectCultureNutrientInputs()),
-                        EmiStack.of(Fluids.WATER, 100),
-                        EmiStack.of(GasRegistry.CULTURE_MEDIUM.get(), 100),
-                        200));
+        for (GasProcessRecipe recipe :
+                GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.CULTURE_INCUBATOR)) {
+            List<ItemStack> inputs =
+                    GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR.id().equals(recipe.id())
+                            ? collectCultureNutrientInputs()
+                            : resolveSpecStacks(recipe.inputItemOrTag(), recipe.inputCount());
+            Fluid inFluid = resolveFluidOrDefault(recipe.inputFluidOrTag(), Fluids.WATER);
+            Fluid outFluid =
+                    resolveFluidOrDefault(recipe.outputFluidId(), GasRegistry.CULTURE_MEDIUM.get());
+            if (!inputs.isEmpty() && inFluid != Fluids.EMPTY && outFluid != Fluids.EMPTY) {
+                registry.addRecipe(
+                        new ProcessEmiRecipe(
+                                cultureCategory,
+                                EceraBridgePlatform.rl(
+                                        "emi/culture_incubator/" + sanitizePath(recipe.id())),
+                                itemChoices(inputs),
+                                EmiStack.of(inFluid, recipe.inputFluidMb()),
+                                EmiStack.of(outFluid, recipe.outputFluidMb()),
+                                recipe.euCost()));
+            }
+        }
 
         Fluid biogas = EceraBridgePlatform.findFluid(EceraIds.MHERA_BIOGAS_ID);
         if (biogas != Fluids.EMPTY) {
@@ -134,32 +205,129 @@ public final class EceraEmiPlugin implements EmiPlugin {
                             EmiStack.of(biogas, 8 * perHunger),
                             200));
         }
+        for (GasProcessRecipe recipe :
+                GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.ORGANIC_FERMENTER)) {
+            if (recipe.isFoodNutritionRecipe()) {
+                continue;
+            }
+            List<ItemStack> inputs = resolveSpecStacks(recipe.inputItemOrTag(), recipe.inputCount());
+            Fluid inFluid =
+                    resolveFluidOrDefault(
+                            recipe.inputFluidOrTag(), GasRegistry.CULTURE_MEDIUM.get());
+            Fluid outFluid = resolveFluidOrDefault(recipe.outputFluidId(), biogas);
+            if (!inputs.isEmpty()
+                    && inFluid != Fluids.EMPTY
+                    && outFluid != Fluids.EMPTY
+                    && recipe.outputFluidMb() > 0) {
+                registry.addRecipe(
+                        new ProcessEmiRecipe(
+                                fermenterCategory,
+                                EceraBridgePlatform.rl(
+                                        "emi/organic_fermenter/" + sanitizePath(recipe.id())),
+                                itemChoices(inputs),
+                                EmiStack.of(inFluid, recipe.inputFluidMb()),
+                                EmiStack.of(outFluid, recipe.outputFluidMb()),
+                                recipe.euCost()));
+            }
+        }
 
-        for (GasFuelSpec spec : GasFuelSpec.values()) {
-            Fluid fluid = EceraBridgePlatform.findFluid(spec.fluidId());
+        for (GasFuelDefinition def : GasFuelRegistry.DEFAULT.all()) {
+            Fluid fluid = resolveFuelFluid(def);
             if (fluid != Fluids.EMPTY) {
-                int euPerBucket =
-                        switch (spec) {
-                            case WATER_GAS -> EceraConfig.waterGasEnergyPerBucket();
-                            case NATURAL_GAS -> EceraConfig.naturalGasEnergyPerBucket();
-                            case BIOGAS -> EceraConfig.biogasEnergyPerBucket();
-                        };
-                int euPerTick =
-                        switch (spec) {
-                            case WATER_GAS -> EceraConfig.waterGasOutputEuPerTick();
-                            case NATURAL_GAS -> EceraConfig.naturalGasOutputEuPerTick();
-                            case BIOGAS -> EceraConfig.biogasOutputEuPerTick();
-                        };
                 registry.addRecipe(
                         new GasGenEmiRecipe(
                                 gasGenCategory,
                                 EceraBridgePlatform.rl(
-                                        "emi/gas_generator/" + spec.name().toLowerCase(Locale.ROOT)),
+                                        "emi/gas_generator/" + sanitizePath(def.id())),
                                 EmiStack.of(fluid, 1000),
-                                euPerBucket,
-                                euPerTick));
+                                effectiveEuPerBucket(def),
+                                effectiveEuPerTick(def)));
             }
         }
+    }
+
+    private static Fluid resolveFuelFluid(GasFuelDefinition def) {
+        if (!def.fluidId().isEmpty()) {
+            Fluid exact = EceraBridgePlatform.findFluid(def.fluidId());
+            if (exact != Fluids.EMPTY) {
+                return exact;
+            }
+        }
+        if (!def.fluidTag().isEmpty()) {
+            for (Fluid candidate : ForgeRegistries.FLUIDS) {
+                if (candidate != Fluids.EMPTY
+                        && EceraBridgePlatform.hasFluidTag(candidate, def.fluidTag())) {
+                    return candidate;
+                }
+            }
+        }
+        return Fluids.EMPTY;
+    }
+
+    private static Fluid resolveFluidOrDefault(String idOrTag, Fluid fallback) {
+        if (idOrTag == null || idOrTag.isEmpty()) {
+            return fallback;
+        }
+        if (idOrTag.startsWith("#")) {
+            String tag = idOrTag.substring(1);
+            for (Fluid candidate : ForgeRegistries.FLUIDS) {
+                if (candidate != Fluids.EMPTY && EceraBridgePlatform.hasFluidTag(candidate, tag)) {
+                    return candidate;
+                }
+            }
+            return fallback;
+        }
+        Fluid exact = EceraBridgePlatform.findFluid(idOrTag);
+        return exact != Fluids.EMPTY ? exact : fallback;
+    }
+
+    private static List<ItemStack> resolveSpecStacks(String spec, int count) {
+        if (spec == null || spec.isEmpty() || count <= 0) {
+            return List.of();
+        }
+        if (spec.startsWith("#")) {
+            return EceraBridgePlatform.allItemsInTag(spec.substring(1), count);
+        }
+        Item item = EceraBridgePlatform.findItem(spec);
+        return item == null || item == Items.AIR ? List.of() : List.of(new ItemStack(item, count));
+    }
+
+    private static int effectiveEuPerBucket(GasFuelDefinition def) {
+        GasFuelSpec legacy = def.legacySpec();
+        if (legacy == GasFuelSpec.WATER_GAS
+                && def.euPerBucket() == GasFuelRegistry.WATER_GAS.euPerBucket()) {
+            return EceraConfig.waterGasEnergyPerBucket();
+        }
+        if (legacy == GasFuelSpec.NATURAL_GAS
+                && def.euPerBucket() == GasFuelRegistry.NATURAL_GAS.euPerBucket()) {
+            return EceraConfig.naturalGasEnergyPerBucket();
+        }
+        if (legacy == GasFuelSpec.BIOGAS
+                && def.euPerBucket() == GasFuelRegistry.BIOGAS.euPerBucket()) {
+            return EceraConfig.biogasEnergyPerBucket();
+        }
+        return def.euPerBucket();
+    }
+
+    private static int effectiveEuPerTick(GasFuelDefinition def) {
+        GasFuelSpec legacy = def.legacySpec();
+        if (legacy == GasFuelSpec.WATER_GAS
+                && def.euPerTick() == GasFuelRegistry.WATER_GAS.euPerTick()) {
+            return EceraConfig.waterGasOutputEuPerTick();
+        }
+        if (legacy == GasFuelSpec.NATURAL_GAS
+                && def.euPerTick() == GasFuelRegistry.NATURAL_GAS.euPerTick()) {
+            return EceraConfig.naturalGasOutputEuPerTick();
+        }
+        if (legacy == GasFuelSpec.BIOGAS
+                && def.euPerTick() == GasFuelRegistry.BIOGAS.euPerTick()) {
+            return EceraConfig.biogasOutputEuPerTick();
+        }
+        return def.euPerTick();
+    }
+
+    private static String sanitizePath(String raw) {
+        return raw.toLowerCase(Locale.ROOT).replace(':', '_').replaceAll("[^a-z0-9/._-]", "_");
     }
 
     private static final class MtEmiRecipe extends BasicEmiRecipe {
@@ -272,6 +440,60 @@ public final class EceraEmiPlugin implements EmiPlugin {
                     13,
                     0xFF334455,
                     false);
+        }
+    }
+
+    private static final class GiantEmiRecipe extends BasicEmiRecipe {
+        private final GiantMachineSpec spec;
+
+        GiantEmiRecipe(
+                EmiRecipeCategory category,
+                ResourceLocation id,
+                EmiStack unitCube,
+                EmiStack sourceIcon,
+                GiantMachineSpec spec) {
+            super(category, id, 176, 48);
+            this.spec = spec;
+            this.inputs.add(unitCube);
+            this.outputs.add(sourceIcon);
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder widgets) {
+            widgets.addSlot(inputs.get(0), 6, 4);
+            widgets.addSlot(outputs.get(0), 152, 4).recipeContext(this);
+            int lanes = GiantMachineEngine.LANE_COUNT;
+            int batch = EceraConfig.giantMaxBatchPerLane();
+            Component specLine =
+                    spec.waterPerOperationMb() > 0
+                            ? Component.translatable(
+                                    "jei.ecera.giant.spec_water",
+                                    lanes,
+                                    batch,
+                                    spec.baseEuPerTick(),
+                                    spec.baseOperationTicks(),
+                                    spec.waterPerOperationMb())
+                            : spec.scrapChanceDenominator() > 0
+                                    ? Component.translatable(
+                                            "jei.ecera.giant.spec_scrap",
+                                            lanes,
+                                            batch,
+                                            spec.baseEuPerTick(),
+                                            spec.baseOperationTicks(),
+                                            spec.scrapChanceDenominator())
+                                    : Component.translatable(
+                                            "jei.ecera.giant.spec",
+                                            lanes,
+                                            batch,
+                                            spec.baseEuPerTick(),
+                                            spec.baseOperationTicks());
+            Component powerLine =
+                    Component.translatable(
+                            "jei.ecera.giant.power",
+                            spec.baseTier(),
+                            (int) Math.round(SolarTier.packetSize(spec.baseTier())));
+            widgets.addText(specLine, 6, 26, 0xFF334455, false);
+            widgets.addText(powerLine, 6, 37, 0xFF334455, false);
         }
     }
 }

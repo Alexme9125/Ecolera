@@ -1,24 +1,44 @@
 package com.ecolera.ecera.kinetic;
 
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
+import com.ecolera.ecera.common.kinetic.KineticTierSpec;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-/** 6-direction Water Kinetic Generator block (Durable, Overclocked, or Precision). */
-public final class AdvancedWaterKineticBlock extends AdvancedKineticBlock {
+/** 6-direction Water Kinetic Generator block (built-in or addon {@link KineticTierSpec}). */
+public class AdvancedWaterKineticBlock extends AdvancedKineticBlock {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
     public AdvancedWaterKineticBlock(Properties properties, KineticMachineTier tier) {
-        super(properties, tier, true);
+        this(properties, (KineticTierSpec) tier);
+    }
+
+    public AdvancedWaterKineticBlock(Properties properties, KineticTierSpec tierSpec) {
+        super(properties, tierSpec, true);
+        registerDefaultState(
+                stateDefinition
+                        .any()
+                        .setValue(FACING, Direction.NORTH)
+                        .setValue(ACTIVE, false));
+    }
+
+    public AdvancedWaterKineticBlock(
+            Properties properties,
+            KineticTierSpec tierSpec,
+            Supplier<? extends BlockEntityType<? extends AdvancedKineticBlockEntity>>
+                    blockEntityType) {
+        super(properties, tierSpec, true, blockEntityType);
         registerDefaultState(
                 stateDefinition
                         .any()

@@ -2,14 +2,21 @@ package com.ecolera.ecera.giant;
 
 import com.ecolera.ecera.Ecolera;
 import com.ecolera.ecera.common.config.EceraIds;
+import com.ecolera.ecera.common.gas.GasFuelDefinition;
+import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
+import com.ecolera.ecera.common.gas.ResolvedGasFuel;
+import com.ecolera.ecera.gas.GasDatapackLoader;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachinePorts;
 import com.machinera.mhera.access.ProcessingItemPort;
 import com.machinera.mhera.access.ProcessingSlots;
 import com.machinera.mhera.logistics.CellFamily;
 import com.machinera.mhera.logistics.CellItem;
+import java.io.Reader;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -25,6 +32,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
@@ -43,6 +52,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -272,8 +282,74 @@ public final class GiantGasPlatform {
         return GasFuelSpec.resolve(fluidId, "c", tag -> hasFluidTag(fluidId, tag));
     }
 
+    /**
+     * Resolves a fluid ID against {@link GasFuelRegistry#DEFAULT}, strictly preserving the original
+     * {@code fluidId} for addon, datapack, and generic {@code #ecera:gas_fuel} fluids.
+     */
+    public static Optional<ResolvedGasFuel> resolveGasFuelDefinition(String fluidId) {
+        return GasFuelRegistry.DEFAULT.resolve(fluidId, "c", tag -> hasFluidTag(fluidId, tag));
+    }
+
     public static boolean isGasFuel(String fluidId) {
-        return resolveGasFuel(fluidId).isPresent();
+        return resolveGasFuelDefinition(fluidId).isPresent();
+    }
+
+    public static String blockId(Block block) {
+        return block == null ? "" : BuiltInRegistries.BLOCK.getKey(block).toString();
+    }
+
+    public static String fluidIdByRegistryId(int registryId) {
+        if (registryId <= 0) {
+            return "";
+        }
+        Fluid fluid = BuiltInRegistries.FLUID.byId(registryId);
+        return fluid == null || fluid == Fluids.EMPTY ? "" : fluidId(fluid);
+    }
+
+    public static Component fuelDisplayName(GasFuelDefinition def, String actualFluidId) {
+        if (actualFluidId != null && !actualFluidId.isEmpty()) {
+            if (def != null && def.hasDisplayNameKey() && actualFluidId.equals(def.fluidId())) {
+                return Component.translatable(def.displayNameKey());
+            }
+            Fluid fluid = findFluid(actualFluidId);
+            if (fluid != Fluids.EMPTY) {
+                return fluid.getFluidType().getDescription();
+            }
+        }
+        if (def != null && def.hasDisplayNameKey()) {
+            return Component.translatable(def.displayNameKey());
+        }
+        return Component.translatable("gui.ecera.gas.empty");
+    }
+
+    public static void registerDatapackReloadListeners(IEventBus gameBus) {
+        gameBus.addListener(
+                AddReloadListenerEvent.class,
+                event ->
+                        event.addListener(
+                                (ResourceManagerReloadListener) GiantGasPlatform::reloadGasDatapacks));
+    }
+
+    private static void reloadGasDatapacks(ResourceManager manager) {
+        GasDatapackLoader.applyGasFuels(collectJsonReaders(manager, GasDatapackLoader.GAS_FUELS_FOLDER));
+        GasDatapackLoader.applyGasProcesses(
+                collectJsonReaders(manager, GasDatapackLoader.GAS_RECIPES_FOLDER));
+    }
+
+    private static Map<String, Reader> collectJsonReaders(ResourceManager manager, String folder) {
+        Map<String, Reader> readers = new LinkedHashMap<>();
+        for (var entry :
+                manager.listResources(folder, rl -> rl.getPath().endsWith(".json")).entrySet()) {
+            String derivedId =
+                    GasDatapackLoader.deriveEntryId(
+                            entry.getKey().getNamespace(), entry.getKey().getPath(), folder);
+            try {
+                readers.put(derivedId, entry.getValue().openAsReader());
+            } catch (Exception ignored) {
+                // Skip unreadable datapack resource.
+            }
+        }
+        return readers;
     }
 
     public static boolean isRedstoneDust(ItemStack stack) {

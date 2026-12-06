@@ -3,8 +3,13 @@ package com.ecolera.ecera.compat;
 import com.ecolera.ecera.bridge.EceraExternalRecipes;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.gas.CultureIncubatorEngine;
+import com.ecolera.ecera.common.gas.GasFuelDefinition;
+import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
 import com.ecolera.ecera.common.gas.GasFurnaceEngine;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
+import com.ecolera.ecera.common.gas.GasProcessRecipe;
+import com.ecolera.ecera.common.gas.GasProcessRegistry;
 import com.ecolera.ecera.common.gas.OrganicFermenterEngine;
 import com.ecolera.ecera.common.gas.WaterGasEngine;
 import com.ecolera.ecera.common.giant.GiantMachineEngine;
@@ -58,13 +63,32 @@ public final class CompatRecipes {
             int ticks,
             Component note) {}
 
-    /** Display entry for one of the 3 Gas Furnace fuels (50 mB / 100t per item). */
+    /** Display entry for a combustible Gas Furnace fuel. */
     public record GasFurnaceFuelEntry(
-            String id, GasFuelSpec spec, Fluid fluid, int mbPerOp, int baseTicks) {}
+            String id,
+            GasFuelDefinition definition,
+            Component displayName,
+            Fluid fluid,
+            int mbPerOp,
+            int baseTicks) {
+        public GasFuelSpec spec() {
+            return definition == null ? null : definition.legacySpec();
+        }
+    }
 
-    /** Display entry for one of the 3 Gas Generator fuels (EU / 1,000 mB @ EU/t). */
+    /** Display entry for a combustible Gas Generator fuel (EU / 1,000 mB @ EU/t). */
     public record GasGenFuelEntry(
-            String id, GasFuelSpec spec, Fluid fluid, int amountMb, int euPerBucket, int euPerTick) {}
+            String id,
+            GasFuelDefinition definition,
+            Component displayName,
+            Fluid fluid,
+            int amountMb,
+            int euPerBucket,
+            int euPerTick) {
+        public GasFuelSpec spec() {
+            return definition == null ? null : definition.legacySpec();
+        }
+    }
 
     /** Display entry for fermenting an edible item in the Organic Fermenter. */
     public record FermenterEntry(
@@ -127,143 +151,270 @@ public final class CompatRecipes {
         return result;
     }
 
-    /** Builds the canonical Water Gas Synthesis recipe entry. */
+    /** Builds Water Gas Synthesis recipe entries dynamically from {@link GasProcessRegistry#DEFAULT}. */
     public static List<FluidProcessEntry> waterGasRecipes() {
-        List<ItemStack> coalInputs = collectCoalDustInputs();
-        Fluid waterGas = EceraFluids.WATER_GAS_SOURCE.get();
-        return List.of(
-                new FluidProcessEntry(
-                        "ecera:water_gas/coal_dust",
-                        coalInputs,
-                        Fluids.WATER,
-                        WaterGasEngine.WATER_PER_OP_MB,
-                        waterGas,
-                        WaterGasEngine.GAS_OUTPUT_PER_OP_MB,
-                        WaterGasEngine.BASE_EU_PER_OP,
-                        WaterGasEngine.BASE_TICKS_PER_OP,
-                        Component.translatable(
-                                "jei.ecera.water_gas.note",
-                                EceraDataSync.formatInt(EceraConfig.waterGasSolarEuPerTick()))));
+        var list = new ArrayList<FluidProcessEntry>();
+        Component note =
+                Component.translatable(
+                        "jei.ecera.water_gas.note",
+                        EceraDataSync.formatInt(EceraConfig.waterGasSolarEuPerTick()));
+        for (GasProcessRecipe recipe :
+                GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.WATER_GAS_MACHINE)) {
+            List<ItemStack> inputs =
+                    GasProcessRegistry.DEFAULT_WATER_GAS.id().equals(recipe.id())
+                            ? collectCoalDustInputs()
+                            : resolveSpecStacks(recipe.inputItemOrTag(), recipe.inputCount());
+            Fluid inFluid = resolveFluidOrDefault(recipe.inputFluidOrTag(), Fluids.WATER);
+            Fluid outFluid =
+                    resolveFluidOrDefault(recipe.outputFluidId(), EceraFluids.WATER_GAS_SOURCE.get());
+            if (!inputs.isEmpty() && inFluid != Fluids.EMPTY && outFluid != Fluids.EMPTY) {
+                list.add(
+                        new FluidProcessEntry(
+                                recipe.id(),
+                                inputs,
+                                inFluid,
+                                recipe.inputFluidMb(),
+                                outFluid,
+                                recipe.outputFluidMb(),
+                                recipe.euCost(),
+                                recipe.ticks(),
+                                note));
+            }
+        }
+        return list;
     }
 
-    /** Builds the 3 Gas Furnace fuel entries (configured mB / base ticks per smelt). */
+    /** Builds Gas Furnace fuel entries dynamically from {@link GasFuelRegistry#DEFAULT}. */
     public static List<GasFurnaceFuelEntry> gasFurnaceFuelRecipes() {
-        var list = new ArrayList<GasFurnaceFuelEntry>(3);
-        int mbPerItem = EceraConfig.gasFurnaceGasPerItem();
+        var list = new ArrayList<GasFurnaceFuelEntry>();
+        int defaultMbPerItem = EceraConfig.gasFurnaceGasPerItem();
         int baseTicks = EceraConfig.gasFurnaceBaseTicks();
-        for (GasFuelSpec spec : GasFuelSpec.values()) {
-            Fluid fluid = GiantGasPlatform.findFluid(spec.fluidId());
-            if (fluid != Fluids.EMPTY) {
-                list.add(
-                        new GasFurnaceFuelEntry(
-                                "ecera:gas_furnace/" + spec.name().toLowerCase(Locale.ROOT),
-                                spec,
-                                fluid,
-                                mbPerItem,
-                                baseTicks));
+        for (GasFuelDefinition def : GasFuelRegistry.DEFAULT.all()) {
+            Fluid fluid = resolveFuelFluid(def);
+            if (fluid == Fluids.EMPTY) {
+                continue;
             }
+            String actualId = GiantGasPlatform.fluidId(fluid);
+            Component name = GiantGasPlatform.fuelDisplayName(def, actualId);
+            int mbPerItem = def.resolvedFurnaceMbPerItem(defaultMbPerItem);
+            list.add(
+                    new GasFurnaceFuelEntry(
+                            "ecera:gas_furnace/" + sanitizePath(def.id()),
+                            def,
+                            name,
+                            fluid,
+                            mbPerItem,
+                            baseTicks));
         }
         return list;
     }
 
-    /** Builds the 3 Gas Generator fuel entries (configured EU / 1,000 mB and EU/t). */
+    /** Builds Gas Generator fuel entries dynamically from {@link GasFuelRegistry#DEFAULT}. */
     public static List<GasGenFuelEntry> gasGeneratorFuelRecipes() {
-        var list = new ArrayList<GasGenFuelEntry>(3);
-        for (GasFuelSpec spec : GasFuelSpec.values()) {
-            Fluid fluid = GiantGasPlatform.findFluid(spec.fluidId());
-            if (fluid != Fluids.EMPTY) {
-                int euPerBucket =
-                        switch (spec) {
-                            case WATER_GAS -> EceraConfig.waterGasEnergyPerBucket();
-                            case NATURAL_GAS -> EceraConfig.naturalGasEnergyPerBucket();
-                            case BIOGAS -> EceraConfig.biogasEnergyPerBucket();
-                        };
-                int euPerTick =
-                        switch (spec) {
-                            case WATER_GAS -> EceraConfig.waterGasOutputEuPerTick();
-                            case NATURAL_GAS -> EceraConfig.naturalGasOutputEuPerTick();
-                            case BIOGAS -> EceraConfig.biogasOutputEuPerTick();
-                        };
-                list.add(
-                        new GasGenFuelEntry(
-                                "ecera:gas_generator/" + spec.name().toLowerCase(Locale.ROOT),
-                                spec,
-                                fluid,
-                                1000,
-                                euPerBucket,
-                                euPerTick));
+        var list = new ArrayList<GasGenFuelEntry>();
+        for (GasFuelDefinition def : GasFuelRegistry.DEFAULT.all()) {
+            Fluid fluid = resolveFuelFluid(def);
+            if (fluid == Fluids.EMPTY) {
+                continue;
             }
+            String actualId = GiantGasPlatform.fluidId(fluid);
+            Component name = GiantGasPlatform.fuelDisplayName(def, actualId);
+            int euPerBucket = effectiveEuPerBucket(def);
+            int euPerTick = effectiveEuPerTick(def);
+            list.add(
+                    new GasGenFuelEntry(
+                            "ecera:gas_generator/" + sanitizePath(def.id()),
+                            def,
+                            name,
+                            fluid,
+                            1000,
+                            euPerBucket,
+                            euPerTick));
         }
         return list;
     }
 
-    /** Builds the canonical Culture Incubator recipe entry from {@code #ecc2:culture_nutrients}. */
+    /** Builds Culture Incubator recipe entries dynamically from {@link GasProcessRegistry#DEFAULT}. */
     public static List<FluidProcessEntry> cultureIncubatorRecipes() {
-        Fluid culture = EceraFluids.CULTURE_MEDIUM_SOURCE.get();
+        var list = new ArrayList<FluidProcessEntry>();
         Component note = Component.translatable("jei.ecera.culture_incubator.note");
-        return List.of(
-                new FluidProcessEntry(
-                        "ecera:culture_incubator/nutrients",
-                        collectCultureNutrientInputs(),
-                        Fluids.WATER,
-                        CultureIncubatorEngine.WATER_PER_OP_MB,
-                        culture,
-                        CultureIncubatorEngine.CULTURE_OUTPUT_PER_OP_MB,
-                        CultureIncubatorEngine.BASE_EU_PER_OP,
-                        CultureIncubatorEngine.BASE_TICKS_PER_OP,
-                        note));
+        for (GasProcessRecipe recipe :
+                GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.CULTURE_INCUBATOR)) {
+            List<ItemStack> inputs =
+                    GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR.id().equals(recipe.id())
+                            ? collectCultureNutrientInputs()
+                            : resolveSpecStacks(recipe.inputItemOrTag(), recipe.inputCount());
+            Fluid inFluid = resolveFluidOrDefault(recipe.inputFluidOrTag(), Fluids.WATER);
+            Fluid outFluid =
+                    resolveFluidOrDefault(
+                            recipe.outputFluidId(), EceraFluids.CULTURE_MEDIUM_SOURCE.get());
+            if (!inputs.isEmpty() && inFluid != Fluids.EMPTY && outFluid != Fluids.EMPTY) {
+                list.add(
+                        new FluidProcessEntry(
+                                recipe.id(),
+                                inputs,
+                                inFluid,
+                                recipe.inputFluidMb(),
+                                outFluid,
+                                recipe.outputFluidMb(),
+                                recipe.euCost(),
+                                recipe.ticks(),
+                                note));
+            }
+        }
+        return list;
     }
 
     /**
      * Scans {@link BuiltInRegistries#ITEM} for edible foods ({@code FoodProperties.nutrition() >
-     * 0}) and produces Organic Fermenter recipes yielding {@code 30 * H mB ic2:biogas}.
+     * 0}) and appends explicit custom Organic Fermenter recipes from {@link GasProcessRegistry#DEFAULT}.
      */
     public static List<FermenterEntry> organicFermenterRecipes() {
         Fluid culture = EceraFluids.CULTURE_MEDIUM_SOURCE.get();
         Fluid biogas = GiantGasPlatform.findFluid(EceraIds.MHERA_BIOGAS_ID);
-        if (biogas == Fluids.EMPTY) {
-            return List.of();
-        }
         int biogasPerHunger = EceraConfig.organicFermenterBiogasPerHunger();
         int culturePerOp = EceraConfig.organicFermenterCulturePerOp();
         var list = new ArrayList<FermenterEntry>();
-        for (Item item : BuiltInRegistries.ITEM) {
-            if (item == Items.AIR) {
+        if (biogas != Fluids.EMPTY) {
+            for (Item item : BuiltInRegistries.ITEM) {
+                if (item == Items.AIR) {
+                    continue;
+                }
+                ItemStack stack = new ItemStack(item);
+                int nutrition = GiantGasPlatform.foodNutrition(stack);
+                if (nutrition <= 0) {
+                    continue;
+                }
+                int yieldMb =
+                        (int)
+                                Math.min(
+                                        OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB,
+                                        (long) nutrition * biogasPerHunger);
+                if (yieldMb <= 0) {
+                    continue;
+                }
+                ItemStack remainder = GiantGasPlatform.foodContainerRemainder(stack);
+                String itemKey = GiantGasPlatform.itemId(stack).replace(':', '_');
+                list.add(
+                        new FermenterEntry(
+                                "ecera:organic_fermenter/" + itemKey,
+                                stack,
+                                nutrition,
+                                remainder,
+                                culture,
+                                culturePerOp,
+                                biogas,
+                                yieldMb,
+                                OrganicFermenterEngine.BASE_EU_PER_OP,
+                                OrganicFermenterEngine.BASE_TICKS_PER_OP));
+            }
+        }
+        for (GasProcessRecipe recipe :
+                GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.ORGANIC_FERMENTER)) {
+            if (recipe.isFoodNutritionRecipe()) {
                 continue;
             }
-            ItemStack stack = new ItemStack(item);
-            int nutrition = GiantGasPlatform.foodNutrition(stack);
-            if (nutrition <= 0) {
+            Fluid inFluid = resolveFluidOrDefault(recipe.inputFluidOrTag(), culture);
+            Fluid outFluid = resolveFluidOrDefault(recipe.outputFluidId(), biogas);
+            if (inFluid == Fluids.EMPTY || outFluid == Fluids.EMPTY) {
                 continue;
             }
-            int yieldMb =
-                    (int)
-                            Math.min(
-                                    OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB,
-                                    (long) nutrition * biogasPerHunger);
-            if (yieldMb <= 0) {
-                continue;
+            for (ItemStack inputStack : resolveSpecStacks(recipe.inputItemOrTag(), recipe.inputCount())) {
+                int yieldMb =
+                        recipe.resolveOutputMb(
+                                GiantGasPlatform.foodNutrition(inputStack),
+                                OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB);
+                if (yieldMb <= 0) {
+                    continue;
+                }
+                list.add(
+                        new FermenterEntry(
+                                "ecera:organic_fermenter/custom_"
+                                        + sanitizePath(recipe.id())
+                                        + "_"
+                                        + sanitizePath(GiantGasPlatform.itemId(inputStack)),
+                                inputStack,
+                                Math.max(1, GiantGasPlatform.foodNutrition(inputStack)),
+                                GiantGasPlatform.foodContainerRemainder(inputStack),
+                                inFluid,
+                                recipe.inputFluidMb(),
+                                outFluid,
+                                yieldMb,
+                                recipe.euCost(),
+                                recipe.ticks()));
             }
-            ItemStack remainder = GiantGasPlatform.foodContainerRemainder(stack);
-            String itemKey = GiantGasPlatform.itemId(stack).replace(':', '_');
-            list.add(
-                    new FermenterEntry(
-                            "ecera:organic_fermenter/" + itemKey,
-                            stack,
-                            nutrition,
-                            remainder,
-                            culture,
-                            culturePerOp,
-                            biogas,
-                            yieldMb,
-                            OrganicFermenterEngine.BASE_EU_PER_OP,
-                            OrganicFermenterEngine.BASE_TICKS_PER_OP));
         }
         list.sort(
                 Comparator.comparingInt(FermenterEntry::nutrition)
                         .reversed()
                         .thenComparing(FermenterEntry::id));
         return list;
+    }
+
+    private static Fluid resolveFuelFluid(GasFuelDefinition def) {
+        if (!def.fluidId().isEmpty()) {
+            Fluid exact = GiantGasPlatform.findFluid(def.fluidId());
+            if (exact != Fluids.EMPTY) {
+                return exact;
+            }
+        }
+        if (!def.fluidTag().isEmpty()) {
+            for (Fluid candidate : BuiltInRegistries.FLUID) {
+                if (candidate != Fluids.EMPTY && GiantGasPlatform.hasFluidTag(candidate, def.fluidTag())) {
+                    return candidate;
+                }
+            }
+        }
+        return Fluids.EMPTY;
+    }
+
+    private static Fluid resolveFluidOrDefault(String idOrTag, Fluid fallback) {
+        if (idOrTag == null || idOrTag.isEmpty()) {
+            return fallback;
+        }
+        if (idOrTag.startsWith("#")) {
+            String tag = idOrTag.substring(1);
+            for (Fluid candidate : BuiltInRegistries.FLUID) {
+                if (candidate != Fluids.EMPTY && GiantGasPlatform.hasFluidTag(candidate, tag)) {
+                    return candidate;
+                }
+            }
+            return fallback;
+        }
+        Fluid exact = GiantGasPlatform.findFluid(idOrTag);
+        return exact != Fluids.EMPTY ? exact : fallback;
+    }
+
+    private static int effectiveEuPerBucket(GasFuelDefinition def) {
+        GasFuelSpec legacy = def.legacySpec();
+        if (legacy == GasFuelSpec.WATER_GAS && def.euPerBucket() == GasFuelRegistry.WATER_GAS.euPerBucket()) {
+            return EceraConfig.waterGasEnergyPerBucket();
+        }
+        if (legacy == GasFuelSpec.NATURAL_GAS && def.euPerBucket() == GasFuelRegistry.NATURAL_GAS.euPerBucket()) {
+            return EceraConfig.naturalGasEnergyPerBucket();
+        }
+        if (legacy == GasFuelSpec.BIOGAS && def.euPerBucket() == GasFuelRegistry.BIOGAS.euPerBucket()) {
+            return EceraConfig.biogasEnergyPerBucket();
+        }
+        return def.euPerBucket();
+    }
+
+    private static int effectiveEuPerTick(GasFuelDefinition def) {
+        GasFuelSpec legacy = def.legacySpec();
+        if (legacy == GasFuelSpec.WATER_GAS && def.euPerTick() == GasFuelRegistry.WATER_GAS.euPerTick()) {
+            return EceraConfig.waterGasOutputEuPerTick();
+        }
+        if (legacy == GasFuelSpec.NATURAL_GAS && def.euPerTick() == GasFuelRegistry.NATURAL_GAS.euPerTick()) {
+            return EceraConfig.naturalGasOutputEuPerTick();
+        }
+        if (legacy == GasFuelSpec.BIOGAS && def.euPerTick() == GasFuelRegistry.BIOGAS.euPerTick()) {
+            return EceraConfig.biogasOutputEuPerTick();
+        }
+        return def.euPerTick();
+    }
+
+    private static String sanitizePath(String raw) {
+        return raw.toLowerCase(Locale.ROOT).replace(':', '_').replaceAll("[^a-z0-9/._-]", "_");
     }
 
     /**

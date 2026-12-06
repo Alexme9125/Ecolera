@@ -13,7 +13,7 @@ import java.util.Objects;
  * (LV Tier 1 input, 8,000 mB culture medium tank, 16,000 mB biogas tank, standard IC2 upgrades,
  * container-return check for stews/bottles).
  */
-public final class OrganicFermenterEngine {
+public class OrganicFermenterEngine {
 
     public static final int BASE_EU_PER_OP = EceraConfigDefaults.ORGANIC_FERMENTER_EU_PER_OP;
     public static final int BASE_TICKS_PER_OP = EceraConfigDefaults.ORGANIC_FERMENTER_TICKS_PER_OP;
@@ -28,6 +28,7 @@ public final class OrganicFermenterEngine {
     private GiantUpgradeProfile upgrades = GiantUpgradeProfile.NONE;
     private int biogasPerNutritionMb = BIOGAS_PER_NUTRITION_MB;
     private int culturePerOpMb = CULTURE_PER_OP_MB;
+    private int currentOpTicks = BASE_TICKS_PER_OP;
     private double storedEu;
     private int cultureMb;
     private int biogasMb;
@@ -94,28 +95,68 @@ public final class OrganicFermenterEngine {
      *         and place any container remainder (e.g. bowl/glass bottle) into the return slot
      */
     public GasMachineOutcome tick(int foodNutrition, boolean canAcceptContainerReturn) {
-        this.lastCompletedBiogasMb = 0;
+        if (foodNutrition <= 0) {
+            this.lastCompletedBiogasMb = 0;
+            progress = 0;
+            activeNutrition = 0;
+            active = false;
+            return GasMachineOutcome.IDLE;
+        }
+        return tickCustom(
+                true,
+                foodNutrition,
+                biogasYield(foodNutrition),
+                culturePerOpMb,
+                BASE_EU_PER_TICK,
+                BASE_TICKS_PER_OP,
+                canAcceptContainerReturn);
+    }
 
-        if (foodNutrition <= 0 || cultureMb < culturePerOpMb) {
+    /**
+     * Advances the Organic Fermenter by one tick using custom recipe parameters from
+     * {@link GasProcessRegistry} (including explicit non-food biomass recipes).
+     *
+     * @param hasInput                 whether a valid input item is present
+     * @param recipeFingerprint        stable non-zero key identifying the active input/yield so swapping
+     *                                 inputs mid-cycle resets progress cleanly
+     * @param yieldMb                  output fluid produced on completion in mB
+     * @param cultureCostMb            input culture medium consumed on completion in mB
+     * @param baseEuPerTick            base EU/t before overclockers
+     * @param baseTicks                base ticks before overclockers
+     * @param canAcceptContainerReturn whether any container remainder can fit in the return slot
+     */
+    public GasMachineOutcome tickCustom(
+            boolean hasInput,
+            int recipeFingerprint,
+            int yieldMb,
+            int cultureCostMb,
+            double baseEuPerTick,
+            int baseTicks,
+            boolean canAcceptContainerReturn) {
+        this.lastCompletedBiogasMb = 0;
+        int safeCultureCost = Math.max(0, cultureCostMb);
+        int safeYield = Math.max(0, Math.min(BIOGAS_TANK_CAPACITY_MB, yieldMb));
+        this.currentOpTicks = upgrades.operationTicks(Math.max(1, baseTicks));
+
+        if (!hasInput || safeYield <= 0 || cultureMb < safeCultureCost) {
             progress = 0;
             activeNutrition = 0;
             active = false;
             return GasMachineOutcome.IDLE;
         }
 
-        // Prevent swapping low-nutrition food for high-nutrition food mid-cycle.
-        if (activeNutrition != 0 && activeNutrition != foodNutrition) {
+        int key = recipeFingerprint != 0 ? recipeFingerprint : safeYield;
+        if (activeNutrition != 0 && activeNutrition != key) {
             progress = 0;
         }
-        activeNutrition = foodNutrition;
+        activeNutrition = key;
 
-        int yieldMb = biogasYield(foodNutrition);
-        if (!canAcceptContainerReturn || biogasMb + yieldMb > BIOGAS_TANK_CAPACITY_MB) {
+        if (!canAcceptContainerReturn || biogasMb + safeYield > BIOGAS_TANK_CAPACITY_MB) {
             active = false;
             return GasMachineOutcome.OUTPUT_FULL;
         }
 
-        double cost = euPerTick();
+        double cost = upgrades.euPerTickPerOp(Math.max(0.0, baseEuPerTick));
         if (storedEu + 1e-12 < cost) {
             active = false;
             return GasMachineOutcome.NO_POWER;
@@ -125,12 +166,12 @@ public final class OrganicFermenterEngine {
         progress++;
         active = true;
 
-        if (progress >= operationTicks()) {
+        if (progress >= this.currentOpTicks) {
             progress = 0;
             activeNutrition = 0;
-            cultureMb -= culturePerOpMb;
-            biogasMb += yieldMb;
-            lastCompletedBiogasMb = yieldMb;
+            cultureMb -= safeCultureCost;
+            biogasMb += safeYield;
+            lastCompletedBiogasMb = safeYield;
             return GasMachineOutcome.COMPLETED;
         }
         return GasMachineOutcome.WORKING;
@@ -235,6 +276,7 @@ public final class OrganicFermenterEngine {
 
     public void setUpgrades(GiantUpgradeProfile upgrades) {
         this.upgrades = Objects.requireNonNull(upgrades, "upgrades");
+        this.currentOpTicks = this.upgrades.operationTicks(BASE_TICKS_PER_OP);
         this.storedEu = Math.min(this.storedEu, energyCapacity());
     }
 
@@ -275,6 +317,7 @@ public final class OrganicFermenterEngine {
         if (barLength <= 0 || progress <= 0) {
             return 0;
         }
-        return Math.min(barLength, (progress * barLength) / operationTicks());
+        int denom = Math.max(1, currentOpTicks);
+        return Math.min(barLength, (progress * barLength) / denom);
     }
 }

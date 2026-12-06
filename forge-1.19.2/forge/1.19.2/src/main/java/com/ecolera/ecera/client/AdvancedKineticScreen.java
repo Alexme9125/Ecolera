@@ -45,10 +45,9 @@ public final class AdvancedKineticScreen extends AbstractContainerScreen<Advance
 
         // Tier badge at (134, 18)
         int badgeY =
-                switch (menu.tier()) {
-                    case DURABLE -> 32;
-                    case OVERCLOCKED -> 46;
-                    case PRECISION -> 60;
+                switch (menu.tierSpec().badgeVariant()) {
+                    case 1 -> 46;
+                    case 2 -> 60;
                     default -> 32;
                 };
         blit(poseStack, leftPos + 134, topPos + 18, 180, badgeY, 34, 12);

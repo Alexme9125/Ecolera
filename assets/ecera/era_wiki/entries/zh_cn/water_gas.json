@@ -27,7 +27,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "水煤气（`ecera:water_gas`）是环保纪元的基础合成气燃料，归入 `#c:water_gas` 与 `#ecera:gas_fuel` 流体标签。除了通过流体管道直接输送外，也可装入 §<item;ecera:water_gas_cell>（排空后返还 §<item;mhera:fluid_cell>）或 §<item;ecera:water_gas_bucket>（1,000 mB）周转。"
+          "text": "水煤气（`ecera:water_gas`）是环保纪元的基础合成气燃料，归入 `#c:water_gas` 与 `#ecera:gas_fuel` 流体标签。除了通过流体管道直接输送外，也可装入 §<item;ecera:water_gas_cell>（排空后返还 §<item;mhera:fluid_cell>）或 §<item;ecera:water_gas_bucket>（1,000 mB）周转。水煤气也可通过装罐机灌入机电纪元的 §<item;mhera:high_pressure_flamethrower> 作为火焰喷射燃料。"
         },
         {
           "type": "table",
@@ -51,6 +51,10 @@
             [
               "气炉烧炼消耗",
               "50 mB / 件（每 1,000 mB 烧炼 20 件）"
+            ],
+            [
+              "高压火焰喷射器燃料",
+              "12 mB/t · 射程 7.5 格 / 半角 22° · 火焰伤害 5.5 / 点燃 5 秒"
             ]
           ]
         },

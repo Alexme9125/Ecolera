@@ -2,6 +2,7 @@ package com.ecolera.ecera.gas;
 
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
+import com.ecolera.ecera.common.gas.ResolvedGasFuel;
 import com.machinera.mhera.logistics.CellFamily;
 import com.machinera.mhera.logistics.CellItem;
 import java.util.Optional;
@@ -24,14 +25,29 @@ public final class GasContainerHelper {
 
     private GasContainerHelper() {}
 
-    /** Resolves a Forge {@link FluidStack} to a {@link GasFuelSpec}, if combustible. */
+    /** Resolves a Forge {@link FluidStack} to a legacy {@link GasFuelSpec}, if combustible. */
     public static Optional<GasFuelSpec> fuelOf(FluidStack stack) {
         return EceraBridgePlatform.resolveGasFuel(stack);
     }
 
+    /**
+     * Resolves a Forge {@link FluidStack} to a {@link ResolvedGasFuel} preserving its exact
+     * original fluid registry ID.
+     */
+    public static Optional<ResolvedGasFuel> resolvedFuelOf(FluidStack stack) {
+        return EceraBridgePlatform.resolveGasFuelDefinition(stack);
+    }
+
     /** Returns the Forge {@link Fluid} registered for a {@link GasFuelSpec}. */
     public static Fluid fluidForFuel(GasFuelSpec spec) {
-        return spec == null ? net.minecraft.world.level.material.Fluids.EMPTY : EceraBridgePlatform.findFluid(spec.fluidId());
+        return spec == null
+                ? net.minecraft.world.level.material.Fluids.EMPTY
+                : EceraBridgePlatform.findFluid(spec.fluidId());
+    }
+
+    /** Returns the Forge {@link Fluid} registered for a stored fluid ID. */
+    public static Fluid fluidForId(String fluidId) {
+        return EceraBridgePlatform.findFluid(fluidId);
     }
 
     /**

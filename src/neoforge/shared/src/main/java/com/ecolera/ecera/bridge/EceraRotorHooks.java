@@ -1,6 +1,7 @@
 package com.ecolera.ecera.bridge;
 
-import java.util.Map;
+import com.ecolera.ecera.common.kinetic.EceraRotorDefinition;
+import com.ecolera.ecera.common.kinetic.EceraRotorRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -10,14 +11,11 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Rotor specification lookups, wind sampling, and damage application helpers used by Ecolera's
- * six Advanced Wind/Water Kinetic Generators.
- *
- * <p>Vanilla Machinera wind/water rotor durability registration, wear ticking, and item tooltips are
- * implemented natively by base Machinera.
+ * Advanced Wind/Water Kinetic Generators — backed by the open {@link EceraRotorRegistry}.
  */
 public final class EceraRotorHooks {
 
-    /** Classic rotor durability and safe operating envelope. */
+    /** Backward-compatible rotor durability and safe operating envelope view. */
     public record RotorEntry(
             String path,
             String itemId,
@@ -28,64 +26,67 @@ public final class EceraRotorHooks {
             int waterDiameter,
             boolean waterAllowed) {}
 
-    private static final Map<String, RotorEntry> BY_PATH =
-            Map.of(
-                    "wooden_rotor",
-                    new RotorEntry("wooden_rotor", "mhera:wooden_rotor", 10_800, 60, 70, 5, 4, false),
-                    "bronze_rotor",
-                    new RotorEntry("bronze_rotor", "mhera:bronze_rotor", 86_400, 75, 100, 7, 4, true),
-                    "iron_rotor",
-                    new RotorEntry("iron_rotor", "mhera:iron_rotor", 86_400, 75, 100, 7, 4, true),
-                    "steel_rotor",
-                    new RotorEntry("steel_rotor", "mhera:steel_rotor", 172_800, 90, 120, 9, 6, true),
-                    "carbon_rotor",
-                    new RotorEntry(
-                            "carbon_rotor", "mhera:carbon_rotor", 604_800, 110, 150, 11, 8, true));
-
-    private static final Map<String, RotorEntry> BY_ITEM_ID =
-            Map.of(
-                    "mhera:wooden_rotor", BY_PATH.get("wooden_rotor"),
-                    "mhera:bronze_rotor", BY_PATH.get("bronze_rotor"),
-                    "mhera:iron_rotor", BY_PATH.get("iron_rotor"),
-                    "mhera:steel_rotor", BY_PATH.get("steel_rotor"),
-                    "mhera:carbon_rotor", BY_PATH.get("carbon_rotor"));
-
     private EceraRotorHooks() {}
 
-    /** Looks up the classic rotor entry for an item stack, or {@code null} if not a rotor. */
-    public static RotorEntry lookup(ItemStack stack) {
+    /** Looks up the open {@link EceraRotorDefinition} for an item stack, or {@code null}. */
+    public static EceraRotorDefinition lookupDefinition(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        return BY_ITEM_ID.get(id);
+        return lookupDefinition(id);
     }
 
-    /** Returns {@code true} if {@code stack} is one of Machinera's five kinetic rotors. */
+    /** Looks up the open {@link EceraRotorDefinition} by namespaced item ID, or {@code null}. */
+    public static EceraRotorDefinition lookupDefinition(String itemId) {
+        return EceraRotorRegistry.DEFAULT.byItemId(itemId).orElse(null);
+    }
+
+    /** Looks up a {@link RotorEntry} view for an item stack, or {@code null} if not a rotor. */
+    public static RotorEntry lookup(ItemStack stack) {
+        EceraRotorDefinition def = lookupDefinition(stack);
+        if (def == null) {
+            return null;
+        }
+        String itemId = def.itemId();
+        int colon = itemId.indexOf(':');
+        String path = colon >= 0 ? itemId.substring(colon + 1) : itemId;
+        return new RotorEntry(
+                path,
+                itemId,
+                def.maxDurability(),
+                def.maxSafeWind(),
+                def.rating(),
+                def.windDiameter(),
+                def.waterDiameter(),
+                def.waterAllowed());
+    }
+
+    /** Returns {@code true} if {@code stack} is any registered or externally bridged kinetic rotor. */
     public static boolean isRotor(ItemStack stack) {
-        return lookup(stack) != null;
+        return lookupDefinition(stack) != null;
     }
 
     /** Returns {@code true} if {@code stack} is a rotor allowed inside water kinetic generators. */
     public static boolean isWaterRotor(ItemStack stack) {
-        var entry = lookup(stack);
-        return entry != null && entry.waterAllowed();
+        var def = lookupDefinition(stack);
+        return def != null && def.waterAllowed();
     }
 
-    /** Returns the classic max durability of a rotor stack, or {@code 0} if not a rotor. */
+    /** Returns the max durability of a rotor stack, or {@code 0} if not a rotor. */
     public static int maxDurability(ItemStack stack) {
-        var entry = lookup(stack);
-        if (entry == null) {
+        var def = lookupDefinition(stack);
+        if (def == null) {
             return 0;
         }
         int itemMax = stack.getMaxDamage();
-        return itemMax > 0 ? itemMax : entry.maxDurability();
+        return itemMax > 0 ? itemMax : def.maxDurability();
     }
 
     /** Returns the safe maximum wind strength (MCW) before 4x over-wind wear applies. */
     public static int maxSafeWind(ItemStack stack) {
-        var entry = lookup(stack);
-        return entry == null ? 0 : entry.maxSafeWind();
+        var def = lookupDefinition(stack);
+        return def == null ? 0 : def.maxSafeWind();
     }
 
     /**

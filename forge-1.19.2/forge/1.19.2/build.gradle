@@ -25,10 +25,6 @@ repositories {
         name = 'LocalMheraLibs'
         dirs mheraLibsDir
     }
-    maven {
-        name = 'SpongePowered'
-        url = 'https://repo.spongepowered.org/repository/maven-public/'
-    }
 }
 
 minecraft {
@@ -38,7 +34,6 @@ minecraft {
         configureEach {
             workingDirectory layout.buildDirectory.dir("run/$name").get().asFile
             property 'forge.logging.console.level', 'info'
-            arg '-mixin.config=ecera.mixins.json'
             mods {
                 ecera {
                     source sourceSets.main
@@ -67,42 +62,9 @@ dependencies {
     def mheraDeobf = fg.deobf("com.machinera.mhera:mhera-forge-${minecraft_version}:${mhera_version}")
     compileOnly mheraDeobf
     localRuntime mheraDeobf
-
-    // SpongePowered Mixin annotation processor for compile-time validation & refmap generation.
-    annotationProcessor 'org.spongepowered:mixin:0.8.5'
-    annotationProcessor('com.google.guava:guava:31.0.1-jre') { transitive = false }
-    annotationProcessor 'com.google.code.gson:gson:2.8.9'
-    annotationProcessor 'org.ow2.asm:asm:9.7.1'
-    annotationProcessor 'org.ow2.asm:asm-tree:9.7.1'
-    annotationProcessor 'org.ow2.asm:asm-commons:9.7.1'
-    annotationProcessor 'org.ow2.asm:asm-util:9.7.1'
 }
 
 apply from: new File(repoRoot, 'gradle/optional-mods.gradle')
-
-def mixinRefMapFile = layout.buildDirectory.file('mixin/ecera.refmap.json')
-
-tasks.named('compileJava', JavaCompile) {
-    dependsOn tasks.named('createMcpToSrg')
-    outputs.file(mixinRefMapFile)
-    doFirst {
-        def refmap = mixinRefMapFile.get().asFile
-        refmap.parentFile.mkdirs()
-        def tsrg = tasks.named('createMcpToSrg').get().output.get().asFile
-        options.compilerArgs.addAll([
-                "-AreobfTsrgFile=${tsrg.absolutePath}",
-                "-AoutRefMapFile=${refmap.absolutePath}",
-                '-AdefaultObfuscationEnv=searge'
-        ])
-    }
-    doLast {
-        def refmap = mixinRefMapFile.get().asFile
-        if (!refmap.exists()) {
-            refmap.parentFile.mkdirs()
-            refmap.text = '{"mappings":{},"data":{"searge":{}}}\n'
-        }
-    }
-}
 
 def generatedEceraResources = layout.buildDirectory.dir('generated/ecera-resources')
 def dataGeneratorScript = new File(repoRoot, 'assets-gen/generate_data.py')
@@ -160,12 +122,10 @@ tasks.named('jar') {
                 'Specification-Vendor': 'Ecolera Contributors',
                 'Specification-Version': '1',
                 'Implementation-Title': 'ecera',
-                'Implementation-Version': project.version,
-                'MixinConfigs': 'ecera.mixins.json'
+                'Implementation-Version': project.version
         )
     }
     from project(':common').sourceSets.main.output
-    from(mixinRefMapFile)
     from(new File(repoRoot, 'LICENSE'))
     from(new File(repoRoot, 'COPYING'))
     from(new File(repoRoot, 'LICENSE-ASSETS'))

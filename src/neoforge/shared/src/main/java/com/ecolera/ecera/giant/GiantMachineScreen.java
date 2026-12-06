@@ -176,13 +176,16 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
             c.blit(TEX_GUI, 100, 44, 24, 238, arrowW, 15);
         }
 
-        // 6. Ore Washer 64,000 mB water column [130, 25, 16, 72] or dimmed mask for non-washers
+        // 6. Input fluid column [130, 25, 16, 72] (Ore Washer water or custom addon input fluid)
         if (menu.usesWater()) {
             int waterCap = Math.max(1, menu.waterCapacityMb());
             int waterPx = Math.min(72, (int) (((long) menu.waterMb() * 72L) / waterCap));
             if (waterPx > 0) {
-                int waterId = GiantGasPlatform.fluidRegistryId(EceraIds.MINECRAFT_WATER_ID);
-                c.drawFluid(waterId, 130, 25 + (72 - waterPx), 16, waterPx);
+                int fluidId = menu.inputFluidRegistryId();
+                if (fluidId <= 0) {
+                    fluidId = GiantGasPlatform.fluidRegistryId(EceraIds.MINECRAFT_WATER_ID);
+                }
+                c.drawFluid(fluidId, 130, 25 + (72 - waterPx), 16, waterPx);
             }
             for (int yOff = 0; yOff < 72; yOff += 16) {
                 int h = Math.min(16, 72 - yOff);
@@ -296,8 +299,13 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
                 0.68F,
                 0xFFC9DCEB);
         if (menu.usesWater()) {
+            String fid = menu.inputFluidId();
+            String label =
+                    (fid.isEmpty() || EceraIds.MINECRAFT_WATER_ID.equals(fid))
+                            ? "H2O"
+                            : GiantGasPlatform.fluidDisplayName(fid).getString();
             c.drawScaledText(
-                    "H2O: " + menu.waterMb() + " / " + menu.waterCapacityMb() + " mB",
+                    label + ": " + menu.waterMb() + " / " + menu.waterCapacityMb() + " mB",
                     13,
                     131,
                     0.70F,
@@ -461,16 +469,24 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
             return;
         }
 
-        // Water tank tooltip [128, 23, 20, 76]
+        // Input fluid tank tooltip [128, 23, 20, 76]
         if (menu.usesWater() && inside(relMouseX, relMouseY, 128, 23, 20, 76)) {
-            c.renderTooltip(
-                    List.of(
-                            Component.translatable(
+            String fid = menu.inputFluidId();
+            Component tooltipLine =
+                    (fid.isEmpty() || EceraIds.MINECRAFT_WATER_ID.equals(fid))
+                            ? Component.translatable(
                                     "gui.ecera.giant.water",
                                     formatNumber(menu.waterMb()),
-                                    formatNumber(menu.waterCapacityMb()))),
-                    screenX,
-                    screenY);
+                                    formatNumber(menu.waterCapacityMb()))
+                            : Component.empty()
+                                    .append(GiantGasPlatform.fluidDisplayName(fid))
+                                    .append(
+                                            ": "
+                                                    + formatNumber(menu.waterMb())
+                                                    + " / "
+                                                    + formatNumber(menu.waterCapacityMb())
+                                                    + " mB");
+            c.renderTooltip(List.of(tooltipLine), screenX, screenY);
             return;
         }
 

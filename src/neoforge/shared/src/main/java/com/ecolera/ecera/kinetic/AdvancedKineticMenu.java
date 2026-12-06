@@ -1,6 +1,8 @@
 package com.ecolera.ecera.kinetic;
 
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
+import com.ecolera.ecera.common.kinetic.KineticTierRegistry;
+import com.ecolera.ecera.common.kinetic.KineticTierSpec;
 import com.ecolera.ecera.solar.EceraDataSync;
 import com.ecolera.ecera.solar.SolarKineticModule;
 import com.machinera.mhera.gui.DeviceAccessMenu;
@@ -108,10 +110,13 @@ public final class AdvancedKineticMenu extends DeviceAccessMenu {
         return ord >= 0 && ord < values.length ? values[ord] : AdvancedKineticPhysics.Status.NO_ROTOR;
     }
 
+    public KineticTierSpec kineticTierSpec() {
+        return KineticTierRegistry.DEFAULT.byIndex(data.get(3));
+    }
+
     public KineticMachineTier kineticTier() {
-        int ord = data.get(3);
-        var values = KineticMachineTier.values();
-        return ord >= 0 && ord < values.length ? values[ord] : KineticMachineTier.DURABLE;
+        KineticMachineTier legacy = kineticTierSpec().legacyTier();
+        return legacy != null ? legacy : KineticMachineTier.DURABLE;
     }
 
     public boolean isWaterType() {
@@ -195,7 +200,10 @@ public final class AdvancedKineticMenu extends DeviceAccessMenu {
                 case 0 -> entity.getCurrentKu();
                 case 1 -> entity.getEnvironmentReading();
                 case 2 -> entity.getStatus().ordinal();
-                case 3 -> entity.getKineticTier().ordinal();
+                case 3 -> {
+                    int idx = KineticTierRegistry.DEFAULT.indexOf(entity.getKineticTierSpec());
+                    yield idx >= 0 ? idx : KineticMachineTier.DURABLE.ordinal();
+                }
                 case 4 -> entity.isWaterType() ? 1 : 0;
                 case 5 -> EceraDataSync.lo16(rem);
                 case 6 -> EceraDataSync.hi16(rem);

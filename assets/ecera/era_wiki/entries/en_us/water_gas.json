@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Water Gas (`ecera:water_gas`) is Ecolera's foundational syngas fuel (`#c:water_gas`, `#ecera:gas_fuel`). It moves through fluid pipes or 1,000 mB item containers: the §<item;ecera:water_gas_cell> (returning a §<item;mhera:fluid_cell> when drained) and the §<item;ecera:water_gas_bucket>."
+          "text": "Water Gas (`ecera:water_gas`) is Ecolera's basic syngas fuel (`#c:water_gas`, `#ecera:gas_fuel`). It moves through fluid pipes or 1,000 mB item containers: the §<item;ecera:water_gas_cell> (returning a §<item;mhera:fluid_cell> when drained) and the §<item;ecera:water_gas_bucket>. Water Gas can also be loaded via a Canning Machine into Machinera's §<item;mhera:high_pressure_flamethrower> as flamethrower fuel."
         },
         {
           "type": "table",
@@ -48,6 +48,10 @@
             [
               "Gas Furnace cost",
               "50 mB per smelted item (20 items per 1,000 mB)"
+            ],
+            [
+              "High-Pressure Flamethrower",
+              "12 mB/t · 7.5-block range / 22° half-angle · 5.5 fire damage / 5 s ignite"
             ]
           ]
         },

@@ -8,8 +8,19 @@ java {
     }
 }
 
+def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('3.0.0')
+def mheraLibsDir = rootProject.file(
+        providers.gradleProperty('mhera_libs_dir')
+                .orElse(providers.environmentVariable('ECERA_MHERA_LIBS_DIR'))
+                .getOrElse('../.mhera-libs')
+)
+def mheraTestJar = new File(mheraLibsDir, "mhera-neoforge-1.21.1-${mheraVersion}.jar")
+
 dependencies {
     testImplementation project(':common')
+    if (mheraTestJar.isFile()) {
+        testImplementation files(mheraTestJar)
+    }
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

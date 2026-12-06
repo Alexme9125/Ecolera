@@ -13,7 +13,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** NeoForge 26.x platform helpers used by shared Ecolera Mixins and bridge classes. */
+/** NeoForge 26.x platform helpers used by shared Ecolera bridge classes. */
 public final class EceraBridgePlatform {
 
     private EceraBridgePlatform() {}

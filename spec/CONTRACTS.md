@@ -10,13 +10,13 @@
 - **Mod ID**: `ecera`
 - **Root Package**: `com.ecolera.ecera`
 - **Repository Root**: `<repo-root>`
-- **Machinera 2.0.1 External JAR Dir (READ-ONLY, NEVER COPY INTO REPO)**: `../.mhera-libs/` (or `-Pmhera_libs_dir=<path>`)
-  - `mhera-neoforge-1.21.1-2.0.1.jar`
-  - `mhera-neoforge-26.1.2-2.0.1.jar`
-  - `mhera-neoforge-26.2-2.0.1.jar`
-  - `mhera-forge-1.19.2-2.0.1.jar`
+- **Machinera 3.0.0 External JAR Dir (READ-ONLY, NEVER COPY INTO REPO)**: `../.mhera-libs/` (or `-Pmhera_libs_dir=<path>`)
+  - `mhera-neoforge-1.21.1-3.0.0.jar`
+  - `mhera-neoforge-26.1.2-3.0.0.jar`
+  - `mhera-neoforge-26.2-3.0.0.jar`
+  - `mhera-forge-1.19.2-3.0.0.jar`
 - **Originality rule**: Never include decompiled third-party source code, legacy jars, or third-party original textures in this repository.
-- **Host isolation**: Never modify Machinera source files; integrate strictly through runtime Mixins and public hooks (`com.machinera.mhera.*`).
+- **Host isolation (Zero-Mixin Architecture)**: Never modify Machinera source files; integrate strictly through Machinera 3.0.0 public APIs and SPI (`com.machinera.mhera.*` and `MachineraExtensionProvider`). Zero Mixins, zero refmaps, and zero private reflection (`privateLookupIn` / `setAccessible`) against Machinera.
 
 ---
 
@@ -106,31 +106,41 @@ Package root: `com.ecolera.ecera.common` (MUST compile with Java 17 and have ZER
 
 ---
 
-## 4. Machinera 2.0.1 Bridge Interfaces (`com.ecolera.ecera.bridge`)
+## 4. Extensibility APIs & Machinera 3.0.0 Zero-Mixin Bridges
 
-Shared between `mhera-bridge` (which implements Mixins calling these interfaces) and `solar-kinetic` / `giant-gas` / `forge-1192` (which implement these interfaces on their Blocks/BEs/Items):
+### 4.1 Ecolera Public Extension API & SPI (`com.ecolera.ecera.api`)
 
-1. `EceraPowerConnectable` (implemented by Blocks):
-   - `default boolean eceraAcceptsCable(BlockState state, Direction side) { return true; }`
-2. `EceraKineticSource` (implemented by BlockEntities):
-   - `int eceraDrawKinetic(ServerLevel level, Direction fromSide, int maxRequestedKu);`
-3. `EceraElectricItem` (implemented by Items):
-   - `double eceraCapacity(ItemStack stack);`
-   - `double eceraTransferLimit(ItemStack stack);`
-   - `int eceraTier(ItemStack stack);`
-   - `boolean eceraCanProvide(ItemStack stack);`
-   - `double eceraStored(ItemStack stack);`
-   - `void eceraSetStored(ItemStack stack, double eu);`
-   - `double eceraCharge(ItemStack stack, double offer, int chargerTier, boolean ignoreLimit, boolean simulate);`
-   - `double eceraDischarge(ItemStack stack, double requested, int chargerTier, boolean ignoreLimit, boolean simulate);`
-4. `EceraArmorSuitBridge` (implemented by Armor Items):
-   - `enum SuitClass { NONE, NANO, QUANTUM }`
-   - `SuitClass eceraSuitClass(ItemStack stack);`
-5. `EceraExternalRecipes` (static registry populated at mod init & read by Mixins):
-   - `registerCompressor(String inputId, int inputCount, String outputId, int outputCount)`
-   - `registerExtruder(String inputId, int inputCount, String outputId, int outputCount)`
-   - `registerCanningBottle(String containerId, int containerCount, String ingredientId, int ingredientCount, String outputId, int outputCount)`
-   - `registerNamedCell(boolean basicFamily, String cellItemId, String fluidId)`
+1. **Common SPI (`src/common`, Java 17)**:
+   - `EceraExtensionProvider` (auto-discovered via `ServiceLoader` / `META-INF/services/com.ecolera.ecera.api.EceraExtensionProvider`) and `EceraApi` facade exposing all open registries:
+     - `GasFuelRegistry` (+ datapacks `data/*/ecera_gas_fuels/*.json`, strictly preserving third-party `fluidId`)
+     - `GasProcessRegistry` (+ datapacks `data/*/ecera_gas_recipes/*.json` for Water Gas Machine, Culture Incubator, Organic Fermenter)
+     - `GiantMachineRegistry` + `GiantMachineSpec` (custom input/output fluid specs) + `GiantStructureValidator` (heterogeneous 3×3×3 multiblocks)
+     - `EceraRotorRegistry` + `EceraRotorDefinition` (full `ns:path` 3D blade textures, bidirectional bridge with Machinera `RotorRegistry`) + `KineticTierRegistry`
+     - `SolarTierRegistry` + `SolarHelmetRegistry` + `MolecularTransformerRegistry` (`registerAddon` across reloads)
+2. **Platform Contracts (`com.ecolera.ecera.api`)**:
+   - `EceraSolarHelmet` (extends `EceraElectricItem` / `EuItem` and `EceraArmorSuitBridge` / `ArmorEffects.SuitPiece`)
+   - `EceraTelemetryProvider` (polymorphic Jade / WTHIT / TOP tooltips; EU & KU lines deferred to Machinera `EuBuffer` & `WorldKineticSource` probes to prevent HUD duplication)
+   - `EceraMachineUpgrade` (custom electrical, fluid, item, redstone, and PV solar upgrades)
+   - `Ecolera.EceraModule` SPI across both NeoForge and Forge 1.19.2.
+
+### 4.2 Machinera 3.0.0 Public Bridge Integration (`com.ecolera.ecera.bridge`, Zero Mixins)
+
+1. **`EceraMachineraExtension`** (`META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider`):
+   - Runs once during Machinera init (before capability registration) to register:
+     - 4 named fluid cells via `CellFamily.registerNamedCell(...)` (`CellPlatform` handles Forge/NeoForge item fluid capabilities natively)
+     - 8 Compressor recipes via `ProcessingMachine.registerAddon("compressor", ...)`
+     - Metal Former Extruding & Canner Bottling recipes via `WorkshopRecipeRegistry.registerAddon(...)`
+     - Chemical Reaction Pool addon recipes via `ChemicalReactionRecipes.registerAddon(...)`
+     - Clean gas fuels (`ecera:water_gas`, `ecera:natural_gas` + tags) via `FluidFuelRegistry` for Machinera's Semifluid & Fluid Heat Generators
+     - 5 Giant Machine + Gas Furnace catalysts via `MheraRecipeViewerApi.registerCatalyst(...)`
+     - Bidirectional `EceraRotorRegistry` ↔ `com.machinera.mhera.power.RotorRegistry` shared rotor bus
+2. **Public Contract Inheritance (zero Mixins)**:
+   - `EceraPowerConnectable extends CableConnectable` (implemented by electrical blocks)
+   - `EceraKineticSource extends WorldKineticSource` + `WindMeterTarget` (implemented by `AdvancedKineticBlockEntity`)
+   - `EceraElectricItem extends EuItem` + unified `EuItems` calls (implemented by `SolarHelmetItem`)
+   - `EceraArmorSuitBridge extends ArmorEffects.SuitPiece` (Nano / Quantum complete-suit integration)
+   - `GiantRecipeAdapter` queries `ProcessingMachine`, `WorkshopRecipeRegistry.recipesFor(ORE_WASHER)`, `WorkshopRecipeRegistry.isExcludedFromRecycling(stack)`, and `CellPlatform.containsFluid(stack)` directly with zero reflection or TSV fallbacks.
+   - Upgrade IDs aligned to `com.machinera.mhera.content.UpgradeIds.*`.
 
 ---
 

@@ -16,7 +16,7 @@ import java.util.Objects;
  * {@code +1.5 EU/t} each for up to {@code 5.0 EU/t} daytime self-sufficiency) and/or an LV (Tier 1)
  * grid connection, with 8,000 mB water and water gas tanks and standard IC2 upgrades.
  */
-public final class WaterGasEngine {
+public class WaterGasEngine {
 
     public static final int SOLAR_EU_PER_TICK = EceraConfigDefaults.WATER_GAS_SOLAR_EU_PER_TICK;
     public static final double SOLAR_UPGRADE_BONUS_EU_PER_TICK =
@@ -36,6 +36,8 @@ public final class WaterGasEngine {
     private GiantUpgradeProfile upgrades = GiantUpgradeProfile.NONE;
     private double baseSolarEuPerTick = SOLAR_EU_PER_TICK;
     private int solarPowerUpgrades;
+    private double customSolarBonusEuPerTick;
+    private int currentOpTicks = BASE_TICKS_PER_OP;
     private double storedEu;
     private int waterMb;
     private int waterGasMb;
@@ -78,13 +80,26 @@ public final class WaterGasEngine {
         this.solarPowerUpgrades = Math.max(0, solarPowerUpgrades);
     }
 
+    /** Returns additive daytime solar EU/t contributed by custom addon PV upgrades. */
+    public double customSolarBonusEuPerTick() {
+        return customSolarBonusEuPerTick;
+    }
+
+    /** Sets additive daytime solar EU/t contributed by custom addon PV upgrades ({@code >= 0}). */
+    public void setCustomSolarBonusEuPerTick(double bonusEuPerTick) {
+        this.customSolarBonusEuPerTick =
+                (!Double.isFinite(bonusEuPerTick) || bonusEuPerTick <= 0.0) ? 0.0 : bonusEuPerTick;
+    }
+
     /**
      * Returns effective daytime top PV output in EU/t:
-     * {@code baseSolarEuPerTick + 1.5 * min(2, solarPowerUpgrades)}.
+     * {@code baseSolarEuPerTick + 1.5 * min(2, solarPowerUpgrades) + customSolarBonusEuPerTick}.
      */
     public double effectiveSolarEuPerTick() {
         int effectiveUpgrades = Math.min(SOLAR_UPGRADE_MAX_EFFECTIVE, solarPowerUpgrades);
-        return baseSolarEuPerTick + SOLAR_UPGRADE_BONUS_EU_PER_TICK * effectiveUpgrades;
+        return baseSolarEuPerTick
+                + SOLAR_UPGRADE_BONUS_EU_PER_TICK * effectiveUpgrades
+                + customSolarBonusEuPerTick;
     }
 
     /**
@@ -127,6 +142,35 @@ public final class WaterGasEngine {
             boolean isRaining,
             boolean canRain
     ) {
+        return tickCustom(
+                hasCoalDust,
+                WATER_PER_OP_MB,
+                GAS_OUTPUT_PER_OP_MB,
+                BASE_EU_PER_TICK,
+                BASE_TICKS_PER_OP,
+                hasSky,
+                seesSky,
+                isDay,
+                isRaining,
+                canRain);
+    }
+
+    /**
+     * Advances the Water Gas Machine by one tick using custom recipe parameters from
+     * {@link GasProcessRegistry}.
+     */
+    public GasMachineOutcome tickCustom(
+            boolean hasInput,
+            int waterCostMb,
+            int gasOutputMb,
+            double baseEuPerTick,
+            int baseTicks,
+            boolean hasSky,
+            boolean seesSky,
+            boolean isDay,
+            boolean isRaining,
+            boolean canRain
+    ) {
         this.skyCondition = SkyCondition.evaluate(hasSky, seesSky, isDay, isRaining, canRain);
         double solarOutput = effectiveSolarEuPerTick();
         this.solarActive = this.skyCondition.isFullSun() && solarOutput > 0.0;
@@ -134,18 +178,23 @@ public final class WaterGasEngine {
             this.storedEu = Math.min(energyCapacity(), this.storedEu + solarOutput);
         }
 
-        if (!hasCoalDust || waterMb < WATER_PER_OP_MB) {
+        int safeWaterCost = Math.max(0, waterCostMb);
+        int safeGasOutput = Math.max(0, gasOutputMb);
+        int safeBaseTicks = Math.max(1, baseTicks);
+        this.currentOpTicks = upgrades.operationTicks(safeBaseTicks);
+
+        if (!hasInput || waterMb < safeWaterCost) {
             progress = 0;
             active = false;
             return GasMachineOutcome.IDLE;
         }
 
-        if (waterGasMb + GAS_OUTPUT_PER_OP_MB > GAS_TANK_CAPACITY_MB) {
+        if (waterGasMb + safeGasOutput > GAS_TANK_CAPACITY_MB) {
             active = false;
             return GasMachineOutcome.OUTPUT_FULL;
         }
 
-        double cost = euPerTick();
+        double cost = upgrades.euPerTickPerOp(Math.max(0.0, baseEuPerTick));
         if (storedEu + 1e-12 < cost) {
             active = false;
             return GasMachineOutcome.NO_POWER;
@@ -155,11 +204,10 @@ public final class WaterGasEngine {
         progress++;
         active = true;
 
-        int opTicks = operationTicks();
-        if (progress >= opTicks) {
+        if (progress >= this.currentOpTicks) {
             progress = 0;
-            waterMb -= WATER_PER_OP_MB;
-            waterGasMb += GAS_OUTPUT_PER_OP_MB;
+            waterMb -= safeWaterCost;
+            waterGasMb += safeGasOutput;
             return GasMachineOutcome.COMPLETED;
         }
         return GasMachineOutcome.WORKING;
@@ -282,6 +330,7 @@ public final class WaterGasEngine {
 
     public void setUpgrades(GiantUpgradeProfile upgrades) {
         this.upgrades = Objects.requireNonNull(upgrades, "upgrades");
+        this.currentOpTicks = this.upgrades.operationTicks(BASE_TICKS_PER_OP);
         this.storedEu = Math.min(this.storedEu, energyCapacity());
     }
 
@@ -325,6 +374,7 @@ public final class WaterGasEngine {
         if (barLength <= 0 || progress <= 0) {
             return 0;
         }
-        return Math.min(barLength, (progress * barLength) / operationTicks());
+        int denom = Math.max(1, currentOpTicks);
+        return Math.min(barLength, (progress * barLength) / denom);
     }
 }

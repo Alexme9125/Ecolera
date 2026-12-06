@@ -1,15 +1,14 @@
 package com.ecolera.ecera.bridge;
 
+import com.machinera.mhera.power.WorldKineticSource;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 
 /**
  * Implemented by Ecolera kinetic generator block entities that supply KU to Machinera's
- * {@code mhera:kinetic_generator}.
- *
- * <p>Hooked into {@code com.machinera.mhera.industrial.WorkshopKinetic#convert} via Mixin.
+ * {@code mhera:kinetic_generator} via {@link WorldKineticSource}.
  */
-public interface EceraKineticSource {
+public interface EceraKineticSource extends WorldKineticSource {
 
     /**
      * Draws kinetic units (KU) from this kinetic source through the specified face.
@@ -20,4 +19,9 @@ public interface EceraKineticSource {
      * @return actual KU delivered, clamped to {@code [0, maxRequestedKu]}
      */
     int eceraDrawKinetic(ServerLevel level, Direction fromSide, int maxRequestedKu);
+
+    @Override
+    default int drawKinetic(ServerLevel level, Direction side, int maxKu) {
+        return eceraDrawKinetic(level, side, maxKu);
+    }
 }

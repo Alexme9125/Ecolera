@@ -16,9 +16,13 @@ import com.ecolera.ecera.gas.OrganicFermenterBlockEntity;
 import com.ecolera.ecera.gas.OrganicFermenterMenu;
 import com.ecolera.ecera.gas.WaterGasMachineBlockEntity;
 import com.ecolera.ecera.gas.WaterGasMachineMenu;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -27,6 +31,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -73,10 +78,14 @@ public final class GiantGasModule {
                                             EceraConfigDefaults
                                                     .WATER_GAS_SOLAR_UPGRADE_MAX_EFFECTIVE)));
 
-    private static final Map<GiantMachineType, DeferredBlock<GiantUnitBlock>> GIANT_BLOCKS_MAP =
+    private static final Map<GiantMachineType, Supplier<? extends Block>> GIANT_BLOCKS_MAP =
             new LinkedHashMap<>();
     private static final Map<GiantMachineType, DeferredItem<BlockItem>> GIANT_ITEMS_MAP =
             new LinkedHashMap<>();
+    private static final List<Supplier<? extends Block>> SHARED_BE_GIANT_BLOCKS =
+            new CopyOnWriteArrayList<>();
+    private static final List<Supplier<? extends BlockEntityType<?>>> CAPABILITY_BE_TYPES =
+            new CopyOnWriteArrayList<>();
 
     public static final DeferredBlock<GiantUnitBlock> GIANT_MACERATOR_UNIT =
             registerGiantUnit(GiantMachineType.MACERATOR);
@@ -96,8 +105,8 @@ public final class GiantGasModule {
                             () ->
                                     GiantGasPlatform.blockEntityType(
                                             GiantUnitBlockEntity::new,
-                                            GIANT_BLOCKS_MAP.values().stream()
-                                                    .map(DeferredBlock::get)
+                                            SHARED_BE_GIANT_BLOCKS.stream()
+                                                    .map(Supplier::get)
                                                     .toArray(Block[]::new)));
 
     // ---- Gas & Biogas Blocks & BlockEntities ----
@@ -298,15 +307,14 @@ public final class GiantGasModule {
         BLOCK_ENTITIES.register(modBus);
         MENUS.register(modBus);
 
-        GiantGasPlatform.registerCapabilities(
-                modBus,
-                List.of(
-                        GIANT_UNIT_BE,
-                        WATER_GAS_MACHINE_BE,
-                        GAS_FURNACE_BE,
-                        GAS_GENERATOR_BE,
-                        CULTURE_INCUBATOR_BE,
-                        ORGANIC_FERMENTER_BE));
+        CAPABILITY_BE_TYPES.add(GIANT_UNIT_BE);
+        CAPABILITY_BE_TYPES.add(WATER_GAS_MACHINE_BE);
+        CAPABILITY_BE_TYPES.add(GAS_FURNACE_BE);
+        CAPABILITY_BE_TYPES.add(GAS_GENERATOR_BE);
+        CAPABILITY_BE_TYPES.add(CULTURE_INCUBATOR_BE);
+        CAPABILITY_BE_TYPES.add(ORGANIC_FERMENTER_BE);
+        GiantGasPlatform.registerCapabilities(modBus, CAPABILITY_BE_TYPES);
+        GiantGasPlatform.registerDatapackReloadListeners(gameBus);
 
         GiantGasPlatform.registerServerboundPayload(
                 modBus,
@@ -349,9 +357,70 @@ public final class GiantGasModule {
         }
     }
 
-    /** Public helper exposing the registered unit block for any {@link GiantMachineType}. */
-    public static DeferredBlock<GiantUnitBlock> giantUnitBlock(GiantMachineType type) {
+    /**
+     * Public helper exposing the registered unit block supplier for any built-in or addon
+     * {@link GiantMachineType}.
+     */
+    public static synchronized Supplier<? extends Block> giantUnitBlock(GiantMachineType type) {
         return GIANT_BLOCKS_MAP.get(type);
+    }
+
+    /** Returns an unmodifiable snapshot of all registered giant unit blocks (built-in and addon). */
+    public static synchronized Map<GiantMachineType, Supplier<? extends Block>> allGiantUnitBlocks() {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(GIANT_BLOCKS_MAP));
+    }
+
+    /**
+     * Registers an external addon's Giant Machine unit block so it automatically joins the shared
+     * {@link #GIANT_UNIT_BE} block entity type, Creative Mode Tab, and JEI/EMI overview categories.
+     *
+     * <p>Invoke during mod construction or {@code EceraModule#install} before {@code RegisterEvent}.
+     */
+    public static synchronized void registerGiantUnitBlock(
+            GiantMachineType type, Supplier<? extends Block> blockSupplier) {
+        registerGiantUnitBlock(type, blockSupplier, null);
+    }
+
+    /**
+     * Registers an external addon's Giant Machine unit block with an optional custom
+     * {@link BlockEntityType} supplier (when subclassing {@link GiantUnitBlockEntity}).
+     *
+     * <p>The block is automatically added to JEI/EMI giant machine views, the shared Ecolera
+     * Creative Mode Tab, and NeoForge item/fluid capability registration.
+     */
+    public static synchronized void registerGiantUnitBlock(
+            GiantMachineType type,
+            Supplier<? extends Block> blockSupplier,
+            Supplier<? extends BlockEntityType<?>> customBeTypeSupplier) {
+        Objects.requireNonNull(type, "type");
+        Objects.requireNonNull(blockSupplier, "blockSupplier");
+        if (GiantMachineType.byId(type.id()).isEmpty()) {
+            GiantMachineType.register(type);
+        }
+        GIANT_BLOCKS_MAP.put(type, blockSupplier);
+        if (customBeTypeSupplier != null) {
+            registerCapabilityBlockEntityType(customBeTypeSupplier);
+        } else {
+            SHARED_BE_GIANT_BLOCKS.add(blockSupplier);
+        }
+        Ecolera.addCreativeTabItems(
+                output -> {
+                    Block block = blockSupplier.get();
+                    if (block != null && block.asItem() != Items.AIR) {
+                        output.accept(block);
+                    }
+                });
+    }
+
+    /**
+     * Registers an addon {@link BlockEntityType} implementing {@link EceraCapabilityProvider} so
+     * Ecolera automatically wires its item and fluid capabilities during {@code RegisterCapabilitiesEvent}.
+     */
+    public static void registerCapabilityBlockEntityType(
+            Supplier<? extends BlockEntityType<?>> beTypeSupplier) {
+        if (beTypeSupplier != null && !CAPABILITY_BE_TYPES.contains(beTypeSupplier)) {
+            CAPABILITY_BE_TYPES.add(beTypeSupplier);
+        }
     }
 
     private static DeferredBlock<GiantUnitBlock> registerGiantUnit(GiantMachineType type) {
@@ -364,6 +433,7 @@ public final class GiantGasModule {
         DeferredItem<BlockItem> item = ITEMS.registerSimpleBlockItem(block);
         GIANT_BLOCKS_MAP.put(type, block);
         GIANT_ITEMS_MAP.put(type, item);
+        SHARED_BE_GIANT_BLOCKS.add(block);
         return block;
     }
 

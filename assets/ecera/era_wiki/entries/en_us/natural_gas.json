@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Natural Gas (`ecera:natural_gas`, `#c:natural_gas`, `#ecera:gas_fuel`) burns at 64 EU/t in the §<item;ecera:gas_generator>, double the power rate of Water Gas or Biogas. Item transport uses the §<item;ecera:natural_gas_cell> (returning a §<item;mhera:fluid_cell>) or the §<item;ecera:natural_gas_bucket>."
+          "text": "Natural Gas (`ecera:natural_gas`, `#c:natural_gas`, `#ecera:gas_fuel`) burns at 64 EU/t in the §<item;ecera:gas_generator>, double the power rate of Water Gas or Biogas. Item transport uses the §<item;ecera:natural_gas_cell> (returning a §<item;mhera:fluid_cell>) or the §<item;ecera:natural_gas_bucket>. Natural Gas can also be loaded via a Canning Machine into Machinera's §<item;mhera:high_pressure_flamethrower> as flamethrower fuel."
         },
         {
           "type": "table",
@@ -48,6 +48,10 @@
             [
               "Gas Furnace cost",
               "50 mB per smelted item (20 items per 1,000 mB)"
+            ],
+            [
+              "High-Pressure Flamethrower",
+              "10 mB/t · 8.0-block range / 24° half-angle · 6.0 fire damage / 6 s ignite"
             ]
           ]
         },

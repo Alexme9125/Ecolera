@@ -2,6 +2,8 @@ package com.ecolera.ecera.kinetic;
 
 import com.ecolera.ecera.bridge.EceraRotorHooks;
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
+import com.ecolera.ecera.common.kinetic.KineticTierRegistry;
+import com.ecolera.ecera.common.kinetic.KineticTierSpec;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -96,10 +98,13 @@ public final class AdvancedKineticMenu extends AbstractContainerMenu {
         return data.get(5) != 0;
     }
 
+    public KineticTierSpec tierSpec() {
+        return KineticTierRegistry.DEFAULT.byIndex(data.get(6));
+    }
+
     public KineticMachineTier tier() {
-        int ord = data.get(6);
-        KineticMachineTier[] vals = KineticMachineTier.values();
-        return ord >= 0 && ord < vals.length ? vals[ord] : KineticMachineTier.DURABLE;
+        KineticMachineTier legacy = tierSpec().legacyTier();
+        return legacy != null ? legacy : KineticMachineTier.DURABLE;
     }
 
     public boolean hasRotor() {

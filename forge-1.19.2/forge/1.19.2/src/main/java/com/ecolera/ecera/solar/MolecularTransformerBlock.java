@@ -4,6 +4,8 @@ import com.ecolera.ecera.bridge.EceraPowerConnectable;
 import com.ecolera.ecera.bridge.EceraWrenchHelper;
 import com.machinera.mhera.wrench.WrenchTarget;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,25 +38,39 @@ import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 /** Molecular Transformer block (emits light level 12 when active; renders 3D plasma core via BER). */
-public final class MolecularTransformerBlock extends Block
+public class MolecularTransformerBlock extends Block
         implements EntityBlock, EceraPowerConnectable, WrenchTarget {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
+    private final Supplier<? extends BlockEntityType<? extends MolecularTransformerBlockEntity>>
+            blockEntityType;
+
     public MolecularTransformerBlock() {
-        super(
-                Properties.of(Material.METAL)
-                        .strength(4.0f, 10.0f)
-                        .sound(SoundType.METAL)
-                        .requiresCorrectToolForDrops()
-                        .noOcclusion()
-                        .lightLevel(state -> state.getValue(ACTIVE) ? 12 : 0));
+        this(defaultProperties(), SolarKineticRegistry.MOLECULAR_TRANSFORMER_BE);
+    }
+
+    public MolecularTransformerBlock(
+            Properties properties,
+            Supplier<? extends BlockEntityType<? extends MolecularTransformerBlockEntity>>
+                    blockEntityType) {
+        super(properties);
+        this.blockEntityType = Objects.requireNonNull(blockEntityType, "blockEntityType");
         registerDefaultState(
                 stateDefinition
                         .any()
                         .setValue(FACING, Direction.NORTH)
                         .setValue(ACTIVE, Boolean.FALSE));
+    }
+
+    public static Properties defaultProperties() {
+        return Properties.of(Material.METAL)
+                .strength(4.0f, 10.0f)
+                .sound(SoundType.METAL)
+                .requiresCorrectToolForDrops()
+                .noOcclusion()
+                .lightLevel(state -> state.getValue(ACTIVE) ? 12 : 0);
     }
 
     @Override
@@ -76,7 +92,7 @@ public final class MolecularTransformerBlock extends Block
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new MolecularTransformerBlockEntity(pos, state);
+        return new MolecularTransformerBlockEntity(blockEntityType.get(), pos, state);
     }
 
     @Override
@@ -85,7 +101,7 @@ public final class MolecularTransformerBlock extends Block
         if (level.isClientSide) {
             return null;
         }
-        return type == SolarKineticRegistry.MOLECULAR_TRANSFORMER_BE.get()
+        return type == blockEntityType.get()
                 ? (lvl, pos, st, be) -> ((MolecularTransformerBlockEntity) be).serverTick()
                 : null;
     }

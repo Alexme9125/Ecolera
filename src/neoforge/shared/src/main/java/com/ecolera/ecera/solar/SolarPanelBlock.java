@@ -2,7 +2,10 @@ package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.bridge.EceraPowerConnectable;
 import com.ecolera.ecera.common.solar.SolarTier;
+import com.ecolera.ecera.common.solar.SolarTierSpec;
 import com.machinera.mhera.wrench.WrenchTarget;
+import java.util.Objects;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -28,23 +31,50 @@ import net.minecraft.world.phys.BlockHitResult;
  *
  * <p>Connects to Machinera power cables on all six faces via {@link EceraPowerConnectable}.
  */
-public final class SolarPanelBlock extends EceraBaseBlock
+public class SolarPanelBlock extends EceraBaseBlock
         implements EceraPowerConnectable, WrenchTarget {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private final SolarTier tier;
+    private final SolarTierSpec tierSpec;
+    private final Supplier<? extends BlockEntityType<? extends SolarPanelBlockEntity>>
+            blockEntityType;
 
-    /** Creates a solar panel block for the given {@link SolarTier}. */
+    /** Creates a solar panel block for a built-in {@link SolarTier}. */
     public SolarPanelBlock(Properties properties, SolarTier tier) {
+        this(properties, (SolarTierSpec) tier, SolarKineticModule.SOLAR_PANEL_BE);
+    }
+
+    /** Creates a solar panel block for any open {@link SolarTierSpec}. */
+    public SolarPanelBlock(Properties properties, SolarTierSpec tierSpec) {
+        this(properties, tierSpec, SolarKineticModule.SOLAR_PANEL_BE);
+    }
+
+    /** Creates a solar panel block bound to an external {@link BlockEntityType}. */
+    public SolarPanelBlock(
+            Properties properties,
+            SolarTierSpec tierSpec,
+            Supplier<? extends BlockEntityType<? extends SolarPanelBlockEntity>> blockEntityType) {
         super(properties);
-        this.tier = tier;
+        this.tierSpec = Objects.requireNonNull(tierSpec, "tierSpec");
+        this.blockEntityType = Objects.requireNonNull(blockEntityType, "blockEntityType");
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
-    /** Returns the solar tier represented by this block. */
+    /** Returns the open {@link SolarTierSpec} represented by this block. */
+    public SolarTierSpec getSolarTierSpec() {
+        return tierSpec;
+    }
+
+    /** Returns the built-in {@link SolarTier} (falls back to ADVANCED for custom addon tiers). */
     public SolarTier getSolarTier() {
-        return tier;
+        SolarTier legacy = tierSpec.legacyTier();
+        return legacy != null ? legacy : SolarTier.ADVANCED;
+    }
+
+    protected Supplier<? extends BlockEntityType<? extends SolarPanelBlockEntity>>
+            blockEntityType() {
+        return blockEntityType;
     }
 
     @Override
@@ -65,13 +95,13 @@ public final class SolarPanelBlock extends EceraBaseBlock
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new SolarPanelBlockEntity(pos, state, tier);
+        return new SolarPanelBlockEntity(blockEntityType.get(), pos, state, tierSpec);
     }
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        if (SolarPlatform.isClient(level) || type != SolarKineticModule.SOLAR_PANEL_BE.get()) {
+        if (SolarPlatform.isClient(level) || type != blockEntityType.get()) {
             return null;
         }
         return (lvl, pos, st, be) -> {

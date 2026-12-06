@@ -14,9 +14,8 @@ import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.config.IPluginConfig;
 
 /**
- * NeoForge 1.21.1 Jade ({@code @WailaPlugin}) integration for all Ecolera machines.
- *
- * <p>Loaded exclusively by Jade when Jade is installed.
+ * NeoForge 1.21.1 Jade ({@code @WailaPlugin}) integration for all Ecolera and addon {@link
+ * com.ecolera.ecera.api.EceraTelemetryProvider} machines.
  */
 @WailaPlugin
 public final class EceraJadePlugin implements IWailaPlugin {
@@ -63,40 +62,11 @@ public final class EceraJadePlugin implements IWailaPlugin {
             if (data == null || data.isEmpty()) {
                 return;
             }
-            CompatTelemetry.appendClientLines(new TagView121(data), tooltip::add);
-        }
-    }
-
-    private record TagView121(CompoundTag tag) implements CompatTelemetry.TagView {
-
-        @Override
-        public boolean contains(String key) {
-            return tag.contains(key);
-        }
-
-        @Override
-        public int getInt(String key, int fallback) {
-            return tag.contains(key) ? tag.getInt(key) : fallback;
-        }
-
-        @Override
-        public long getLong(String key, long fallback) {
-            return tag.contains(key) ? tag.getLong(key) : fallback;
-        }
-
-        @Override
-        public double getDouble(String key, double fallback) {
-            return tag.contains(key) ? tag.getDouble(key) : fallback;
-        }
-
-        @Override
-        public boolean getBoolean(String key, boolean fallback) {
-            return tag.contains(key) ? tag.getBoolean(key) : fallback;
-        }
-
-        @Override
-        public String getString(String key, String fallback) {
-            return tag.contains(key) ? tag.getString(key) : fallback;
+            CompatTelemetry.appendClientLines(
+                    accessor.getBlockEntity(),
+                    accessor.getSide(),
+                    CompatTagView.of(data),
+                    tooltip::add);
         }
     }
 }

@@ -28,6 +28,6 @@ side="BOTH"
 [[dependencies.ecera]]
 modId="mhera"
 mandatory=true
-versionRange="[2.2.0,)"
+versionRange="[3.0.0,)"
 ordering="AFTER"
 side="BOTH"

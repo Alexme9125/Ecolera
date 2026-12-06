@@ -1,12 +1,9 @@
 package com.ecolera.ecera;
 
+import com.ecolera.ecera.api.EceraApi;
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
-import com.ecolera.ecera.bridge.EceraExternalRecipes;
-import com.ecolera.ecera.common.config.EceraIds;
-import com.ecolera.ecera.common.gas.EceraChemicalRecipes;
+import com.ecolera.ecera.bridge.EceraMachineraExtension;
 import com.ecolera.ecera.config.EceraConfig;
-import com.machinera.mhera.content.ChemicalReactionRecipe;
-import com.machinera.mhera.content.ChemicalReactionRecipes;
 import java.util.List;
 import java.util.ServiceLoader;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -83,7 +80,8 @@ public final class Ecolera {
     /** Called by NeoForge during mod construction. */
     public Ecolera(IEventBus modBus, ModContainer container, Dist dist) {
         EceraConfig.register(container);
-        registerDefaultIc2Bridges();
+        EceraApi.discoverExtensions(Ecolera.class.getClassLoader());
+        EceraMachineraExtension.ensureRegistered();
 
         var gameBus = NeoForge.EVENT_BUS;
         EceraBridgePlatform.registerWrenchListener(gameBus);
@@ -104,86 +102,6 @@ public final class Ecolera {
         if (contributor != null) {
             TAB_CONTRIBUTORS.add(contributor);
         }
-    }
-
-    private static void registerDefaultIc2Bridges() {
-        // 1. Named 1000 mB fluid cells bridged into Machinera CellFamily & TransportPlatform.
-        // Biogas cells reuse mhera:biogas_cell natively.
-        EceraExternalRecipes.registerNamedCell(
-                true, "ecera:basic_culture_medium_cell", "ecera:culture_medium");
-        EceraExternalRecipes.registerNamedCell(false, "ecera:water_gas_cell", "ecera:water_gas");
-        EceraExternalRecipes.registerNamedCell(false, "ecera:natural_gas_cell", "ecera:natural_gas");
-        EceraExternalRecipes.registerNamedCell(
-                false, "ecera:culture_medium_cell", "ecera:culture_medium");
-
-        // 2. Methane ice canning bottle recipe (mhera:canner mode 0 / solid_canner / classic_canner).
-        EceraExternalRecipes.registerCanningBottle(
-                "mhera:fluid_cell", 1, "ecera:methane_ice_cluster", 3, "ecera:natural_gas_cell", 1);
-
-        // 3. ASP 2 compressor recipes via #c: common tags (Iridium -> ecera:iridium_ingot; Uranium -> mhera:uranium_ingot).
-        EceraExternalRecipes.registerCompressor("#c:ores/iridium", 1, "ecera:iridium_ingot", 1);
-        EceraExternalRecipes.registerCompressor(
-                "#c:raw_materials/iridium", 1, "ecera:iridium_ingot", 1);
-        EceraExternalRecipes.registerCompressor("#c:ores/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1);
-        EceraExternalRecipes.registerCompressor(
-                "#c:raw_materials/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1);
-        EceraExternalRecipes.registerCompressor(
-                "#c:crushed_raw_materials/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1);
-        EceraExternalRecipes.registerCompressor(
-                "#c:purified_ores/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1);
-        EceraExternalRecipes.registerCompressor("#c:dusts/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1);
-        EceraExternalRecipes.registerCompressor("mhera:uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1);
-
-        // 4. ASP 2 metal former extruding recipe (Reinforced Iridium Plate mhera:iridium -> ecera:iridium_ingot).
-        EceraExternalRecipes.registerExtruder("mhera:iridium", 1, "ecera:iridium_ingot", 1);
-
-        // 5. Chemical Reaction Pool addon recipes (client/JEI/EMI defaults; overridable by data/ecera/chemical_reaction/*.json).
-        registerChemicalPoolRecipes(false);
-    }
-
-    private static void registerChemicalPoolRecipes(boolean forgeTags) {
-        var recipes =
-                EceraChemicalRecipes.all(forgeTags).stream()
-                        .map(
-                                spec ->
-                                        new ChemicalReactionRecipe(
-                                                spec.id(),
-                                                spec.fluidInputs().stream()
-                                                        .map(
-                                                                f ->
-                                                                        new ChemicalReactionRecipe
-                                                                                .FluidAmount(
-                                                                                f.fluidId(),
-                                                                                f.amountMb()))
-                                                        .toList(),
-                                                spec.itemInputs().stream()
-                                                        .map(
-                                                                i ->
-                                                                        new ChemicalReactionRecipe
-                                                                                .ItemIngredient(
-                                                                                i.idOrTag(),
-                                                                                i.count()))
-                                                        .toList(),
-                                                spec.fluidOutputs().stream()
-                                                        .map(
-                                                                f ->
-                                                                        new ChemicalReactionRecipe
-                                                                                .FluidAmount(
-                                                                                f.fluidId(),
-                                                                                f.amountMb()))
-                                                        .toList(),
-                                                spec.itemOutputs().stream()
-                                                        .map(
-                                                                o ->
-                                                                        new ChemicalReactionRecipe
-                                                                                .ItemOutput(
-                                                                                o.itemId(),
-                                                                                o.count()))
-                                                        .toList(),
-                                                spec.duration(),
-                                                spec.energyPerTick()))
-                        .toList();
-        ChemicalReactionRecipes.registerAddon(recipes);
     }
 
     private static void installKnownModules(

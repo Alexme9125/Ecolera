@@ -1,8 +1,15 @@
 package com.ecolera.ecera.bridge;
 
+import com.machinera.mhera.content.ProcessingMachine;
+import com.machinera.mhera.industrial.WorkshopIngredient;
+import com.machinera.mhera.industrial.WorkshopOutput;
+import com.machinera.mhera.industrial.WorkshopRecipe;
+import com.machinera.mhera.industrial.WorkshopRecipeRegistry;
+import com.machinera.mhera.logistics.CellFamily;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -11,24 +18,33 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 
 /**
- * Thread-safe static registry populated during Ecolera initialization and read by Machinera
- * Mixins (compressor, metal former extruding, canner bottle recipes, and named fluid cells).
+ * Thread-safe registration facade that forwards Ecolera compressor, metal former extruding,
+ * canner bottling, and named fluid cell registrations directly into Machinera 3.0.0's public
+ * registries ({@link ProcessingMachine}, {@link WorkshopRecipeRegistry}, {@link CellFamily}) while
+ * retaining snapshots for Ecolera's recipe viewer helpers.
  */
 public final class EceraExternalRecipes {
 
-    /** Single-input / single-output recipe entry for IC2 compressor or metal former extruder. */
+    /** Single-input / single-output recipe entry for compressor or metal former extruder. */
     public record ProcessingEntry(String inputId, int inputCount, String outputId, int outputCount) {
         public ProcessingEntry {
             Objects.requireNonNull(inputId, "inputId");
             Objects.requireNonNull(outputId, "outputId");
             if (inputId.isBlank() || outputId.isBlank() || inputCount <= 0 || outputCount <= 0) {
                 throw new IllegalArgumentException(
-                        "Invalid processing recipe: " + inputId + " x" + inputCount + " -> " + outputId + " x" + outputCount);
+                        "Invalid processing recipe: "
+                                + inputId
+                                + " x"
+                                + inputCount
+                                + " -> "
+                                + outputId
+                                + " x"
+                                + outputCount);
             }
         }
     }
 
-    /** Two-input canning recipe entry for IC2 canner (mode 0), solid canner, and classic canner. */
+    /** Two-input canning recipe entry for canner (mode 0), solid canner, and classic canner. */
     public record CanningBottleEntry(
             String containerId,
             int containerCount,
@@ -92,6 +108,9 @@ public final class EceraExternalRecipes {
             if (!inputId.startsWith("#")) {
                 COMPRESSOR_BY_INPUT.put(inputId, entry);
             }
+            ProcessingMachine.registerAddon(
+                    "compressor",
+                    new ProcessingMachine.Recipe(inputId, inputCount, outputId, outputCount));
             REVISION.incrementAndGet();
         }
     }
@@ -102,6 +121,17 @@ public final class EceraExternalRecipes {
         var entry = new ProcessingEntry(inputId, inputCount, outputId, outputCount);
         if (!EXTRUDER.contains(entry)) {
             EXTRUDER.add(entry);
+            String recipeId =
+                    "ecera:metal_former_extruding/"
+                            + sanitizeId(inputId)
+                            + "_to_"
+                            + sanitizeId(outputId);
+            WorkshopRecipeRegistry.registerAddon(
+                    WorkshopRecipeRegistry.METAL_FORMER_EXTRUDING,
+                    new WorkshopRecipe(
+                            recipeId,
+                            List.of(new WorkshopIngredient(inputId, inputCount)),
+                            List.of(new WorkshopOutput(outputId, outputCount))));
             REVISION.incrementAndGet();
         }
     }
@@ -127,13 +157,25 @@ public final class EceraExternalRecipes {
                         outputCount);
         if (!CANNING_BOTTLE.contains(entry)) {
             CANNING_BOTTLE.add(entry);
+            String recipeId =
+                    "ecera:canner_bottle/"
+                            + sanitizeId(ingredientId)
+                            + "_into_"
+                            + sanitizeId(outputId);
+            WorkshopRecipeRegistry.registerAddon(
+                    WorkshopRecipeRegistry.CANNER_BOTTLE,
+                    new WorkshopRecipe(
+                            recipeId,
+                            List.of(
+                                    new WorkshopIngredient(containerId, containerCount),
+                                    new WorkshopIngredient(ingredientId, ingredientCount)),
+                            List.of(new WorkshopOutput(outputId, outputCount))));
             REVISION.incrementAndGet();
         }
     }
 
     /**
-     * Registers a named 1000 mB fluid cell item in Machinera's {@code CellFamily} and
-     * {@code TransportPlatform}.
+     * Registers a named 1000 mB fluid cell item directly in Machinera's {@link CellFamily}.
      *
      * @param basicFamily {@code true} for {@code mhera:empty_cell} (BASIC), {@code false} for
      *     {@code mhera:fluid_cell} (UNIVERSAL)
@@ -150,11 +192,13 @@ public final class EceraExternalRecipes {
             } else {
                 UNIVERSAL_CELL_BY_FLUID.put(fluidId, cellItemId);
             }
+            CellFamily.registerNamedCell(
+                    basicFamily ? CellFamily.BASIC : CellFamily.UNIVERSAL, cellItemId, fluidId);
             REVISION.incrementAndGet();
         }
     }
 
-    /** Monotonic revision counter bumped on every registration for Mixin cache invalidation. */
+    /** Monotonic revision counter bumped on every registration. */
     public static long revision() {
         return REVISION.get();
     }
@@ -247,5 +291,9 @@ public final class EceraExternalRecipes {
     /** Returns all registered external named cell item IDs. */
     public static Collection<String> namedCellItemIds() {
         return Collections.unmodifiableSet(CELL_BY_ITEM_ID.keySet());
+    }
+
+    private static String sanitizeId(String raw) {
+        return raw.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "_");
     }
 }

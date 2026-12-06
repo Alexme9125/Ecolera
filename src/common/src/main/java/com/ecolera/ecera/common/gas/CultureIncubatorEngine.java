@@ -12,7 +12,7 @@ import java.util.Objects;
  * <p>Process: {@code 1 bonemeal or rotten flesh + 100 mB water + 200 EU / 100 ticks -> 100 mB ecc2:culture_medium}
  * (LV Tier 1 input, 8,000 mB water & culture medium tanks, standard IC2 upgrades).
  */
-public final class CultureIncubatorEngine {
+public class CultureIncubatorEngine {
 
     public static final int BASE_EU_PER_OP = EceraConfigDefaults.CULTURE_INCUBATOR_EU_PER_OP;
     public static final int BASE_TICKS_PER_OP = EceraConfigDefaults.CULTURE_INCUBATOR_TICKS_PER_OP;
@@ -25,6 +25,7 @@ public final class CultureIncubatorEngine {
     public static final int BASE_EU_CAPACITY = EceraConfigDefaults.CULTURE_INCUBATOR_BASE_EU_CAPACITY;
 
     private GiantUpgradeProfile upgrades = GiantUpgradeProfile.NONE;
+    private int currentOpTicks = BASE_TICKS_PER_OP;
     private double storedEu;
     private int waterMb;
     private int cultureMb;
@@ -38,18 +39,37 @@ public final class CultureIncubatorEngine {
      * @return {@link GasMachineOutcome}; on {@link GasMachineOutcome#COMPLETED}, caller must consume 1 bonemeal
      */
     public GasMachineOutcome tick(boolean hasBonemeal) {
-        if (!hasBonemeal || waterMb < WATER_PER_OP_MB) {
+        return tickCustom(
+                hasBonemeal,
+                WATER_PER_OP_MB,
+                CULTURE_OUTPUT_PER_OP_MB,
+                BASE_EU_PER_TICK,
+                BASE_TICKS_PER_OP);
+    }
+
+    /** Advances the Culture Incubator by one tick using custom recipe parameters from {@link GasProcessRegistry}. */
+    public GasMachineOutcome tickCustom(
+            boolean hasInput,
+            int waterCostMb,
+            int cultureOutputMb,
+            double baseEuPerTick,
+            int baseTicks) {
+        int safeWater = Math.max(0, waterCostMb);
+        int safeOut = Math.max(0, cultureOutputMb);
+        this.currentOpTicks = upgrades.operationTicks(Math.max(1, baseTicks));
+
+        if (!hasInput || waterMb < safeWater) {
             progress = 0;
             active = false;
             return GasMachineOutcome.IDLE;
         }
 
-        if (cultureMb + CULTURE_OUTPUT_PER_OP_MB > CULTURE_TANK_CAPACITY_MB) {
+        if (cultureMb + safeOut > CULTURE_TANK_CAPACITY_MB) {
             active = false;
             return GasMachineOutcome.OUTPUT_FULL;
         }
 
-        double cost = euPerTick();
+        double cost = upgrades.euPerTickPerOp(Math.max(0.0, baseEuPerTick));
         if (storedEu + 1e-12 < cost) {
             active = false;
             return GasMachineOutcome.NO_POWER;
@@ -59,10 +79,10 @@ public final class CultureIncubatorEngine {
         progress++;
         active = true;
 
-        if (progress >= operationTicks()) {
+        if (progress >= this.currentOpTicks) {
             progress = 0;
-            waterMb -= WATER_PER_OP_MB;
-            cultureMb += CULTURE_OUTPUT_PER_OP_MB;
+            waterMb -= safeWater;
+            cultureMb += safeOut;
             return GasMachineOutcome.COMPLETED;
         }
         return GasMachineOutcome.WORKING;
@@ -167,6 +187,7 @@ public final class CultureIncubatorEngine {
 
     public void setUpgrades(GiantUpgradeProfile upgrades) {
         this.upgrades = Objects.requireNonNull(upgrades, "upgrades");
+        this.currentOpTicks = this.upgrades.operationTicks(BASE_TICKS_PER_OP);
         this.storedEu = Math.min(this.storedEu, energyCapacity());
     }
 
@@ -194,6 +215,7 @@ public final class CultureIncubatorEngine {
         if (barLength <= 0 || progress <= 0) {
             return 0;
         }
-        return Math.min(barLength, (progress * barLength) / operationTicks());
+        int denom = Math.max(1, currentOpTicks);
+        return Math.min(barLength, (progress * barLength) / denom);
     }
 }

@@ -2,10 +2,16 @@ package com.ecolera.ecera.gas;
 
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
 import com.ecolera.ecera.bridge.EceraEnergyHelper;
+import com.ecolera.ecera.common.gas.GasFuelDefinition;
+import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
+import com.ecolera.ecera.common.gas.GasFurnaceEngine;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
@@ -33,7 +39,7 @@ public final class GasFurnaceMenu extends DeviceAccessMenu {
                 buf.readBlockPos(),
                 null,
                 createClientHandler(),
-                new SimpleContainerData(4));
+                new SimpleContainerData(6));
     }
 
     public GasFurnaceMenu(
@@ -90,10 +96,37 @@ public final class GasFurnaceMenu extends DeviceAccessMenu {
         return data.get(0);
     }
 
+    public int tankCapacityMb() {
+        int cap = data.get(5);
+        return cap > 0 ? cap : GasFurnaceEngine.GAS_TANK_CAPACITY_MB;
+    }
+
     public @Nullable GasFuelSpec currentFuel() {
         int ord = data.get(1);
         GasFuelSpec[] vals = GasFuelSpec.values();
         return ord >= 0 && ord < vals.length ? vals[ord] : null;
+    }
+
+    public Fluid storedFluid() {
+        int regId = data.get(4);
+        if (regId > 0) {
+            Fluid fluid = EceraBridgePlatform.fluidByRegistryId(regId);
+            if (fluid != Fluids.EMPTY) {
+                return fluid;
+            }
+        }
+        GasFuelSpec legacy = currentFuel();
+        return legacy != null ? EceraBridgePlatform.findFluid(legacy.fluidId()) : Fluids.EMPTY;
+    }
+
+    public Component storedFluidDisplayName() {
+        Fluid fluid = storedFluid();
+        if (fluid == Fluids.EMPTY) {
+            return Component.translatable("gui.ecera.gas.empty");
+        }
+        String fid = EceraBridgePlatform.fluidId(fluid);
+        GasFuelDefinition def = GasFuelRegistry.DEFAULT.byFluidId(fid).orElse(null);
+        return EceraBridgePlatform.fuelDisplayName(def, fid);
     }
 
     public int progressPx() {
@@ -141,7 +174,7 @@ public final class GasFurnaceMenu extends DeviceAccessMenu {
                     case GasFurnaceBlockEntity.SLOT_GAS_IN ->
                             FluidUtil.getFluidHandler(EceraBridgePlatform.copyWithCount(stack, 1))
                                     .isPresent();
-                    case 4, 5, 6, 7 -> EceraEnergyHelper.isUpgradeItem(stack);
+                    case 4, 5, 6, 7 -> EceraEnergyHelper.isUpgradeItem(stack, false, true, false);
                     default -> false;
                 };
             }

@@ -1,20 +1,20 @@
 package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.Ecolera;
-import com.ecolera.ecera.bridge.EceraArmorSuitBridge;
+import com.ecolera.ecera.api.EceraSolarHelmet;
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
-import com.ecolera.ecera.bridge.EceraElectricItem;
 import com.ecolera.ecera.bridge.EceraEnergyHelper;
 import com.ecolera.ecera.common.config.EceraConfigDefaults;
+import com.ecolera.ecera.common.solar.SolarHelmetDefinition;
 import com.ecolera.ecera.common.solar.SolarHelmetEngine;
 import com.ecolera.ecera.common.solar.SolarHelmetSpec;
 import com.ecolera.ecera.config.EceraConfig;
 import com.machinera.mhera.industrial.Radiation;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
-import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -39,15 +39,15 @@ import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Rechargeable electric Solar Helmet bridging Machinera's {@code ForgeGear} & {@code ArmorEffects}
+ * Rechargeable electric Solar Helmet implementing Machinera's {@code EuItem} &amp; {@code ArmorEffects.SuitPiece}
  * (Nano/Quantum suit completion, per-player sky state, strict charging priority, and full Quantum
  * Helmet abilities for Hybrid/Ultimate tiers).
  */
-public class SolarHelmetItem extends ArmorItem implements EceraElectricItem, EceraArmorSuitBridge {
+public class SolarHelmetItem extends ArmorItem implements EceraSolarHelmet {
 
     public static final String ENERGY_TAG = "EceraEnergy";
 
-    private static final Map<UUID, Map<SolarHelmetSpec, SolarHelmetEngine>> PLAYER_ENGINES =
+    private static final Map<UUID, Map<String, SolarHelmetEngine>> PLAYER_ENGINES =
             new ConcurrentHashMap<>();
 
     /** Releases cached per-player sky/tick state on player disconnect to prevent memory growth. */
@@ -57,41 +57,76 @@ public class SolarHelmetItem extends ArmorItem implements EceraElectricItem, Ece
         }
     }
 
-    private final SolarHelmetSpec spec;
+    private final SolarHelmetDefinition definition;
     private final String texturePath;
 
     public SolarHelmetItem(ArmorMaterial material, SolarHelmetSpec spec, String texturePath) {
-        super(
+        this(material, (SolarHelmetDefinition) spec, texturePath);
+    }
+
+    public SolarHelmetItem(
+            ArmorMaterial material, SolarHelmetDefinition definition, String texturePath) {
+        this(
                 material,
-                EquipmentSlot.HEAD,
+                definition,
+                texturePath,
                 new Properties().stacksTo(1).durability(0).tab(Ecolera.TAB));
-        this.spec = spec;
-        this.texturePath = texturePath;
+    }
+
+    public SolarHelmetItem(
+            ArmorMaterial material,
+            SolarHelmetDefinition definition,
+            String texturePath,
+            Properties properties) {
+        super(material, EquipmentSlot.HEAD, properties);
+        this.definition = Objects.requireNonNull(definition, "definition");
+        this.texturePath = Objects.requireNonNull(texturePath, "texturePath");
+    }
+
+    @Override
+    public SolarHelmetDefinition helmetDefinition() {
+        return definition;
     }
 
     public SolarHelmetSpec spec() {
-        return spec;
+        SolarHelmetSpec legacy = definition.legacySpec();
+        return legacy != null ? legacy : SolarHelmetSpec.ADVANCED;
     }
 
     protected int configuredDayPower() {
-        return switch (spec) {
-            case ADVANCED -> EceraConfig.advancedHelmetGenDay();
-            case HYBRID -> EceraConfig.hybridHelmetGenDay();
-            case ULTIMATE_HYBRID -> EceraConfig.ultimateHelmetGenDay();
-        };
+        SolarHelmetSpec legacy = definition.legacySpec();
+        if (legacy == SolarHelmetSpec.ADVANCED) {
+            return EceraConfig.advancedHelmetGenDay();
+        }
+        if (legacy == SolarHelmetSpec.HYBRID) {
+            return EceraConfig.hybridHelmetGenDay();
+        }
+        if (legacy == SolarHelmetSpec.ULTIMATE_HYBRID) {
+            return EceraConfig.ultimateHelmetGenDay();
+        }
+        return definition.defaultDayPower();
     }
 
     protected int configuredNightPower() {
-        return switch (spec) {
-            case ADVANCED -> EceraConfig.advancedHelmetGenNight();
-            case HYBRID -> EceraConfig.hybridHelmetGenNight();
-            case ULTIMATE_HYBRID -> EceraConfig.ultimateHelmetGenNight();
-        };
+        SolarHelmetSpec legacy = definition.legacySpec();
+        if (legacy == SolarHelmetSpec.ADVANCED) {
+            return EceraConfig.advancedHelmetGenNight();
+        }
+        if (legacy == SolarHelmetSpec.HYBRID) {
+            return EceraConfig.hybridHelmetGenNight();
+        }
+        if (legacy == SolarHelmetSpec.ULTIMATE_HYBRID) {
+            return EceraConfig.ultimateHelmetGenNight();
+        }
+        return definition.defaultNightPower();
     }
 
     @Override
     public @Nullable String getArmorTexture(
             ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+        if (texturePath.contains(":")) {
+            return texturePath;
+        }
         return Ecolera.MOD_ID + ":textures/models/armor/" + texturePath + "_layer_1.png";
     }
 
@@ -160,7 +195,7 @@ public class SolarHelmetItem extends ArmorItem implements EceraElectricItem, Ece
                 (targetSlot, offerEu, helmetTier) ->
                         routeCharge(player, stack, targetSlot, offerEu, helmetTier));
 
-        if (spec.hasQuantumAbilities() && player instanceof ServerPlayer serverPlayer) {
+        if (definition.hasQuantumAbilities() && player instanceof ServerPlayer serverPlayer) {
             applyQuantumAbilities(engine, stack, serverPlayer);
         }
     }
@@ -321,20 +356,22 @@ public class SolarHelmetItem extends ArmorItem implements EceraElectricItem, Ece
 
     private SolarHelmetEngine engineFor(Player player) {
         var perPlayer =
-                PLAYER_ENGINES.computeIfAbsent(
-                        player.getUUID(), ignored -> Collections.synchronizedMap(new WeakHashMap<>()));
+                PLAYER_ENGINES.computeIfAbsent(player.getUUID(), ignored -> new HashMap<>());
         int day = configuredDayPower();
         int night = configuredNightPower();
         synchronized (perPlayer) {
-            SolarHelmetEngine existing = perPlayer.get(spec);
+            SolarHelmetEngine existing = perPlayer.get(definition.id());
             if (existing == null || existing.dayPower() != day || existing.nightPower() != night) {
                 SolarHelmetEngine created =
                         new SolarHelmetEngine(
-                                spec, day, night, EceraConfigDefaults.SOLAR_SKY_CHECK_INTERVAL_TICKS);
+                                definition,
+                                day,
+                                night,
+                                EceraConfigDefaults.SOLAR_SKY_CHECK_INTERVAL_TICKS);
                 if (existing != null) {
                     created.restoreState(existing.skyCondition(), existing.tickCounter());
                 }
-                perPlayer.put(spec, created);
+                perPlayer.put(definition.id(), created);
                 return created;
             }
             return existing;
@@ -345,17 +382,17 @@ public class SolarHelmetItem extends ArmorItem implements EceraElectricItem, Ece
 
     @Override
     public double eceraCapacity(ItemStack stack) {
-        return spec.capacity();
+        return definition.capacity();
     }
 
     @Override
     public double eceraTransferLimit(ItemStack stack) {
-        return spec.transferLimit();
+        return definition.transferLimit();
     }
 
     @Override
     public int eceraTier(ItemStack stack) {
-        return spec.tier();
+        return definition.tier();
     }
 
     @Override
@@ -414,7 +451,7 @@ public class SolarHelmetItem extends ArmorItem implements EceraElectricItem, Ece
 
     @Override
     public SuitClass eceraSuitClass(ItemStack stack) {
-        return spec.hasQuantumAbilities() ? SuitClass.QUANTUM : SuitClass.NANO;
+        return definition.hasQuantumAbilities() ? SuitClass.QUANTUM : SuitClass.NANO;
     }
 
     @Override
@@ -434,15 +471,15 @@ public class SolarHelmetItem extends ArmorItem implements EceraElectricItem, Ece
                                 "tooltip.ecera.helmet.energy",
                                 (long) Math.floor(eceraStored(stack)),
                                 (long) eceraCapacity(stack),
-                                spec.tier())
+                                definition.tier())
                         .withStyle(ChatFormatting.AQUA));
         tooltip.add(
                 Component.translatable(
-                                spec.hasQuantumAbilities()
+                                definition.hasQuantumAbilities()
                                         ? "tooltip.ecera.helmet.quantum_suit"
                                         : "tooltip.ecera.helmet.nano_suit")
                         .withStyle(ChatFormatting.GRAY));
-        if (spec.isDyeable()) {
+        if (definition.isDyeable()) {
             tooltip.add(
                     Component.translatable("tooltip.ecera.helmet.dyeable")
                             .withStyle(ChatFormatting.DARK_AQUA));
