@@ -35,9 +35,20 @@ def _terminate_group(proc: subprocess.Popen[str]) -> None:
         return
     try:
         if os.name != "nt":
-            os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+            pgid = os.getpgid(proc.pid)
+            os.killpg(pgid, signal.SIGTERM)
+            for _ in range(10):
+                if proc.poll() is not None:
+                    return
+                time.sleep(0.5)
+            os.killpg(pgid, signal.SIGKILL)
         else:
             proc.terminate()
+            for _ in range(10):
+                if proc.poll() is not None:
+                    return
+                time.sleep(0.5)
+            proc.kill()
     except OSError:
         pass
 

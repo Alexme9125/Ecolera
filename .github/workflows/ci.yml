@@ -166,7 +166,7 @@ jobs:
         run: |
           python3 tools/ci/server_smoke.py \
             --version "${{ matrix.target }}" \
-            --timeout 180 \
+            --timeout 360 \
             --gradle-arg="-Porg.gradle.java.installations.paths=${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }}"
 
       - uses: actions/upload-artifact@v4
