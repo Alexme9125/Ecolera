@@ -3,6 +3,7 @@ name: CI Build & Verification
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request: {}
   workflow_dispatch: {}
 
@@ -12,7 +13,8 @@ permissions:
 env:
   MOD_VERSION: "3.0.0"
   MHERA_VERSION: "3.0.0"
-  MHERA_RELEASE_URL: "https://github.com/spectrum527/Machinera/releases/download/v3.0.0"
+  MHERA_RELEASE_URL_PRIMARY: "https://github.com/spectrum527/Machinera/releases/download/v3.0.0-hotfix"
+  MHERA_RELEASE_URL_FALLBACK: "https://github.com/spectrum527/Machinera/releases/download/v3.0.0"
 
 jobs:
   assets-and-packaging:
@@ -31,9 +33,11 @@ jobs:
       - name: Fetch verified Machinera 3.0.0 reference JAR (external to repo)
         run: |
           mkdir -p ../.mhera-libs
-          curl -fsSL "$MHERA_RELEASE_URL/mhera-neoforge-1.21.1-$MHERA_VERSION.jar" -o ../.mhera-libs/mhera-neoforge-1.21.1-$MHERA_VERSION.jar
+          NAME="mhera-neoforge-1.21.1-$MHERA_VERSION.jar"
+          curl -fsSL "$MHERA_RELEASE_URL_PRIMARY/$NAME" -o "../.mhera-libs/$NAME" \
+            || curl -fsSL "$MHERA_RELEASE_URL_FALLBACK/$NAME" -o "../.mhera-libs/$NAME"
 
-      - name: Verify textures, GUI coordinates, lang parity, and 4-target datagen
+      - name: Verify textures, GUI coordinates, lang parity, and 5-target datagen
         run: python3 assets-gen/verify_assets.py
 
       - name: Run repository packaging audit
@@ -78,8 +82,12 @@ jobs:
       - name: Fetch verified Machinera 3.0.0 NeoForge JARs (external to repo)
         run: |
           mkdir -p ../.mhera-libs
-          for ver in 1.21.1 26.1.2 26.2; do
-            curl -fsSL "$MHERA_RELEASE_URL/mhera-neoforge-${ver}-$MHERA_VERSION.jar" -o "../.mhera-libs/mhera-neoforge-${ver}-$MHERA_VERSION.jar"
+          for ver in 1.21.1 "${{ matrix.target }}"; do
+            NAME="mhera-neoforge-${ver}-$MHERA_VERSION.jar"
+            if [ ! -f "../.mhera-libs/$NAME" ]; then
+              curl -fsSL "$MHERA_RELEASE_URL_PRIMARY/$NAME" -o "../.mhera-libs/$NAME" \
+                || curl -fsSL "$MHERA_RELEASE_URL_FALLBACK/$NAME" -o "../.mhera-libs/$NAME"
+            fi
           done
 
       - name: Build common, run JUnit 5 suite, and package NeoForge ${{ matrix.target }} JAR
@@ -102,9 +110,13 @@ jobs:
             src/neoforge/${{ matrix.target }}/build/libs/ecera-neoforge-${{ matrix.target }}-*.jar
             src/test/build/test-results/
 
-  forge-1-19-2:
-    name: Forge 1.19.2
+  forge:
+    name: Forge ${{ matrix.target }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ["1.19.2", "1.20.1"]
     steps:
       - uses: actions/checkout@v4
 
@@ -115,31 +127,50 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Temurin 21 (Gradle JVM)
+        id: java21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Verify Gradle wrapper checksum
+        run: sha256sum -c gradle/wrapper/gradle-wrapper.jar.sha256
+
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 3.0.0 Forge 1.19.2 JAR (external to repo)
+      - name: Fetch verified Machinera 3.0.0 Forge ${{ matrix.target }} JAR (external to repo)
         run: |
           mkdir -p ../.mhera-libs
-          JAR="../.mhera-libs/mhera-forge-1.19.2-$MHERA_VERSION.jar"
-          curl -fsSL "$MHERA_RELEASE_URL/mhera-forge-1.19.2-$MHERA_VERSION.jar" -o "$JAR"
+          NAME="mhera-forge-${{ matrix.target }}-$MHERA_VERSION.jar"
+          JAR="../.mhera-libs/$NAME"
+          curl -fsSL "$MHERA_RELEASE_URL_PRIMARY/$NAME" -o "$JAR" \
+            || curl -fsSL "$MHERA_RELEASE_URL_FALLBACK/$NAME" -o "$JAR"
 
-      - name: Build and reobfuscate Forge 1.19.2 JAR
-        working-directory: forge-1.19.2
+      - name: Build and SRG-reobfuscate Forge ${{ matrix.target }} JAR
         run: |
-          ./gradlew :forge:1.19.2:build \
+          ./gradlew :common:build :forge:${{ matrix.target }}:build :forge:${{ matrix.target }}:reobfJar \
             --no-daemon --console=plain \
             -Dorg.gradle.internal.http.connectionTimeout=120000 \
             -Dorg.gradle.internal.http.socketTimeout=120000 \
-            -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }}"
+            -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }}"
 
-      - name: Audit packaged Forge 1.19.2 JAR
+      - name: Audit packaged Forge ${{ matrix.target }} JAR
         run: |
           python3 tools/ci/audit_jars.py \
-            --jar "forge-1.19.2/forge/1.19.2/build/libs/ecera-forge-1.19.2-${{ env.MOD_VERSION }}.jar" \
-            --target "forge-1.19.2"
+            --jar "src/forge/${{ matrix.target }}/build/libs/ecera-forge-${{ matrix.target }}-${{ env.MOD_VERSION }}.jar" \
+            --target "forge-${{ matrix.target }}"
+
+      - name: Dedicated server smoke test (PR runs 1.20.1; tags & manual runs full matrix)
+        if: matrix.target == '1.20.1' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+        run: |
+          python3 tools/ci/server_smoke.py \
+            --version "${{ matrix.target }}" \
+            --timeout 180 \
+            --gradle-arg="-Porg.gradle.java.installations.paths=${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }}"
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ecera-forge-1.19.2
-          path: forge-1.19.2/forge/1.19.2/build/libs/ecera-forge-1.19.2-*.jar
+          name: ecera-forge-${{ matrix.target }}
+          path: src/forge/${{ matrix.target }}/build/libs/ecera-forge-${{ matrix.target }}-*.jar

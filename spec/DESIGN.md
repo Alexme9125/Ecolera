@@ -40,12 +40,16 @@ ecolera/
 │   │   ├── 26.x/                 # 26.1.2 & 26.2 共用适配层
 │   │   ├── 26.1.2/               # NeoForge 26.1.2.128 目标
 │   │   └── 26.2/                 # NeoForge 26.2.0.95 目标
-│   ├── forge/1.19.2/             # 独立 ForgeGradle 1.19.2 (Forge 43.5.0 / Java 17) 构建工程
+│   ├── forge/
+│   │   ├── shared/               # Forge 1.19.2 & 1.20.1 共享核心逻辑（~87%+ 共享率）
+│   │   ├── metadata/             # Forge 共享 SPI 与 WTHIT 元数据
+│   │   ├── 1.19.2/               # Forge 43.5.0 / Java 17 适配层
+│   │   └── 1.20.1/               # Forge 47.4.28 / Java 17 适配层
 │   └── test/                     # JUnit 核心合约测试 + 游戏内回归测试
-└── gradle/                       # NeoForge 主工程 + 可选联动依赖定义
+└── gradle/                       # 统一五端 Gradle 9.2.1 主工程 + 可选联动依赖定义
 ```
 
-> **构建策略说明**：NeoForge 三目标（1.21.1 / 26.1.2 / 26.2）使用 ModDevGradle 2.0.148 在同一主 Gradle 工程构建；Forge 1.19.2 因使用 ForgeGradle 6 + Java 17，作为独立子 Gradle 工程（`forge-1.19.2/`，复用 `src/common`、`src/minecraft/shared`、`assets/ecera`）实现同仓一键构建，彻底避免插件冲突。编译期引用外部 `../.mhera-libs/` 中对应版本的 Machinera 2.0.1 JAR（包名 `com.machinera.mhera`）。
+> **构建策略说明**：NeoForge 三目标（1.21.1 / 26.1.2 / 26.2）与 Forge 双目标（1.19.2 / 1.20.1）均在根目录同一 Gradle 9.2.1 主工程下通过 ModDevGradle 2.0.148（`net.neoforged.moddev` 与 `net.neoforged.moddev.legacyforge`）一键统一构建。编译期引用外部 `../.mhera-libs/` 中对应五端版本的 Machinera 3.0.0 JAR（包名 `com.machinera.mhera`），零 Mixin、通过 `MachineraExtensionProvider` SPI 原生联动。
 
 ---
 

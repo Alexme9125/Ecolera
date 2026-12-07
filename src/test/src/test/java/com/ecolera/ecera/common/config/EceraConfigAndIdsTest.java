@@ -76,7 +76,8 @@ class EceraConfigAndIdsTest {
                 repoRoot.resolve("src/neoforge/1.21.1/src/main/resources/ecera.mixins.json"),
                 repoRoot.resolve("src/neoforge/26.1.2/src/main/resources/ecera.mixins.json"),
                 repoRoot.resolve("src/neoforge/26.2/src/main/resources/ecera.mixins.json"),
-                repoRoot.resolve("forge-1.19.2/forge/1.19.2/src/main/resources/ecera.mixins.json")
+                repoRoot.resolve("src/forge/1.19.2/src/main/resources/ecera.mixins.json"),
+                repoRoot.resolve("src/forge/1.20.1/src/main/resources/ecera.mixins.json")
         );
         for (Path cfg : removedMixinConfigs) {
             assertFalse(Files.exists(cfg), "Mixin config must be deleted in zero-Mixin 3.0.0: " + cfg);
@@ -86,16 +87,22 @@ class EceraConfigAndIdsTest {
                 "src/neoforge/shared/src/main/java/com/ecolera/ecera/mixin")),
                 "NeoForge mixin package must be deleted");
         assertFalse(Files.exists(repoRoot.resolve(
-                "forge-1.19.2/forge/1.19.2/src/main/java/com/ecolera/ecera/mixin")),
-                "Forge mixin package must be deleted");
+                "src/forge/shared/src/main/java/com/ecolera/ecera/mixin")),
+                "Forge shared mixin package must be deleted");
         assertFalse(Files.exists(repoRoot.resolve(
-                "forge-1.19.2/forge/1.19.2/src/main/java/com/ecolera/ecera/bridge/EceraCellHelper.java")),
+                "src/forge/1.19.2/src/main/java/com/ecolera/ecera/mixin")),
+                "Forge 1.19.2 mixin package must be deleted");
+        assertFalse(Files.exists(repoRoot.resolve(
+                "src/forge/1.20.1/src/main/java/com/ecolera/ecera/mixin")),
+                "Forge 1.20.1 mixin package must be deleted");
+        assertFalse(Files.exists(repoRoot.resolve(
+                "src/forge/shared/src/main/java/com/ecolera/ecera/bridge/EceraCellHelper.java")),
                 "Private reflection EceraCellHelper must be deleted");
 
         // Verify MachineraExtensionProvider SPI service files on both loaders
         for (Path spi : List.of(
                 repoRoot.resolve("src/neoforge/metadata/META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider"),
-                repoRoot.resolve("forge-1.19.2/forge/1.19.2/src/main/resources/META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider")
+                repoRoot.resolve("src/forge/metadata/META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider")
         )) {
             assertTrue(Files.isRegularFile(spi), "Missing MachineraExtensionProvider SPI file: " + spi);
             assertTrue(
@@ -107,7 +114,7 @@ class EceraConfigAndIdsTest {
         Path neoExt = repoRoot.resolve(
                 "src/neoforge/shared/src/main/java/com/ecolera/ecera/bridge/EceraMachineraExtension.java");
         Path forgeExt = repoRoot.resolve(
-                "forge-1.19.2/forge/1.19.2/src/main/java/com/ecolera/ecera/bridge/EceraMachineraExtension.java");
+                "src/forge/shared/src/main/java/com/ecolera/ecera/bridge/EceraMachineraExtension.java");
         for (Path ext : List.of(neoExt, forgeExt)) {
             String src = Files.readString(ext);
             assertFalse(src.contains("ecera:biogas_cell"), "Must not register ecera:biogas_cell in " + ext);
@@ -124,14 +131,14 @@ class EceraConfigAndIdsTest {
         assertFalse(neoSrc.contains("#forge:"), "NeoForge extension must not leak #forge: tags");
 
         String forgeSrc = Files.readString(forgeExt);
-        assertTrue(forgeSrc.contains("#forge:ores/iridium"), "Forge 1.19.2 compressor bridge must use #forge:ores/iridium");
-        assertTrue(forgeSrc.contains("#forge:ores/uranium"), "Forge 1.19.2 compressor bridge must use #forge:ores/uranium");
-        assertFalse(forgeSrc.contains("#c:"), "Forge 1.19.2 extension must not leak #c: tags");
+        assertTrue(forgeSrc.contains("#forge:ores/iridium"), "Forge compressor bridge must use #forge:ores/iridium");
+        assertTrue(forgeSrc.contains("#forge:ores/uranium"), "Forge compressor bridge must use #forge:ores/uranium");
+        assertFalse(forgeSrc.contains("#c:"), "Forge extension must not leak #c: tags");
 
         // Verify GiantRecipeAdapter uses public WorkshopRecipeRegistry with zero reflection / TSV fallback
         for (Path adapter : List.of(
                 repoRoot.resolve("src/neoforge/shared/src/main/java/com/ecolera/ecera/giant/GiantRecipeAdapter.java"),
-                repoRoot.resolve("forge-1.19.2/forge/1.19.2/src/main/java/com/ecolera/ecera/giant/GiantRecipeAdapter.java")
+                repoRoot.resolve("src/forge/shared/src/main/java/com/ecolera/ecera/giant/GiantRecipeAdapter.java")
         )) {
             String src = Files.readString(adapter);
             assertTrue(src.contains("WorkshopRecipeRegistry"), "Must query public WorkshopRecipeRegistry in " + adapter);
@@ -147,8 +154,7 @@ class EceraConfigAndIdsTest {
 
         // Verify WTHIT metadata and 26.x EMI plugin exist
         assertTrue(Files.isRegularFile(repoRoot.resolve("src/neoforge/metadata/wthit_plugins.json")));
-        assertTrue(Files.isRegularFile(repoRoot.resolve(
-                "forge-1.19.2/forge/1.19.2/src/main/resources/wthit_plugins.json")));
+        assertTrue(Files.isRegularFile(repoRoot.resolve("src/forge/metadata/wthit_plugins.json")));
         assertTrue(Files.isRegularFile(repoRoot.resolve(
                 "src/neoforge/26.x/src/main/java/com/ecolera/ecera/compat/EceraEmiPlugin.java")));
     }
@@ -157,7 +163,7 @@ class EceraConfigAndIdsTest {
         Path dir = Path.of("").toAbsolutePath();
         while (dir != null) {
             if (Files.isRegularFile(dir.resolve("settings.gradle"))
-                    && Files.isDirectory(dir.resolve("forge-1.19.2"))) {
+                    && Files.isDirectory(dir.resolve("src/forge"))) {
                 return dir;
             }
             dir = dir.getParent();

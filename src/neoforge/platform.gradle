@@ -13,8 +13,17 @@ def mheraLibsDir = rootProject.file(
                 .getOrElse('../.mhera-libs')
 )
 def mheraJar = new File(mheraLibsDir, "mhera-neoforge-${minecraftVersion}-${mheraVersion}.jar")
-if (!mheraJar.isFile()) {
-    throw new GradleException("Required Machinera (mhera) ${mheraVersion} JAR not found at ${mheraJar.absolutePath}")
+
+def verifyMheraJar = tasks.register('verifyMheraJar') {
+    doLast {
+        if (!mheraJar.isFile()) {
+            throw new GradleException("Required Machinera (mhera) ${mheraVersion} JAR not found at ${mheraJar.absolutePath}")
+        }
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn verifyMheraJar
 }
 
 configurations {

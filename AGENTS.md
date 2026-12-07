@@ -26,25 +26,22 @@
 
 ## 3. 工程结构与多平台规范
 
-- **NeoForge 主工程（根目录 Gradle）**：
+- **统一五端主工程（根目录 Gradle 9.2.1 + ModDevGradle 2.0.148）**：
   - `:common`（`src/common/`）：Java 17 纯核心逻辑与共用资源（`assets/ecera/`、`data/ecera/`），严禁直接引用加载器专属类。
   - `:neoforge:1.21.1`（Java 21）、`:neoforge:26.1.2` 与 `:neoforge:26.2`（Java 25）：共用代码位于 `src/neoforge/shared/`、`src/neoforge/pre-26.2/`、`src/neoforge/26.x/`。
-- **Forge 1.19.2 工程（`forge-1.19.2/`）**：Java 17，通过 `reobfJar` 生成 SRG 重混淆生产包。
-- **跨模组依赖顺序**：重构 `com.industrialage.ia2 -> com.machinera.mhera` 时，需先将重构后的 `Machinera` 四端 JAR 放入 `../.mhera-libs/`（或本仓配置的依赖目录），再执行本仓四端编译与 `tools/ci/audit_jars.py` 审计。
-- **资源与百科规范**：修改 `assets-gen/` 生成脚本后需同步验证 `python3 assets-gen/verify_assets.py`；游戏内百科位于 `src/common/src/main/resources/assets/ecera/era_wiki/`，须保持 `zh_cn` 与 `en_us` 双语锚点 `ecera:<entry>#<section>` 完全对称。
+  - `:forge:1.19.2`（Forge 43.5.0 / Java 17）与 `:forge:1.20.1`（Forge 47.4.28 / Java 17）：使用 `net.neoforged.moddev.legacyforge`，共享代码位于 `src/forge/shared/`，共享 SPI/WTHIT 元数据位于 `src/forge/metadata/`，通过 `reobfJar` 输出 SRG 重混淆生产包。
+- **跨模组依赖顺序**：更新 `Machinera` 依赖时，需先将对应五端 JAR 放入 `../.mhera-libs/`（或本仓配置的依赖目录），再执行本仓五端编译与 `tools/ci/audit_jars.py` 审计。
+- **资源与百科规范**：修改 `assets-gen/` 生成脚本后需同步验证 `python3 assets-gen/verify_assets.py`；游戏内百科位于 `assets/ecera/era_wiki/`，须保持 `zh_cn` 与 `en_us` 双语锚点 `ecera:<entry>#<section>` 完全对称。
 
 ## 4. 常用构建与验证命令
 
 ```bash
-# 资源完整性校验
+# 资源完整性与五端 Datagen 校验
 python3 assets-gen/verify_assets.py
 
-# NeoForge 三端构建与单元测试
-./gradlew check build
+# 五端全量构建、单元测试与 Forge SRG 重混淆
+./gradlew check build :forge:1.19.2:reobfJar :forge:1.20.1:reobfJar
 
-# Forge 1.19.2 构建与重混淆
-./gradlew -p forge-1.19.2 build reobfJar
-
-# 产物包静态审计
+# 产物包静态审计（含 5 端 0-Mixin 与 SRG 字节码检查）
 python3 tools/ci/audit_jars.py
 ```

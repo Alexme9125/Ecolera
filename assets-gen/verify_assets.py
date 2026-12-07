@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive asset, localization, GUI coordinate, and 4-target data pack verifier for Ecolera."""
+"""Comprehensive asset, localization, GUI coordinate, and 5-target data pack verifier for Ecolera."""
 
 from __future__ import annotations
 
@@ -316,7 +316,7 @@ class Verifier:
                     if not mpath.exists():
                         self.fail(f"[{target}] Item def {ip.name} references missing model {m}")
 
-        if not cfg.is_1192:
+        if not cfg.is_forge:
             eq_dir = assets_dir / "equipment"
             for ep in sorted(eq_dir.glob("*.json")):
                 doc = json.loads(ep.read_text(encoding="utf-8"))
@@ -352,7 +352,7 @@ class Verifier:
         for rf in craft_files:
             doc = json.loads(rf.read_text(encoding="utf-8"))
             res = doc.get("result", {})
-            res_id = res.get("item") if cfg.is_1192 else res.get("id")
+            res_id = res.get("item") if cfg.is_forge else res.get("id")
             if not res_id:
                 self.fail(f"[{target}] Recipe {rf.name} missing version-appropriate result key")
             elif res_id == "ecera:quantum_generator":
@@ -408,7 +408,7 @@ class Verifier:
                 check_item_id(doc["input"]["item"], f"mt/{mf.name}")
             out = doc.get("output", {})
             if "tag" not in out:
-                oid = out.get("item") if cfg.is_1192 else out.get("id")
+                oid = out.get("item") if cfg.is_forge else out.get("id")
                 if not oid:
                     self.fail(f"[{target}] MT recipe {mf.name} missing output item/id")
                 else:
@@ -466,11 +466,11 @@ class Verifier:
 
     def _verify_common_tags(self, target: str, cfg: TargetConfig, out_dir: Path, rdir: Path) -> None:
         data_root = out_dir / "data"
-        forbidden_ns = "c" if cfg.is_1192 else "forge"
+        forbidden_ns = "c" if cfg.is_forge else "forge"
         if (data_root / forbidden_ns).exists():
             self.fail(f"[{target}] Forbidden tag/data namespace directory data/{forbidden_ns}/ present")
 
-        bad_tag_dirs = {"item", "block", "fluid"} if cfg.is_1192 else {"items", "blocks", "fluids"}
+        bad_tag_dirs = {"item", "block", "fluid"} if cfg.is_forge else {"items", "blocks", "fluids"}
         for ns_dir in data_root.iterdir():
             tags_dir = ns_dir / "tags"
             if not tags_dir.is_dir():
@@ -479,8 +479,8 @@ class Verifier:
                 if sub.name in bad_tag_dirs:
                     self.fail(f"[{target}] Wrong singular/plural tag directory: {sub.relative_to(out_dir)}")
 
-        # Scan all data JSONs for namespace leakage (c:/neoforge: on 1.19.2; forge: on 1.21+/26.x)
-        leak_tokens = ('"c:', '"#c:', '"neoforge:', '"#neoforge:') if cfg.is_1192 else ('"forge:', '"#forge:')
+        # Scan all data JSONs for namespace leakage (c:/neoforge: on Forge 1.19.2/1.20.1; forge: on 1.21+/26.x)
+        leak_tokens = ('"c:', '"#c:', '"neoforge:', '"#neoforge:') if cfg.is_forge else ('"forge:', '"#forge:')
         for jp in sorted(data_root.rglob("*.json")):
             raw = jp.read_text(encoding="utf-8")
             for tok in leak_tokens:
@@ -529,7 +529,7 @@ class Verifier:
         if (data_root / ns / "tags" / cfg.tag_item_dir / "glass_panes.json").exists():
             self.fail(f"[{target}] irradiant_glass_pane must NOT emit {ns}:glass_panes item tag")
 
-        # 1.21+ exclusive vanilla/common tags must NOT appear on Forge 1.19.2
+        # 1.21+ exclusive vanilla/common tags must NOT appear on Forge 1.19.2 / 1.20.1
         v121_only_paths = [
             data_root / "minecraft" / "tags" / cfg.tag_item_dir / "dyeable.json",
             data_root / "minecraft" / "tags" / cfg.tag_item_dir / "head_armor.json",
@@ -539,33 +539,33 @@ class Verifier:
             data_root / ns / "tags" / cfg.tag_fluid_dir / "gaseous.json",
         ]
         for p in v121_only_paths:
-            if cfg.is_1192 and p.exists():
-                self.fail(f"[{target}] 1.21+ exclusive tag must not exist on 1.19.2: {p.relative_to(out_dir)}")
-            if not cfg.is_1192 and not p.exists():
+            if cfg.is_forge and p.exists():
+                self.fail(f"[{target}] 1.21+ exclusive tag must not exist on {target}: {p.relative_to(out_dir)}")
+            if not cfg.is_forge and not p.exists():
                 self.fail(f"[{target}] Missing 1.21+ tag: {p.relative_to(out_dir)}")
 
         # Cross-version tag rename checks
         ci_doc = json.loads((rdir / "culture_incubator.json").read_text(encoding="utf-8"))
         ci_glass = ci_doc["key"]["G"]
-        expected_glass = "forge:glass" if cfg.is_1192 else "c:glass_blocks"
+        expected_glass = "forge:glass" if cfg.is_forge else "c:glass_blocks"
         actual_glass = ci_glass[1:] if isinstance(ci_glass, str) else ci_glass.get("tag", "")
         if actual_glass != expected_glass:
             self.fail(f"[{target}] culture_incubator glass key expected {expected_glass}, got {actual_glass!r}")
 
         nr_doc = json.loads((rdir / "molecular_transformer" / "netherrack_to_gunpowder.json").read_text(encoding="utf-8"))
-        expected_nr = "forge:netherrack" if cfg.is_1192 else "c:netherracks"
+        expected_nr = "forge:netherrack" if cfg.is_forge else "c:netherracks"
         if nr_doc.get("input", {}).get("tag") != expected_nr:
             self.fail(f"[{target}] netherrack_to_gunpowder expected {expected_nr}, got {nr_doc.get('input')}")
 
         sd_doc = json.loads((rdir / "molecular_transformer" / "sand_to_gravel.json").read_text(encoding="utf-8"))
-        expected_sd = "forge:sand" if cfg.is_1192 else "c:sands"
+        expected_sd = "forge:sand" if cfg.is_forge else "c:sands"
         if sd_doc.get("input", {}).get("tag") != expected_sd:
             self.fail(f"[{target}] sand_to_gravel expected {expected_sd}, got {sd_doc.get('input')}")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Verify Ecolera art, lang, GUI coords, and 4-target packs.")
-    parser.add_argument("--check-dir", type=Path, default=Path("/tmp/ecera-data-check"), help="Directory for 4-target generation check")
+    parser = argparse.ArgumentParser(description="Verify Ecolera art, lang, GUI coords, and 5-target packs.")
+    parser.add_argument("--check-dir", type=Path, default=Path("/tmp/ecera-data-check"), help="Directory for 5-target generation check")
     args = parser.parse_args()
 
     v = Verifier()

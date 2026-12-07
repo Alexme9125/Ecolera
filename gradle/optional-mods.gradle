@@ -2,6 +2,7 @@
 // None of these third-party JARs are ever bundled in the Ecolera distribution JAR.
 def optionalModVersions = [
         '1.19.2': [jei: 'yr59GtS6', emiSlug: 'emi', emi: 'lvh62wOB', jade: 'kp0HjPre', wthit: 'FuMynGus', top: 'KCnKC3d7', curios: 'uUAY30IE'],
+        '1.20.1': [jei: '8v3RFqan', emiSlug: 'emi', emi: 'Axuu9I9R', jade: 'xJQHCmWJ', wthit: '1wSs1E4W', top: 'jmZqfVS9', curios: 'IPQlZkz1'],
         '1.21.1': [jei: 'lDv3cHMp', emiSlug: 'emi', emi: '5sIPA1To', jade: 'eYz2YBGT', wthit: 'xmRpwbgr', top: 'kxB9y8zd', curios: 'KJsZIQrT'],
         '26.1.2': [jei: 'dptdI3yM', emiSlug: 'TfSvU3a3', emi: 'N2tHzL14', jade: 'Pr1h4azo', wthit: '86roxNra', top: 'xD8Yvxod', curios: 'dRnRThvD'],
         '26.2'  : [jei: 'lU7Sz0zI', emiSlug: 'TfSvU3a3', emi: 'jlaivqox', jade: 'GBES6etT', wthit: '6TB1L4QG', top: 'igbuHaA1', curios: 'BI7D0sbK']

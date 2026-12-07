@@ -60,7 +60,6 @@ EXPECTED_SPI_IMPL = "com.ecolera.ecera.bridge.EceraMachineraExtension"
 
 ALLOWED_JARS = {
     "gradle/wrapper/gradle-wrapper.jar",
-    "forge-1.19.2/gradle/wrapper/gradle-wrapper.jar",
 }
 
 
@@ -82,7 +81,7 @@ def audit_cleanroom() -> list[str]:
         for rel in tracked
         if rel.endswith(".java") and (REPO_ROOT / rel).is_file()
     }
-    for src_root in (REPO_ROOT / "src", REPO_ROOT / "forge-1.19.2"):
+    for src_root in (REPO_ROOT / "src",):
         if src_root.is_dir():
             for p in src_root.rglob("*.java"):
                 if not any(part in {"build", ".gradle"} for part in p.parts):
@@ -104,7 +103,7 @@ def audit_cleanroom() -> list[str]:
                 errors.append(f"Forbidden pattern {rx.pattern!r} in {rel}")
 
     # Enforce 0-Mixin / 0-refmap source tree across all targets.
-    for src_root in (REPO_ROOT / "src", REPO_ROOT / "forge-1.19.2"):
+    for src_root in (REPO_ROOT / "src",):
         if src_root.is_dir():
             for p in src_root.rglob("*"):
                 if any(part in {"build", ".gradle"} for part in p.parts):
@@ -116,7 +115,7 @@ def audit_cleanroom() -> list[str]:
 
     for spi_rel in (
         f"src/neoforge/metadata/{REQUIRED_SPI_SERVICE}",
-        f"forge-1.19.2/forge/1.19.2/src/main/resources/{REQUIRED_SPI_SERVICE}",
+        f"src/forge/metadata/{REQUIRED_SPI_SERVICE}",
     ):
         spi_path = REPO_ROOT / spi_rel
         if not spi_path.is_file():
@@ -152,6 +151,7 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
         png_count = 0
         json_count = 0
         mhera_ref_count = 0
+        srg_ref_count = 0
 
         for name in sorted(names):
             for prefix in FORBIDDEN_CLASS_PREFIXES:
@@ -168,6 +168,8 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
                     errors.append(f"Legacy com/ecocraft2 bytecode reference in {jar_path.name}: {name}")
                 if b"com/machinera/mhera/" in raw:
                     mhera_ref_count += 1
+                if is_forge and re.search(rb"m_\d+_", raw):
+                    srg_ref_count += 1
             elif name.startswith("assets/ecera/") and name.endswith(".png"):
                 png_count += 1
             elif name.endswith(".json") or name.endswith(".mcmeta"):
@@ -230,16 +232,31 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
                 errors.append(f"Expected Machinera [3.0.0,) dependency range in {meta_path} of {jar_path.name}")
 
         if is_forge:
+            if srg_ref_count == 0:
+                errors.append(f"Expected SRG-reobfuscated bytecode (m_*_) in {jar_path.name}, found 0")
+            if target == "forge-1.20.1" and meta_path in names:
+                meta_text = zf.read(meta_path).decode("utf-8")
+                for req_tok in ('loaderVersion="[47,)"', 'versionRange="[47.3.0,)"', 'versionRange="[1.20.1,1.21)"'):
+                    if req_tok not in meta_text:
+                        errors.append(f"Expected {req_tok} in {meta_path} of {jar_path.name}")
+            if "pack.mcmeta" not in names:
+                errors.append(f"Missing pack.mcmeta in {jar_path.name}")
+            else:
+                pack_doc = json.loads(zf.read("pack.mcmeta").decode("utf-8"))
+                expected_fmt = 15 if target == "forge-1.20.1" else 9
+                actual_fmt = pack_doc.get("pack", {}).get("pack_format")
+                if actual_fmt != expected_fmt:
+                    errors.append(f"Expected pack_format={expected_fmt} in {jar_path.name}, got {actual_fmt}")
             manifest = zf.read("META-INF/MANIFEST.MF").decode("utf-8") if "META-INF/MANIFEST.MF" in names else ""
             if "MixinConfigs" in manifest:
                 errors.append(f"Forbidden MixinConfigs manifest entry in {jar_path.name}")
             for name in sorted(names):
                 if name.startswith(("data/c/", "data/neoforge/", "data/ecera/recipe/", "data/ecera/loot_table/")):
-                    errors.append(f"1.21+ data path leaked into Forge 1.19.2 JAR {jar_path.name}: {name}")
+                    errors.append(f"1.21+ data path leaked into Forge JAR {jar_path.name}: {name}")
                 if re.match(r"^data/[^/]+/tags/(item|block|fluid)/", name):
-                    errors.append(f"Singular tag directory leaked into Forge 1.19.2 JAR {jar_path.name}: {name}")
+                    errors.append(f"Singular tag directory leaked into Forge JAR {jar_path.name}: {name}")
             if "data/minecraft/tags/items/dyeable.json" in names:
-                errors.append(f"1.21+ minecraft:dyeable tag leaked into Forge 1.19.2 JAR {jar_path.name}")
+                errors.append(f"1.21+ minecraft:dyeable tag leaked into Forge JAR {jar_path.name}")
             for req in (
                 "data/forge/tags/items/ingots.json",
                 "data/forge/tags/items/armors.json",
@@ -248,7 +265,7 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
                 "data/ecera/tags/items/culture_nutrients.json",
             ):
                 if req not in names:
-                    errors.append(f"Missing required Forge 1.19.2 tag {req} in {jar_path.name}")
+                    errors.append(f"Missing required Forge tag {req} in {jar_path.name}")
         else:
             for name in sorted(names):
                 if name.startswith(("data/forge/", "data/ecera/recipes/", "data/ecera/loot_tables/")):
@@ -291,7 +308,8 @@ def read_mod_version() -> str:
 def default_release_jars() -> list[tuple[str, Path]]:
     ver = read_mod_version()
     return [
-        ("forge-1.19.2", REPO_ROOT / f"forge-1.19.2/forge/1.19.2/build/libs/ecera-forge-1.19.2-{ver}.jar"),
+        ("forge-1.19.2", REPO_ROOT / f"src/forge/1.19.2/build/libs/ecera-forge-1.19.2-{ver}.jar"),
+        ("forge-1.20.1", REPO_ROOT / f"src/forge/1.20.1/build/libs/ecera-forge-1.20.1-{ver}.jar"),
         ("neoforge-1.21.1", REPO_ROOT / f"src/neoforge/1.21.1/build/libs/ecera-neoforge-1.21.1-{ver}.jar"),
         ("neoforge-26.1.2", REPO_ROOT / f"src/neoforge/26.1.2/build/libs/ecera-neoforge-26.1.2-{ver}.jar"),
         ("neoforge-26.2", REPO_ROOT / f"src/neoforge/26.2/build/libs/ecera-neoforge-26.2-{ver}.jar"),
