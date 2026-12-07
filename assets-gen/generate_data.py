@@ -4,11 +4,12 @@
 Generates clean, version-accurate assets (blockstates, block/item models, 26.x item
 definitions & armor equipment JSONs) and data (crafting recipes, 22 Molecular
 Transformer recipes, loot tables, tags, and seafloor methane_ice_cluster worldgen)
-for all four target platforms:
+for all five target platforms:
   - neoforge-1.21.1
   - neoforge-26.1.2
   - neoforge-26.2
   - forge-1.19.2
+  - forge-1.20.1
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-TARGETS = ("neoforge-1.21.1", "neoforge-26.1.2", "neoforge-26.2", "forge-1.19.2")
+TARGETS = ("neoforge-1.21.1", "neoforge-26.1.2", "neoforge-26.2", "forge-1.19.2", "forge-1.20.1")
 MOD_ID = "ecera"
 
 SOLAR_PANELS = [
@@ -156,25 +157,27 @@ class TargetConfig:
             raise ValueError(f"Unsupported target {target!r}; expected one of {TARGETS}")
         self.target = target
         self.is_1192 = target == "forge-1.19.2"
+        self.is_1201 = target == "forge-1.20.1"
+        self.is_forge = self.is_1192 or self.is_1201
         self.is_1211 = target == "neoforge-1.21.1"
         self.is_26x = target in ("neoforge-26.1.2", "neoforge-26.2")
 
-        self.recipe_dir = "recipes" if self.is_1192 else "recipe"
-        self.loot_dir = "loot_tables" if self.is_1192 else "loot_table"
-        self.tag_block_dir = "blocks" if self.is_1192 else "block"
-        self.tag_item_dir = "items" if self.is_1192 else "item"
-        self.tag_fluid_dir = "fluids" if self.is_1192 else "fluid"
-        self.common_ns = "forge" if self.is_1192 else "c"
-        self.biome_mod_dir = "forge/biome_modifier" if self.is_1192 else "neoforge/biome_modifier"
-        self.biome_mod_type = "forge:add_features" if self.is_1192 else "neoforge:add_features"
-        self.cond_key = "conditions" if self.is_1192 else "neoforge:conditions"
-        self.cond_not = "forge:not" if self.is_1192 else "neoforge:not"
-        self.cond_tag_empty = "forge:tag_empty" if self.is_1192 else "neoforge:tag_empty"
+        self.recipe_dir = "recipes" if self.is_forge else "recipe"
+        self.loot_dir = "loot_tables" if self.is_forge else "loot_table"
+        self.tag_block_dir = "blocks" if self.is_forge else "block"
+        self.tag_item_dir = "items" if self.is_forge else "item"
+        self.tag_fluid_dir = "fluids" if self.is_forge else "fluid"
+        self.common_ns = "forge" if self.is_forge else "c"
+        self.biome_mod_dir = "forge/biome_modifier" if self.is_forge else "neoforge/biome_modifier"
+        self.biome_mod_type = "forge:add_features" if self.is_forge else "neoforge:add_features"
+        self.cond_key = "conditions" if self.is_forge else "neoforge:conditions"
+        self.cond_not = "forge:not" if self.is_forge else "neoforge:not"
+        self.cond_tag_empty = "forge:tag_empty" if self.is_forge else "neoforge:tag_empty"
 
     def common_tag_path(self, common_path: str) -> str:
         mapped = COMMON_TAG_RENAMES.get(common_path)
         if mapped is not None:
-            return mapped[0] if self.is_1192 else mapped[1]
+            return mapped[0] if self.is_forge else mapped[1]
         return common_path
 
     def tag(self, common_path: str) -> str:
@@ -189,7 +192,7 @@ class TargetConfig:
         return {"tag": raw} if is_tag else {"item": raw}
 
     def result(self, item_id: str, count: int = 1) -> Dict[str, Any]:
-        if self.is_1192:
+        if self.is_forge:
             return {"item": item_id, "count": count}
         return {"id": item_id, "count": count}
 
@@ -522,7 +525,7 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
         emit(f"models/item/{item_id}.json", {"parent": "minecraft:item/generated", "textures": layers})
 
     # --- 1.10 Armor Equipment JSONs (1.21.1+ & 26.x) ---
-    if not cfg.is_1192:
+    if not cfg.is_forge:
         emit(
             "equipment/advanced_solar.json",
             {"layers": {"humanoid": [{"texture": f"{MOD_ID}:advanced_solar"}]}},
@@ -1231,8 +1234,8 @@ def generate_tags(out_root: Path, cfg: TargetConfig) -> int:
     )
     emit_tag("minecraft", cfg.tag_block_dir, "needs_iron_tool", [f"{MOD_ID}:{b}" for b in iron_tier_blocks])
 
-    # Vanilla 1.21+ armor, enchantable, and dyeable item tags (absent on Forge 1.19.2)
-    if not cfg.is_1192:
+    # Vanilla 1.21+ armor, enchantable, and dyeable item tags (absent on Forge 1.19.2 / 1.20.1)
+    if not cfg.is_forge:
         emit_tag("minecraft", cfg.tag_item_dir, "dyeable", [f"{MOD_ID}:{h}" for h in sorted(DYEABLE_HELMETS)])
         emit_tag("minecraft", cfg.tag_item_dir, "head_armor", [f"{MOD_ID}:{h}" for h in SOLAR_HELMETS])
         emit_tag("minecraft", cfg.tag_item_dir, "enchantable/armor", [f"{MOD_ID}:{h}" for h in SOLAR_HELMETS])
@@ -1287,7 +1290,7 @@ def generate_tags(out_root: Path, cfg: TargetConfig) -> int:
         {"id": "mhera:biogas", "required": False},
         {"id": "mhera:flowing_biogas", "required": False},
     ])
-    if not cfg.is_1192:
+    if not cfg.is_forge:
         emit_tag(cfg.common_ns, cfg.tag_fluid_dir, "gaseous", [
             f"#{cfg.common_ns}:water_gas",
             f"#{cfg.common_ns}:natural_gas",
@@ -1400,7 +1403,7 @@ def generate_target(target: str, output_dir: Path) -> Dict[str, int]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Ecolera multi-version resource & data JSONs.")
-    parser.add_argument("--target", choices=TARGETS, default=None, help="Target platform version (omit to generate all 4 targets)")
+    parser.add_argument("--target", choices=TARGETS, default=None, help="Target platform version (omit to generate all 5 targets)")
     parser.add_argument("--output", type=Path, default=Path("/tmp/ecera-data-check"), help="Output resource/data root directory")
     args = parser.parse_args()
 

@@ -15,6 +15,7 @@
   - `mhera-neoforge-26.1.2-3.0.0.jar`
   - `mhera-neoforge-26.2-3.0.0.jar`
   - `mhera-forge-1.19.2-3.0.0.jar`
+  - `mhera-forge-1.20.1-3.0.0.jar`
 - **Originality rule**: Never include decompiled third-party source code, legacy jars, or third-party original textures in this repository.
 - **Host isolation (Zero-Mixin Architecture)**: Never modify Machinera source files; integrate strictly through Machinera 3.0.0 public APIs and SPI (`com.machinera.mhera.*` and `MachineraExtensionProvider`). Zero Mixins, zero refmaps, and zero private reflection (`privateLookupIn` / `setAccessible`) against Machinera.
 

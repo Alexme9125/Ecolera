@@ -1,0 +1,8 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+ext.minecraftVersion = '1.19.2'
+ext.forgeVer = providers.gradleProperty('forge_1192').get()
+
+apply from: '../platform.gradle'
