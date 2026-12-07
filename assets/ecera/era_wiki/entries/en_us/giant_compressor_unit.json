@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Twenty-seven §<item;ecera:giant_compressor_unit> blocks arranged in a solid `3x3x3` cube form a Giant Compressor. It runs every Machinera §<link;mhera:compressor#overview;Compressor> recipe alongside Ecolera's bridged compression recipes turning iridium ores into §<item;ecera:iridium_ingot> and uranium ores, raw uranium, crushed or purified uranium, uranium dust, or enriched uranium into §<item;mhera:uranium_ingot>."
+          "text": "Twenty-seven §<item;ecera:giant_compressor_unit> blocks arranged in a solid `3x3x3` cube form a Giant Compressor. It runs every Machinera §<link;mhera:compressor#overview;Compressor> recipe alongside Ecolera's bridged compression recipes turning iridium ores and raw iridium into §<item;ecera:iridium_ingot> and uranium ores, crushed or purified uranium, uranium dust, or enriched uranium into §<item;mhera:uranium_ingot>."
         },
         {
           "type": "table",

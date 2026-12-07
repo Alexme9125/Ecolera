@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Eight §<item;ecera:irradiant_uranium> ingots surround 1 Sunnarium to craft §<item;ecera:enriched_sunnarium>. The input Uranium Ingot (`#c:ingots/uranium`, §<item;mhera:uranium_ingot>) can be compressed in a §<link;mhera:compressor#overview;Compressor> or §<link;ecera:giant_compressor_unit#overview;Giant Compressor> from uranium ore, raw uranium, crushed or purified uranium, uranium dust, or §<item;mhera:uranium>."
+          "text": "Eight §<item;ecera:irradiant_uranium> ingots surround 1 Sunnarium to craft §<item;ecera:enriched_sunnarium>. The input Uranium Ingot (`#c:ingots/uranium`, §<item;mhera:uranium_ingot>) can be compressed in a §<link;mhera:compressor#overview;Compressor> or §<link;ecera:giant_compressor_unit#overview;Giant Compressor> from uranium ore, crushed or purified uranium, uranium dust, or §<item;mhera:uranium>. Raw uranium (§<item;mhera:raw_uranium>) follows Machinera's unified 9-to-1 compression rule into §<item;mhera:raw_uranium_block>; to obtain uranium ingots from raw uranium, smelt it in a furnace, blast furnace, or electric furnace, or macerate it first before compressing or smelting."
         },
         {
           "type": "recipe",
