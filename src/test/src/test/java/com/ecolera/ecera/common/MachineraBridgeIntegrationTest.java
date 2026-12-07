@@ -232,4 +232,83 @@ class MachineraBridgeIntegrationTest {
         assertEquals("mhera:overclocker_upgrade", UpgradeIds.OVERCLOCKER);
         assertEquals("mhera:fluid_pulling_upgrade", UpgradeIds.FLUID_PULLING);
     }
+
+    /**
+     * Regression for BUG-03: Ecolera must not register a conflicting raw_materials/uranium
+     * compressor recipe; raw uranium follows Machinera's built-in 9 -> 1 raw_uranium_block rule,
+     * while uranium ore, crushed/purified uranium, uranium dust, and enriched uranium still
+     * compress 1 -> 1 into mhera:uranium_ingot.
+     */
+    @Test
+    void rawUraniumFollowsMachineraBlockRuleWhileOtherUraniumInputsCompressToIngots() {
+        ProcessingMachine.registerAddon(
+                "compressor",
+                new ProcessingMachine.Recipe("#c:ores/iridium", 1, "ecera:iridium_ingot", 1));
+        ProcessingMachine.registerAddon(
+                "compressor",
+                new ProcessingMachine.Recipe("#c:raw_materials/iridium", 1, "ecera:iridium_ingot", 1));
+        ProcessingMachine.registerAddon(
+                "compressor",
+                new ProcessingMachine.Recipe("#c:ores/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1));
+        ProcessingMachine.registerAddon(
+                "compressor",
+                new ProcessingMachine.Recipe(
+                        "#c:crushed_raw_materials/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1));
+        ProcessingMachine.registerAddon(
+                "compressor",
+                new ProcessingMachine.Recipe(
+                        "#c:purified_ores/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1));
+        ProcessingMachine.registerAddon(
+                "compressor",
+                new ProcessingMachine.Recipe("#c:dusts/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1));
+        ProcessingMachine.registerAddon(
+                "compressor",
+                new ProcessingMachine.Recipe("mhera:uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1));
+
+        // Raw uranium resolves to Machinera's built-in 9 -> 1 raw_uranium_block recipe
+        ProcessingMachine.Recipe rawUranium =
+                ProcessingMachine.recipe(
+                        "compressor",
+                        "mhera:raw_uranium",
+                        tag ->
+                                "forge:raw_materials/uranium".equals(tag)
+                                        || "c:raw_materials/uranium".equals(tag)
+                                        || "forge:raw_ores/uranium".equals(tag)
+                                        || "c:raw_ores/uranium".equals(tag));
+        assertNotNull(rawUranium);
+        assertEquals(9, rawUranium.inputCount());
+        assertEquals("mhera:raw_uranium_block", rawUranium.output());
+        assertEquals(1, rawUranium.outputCount());
+
+        // No duplicate raw_materials/uranium -> uranium_ingot recipe exposed to recipe viewers
+        boolean hasConflictingRawUraniumIngotRecipe =
+                ProcessingMachine.allRecipes("compressor").stream()
+                        .anyMatch(
+                                r ->
+                                        ("#c:raw_materials/uranium".equals(r.input())
+                                                        || "#forge:raw_materials/uranium"
+                                                                .equals(r.input()))
+                                                && EceraIds.MHERA_URANIUM_INGOT.equals(r.output()));
+        assertFalse(hasConflictingRawUraniumIngotRecipe);
+
+        // Positive uranium controls still compress 1 -> 1 into mhera:uranium_ingot
+        for (String tag :
+                new String[] {
+                    "forge:ores/uranium",
+                    "forge:crushed_raw_materials/uranium",
+                    "forge:purified_ores/uranium",
+                    "forge:dusts/uranium"
+                }) {
+            ProcessingMachine.Recipe r =
+                    ProcessingMachine.recipe("compressor", "mhera:test_item", tag::equals);
+            assertNotNull(r, "Missing compressor recipe for " + tag);
+            assertEquals(1, r.inputCount(), tag);
+            assertEquals(EceraIds.MHERA_URANIUM_INGOT, r.output(), tag);
+        }
+        ProcessingMachine.Recipe enriched =
+                ProcessingMachine.recipe("compressor", "mhera:uranium", tag -> false);
+        assertNotNull(enriched);
+        assertEquals(1, enriched.inputCount());
+        assertEquals(EceraIds.MHERA_URANIUM_INGOT, enriched.output());
+    }
 }

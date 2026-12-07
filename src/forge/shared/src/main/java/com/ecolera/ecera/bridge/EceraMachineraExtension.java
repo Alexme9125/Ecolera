@@ -69,13 +69,13 @@ public final class EceraMachineraExtension implements MachineraExtensionProvider
                 "mhera:fluid_cell", 1, "ecera:methane_ice_cluster", 3, "ecera:natural_gas_cell", 1);
 
         // Compressor recipes via #forge: common tags (Iridium -> ecera:iridium_ingot; Uranium -> mhera:uranium_ingot).
+        // Raw uranium (#forge:raw_materials/uranium) is intentionally NOT overridden here so
+        // Machinera's built-in 9 raw_uranium -> 1 raw_uranium_block rule stays authoritative.
         EceraExternalRecipes.registerCompressor("#forge:ores/iridium", 1, "ecera:iridium_ingot", 1);
         EceraExternalRecipes.registerCompressor(
                 "#forge:raw_materials/iridium", 1, "ecera:iridium_ingot", 1);
         EceraExternalRecipes.registerCompressor(
                 "#forge:ores/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1);
-        EceraExternalRecipes.registerCompressor(
-                "#forge:raw_materials/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1);
         EceraExternalRecipes.registerCompressor(
                 "#forge:crushed_raw_materials/uranium", 1, EceraIds.MHERA_URANIUM_INGOT, 1);
         EceraExternalRecipes.registerCompressor(

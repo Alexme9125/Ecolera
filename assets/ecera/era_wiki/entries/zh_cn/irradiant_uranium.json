@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:irradiant_uranium> 用于合成 §<item;ecera:enriched_sunnarium>（每份需 8 枚）。所需的 `#c:ingots/uranium`（§<item;mhera:uranium_ingot>）可在压缩机或巨型压缩机中压制获得，支持铀矿石与粗铀，也支持粉碎铀矿与纯净粉碎铀矿，或是铀粉与浓缩铀（§<item;mhera:uranium>）。"
+          "text": "§<item;ecera:irradiant_uranium> 用于合成 §<item;ecera:enriched_sunnarium>（每份需 8 枚）。所需的 `#c:ingots/uranium`（§<item;mhera:uranium_ingot>）可在压缩机或巨型压缩机中由铀矿石、粉碎铀矿、纯净粉碎铀矿、铀粉或浓缩铀（§<item;mhera:uranium>）压制获得；粗铀（§<item;mhera:raw_uranium>）在压缩机中按机电纪元统一规则 9 份压成 §<item;mhera:raw_uranium_block>，制取铀锭可直接经熔炉、高炉或电炉烧制，或先粉碎后再压制或烧制。"
         },
         {
           "type": "recipe",
