@@ -430,16 +430,5 @@ public class SolarHelmetItem extends SolarHelmetArmorBase implements EceraSolarH
                                 (long) eceraCapacity(stack),
                                 definition.tier())
                         .withStyle(ChatFormatting.AQUA));
-        tooltip.add(
-                Component.translatable(
-                                definition.hasQuantumAbilities()
-                                        ? "tooltip.ecera.helmet.quantum_suit"
-                                        : "tooltip.ecera.helmet.nano_suit")
-                        .withStyle(ChatFormatting.GRAY));
-        if (definition.isDyeable()) {
-            tooltip.add(
-                    Component.translatable("tooltip.ecera.helmet.dyeable")
-                            .withStyle(ChatFormatting.DARK_AQUA));
-        }
     }
 }

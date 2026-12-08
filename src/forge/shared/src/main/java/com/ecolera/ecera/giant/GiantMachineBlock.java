@@ -5,7 +5,6 @@ import com.ecolera.ecera.bridge.EceraWrenchHelper;
 import com.ecolera.ecera.bridge.ForgeCompat;
 import com.ecolera.ecera.common.giant.GiantMachineKind;
 import com.machinera.mhera.wrench.WrenchTarget;
-import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
@@ -19,9 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -239,18 +236,5 @@ public class GiantMachineBlock extends Block
                     true);
         }
         return InteractionResult.CONSUME;
-    }
-
-    @Override
-    public void appendHoverText(
-            ItemStack stack,
-            @Nullable BlockGetter level,
-            List<Component> tooltip,
-            TooltipFlag flag) {
-        tooltip.add(
-                Component.translatable("tooltip.ecera.giant_unit").withStyle(ChatFormatting.AQUA));
-        tooltip.add(
-                Component.translatable("tooltip.ecera.giant_unit.ports")
-                        .withStyle(ChatFormatting.GRAY));
     }
 }

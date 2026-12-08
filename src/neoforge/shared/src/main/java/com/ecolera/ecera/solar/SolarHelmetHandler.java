@@ -384,17 +384,6 @@ public final class SolarHelmetHandler {
                                     EceraDataSync.formatInt(
                                             SolarHelmetLogic.configuredNightPower(def)))
                             .withStyle(ChatFormatting.GOLD));
-            tooltip.add(
-                    Component.translatable(
-                                    def.hasQuantumAbilities()
-                                            ? "tooltip.ecera.helmet.quantum_suit"
-                                            : "tooltip.ecera.helmet.nano_suit")
-                            .withStyle(ChatFormatting.GRAY));
-            if (def.isDyeable()) {
-                tooltip.add(
-                        Component.translatable("tooltip.ecera.helmet.dyeable")
-                                .withStyle(ChatFormatting.DARK_AQUA));
-            }
             return;
         }
         if (stack.getItem() instanceof BlockItem blockItem) {
@@ -418,17 +407,6 @@ public final class SolarHelmetHandler {
                                         outTier,
                                         EceraDataSync.formatInt(
                                                 Math.round(SolarTier.packetSize(outTier))))
-                                .withStyle(ChatFormatting.AQUA));
-            } else if (block instanceof QuantumGeneratorBlock) {
-                tooltip.add(
-                        Component.translatable("tooltip.ecera.quantum_generator.creative")
-                                .withStyle(ChatFormatting.LIGHT_PURPLE));
-                tooltip.add(
-                        Component.translatable("tooltip.ecera.quantum_generator.redstone")
-                                .withStyle(ChatFormatting.GRAY));
-            } else if (block instanceof MolecularTransformerBlock) {
-                tooltip.add(
-                        Component.translatable("tooltip.ecera.molecular_transformer.desc")
                                 .withStyle(ChatFormatting.AQUA));
             } else if (block instanceof AdvancedKineticBlock kineticBlock) {
                 tooltip.add(

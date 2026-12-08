@@ -5,17 +5,12 @@ import com.ecolera.ecera.bridge.ForgeCompat;
 import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.registry.EceraRegistries;
-import java.util.List;
 import java.util.function.Supplier;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -25,7 +20,6 @@ import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.ForgeFlowingFluid;
 import net.minecraftforge.registries.RegistryObject;
-import org.jetbrains.annotations.Nullable;
 
 /** Forge registrations for Water Gas, Natural Gas, Biogas fluids, cells, ore, and 5 machines. */
 public final class GasRegistry {
@@ -205,18 +199,7 @@ public final class GasRegistry {
                                     EceraRegistries.tabItemProperties()
                                             .stacksTo(
                                                     EceraConfigDefaults
-                                                            .WATER_GAS_SOLAR_UPGRADE_MAX_EFFECTIVE)) {
-                                @Override
-                                public void appendHoverText(
-                                        ItemStack stack,
-                                        @Nullable Level level,
-                                        List<Component> tooltip,
-                                        TooltipFlag flag) {
-                                    tooltip.add(
-                                            Component.translatable("tooltip.ecera.pv_power_upgrade")
-                                                    .withStyle(ChatFormatting.GRAY));
-                                }
-                            });
+                                                            .WATER_GAS_SOLAR_UPGRADE_MAX_EFFECTIVE)));
 
     public static final RegistryObject<Block> GAS_FURNACE =
             registerBlock(

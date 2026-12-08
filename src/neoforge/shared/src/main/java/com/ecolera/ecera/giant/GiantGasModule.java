@@ -23,9 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -39,7 +37,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.network.IContainerFactory;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -350,8 +347,6 @@ public final class GiantGasModule {
                     output.accept(EceraFluids.CULTURE_MEDIUM_BUCKET.get());
                 });
 
-        gameBus.addListener(ItemTooltipEvent.class, GiantGasModule::appendTooltips);
-
         if (dist == Dist.CLIENT) {
             GiantGasClientScreens.install(modBus);
         }
@@ -442,63 +437,5 @@ public final class GiantGasModule {
                 .strength(3.5F, 12.0F)
                 .sound(SoundType.METAL)
                 .requiresCorrectToolForDrops();
-    }
-
-    private static void appendTooltips(ItemTooltipEvent event) {
-        ItemStack stack = event.getItemStack();
-        if (stack.isEmpty()) {
-            return;
-        }
-        Item item = stack.getItem();
-        if (item == MEGASTRUCTURE_COMPONENT.get()) {
-            event.getToolTip()
-                    .add(
-                            Component.translatable("tooltip.ecera.megastructure_component")
-                                    .withStyle(ChatFormatting.GRAY));
-        } else if (item instanceof BlockItem bi && bi.getBlock() instanceof GiantUnitBlock) {
-            event.getToolTip()
-                    .add(
-                            Component.translatable("tooltip.ecera.giant_unit")
-                                    .withStyle(ChatFormatting.GRAY));
-            event.getToolTip()
-                    .add(
-                            Component.translatable("tooltip.ecera.giant_unit.ports")
-                                    .withStyle(ChatFormatting.AQUA));
-        } else if (item == WATER_GAS_MACHINE_ITEM.get()) {
-            event.getToolTip()
-                    .add(
-                            Component.translatable("tooltip.ecera.water_gas_machine")
-                                    .withStyle(ChatFormatting.GRAY));
-        } else if (item == PV_POWER_UPGRADE.get()) {
-            event.getToolTip()
-                    .add(
-                            Component.translatable("tooltip.ecera.pv_power_upgrade")
-                                    .withStyle(ChatFormatting.GRAY));
-        } else if (item == GAS_FURNACE_ITEM.get()) {
-            event.getToolTip()
-                    .add(
-                            Component.translatable("tooltip.ecera.gas_furnace")
-                                    .withStyle(ChatFormatting.GRAY));
-        } else if (item == GAS_GENERATOR_ITEM.get()) {
-            event.getToolTip()
-                    .add(
-                            Component.translatable("tooltip.ecera.gas_generator")
-                                    .withStyle(ChatFormatting.GRAY));
-        } else if (item == METHANE_ICE_CLUSTER_ITEM.get()) {
-            event.getToolTip()
-                    .add(
-                            Component.translatable("tooltip.ecera.methane_ice_cluster")
-                                    .withStyle(ChatFormatting.AQUA));
-        } else if (item == CULTURE_INCUBATOR_ITEM.get()) {
-            event.getToolTip()
-                    .add(
-                            Component.translatable("tooltip.ecera.culture_incubator")
-                                    .withStyle(ChatFormatting.GRAY));
-        } else if (item == ORGANIC_FERMENTER_ITEM.get()) {
-            event.getToolTip()
-                    .add(
-                            Component.translatable("tooltip.ecera.organic_fermenter")
-                                    .withStyle(ChatFormatting.GRAY));
-        }
     }
 }
