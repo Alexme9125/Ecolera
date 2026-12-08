@@ -6,8 +6,10 @@ issueTrackerURL="https://github.com/Alexme9125/Ecolera/issues"
 [[mods]]
 modId="ecera"
 version="${version}"
-displayName="Ecolera"
-authors="Ecolera Contributors"
+displayName="Ecolera (环保纪元)"
+authors="Alex9125"
+logoFile="logo.png"
+logoBlur=false
 displayURL="https://github.com/Alexme9125/Ecolera"
 description="Clean-energy and megastructure expansion for Machinera (mhera) in the Era tech mod ecosystem, featuring high-tier solar panels and molecular transmutation, precision wind/water kinetic generators, 3x3x3 giant multiblock machines, and a water gas / natural gas / biogas industry."
 
@@ -21,13 +23,13 @@ side="BOTH"
 [[dependencies.ecera]]
 modId="minecraft"
 mandatory=true
-versionRange="[1.20.1,1.21)"
+versionRange="[1.20.1,1.20.2)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.ecera]]
 modId="mhera"
 mandatory=true
-versionRange="[3.0.0,)"
+versionRange="[3.0.1,)"
 ordering="AFTER"
 side="BOTH"

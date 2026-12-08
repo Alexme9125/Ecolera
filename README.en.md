@@ -1,10 +1,10 @@
-<h1><img src="assets/brand/icon.jpg" width="56" height="56" align="absmiddle" alt=""> Ecolera (环保纪元)</h1>
+<h1><img src="assets/brand/icon.png" width="56" height="56" align="absmiddle" alt=""> Ecolera (环保纪元)</h1>
 
 <p><a href="README.md">简体中文</a> | <strong>English</strong></p>
 
 ![Ecolera Project Cover](assets/brand/cover.jpg)
 
-A clean-energy and megastructure industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `ecera`, requires **Machinera (`mhera`) v3.0.0+**). Building on faithful support for high-tier photovoltaic generation and molecular transmutation, Ecolera introduces original precision wind/water kinetic turbines, 3×3×3 giant multiblock processing machines, and a complete water gas / natural gas / biogas clean-fuel industry.
+A clean-energy and megastructure industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `ecera`, requires **Machinera (`mhera`) v3.0.1+**). Building on faithful support for high-tier photovoltaic generation and molecular transmutation, Ecolera introduces original precision wind/water kinetic turbines, 3×3×3 giant multiblock processing machines, and a complete water gas / natural gas / biogas clean-fuel industry.
 
 ## Key Features
 
@@ -35,17 +35,18 @@ A clean-energy and megastructure industrial expansion for the **Era Tech Mod Eco
 | 1.19.2 | Forge 43.5.0 | 17 | `./gradlew :forge:1.19.2:build :forge:1.19.2:reobfJar` |
 | 1.20.1 | Forge 47.4.28 | 17 | `./gradlew :forge:1.20.1:build :forge:1.20.1:reobfJar` |
 
-## Official Release (v3.0.0)
+## Official Release (v3.0.1)
 
-Download platform JARs from [GitHub Releases (`v3.0.0`)](https://github.com/Alexme9125/Ecolera/releases/tag/v3.0.0) (requires **Machinera (`mhera`) v3.0.0+**):
+Download platform JARs from [GitHub Releases (`v3.0.1`)](https://github.com/Alexme9125/Ecolera/releases/tag/v3.0.1) (requires **Machinera (`mhera`) v3.0.1+**):
 
-- `ecera-neoforge-1.21.1-3.0.0.jar`
-- `ecera-neoforge-26.1.2-3.0.0.jar`
-- `ecera-neoforge-26.2-3.0.0.jar`
-- `ecera-forge-1.19.2-3.0.0.jar`
-- `ecera-forge-1.20.1-3.0.0.jar`
+- `ecera-neoforge-1.21.1-3.0.1.jar`
+- `ecera-neoforge-26.1.2-3.0.1.jar`
+- `ecera-neoforge-26.2-3.0.1.jar`
+- `ecera-forge-1.19.2-3.0.1.jar`
+- `ecera-forge-1.20.1-3.0.1.jar`
 
 ## License
 
 - Source code: `LGPL-3.0-only` (see [LICENSE](LICENSE))
 - Original game artwork: `CC BY-SA 4.0` (see [LICENSE-ASSETS](LICENSE-ASSETS))
+- Ecosystem maintainers: All Era tech mod ecosystem repositories (hosted across `spectrum527`, `Alexme9125`, and `MongolslingoNavy` on GitHub) are authored and maintained by the same maintainer team (Alex9125 / Era Ecosystem). See [NOTICE.md](NOTICE.md).

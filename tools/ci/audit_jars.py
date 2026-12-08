@@ -228,15 +228,17 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
                 errors.append(f"Missing ecera modId in {meta_path}")
             if "[[mixins]]" in meta_text or "ecera.mixins.json" in meta_text:
                 errors.append(f"Forbidden Mixin declaration in {meta_path} of {jar_path.name}")
-            if 'versionRange="[3.0.0,)"' not in meta_text:
-                errors.append(f"Expected Machinera [3.0.0,) dependency range in {meta_path} of {jar_path.name}")
+            if not re.search(r'versionRange="\[3\.0\.\d+,\)"', meta_text):
+                errors.append(f"Expected Machinera [3.0.x,) dependency range in {meta_path} of {jar_path.name}")
+            if "logo.png" not in names:
+                errors.append(f"Missing logo.png in {jar_path.name}")
 
         if is_forge:
             if srg_ref_count == 0:
                 errors.append(f"Expected SRG-reobfuscated bytecode (m_*_) in {jar_path.name}, found 0")
             if target == "forge-1.20.1" and meta_path in names:
                 meta_text = zf.read(meta_path).decode("utf-8")
-                for req_tok in ('loaderVersion="[47,)"', 'versionRange="[47.3.0,)"', 'versionRange="[1.20.1,1.21)"'):
+                for req_tok in ('loaderVersion="[47,)"', 'versionRange="[47.3.0,)"', 'versionRange="[1.20.1,1.20.2)"'):
                     if req_tok not in meta_text:
                         errors.append(f"Expected {req_tok} in {meta_path} of {jar_path.name}")
             if "pack.mcmeta" not in names:

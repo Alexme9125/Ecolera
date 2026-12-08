@@ -139,7 +139,7 @@ tasks.named('jar') {
     manifest {
         attributes(
                 'Specification-Title': 'Ecolera',
-                'Specification-Vendor': 'Ecolera Contributors',
+                'Specification-Vendor': 'Alex9125',
                 'Specification-Version': '1',
                 'Implementation-Title': 'ecera',
                 'Implementation-Version': project.version
@@ -151,4 +151,6 @@ tasks.named('jar') {
     from(rootProject.file('LICENSE-ASSETS'))
     inputs.file(rootProject.file('NOTICE.md'))
     from(rootProject.file('NOTICE.md'))
+    inputs.file(rootProject.file('assets/brand/logo.png'))
+    from(rootProject.file('assets/brand/logo.png'))
 }

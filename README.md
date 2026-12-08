@@ -1,10 +1,10 @@
-<h1><img src="assets/brand/icon.jpg" width="56" height="56" align="absmiddle" alt=""> 环保纪元 (Ecolera)</h1>
+<h1><img src="assets/brand/icon.png" width="56" height="56" align="absmiddle" alt=""> 环保纪元 (Ecolera)</h1>
 
 <p><strong>简体中文</strong> | <a href="README.en.md">English</a></p>
 
 ![环保纪元 (Ecolera) 项目封面](assets/brand/cover.jpg)
 
-面向 **纪元（Era）科技模组生态** 的新能源与巨型工业扩展模组（Mod ID: `ecera`，硬前置 **机电纪元 / Machinera `mhera` v3.0.0+**）。在部分经典高阶光伏与分子转化玩法基本还原之上，自创并拓展了精密风/水动能机组、3×3×3 巨型多方块工业机器与水煤气/天然气/沼气清洁燃气工业体系。
+面向 **纪元（Era）科技模组生态** 的新能源与巨型工业扩展模组（Mod ID: `ecera`，硬前置 **机电纪元 / Machinera `mhera` v3.0.1+**）。在部分经典高阶光伏与分子转化玩法基本还原之上，自创并拓展了精密风/水动能机组、3×3×3 巨型多方块工业机器与水煤气/天然气/沼气清洁燃气工业体系。
 
 ## 核心内容
 
@@ -35,17 +35,18 @@
 | 1.19.2 | Forge 43.5.0 | 17 | `./gradlew :forge:1.19.2:build :forge:1.19.2:reobfJar` |
 | 1.20.1 | Forge 47.4.28 | 17 | `./gradlew :forge:1.20.1:build :forge:1.20.1:reobfJar` |
 
-## 正式发布（v3.0.0）
+## 正式发布（v3.0.1）
 
-前往 [GitHub Releases (`v3.0.0`)](https://github.com/Alexme9125/Ecolera/releases/tag/v3.0.0) 获取对应平台构建产物（需前置 **机电纪元 / Machinera (`mhera`) v3.0.0+**）：
+前往 [GitHub Releases (`v3.0.1`)](https://github.com/Alexme9125/Ecolera/releases/tag/v3.0.1) 获取对应平台构建产物（需前置 **机电纪元 / Machinera (`mhera`) v3.0.1+**）：
 
-- `ecera-neoforge-1.21.1-3.0.0.jar`
-- `ecera-neoforge-26.1.2-3.0.0.jar`
-- `ecera-neoforge-26.2-3.0.0.jar`
-- `ecera-forge-1.19.2-3.0.0.jar`
-- `ecera-forge-1.20.1-3.0.0.jar`
+- `ecera-neoforge-1.21.1-3.0.1.jar`
+- `ecera-neoforge-26.1.2-3.0.1.jar`
+- `ecera-neoforge-26.2-3.0.1.jar`
+- `ecera-forge-1.19.2-3.0.1.jar`
+- `ecera-forge-1.20.1-3.0.1.jar`
 
 ## 授权
 
 - 代码：`LGPL-3.0-only`（见 [LICENSE](LICENSE)）
 - 原创游戏美术：`CC BY-SA 4.0`（见 [LICENSE-ASSETS](LICENSE-ASSETS)）
+- 生态维护声明：纪元（Era）科技模组生态各仓库（分布于 `spectrum527`、`Alexme9125` 与 `MongolslingoNavy` GitHub 账号下）均由同一作者与维护团队（Alex9125 / Era Ecosystem）统一创作与维护，详见 [NOTICE.md](NOTICE.md)。
