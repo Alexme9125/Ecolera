@@ -55,55 +55,56 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
 
     private record PortTile(GiantCornerPort port, String shortCode, String langKey, int x, int y) {}
 
-    // Top-down layout around central 3x3 machine diagram inside modal (FRONT at top, BACK at bottom)
+    // Top-down layout viewed from in front of the machine (BACK at top, FRONT at bottom, LEFT on
+    // left, RIGHT on right)
     private static final List<PortTile> PORT_TILES =
             List.of(
-                    new PortTile(
-                            GiantCornerPort.FRONT_LEFT,
-                            "FL",
-                            "gui.ecera.port.front_left",
-                            MODAL_X + 54,
-                            MODAL_Y + 34),
-                    new PortTile(
-                            GiantCornerPort.FRONT_RIGHT,
-                            "FR",
-                            "gui.ecera.port.front_right",
-                            MODAL_X + 108,
-                            MODAL_Y + 34),
-                    new PortTile(
-                            GiantCornerPort.LEFT_FRONT,
-                            "LF",
-                            "gui.ecera.port.left_front",
-                            MODAL_X + 18,
-                            MODAL_Y + 62),
-                    new PortTile(
-                            GiantCornerPort.LEFT_BACK,
-                            "LB",
-                            "gui.ecera.port.left_back",
-                            MODAL_X + 18,
-                            MODAL_Y + 90),
-                    new PortTile(
-                            GiantCornerPort.RIGHT_FRONT,
-                            "RF",
-                            "gui.ecera.port.right_front",
-                            MODAL_X + 144,
-                            MODAL_Y + 62),
-                    new PortTile(
-                            GiantCornerPort.RIGHT_BACK,
-                            "RB",
-                            "gui.ecera.port.right_back",
-                            MODAL_X + 144,
-                            MODAL_Y + 90),
                     new PortTile(
                             GiantCornerPort.BACK_LEFT,
                             "BL",
                             "gui.ecera.port.back_left",
                             MODAL_X + 54,
-                            MODAL_Y + 118),
+                            MODAL_Y + 34),
                     new PortTile(
                             GiantCornerPort.BACK_RIGHT,
                             "BR",
                             "gui.ecera.port.back_right",
+                            MODAL_X + 108,
+                            MODAL_Y + 34),
+                    new PortTile(
+                            GiantCornerPort.LEFT_BACK,
+                            "LB",
+                            "gui.ecera.port.left_back",
+                            MODAL_X + 18,
+                            MODAL_Y + 62),
+                    new PortTile(
+                            GiantCornerPort.LEFT_FRONT,
+                            "LF",
+                            "gui.ecera.port.left_front",
+                            MODAL_X + 18,
+                            MODAL_Y + 90),
+                    new PortTile(
+                            GiantCornerPort.RIGHT_BACK,
+                            "RB",
+                            "gui.ecera.port.right_back",
+                            MODAL_X + 144,
+                            MODAL_Y + 62),
+                    new PortTile(
+                            GiantCornerPort.RIGHT_FRONT,
+                            "RF",
+                            "gui.ecera.port.right_front",
+                            MODAL_X + 144,
+                            MODAL_Y + 90),
+                    new PortTile(
+                            GiantCornerPort.FRONT_LEFT,
+                            "FL",
+                            "gui.ecera.port.front_left",
+                            MODAL_X + 54,
+                            MODAL_Y + 118),
+                    new PortTile(
+                            GiantCornerPort.FRONT_RIGHT,
+                            "FR",
+                            "gui.ecera.port.front_right",
                             MODAL_X + 108,
                             MODAL_Y + 118));
 
@@ -236,14 +237,14 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
         c.fill(cx, cy, cx + 16, cy + 16, 0xFF283747);
         c.fill(cx + 1, cy + 1, cx + 15, cy + 15, 0xFF1A2530);
 
-        drawMiniPortDot(c, cx + 1, cy - 4, menu.portMode(GiantCornerPort.FRONT_LEFT));
-        drawMiniPortDot(c, cx + 11, cy - 4, menu.portMode(GiantCornerPort.FRONT_RIGHT));
-        drawMiniPortDot(c, cx + 1, cy + 17, menu.portMode(GiantCornerPort.BACK_LEFT));
-        drawMiniPortDot(c, cx + 11, cy + 17, menu.portMode(GiantCornerPort.BACK_RIGHT));
-        drawMiniPortDot(c, cx - 5, cy + 1, menu.portMode(GiantCornerPort.LEFT_FRONT));
-        drawMiniPortDot(c, cx - 5, cy + 11, menu.portMode(GiantCornerPort.LEFT_BACK));
-        drawMiniPortDot(c, cx + 17, cy + 1, menu.portMode(GiantCornerPort.RIGHT_FRONT));
-        drawMiniPortDot(c, cx + 17, cy + 11, menu.portMode(GiantCornerPort.RIGHT_BACK));
+        drawMiniPortDot(c, cx + 1, cy - 4, menu.portMode(GiantCornerPort.BACK_LEFT));
+        drawMiniPortDot(c, cx + 11, cy - 4, menu.portMode(GiantCornerPort.BACK_RIGHT));
+        drawMiniPortDot(c, cx + 1, cy + 17, menu.portMode(GiantCornerPort.FRONT_LEFT));
+        drawMiniPortDot(c, cx + 11, cy + 17, menu.portMode(GiantCornerPort.FRONT_RIGHT));
+        drawMiniPortDot(c, cx - 5, cy + 1, menu.portMode(GiantCornerPort.LEFT_BACK));
+        drawMiniPortDot(c, cx - 5, cy + 11, menu.portMode(GiantCornerPort.LEFT_FRONT));
+        drawMiniPortDot(c, cx + 17, cy + 1, menu.portMode(GiantCornerPort.RIGHT_BACK));
+        drawMiniPortDot(c, cx + 17, cy + 11, menu.portMode(GiantCornerPort.RIGHT_FRONT));
     }
 
     private static void drawMiniPortDot(EceraCanvas c, int x, int y, PortAccessMode mode) {
@@ -359,8 +360,8 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
         c.fill(boxX - 1, boxY - 1, boxX + boxW + 1, boxY + boxH + 1, 0xFF56697D);
         c.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0xFF263340);
         c.drawCenteredText("3x3x3", boxX + boxW / 2, boxY + 14, 0xFF9AC5DC);
-        c.drawScaledText("FRONT", boxX + 28, boxY + 3, 0.72F, 0xFF7BE8FF);
-        c.drawScaledText("BACK", boxX + 31, boxY + 41, 0.72F, 0xFF8AA3B8);
+        c.drawScaledText("BACK", boxX + 31, boxY + 3, 0.72F, 0xFF8AA3B8);
+        c.drawScaledText("FRONT", boxX + 28, boxY + 41, 0.72F, 0xFF7BE8FF);
 
         // 8 clickable lower-corner port tiles
         for (PortTile tile : PORT_TILES) {

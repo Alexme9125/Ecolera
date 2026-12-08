@@ -58,20 +58,21 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
     private static final int POPUP_W = 152;
     private static final int POPUP_H = 122;
 
-    // 8 port button relative positions inside popup (top-down blueprint of the 3x3x3 base!)
+    // 8 port button relative positions inside popup (top-down blueprint viewed from in front:
+    // BACK at top, FRONT at bottom, LEFT on left, RIGHT on right)
     private static final int[][] PORT_BTN_RECTS = {
-        // FRONT_LEFT, FRONT_RIGHT (top edge = Front)
-        {34, 24, 38, 16},
-        {80, 24, 38, 16},
-        // BACK_LEFT, BACK_RIGHT (bottom edge = Back)
+        // FRONT_LEFT, FRONT_RIGHT (bottom edge = Front)
         {34, 92, 38, 16},
         {80, 92, 38, 16},
-        // LEFT_FRONT, LEFT_BACK (left edge)
-        {8, 44, 34, 18},
+        // BACK_LEFT, BACK_RIGHT (top edge = Back)
+        {34, 24, 38, 16},
+        {80, 24, 38, 16},
+        // LEFT_FRONT (bottom-left), LEFT_BACK (top-left)
         {8, 68, 34, 18},
-        // RIGHT_FRONT, RIGHT_BACK (right edge)
-        {110, 44, 34, 18},
-        {110, 68, 34, 18}
+        {8, 44, 34, 18},
+        // RIGHT_FRONT (bottom-right), RIGHT_BACK (top-right)
+        {110, 68, 34, 18},
+        {110, 44, 34, 18}
     };
 
     private static final String[] PORT_SHORT = {

@@ -212,9 +212,23 @@ class GiantDomainTest {
 
         // World-coordinate helper denies non-port faces
         assertFalse(restored.connects(BlockFace.NORTH, 0, 2, 0, BlockFace.UP));
-        // For NORTH facing, FRONT_LEFT is corner (-1, 0, -1) face NORTH -> INPUT
-        assertTrue(restored.allowsInput(BlockFace.NORTH, -1, 0, -1, BlockFace.NORTH));
-        assertFalse(restored.allowsOutput(BlockFace.NORTH, -1, 0, -1, BlockFace.NORTH));
+        // For NORTH facing (viewer faces SOUTH): LEFT=EAST (+X), RIGHT=WEST (-X).
+        // FRONT_LEFT is corner (+1, 0, -1) face NORTH -> INPUT
+        assertTrue(restored.allowsInput(BlockFace.NORTH, 1, 0, -1, BlockFace.NORTH));
+        assertFalse(restored.allowsOutput(BlockFace.NORTH, 1, 0, -1, BlockFace.NORTH));
+        // FRONT_RIGHT is corner (-1, 0, -1) face NORTH -> OUTPUT
+        assertFalse(restored.allowsInput(BlockFace.NORTH, -1, 0, -1, BlockFace.NORTH));
+        assertTrue(restored.allowsOutput(BlockFace.NORTH, -1, 0, -1, BlockFace.NORTH));
+        // LEFT_FRONT is corner (+1, 0, -1) face EAST -> OUTPUT
+        assertEquals(BlockFace.EAST, GiantCornerPort.LEFT_FRONT.worldFace(BlockFace.NORTH));
+        assertTrue(restored.allowsOutput(BlockFace.NORTH, 1, 0, -1, BlockFace.EAST));
+        // RIGHT_FRONT is corner (-1, 0, -1) face WEST -> BLOCKED
+        assertEquals(BlockFace.WEST, GiantCornerPort.RIGHT_FRONT.worldFace(BlockFace.NORTH));
+        assertFalse(restored.connects(BlockFace.NORTH, -1, 0, -1, BlockFace.WEST));
+        // For SOUTH facing (viewer faces NORTH): LEFT=WEST (-X), RIGHT=EAST (+X).
+        assertEquals(new BlockPos3(-1, 0, 1), GiantCornerPort.FRONT_LEFT.cornerOffset(BlockFace.SOUTH));
+        assertEquals(BlockFace.WEST, GiantCornerPort.LEFT_FRONT.worldFace(BlockFace.SOUTH));
+        assertEquals(BlockFace.EAST, GiantCornerPort.RIGHT_FRONT.worldFace(BlockFace.SOUTH));
     }
 
     // --- GiantMachineEngine (9x3 Concurrency, Partial Batches, Upgrades, Ore Washer, Recycler) ---

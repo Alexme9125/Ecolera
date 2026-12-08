@@ -6,10 +6,11 @@ import java.util.Optional;
 /**
  * The eight horizontal lower-corner automation ports of a 3x3x3 Giant Machine.
  *
- * <p>Relative to the structure's horizontal {@code facing} (where {@code FRONT = facing},
- * {@code BACK = facing.opposite()}, {@code LEFT = facing.counterClockWise()},
- * {@code RIGHT = facing.clockWise()}), the four bottom-layer corners ({@code dy = 0})
- * each expose two outward horizontal faces, yielding a bijection with these 8 ports:
+ * <p>Relative to the structure's horizontal {@code facing} as viewed by a player standing in front
+ * of the machine (where {@code FRONT = facing}, {@code BACK = facing.opposite()},
+ * {@code LEFT = facing.clockWise()}, {@code RIGHT = facing.counterClockWise()}), the four
+ * bottom-layer corners ({@code dy = 0}) each expose two outward horizontal faces, yielding a
+ * bijection with these 8 ports:
  * <ul>
  *     <li>Corner {@code FRONT + LEFT}: {@link #FRONT_LEFT} (front face) and {@link #LEFT_FRONT} (left face)</li>
  *     <li>Corner {@code FRONT + RIGHT}: {@link #FRONT_RIGHT} (front face) and {@link #RIGHT_FRONT} (right face)</li>
@@ -38,8 +39,8 @@ public enum GiantCornerPort {
             return switch (this) {
                 case FRONT -> structureFacing;
                 case BACK -> structureFacing.opposite();
-                case LEFT -> structureFacing.counterClockWise();
-                case RIGHT -> structureFacing.clockWise();
+                case LEFT -> structureFacing.clockWise();
+                case RIGHT -> structureFacing.counterClockWise();
             };
         }
     }
