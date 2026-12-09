@@ -115,28 +115,28 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
             }
         }
 
-        // Drain water container slot 1 -> 2
+        // Drain input fluid container slot 1 -> 2
         changed |=
                 drainContainerSlot(
                         SLOT_WATER_CELL_IN,
                         SLOT_WATER_CELL_OUT,
-                        GiantGasPlatform::isWaterFluid,
+                        this::acceptsInputFluid,
                         WaterGasEngine.WATER_TANK_CAPACITY_MB - engine.waterMb(),
-                        (fid, amt) -> engine.fillWater(amt, false));
+                        (fid, amt) -> engine.fillInputFluid(fid, amt, false));
 
-        // Fill water gas container slot 3 -> 4 (fills ic2:fluid_cell -> ecc2:water_gas_cell!)
+        // Fill output fluid container slot 3 -> 4 (fills mhera:fluid_cell -> named cell when applicable)
         changed |=
                 fillContainerSlot(
                         SLOT_GAS_CELL_IN,
                         SLOT_GAS_CELL_OUT,
-                        EceraIds.WATER_GAS_ID,
+                        engine.outputFluidId(),
                         engine.waterGasMb(),
-                        amt -> engine.drainWaterGas(amt, false));
+                        amt -> engine.drainOutputFluid(amt, false));
 
         // Evaluate top solar conditions + run WaterGasEngine against GasProcessRegistry
         engine.setSolarEuPerTick(EceraConfig.waterGasSolarEuPerTick());
         ItemStack inputStack = items.get(SLOT_COAL_DUST);
-        GasProcessRecipe matched = matchProcessRecipe(inputStack);
+        GasProcessRecipe matched = matchProcessRecipe(inputStack, engine.inputFluidId());
         boolean redstoneBlocked =
                 EceraUpgradeHelper.hasRedstoneInverter(upgrades)
                         && !level.hasNeighborSignal(worldPosition);
@@ -156,6 +156,7 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
                             matched.outputFluidMb(),
                             matched.baseEuPerTick(),
                             matched.ticks(),
+                            matched.outputFluidId(),
                             hasSky,
                             seesSky,
                             isDay,
@@ -187,12 +188,12 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
                         level,
                         upgrades,
                         endpoints,
-                        GiantGasPlatform::isWaterFluid,
-                        (fid, amt) -> engine.fillWater(amt, false),
+                        this::acceptsInputFluid,
+                        (fid, amt) -> engine.fillInputFluid(fid, amt, false),
                         () -> WaterGasEngine.WATER_TANK_CAPACITY_MB - engine.waterMb(),
-                        () -> EceraIds.WATER_GAS_ID,
+                        engine::outputFluidId,
                         engine::waterGasMb,
-                        amt -> engine.drainWaterGas(amt, false));
+                        amt -> engine.drainOutputFluid(amt, false));
 
         syncActiveState(level, state, engine.isActive());
         if (changed) {
@@ -225,21 +226,37 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
                 tag -> GiantGasPlatform.hasItemTag(stack, tag));
     }
 
-    private static GasProcessRecipe matchProcessRecipe(ItemStack stack) {
+    public static boolean isAcceptedInputFluid(String fluidId) {
+        return GiantGasPlatform.acceptsProcessInputFluid(
+                        GasProcessMachine.WATER_GAS_MACHINE, fluidId)
+                || GiantGasPlatform.isWaterFluid(fluidId);
+    }
+
+    private boolean acceptsInputFluid(String fluidId) {
+        if (!isAcceptedInputFluid(fluidId)) {
+            return false;
+        }
+        return engine.waterMb() <= 0 || engine.inputFluidId().equals(fluidId);
+    }
+
+    private static GasProcessRecipe matchProcessRecipe(ItemStack stack, String inputFluidId) {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
         var found =
-                GasProcessRegistry.DEFAULT.matchItem(
+                GasProcessRegistry.DEFAULT.match(
                         GasProcessMachine.WATER_GAS_MACHINE,
                         GiantGasPlatform.itemId(stack),
                         stack.getCount(),
                         0,
-                        tag -> GiantGasPlatform.hasItemTag(stack, tag));
+                        tag -> GiantGasPlatform.hasItemTag(stack, tag),
+                        inputFluidId,
+                        "c",
+                        tag -> GiantGasPlatform.hasFluidTag(inputFluidId, tag));
         if (found.isPresent()) {
             return found.get();
         }
-        if (isCoalDust(stack)) {
+        if (isCoalDust(stack) && GiantGasPlatform.isWaterFluid(inputFluidId)) {
             return GasProcessRegistry.DEFAULT
                     .byId(GasProcessRegistry.DEFAULT_WATER_GAS.id())
                     .orElse(GasProcessRegistry.DEFAULT_WATER_GAS);
@@ -305,10 +322,10 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
             @Override
             public String fluidId(int tank) {
                 if (tank == 0) {
-                    return engine.waterMb() > 0 ? EceraIds.MINECRAFT_WATER_ID : "";
+                    return engine.inputFluidId();
                 }
                 if (tank == 1) {
-                    return engine.waterGasMb() > 0 ? EceraIds.WATER_GAS_ID : "";
+                    return engine.outputFluidId();
                 }
                 return "";
             }
@@ -327,7 +344,7 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
 
             @Override
             public boolean acceptsFluid(int tank, String fluidId) {
-                return tank == 0 && GiantGasPlatform.isWaterFluid(fluidId);
+                return tank == 0 && acceptsInputFluid(fluidId);
             }
 
             @Override
@@ -342,10 +359,10 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
 
             @Override
             public int fillFluid(int tank, String fluidId, int amount, boolean simulate) {
-                if ((tank != -1 && tank != 0) || !GiantGasPlatform.isWaterFluid(fluidId)) {
+                if ((tank != -1 && tank != 0) || !acceptsInputFluid(fluidId)) {
                     return 0;
                 }
-                return engine.fillWater(amount, simulate);
+                return engine.fillInputFluid(fluidId, amount, simulate);
             }
 
             @Override
@@ -353,22 +370,25 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
                 if (tank != -1 && tank != 1) {
                     return 0;
                 }
-                if (!fluidId.isEmpty() && !EceraIds.WATER_GAS_ID.equals(fluidId)) {
+                String outId = engine.outputFluidId();
+                if (outId.isEmpty() || (!fluidId.isEmpty() && !outId.equals(fluidId))) {
                     return 0;
                 }
-                return engine.drainWaterGas(maxDrain, simulate);
+                return engine.drainOutputFluid(maxDrain, simulate);
             }
 
             @Override
             public String defaultDrainFluidId() {
-                return engine.waterGasMb() > 0 ? EceraIds.WATER_GAS_ID : "";
+                return engine.outputFluidId();
             }
 
             @Override
             public void restoreSnapshot(Snapshot snapshot) {
                 if (snapshot.amounts().length >= 2) {
-                    engine.setWaterMb(snapshot.amounts()[0]);
-                    engine.setWaterGasMb(snapshot.amounts()[1]);
+                    String inId = snapshot.fluidIds().length > 0 ? snapshot.fluidIds()[0] : "";
+                    String outId = snapshot.fluidIds().length > 1 ? snapshot.fluidIds()[1] : "";
+                    engine.setInputFluid(inId, snapshot.amounts()[0]);
+                    engine.setOutputFluid(outId, snapshot.amounts()[1]);
                 }
             }
 
@@ -389,9 +409,11 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
         return switch (slot) {
             case SLOT_COAL_DUST -> isAcceptedInput(stack);
             case SLOT_WATER_CELL_IN ->
-                    GiantGasPlatform.isDrainableContainer(stack, GiantGasPlatform::isWaterFluid);
+                    GiantGasPlatform.isDrainableContainer(
+                            stack, WaterGasMachineBlockEntity::isAcceptedInputFluid);
             case SLOT_GAS_CELL_IN ->
-                    GiantGasPlatform.isFillableContainer(stack, EceraIds.WATER_GAS_ID);
+                    GiantGasPlatform.isFillableProcessOutputContainer(
+                            stack, GasProcessMachine.WATER_GAS_MACHINE, engine.outputFluidId());
             case SLOT_BATTERY ->
                     EuItems.canDischarge(stack, engine.inputTier())
                             || GiantGasPlatform.isRedstoneDust(stack);
@@ -439,7 +461,9 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
         out.putItems("ecera_items", items);
         out.putDouble("ecera_eu", engine.storedEu());
         out.putInt("ecera_water", engine.waterMb());
+        out.putString("ecera_input_fluid", engine.inputFluidId());
         out.putInt("ecera_gas", engine.waterGasMb());
+        out.putString("ecera_output_fluid", engine.outputFluidId());
         out.putInt("ecera_progress", engine.progress());
     }
 
@@ -452,8 +476,8 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
         engine.setCustomSolarBonusEuPerTick(EceraUpgradeHelper.customPvSolarBonusEuPerTick(upgrades));
         engine.setSolarEuPerTick(EceraConfig.waterGasSolarEuPerTick());
         engine.setStoredEu(in.getDouble("ecera_eu", 0.0));
-        engine.setWaterMb(in.getInt("ecera_water", 0));
-        engine.setWaterGasMb(in.getInt("ecera_gas", 0));
+        engine.setInputFluid(in.getString("ecera_input_fluid", ""), in.getInt("ecera_water", 0));
+        engine.setOutputFluid(in.getString("ecera_output_fluid", ""), in.getInt("ecera_gas", 0));
         engine.setProgress(in.getInt("ecera_progress", 0));
     }
 
@@ -467,8 +491,16 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
         return engine.waterMb();
     }
 
+    public String inputFluidId() {
+        return engine.inputFluidId();
+    }
+
     public int waterGasMb() {
         return engine.waterGasMb();
+    }
+
+    public String outputFluidId() {
+        return engine.outputFluidId();
     }
 
     public double storedEu() {
@@ -501,16 +533,18 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
 
     @Override
     public List<FluidContents> fluidContents() {
+        String inId = engine.inputFluidId();
+        String outId = engine.outputFluidId();
         return List.of(
-                engine.waterMb() > 0
+                engine.waterMb() > 0 && !inId.isEmpty()
                         ? new FluidContents(
-                                GiantGasPlatform.fluidDisplayName(EceraIds.MINECRAFT_WATER_ID),
+                                GiantGasPlatform.fluidDisplayName(inId),
                                 engine.waterMb(),
                                 WaterGasEngine.WATER_TANK_CAPACITY_MB)
                         : FluidContents.empty(WaterGasEngine.WATER_TANK_CAPACITY_MB),
-                engine.waterGasMb() > 0
+                engine.waterGasMb() > 0 && !outId.isEmpty()
                         ? new FluidContents(
-                                GiantGasPlatform.fluidDisplayName(EceraIds.WATER_GAS_ID),
+                                GiantGasPlatform.fluidDisplayName(outId),
                                 engine.waterGasMb(),
                                 WaterGasEngine.GAS_TANK_CAPACITY_MB)
                         : FluidContents.empty(WaterGasEngine.GAS_TANK_CAPACITY_MB));
@@ -526,8 +560,10 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
         tag.putInt("SolarDeci", (int) Math.round(effectiveSolarEuPerTick() * 10.0));
         tag.putInt("F1Amt", waterMb());
         tag.putInt("F1Cap", WaterGasEngine.WATER_TANK_CAPACITY_MB);
+        tag.putString("F1Id", inputFluidId());
         tag.putInt("F2Amt", waterGasMb());
         tag.putInt("F2Cap", WaterGasEngine.GAS_TANK_CAPACITY_MB);
+        tag.putString("F2Id", outputFluidId());
         tag.putInt("Prog", EceraTelemetryFormat.progressPercent(progress(), operationTicks()));
     }
 
@@ -541,8 +577,10 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
                 tag.getLong("EuMax", 0L),
                 tag.getBoolean("Solar", false),
                 tag.getInt("SolarDeci", WaterGasEngine.SOLAR_EU_PER_TICK * 10),
+                tag.getString("F1Id", ""),
                 tag.getInt("F1Amt", 0),
                 tag.getInt("F1Cap", WaterGasEngine.WATER_TANK_CAPACITY_MB),
+                tag.getString("F2Id", ""),
                 tag.getInt("F2Amt", 0),
                 tag.getInt("F2Cap", WaterGasEngine.GAS_TANK_CAPACITY_MB),
                 tag.getInt("Prog", 0));
@@ -562,8 +600,10 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
                 Math.round(energyCapacity()),
                 isSolarActive(),
                 (int) Math.round(effectiveSolarEuPerTick() * 10.0),
+                inputFluidId(),
                 waterMb(),
                 WaterGasEngine.WATER_TANK_CAPACITY_MB,
+                outputFluidId(),
                 waterGasMb(),
                 WaterGasEngine.GAS_TANK_CAPACITY_MB,
                 EceraTelemetryFormat.progressPercent(progress(), operationTicks()));
@@ -576,8 +616,10 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
             long euMax,
             boolean solarActive,
             int solarDeciEuPerTick,
+            String inputFluidId,
             int waterMb,
             int waterCap,
+            String outputFluidId,
             int gasMb,
             int gasCap,
             int progressPct) {
@@ -588,16 +630,24 @@ public class WaterGasMachineBlockEntity extends GasMachineBlockEntityBase
                                         WaterGasEngine.formatSolarRateDeci(solarDeciEuPerTick))
                                 : Component.translatable("gui.ecera.gas.solar_inactive"))
                         .withStyle(solarActive ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
+        Component inLabel =
+                inputFluidId.isEmpty()
+                        ? Component.translatable("gui.ecera.gas.water")
+                        : EceraTelemetryFormat.fluidLabel(inputFluidId);
+        Component outLabel =
+                outputFluidId.isEmpty()
+                        ? Component.translatable("gui.ecera.gas.water_gas")
+                        : EceraTelemetryFormat.fluidLabel(outputFluidId);
         out.accept(
                 Component.translatable(
                         jade ? "jade.ecera.fluid" : "top.ecera.fluid",
-                        Component.translatable("gui.ecera.gas.water"),
+                        inLabel,
                         EceraDataSync.formatInt(waterMb),
                         EceraDataSync.formatInt(waterCap)));
         out.accept(
                 Component.translatable(
                         jade ? "jade.ecera.fluid" : "top.ecera.fluid",
-                        Component.translatable("gui.ecera.gas.water_gas"),
+                        outLabel,
                         EceraDataSync.formatInt(gasMb),
                         EceraDataSync.formatInt(gasCap)));
         if (progressPct > 0) {

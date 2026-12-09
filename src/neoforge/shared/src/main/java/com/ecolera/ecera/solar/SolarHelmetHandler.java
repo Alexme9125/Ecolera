@@ -6,11 +6,16 @@ import com.ecolera.ecera.common.solar.SolarHelmetDefinition;
 import com.ecolera.ecera.common.solar.SolarHelmetEngine;
 import com.ecolera.ecera.common.solar.SolarTier;
 import com.ecolera.ecera.config.EceraConfig;
+import com.ecolera.ecera.gas.GasMachineBlock;
+import com.ecolera.ecera.giant.GiantGasModule;
+import com.ecolera.ecera.giant.GiantUnitBlock;
 import com.ecolera.ecera.kinetic.AdvancedKineticBlock;
+import com.ecolera.ecera.kinetic.IridiumRotorItem;
 import com.machinera.mhera.power.EuItems;
 import com.machinera.mhera.industrial.Radiation;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -386,6 +391,51 @@ public final class SolarHelmetHandler {
                             .withStyle(ChatFormatting.GOLD));
             return;
         }
+        if (stack.getItem() instanceof IridiumRotorItem) {
+            int max =
+                    stack.getMaxDamage() > 0
+                            ? stack.getMaxDamage()
+                            : EceraConfigDefaults.IRIDIUM_ROTOR_MAX_DURABILITY;
+            int remaining = Math.max(0, max - stack.getDamageValue());
+            tooltip.add(
+                    Component.translatable(
+                                    "tooltip.ecera.iridium_rotor.stats",
+                                    EceraConfigDefaults.IRIDIUM_ROTOR_RATING,
+                                    EceraConfigDefaults.IRIDIUM_ROTOR_MAX_SAFE_WIND)
+                            .withStyle(ChatFormatting.AQUA));
+            tooltip.add(
+                    Component.translatable(
+                                    "tooltip.ecera.iridium_rotor.durability",
+                                    EceraDataSync.formatInt(remaining),
+                                    EceraDataSync.formatInt(max),
+                                    String.format(Locale.ROOT, "%.1f", remaining / 3600.0))
+                            .withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        if (stack.getItem() instanceof IrradiantUraniumRodItem) {
+            int max = EceraConfigDefaults.IRRADIANT_URANIUM_ROD_MAX_CYCLES;
+            int remaining = IrradiantUraniumRodItem.remainingCycles(stack);
+            int soloEu = (int) Math.round(EceraConfigDefaults.IRRADIANT_URANIUM_ROD_EU_PER_PULSE);
+            int soloHeat =
+                    (int)
+                            Math.round(
+                                    EceraConfigDefaults.IRRADIANT_URANIUM_ROD_HEAT_MULTIPLIER
+                                            * 2.0);
+            tooltip.add(
+                    Component.translatable(
+                                    "tooltip.ecera.irradiant_uranium_rod.output", soloEu, soloHeat)
+                            .withStyle(ChatFormatting.GOLD));
+            tooltip.add(
+                    Component.translatable(
+                                    "tooltip.ecera.irradiant_uranium_rod.cycles",
+                                    EceraDataSync.formatInt(remaining),
+                                    EceraDataSync.formatInt(max))
+                            .withStyle(ChatFormatting.AQUA));
+            tooltip.add(
+                    Component.translatable("tooltip.ecera.irradiant_uranium_rod.hint")
+                            .withStyle(ChatFormatting.GRAY));
+            return;
+        }
         if (stack.getItem() instanceof BlockItem blockItem) {
             var block = blockItem.getBlock();
             if (block instanceof SolarPanelBlock solarBlock) {
@@ -408,11 +458,35 @@ public final class SolarHelmetHandler {
                                         EceraDataSync.formatInt(
                                                 Math.round(SolarTier.packetSize(outTier))))
                                 .withStyle(ChatFormatting.AQUA));
+                appendElectricalLine(tooltip, outTier);
+            } else if (block instanceof QuantumGeneratorBlock) {
+                tooltip.add(
+                        Component.translatable("tooltip.ecera.electrical.machine", "1-6", "32-32768")
+                                .withStyle(ChatFormatting.GRAY));
+            } else if (block instanceof MolecularTransformerBlock) {
+                tooltip.add(
+                        Component.translatable("tooltip.ecera.electrical.unlimited")
+                                .withStyle(ChatFormatting.GRAY));
+            } else if (block instanceof GiantUnitBlock) {
+                appendElectricalLine(tooltip, Math.max(1, EceraConfig.giantBaseTier()));
+            } else if (block instanceof GasMachineBlock.Electric) {
+                int tier = block == GiantGasModule.GAS_GENERATOR.get() ? 2 : 1;
+                appendElectricalLine(tooltip, tier);
             } else if (block instanceof AdvancedKineticBlock kineticBlock) {
                 tooltip.add(
                         Component.translatable(kineticBlock.getKineticTierSpec().tooltipKey())
                                 .withStyle(ChatFormatting.AQUA));
             }
         }
+    }
+
+    private static void appendElectricalLine(List<Component> tooltip, int tier) {
+        long maxVoltage = Math.round(SolarTier.packetSize(tier));
+        tooltip.add(
+                Component.translatable(
+                                "tooltip.ecera.electrical.machine",
+                                Integer.toString(tier),
+                                Long.toString(maxVoltage))
+                        .withStyle(ChatFormatting.GRAY));
     }
 }

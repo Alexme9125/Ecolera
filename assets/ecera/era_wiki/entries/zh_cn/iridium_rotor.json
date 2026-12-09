@@ -1,0 +1,79 @@
+{
+  "id": "iridium_rotor",
+  "category": "kinetic_generators",
+  "order": 70,
+  "title": "铱转子",
+  "summary": "后期高阶风水两用动能转子，具备 180% 效率系数、145 MCW 风速安全上限与 1,008,000 耐久（基础寿命 280 小时，装入耐用或精密机型可达 560 小时）。",
+  "icon": "ecera:iridium_rotor",
+  "tags": [
+    "iridium_rotor",
+    "rotor",
+    "wind",
+    "water",
+    "kinetic",
+    "iridium",
+    "铱转子",
+    "转子",
+    "风力",
+    "水力"
+  ],
+  "item_bindings": [
+    "ecera:iridium_rotor"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与性能参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:iridium_rotor> 在 §<item;mhera:carbon_rotor> 的基础上以铱锭与阳光合金强化叶身，可同时安装于环保纪元与机电纪元的全部风力及水力动能发生机中。其 180% 的效率系数与 145 MCW 的风速安全上限可在高空强风环境中保持无超速磨损的稳定高输出。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值"
+          ],
+          "rows": [
+            [
+              "效率系数",
+              "180%"
+            ],
+            [
+              "叶轮净空直径（风力 / 水力）",
+              "13 格（风力）· 10 格（水力）"
+            ],
+            [
+              "风速安全上限",
+              "145 MCW（超限后承受 4× 磨损）"
+            ],
+            [
+              "最大耐久与寿命",
+              "1,008,000（基础 280 小时 · 耐用/精密机型 560 小时）"
+            ],
+            [
+              "适用设备",
+              "环保纪元与机电纪元全部风力与流体动能发生机"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "合成配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "使用 4 枚 §<item;ecera:iridium_ingot>、4 块 §<item;ecera:sunnarium_alloy> 与 1 支 §<item;mhera:carbon_rotor> 在工作台合成。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:iridium_rotor",
+          "title": "铱转子合成"
+        }
+      ]
+    }
+  ]
+}

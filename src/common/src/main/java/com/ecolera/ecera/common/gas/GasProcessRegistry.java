@@ -115,10 +115,21 @@ public final class GasProcessRegistry {
 
     /**
      * Replaces all datapack-loaded process recipes while preserving built-in and addon entries.
-     * Recipes whose {@link GasProcessRecipe#requiredMod()} is not loaded are skipped silently.
+     * Recipes whose {@link GasProcessRecipe#requiredMods()} are not all loaded are skipped silently.
      */
     public synchronized void replaceDatapackEntries(
             Collection<GasProcessRecipe> entries, Predicate<String> isModLoaded) {
+        replaceDatapackEntries(entries, isModLoaded, null);
+    }
+
+    /**
+     * Replaces all datapack-loaded process recipes while applying both {@code required_mods} and an
+     * optional registry-existence filter once at load/reload time.
+     */
+    public synchronized void replaceDatapackEntries(
+            Collection<GasProcessRecipe> entries,
+            Predicate<String> isModLoaded,
+            Predicate<GasProcessRecipe> existenceFilter) {
         datapackEntries.clear();
         Predicate<String> modCheck = isModLoaded != null ? isModLoaded : mod -> true;
         if (entries != null) {
@@ -126,7 +137,10 @@ public final class GasProcessRegistry {
                 if (recipe == null) {
                     continue;
                 }
-                if (recipe.hasRequiredMod() && !modCheck.test(recipe.requiredMod())) {
+                if (!recipe.allRequiredModsLoaded(modCheck)) {
+                    continue;
+                }
+                if (existenceFilter != null && !existenceFilter.test(recipe)) {
                     continue;
                 }
                 datapackEntries.put(recipe.id(), recipe);
@@ -175,8 +189,34 @@ public final class GasProcessRegistry {
     }
 
     /**
-     * Finds the first matching recipe for {@code machine} given an input item stack.
-     * Explicit item/tag recipes always take precedence over wildcard food-nutrition recipes.
+     * Tests whether any registered recipe for {@code machine} accepts the given input fluid.
+     */
+    public boolean acceptsInputFluid(
+            GasProcessMachine machine,
+            String fluidId,
+            String commonTagNamespace,
+            Predicate<String> hasFluidTag) {
+        if (fluidId == null || fluidId.isEmpty()) {
+            return false;
+        }
+        for (GasProcessRecipe recipe : byMachine(machine)) {
+            if (recipe.inputFluidMb() > 0
+                    && recipe.matchesFluid(fluidId, commonTagNamespace, hasFluidTag)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Finds the best matching recipe for {@code machine} given an input item stack.
+     *
+     * <p>Strict match precedence:
+     * <ol>
+     *     <li>Exact item ID recipes</li>
+     *     <li>Item {@code #tag} recipes</li>
+     *     <li>Wildcard food-nutrition fallback recipes</li>
+     * </ol>
      */
     public Optional<GasProcessRecipe> matchItem(
             GasProcessMachine machine,
@@ -184,22 +224,35 @@ public final class GasProcessRegistry {
             int count,
             int foodNutrition,
             Predicate<String> hasItemTag) {
+        GasProcessRecipe tagFallback = null;
         GasProcessRecipe nutritionFallback = null;
         for (GasProcessRecipe recipe : byMachine(machine)) {
-            if (recipe.isFoodNutritionRecipe()) {
-                if (nutritionFallback == null && recipe.matchesItem(itemId, count, foodNutrition, hasItemTag)) {
-                    nutritionFallback = recipe;
-                }
-            } else if (recipe.matchesItem(itemId, count, foodNutrition, hasItemTag)) {
+            if (!recipe.matchesItem(itemId, count, foodNutrition, hasItemTag)) {
+                continue;
+            }
+            if (recipe.isExactInputItem()) {
                 return Optional.of(recipe);
             }
+            if (recipe.isInputItemTag()) {
+                if (tagFallback == null) {
+                    tagFallback = recipe;
+                }
+            } else if (recipe.isFoodNutritionRecipe()) {
+                if (nutritionFallback == null) {
+                    nutritionFallback = recipe;
+                }
+            }
+        }
+        if (tagFallback != null) {
+            return Optional.of(tagFallback);
         }
         return Optional.ofNullable(nutritionFallback);
     }
 
     /**
-     * Finds the first matching recipe for {@code machine} given both item and fluid inputs.
-     * Explicit item/tag recipes always take precedence over wildcard food-nutrition recipes.
+     * Finds the best matching recipe for {@code machine} given both item and fluid inputs.
+     *
+     * <p>Strict match precedence: exact item ID &gt; item {@code #tag} &gt; wildcard food-nutrition.
      */
     public Optional<GasProcessRecipe> match(
             GasProcessMachine machine,
@@ -210,18 +263,30 @@ public final class GasProcessRegistry {
             String fluidId,
             String commonTagNamespace,
             Predicate<String> hasFluidTag) {
+        GasProcessRecipe tagFallback = null;
         GasProcessRecipe nutritionFallback = null;
         for (GasProcessRecipe recipe : byMachine(machine)) {
             if (!recipe.matchesFluid(fluidId, commonTagNamespace, hasFluidTag)) {
                 continue;
             }
-            if (recipe.isFoodNutritionRecipe()) {
-                if (nutritionFallback == null && recipe.matchesItem(itemId, count, foodNutrition, hasItemTag)) {
-                    nutritionFallback = recipe;
-                }
-            } else if (recipe.matchesItem(itemId, count, foodNutrition, hasItemTag)) {
+            if (!recipe.matchesItem(itemId, count, foodNutrition, hasItemTag)) {
+                continue;
+            }
+            if (recipe.isExactInputItem()) {
                 return Optional.of(recipe);
             }
+            if (recipe.isInputItemTag()) {
+                if (tagFallback == null) {
+                    tagFallback = recipe;
+                }
+            } else if (recipe.isFoodNutritionRecipe()) {
+                if (nutritionFallback == null) {
+                    nutritionFallback = recipe;
+                }
+            }
+        }
+        if (tagFallback != null) {
+            return Optional.of(tagFallback);
         }
         return Optional.ofNullable(nutritionFallback);
     }

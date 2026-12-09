@@ -31,7 +31,8 @@
           "type": "bullets",
           "items": [
             "On a crafting table, surround 1 Uranium Ingot with 8 Glowstone Dust.",
-            "In the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> (160t at 16 EU/t, no slot upgrade needed), react 200 mB Heavy Water, 200 mB Coolant, 1 Uranium Ingot, 4 Glowstone Dust, and 1 Lapis Dust to obtain 1 Irradiant Uranium and 200 mB Hot Water, cutting Glowstone Dust usage in half."
+            "In the §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool> (Medium heat, 160t at 56 EU/t, no slot upgrade needed), react 200 mB Heavy Water, 200 mB Coolant, 1 Uranium Ingot, 4 Glowstone Dust, and 1 Lapis Dust to obtain 1 Irradiant Uranium and 200 mB Hot Water, cutting Glowstone Dust usage in half.",
+            "Combine 1 Irradiant Uranium, 1 Sunnarium Part, and 1 §<item;mhera:fuel_rod> to assemble an §<link;ecera:irradiant_uranium_rod#overview;Irradiant Uranium Fuel Rod> for Machinera Nuclear and Fluid Reactors."
           ]
         }
       ]

@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:irradiant_reinforced_plate>（标签 `#c:plates/irradiant_reinforced`）是默认困难配方下合成 §<item;ecera:hybrid_solar_panel> 的结构件（每台消耗 2 张）。除工作台常规合成外，在装有 §<item;mhera:item_tray_upgrade>（解锁 6 物品槽）的 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中通入 500 mB 冷却液与 250 mB 天然气进行湿法退火（200 刻 @ 16 EU/t），可将红石与萤石粉消耗量各减半（由 4 红石 + 2 萤石粉降至 2 红石 + 1 萤石粉），并副产 1 份矿渣与 250 mB 热水。"
+          "text": "§<item;ecera:irradiant_reinforced_plate>（标签 `#c:plates/irradiant_reinforced`）是默认困难配方下合成 §<item;ecera:hybrid_solar_panel> 的结构件（每台消耗 2 张）。除工作台常规合成外，在装有 §<item;mhera:item_tray_upgrade>（解锁 6 物品槽）的 §<link;mhera:heated_chemical_reaction_pool#overview;加热化学反应池> 中通入 500 mB 冷却液与 250 mB 天然气进行湿法退火（高热档，200 刻 @ 104 EU/t），可将红石与萤石粉消耗量各减半（由 4 红石 + 2 萤石粉降至 2 红石 + 1 萤石粉），并副产 1 份矿渣与 250 mB 热水。"
         },
         {
           "type": "recipe",

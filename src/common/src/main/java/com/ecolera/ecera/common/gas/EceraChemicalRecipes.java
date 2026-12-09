@@ -58,13 +58,32 @@ public final class EceraChemicalRecipes {
             List<FluidSpec> fluidOutputs,
             List<ItemOutputSpec> itemOutputs,
             int duration,
-            int energyPerTick) {
+            int energyPerTick,
+            String heatTier) {
+        public RecipeSpec(
+                String id,
+                List<FluidSpec> fluidInputs,
+                List<ItemInputSpec> itemInputs,
+                List<FluidSpec> fluidOutputs,
+                List<ItemOutputSpec> itemOutputs,
+                int duration,
+                int energyPerTick) {
+            this(id, fluidInputs, itemInputs, fluidOutputs, itemOutputs, duration, energyPerTick, "none");
+        }
+
         public RecipeSpec {
             Objects.requireNonNull(id, "id");
             fluidInputs = List.copyOf(fluidInputs);
             itemInputs = List.copyOf(itemInputs);
             fluidOutputs = List.copyOf(fluidOutputs);
             itemOutputs = List.copyOf(itemOutputs);
+            heatTier = heatTier == null || heatTier.isBlank() ? "none" : heatTier.trim().toLowerCase(java.util.Locale.ROOT);
+            if (!heatTier.equals("none")
+                    && !heatTier.equals("low")
+                    && !heatTier.equals("medium")
+                    && !heatTier.equals("high")) {
+                throw new IllegalArgumentException("Invalid heatTier for recipe " + id + ": " + heatTier);
+            }
             if (id.isBlank() || duration < 1 || energyPerTick < 0) {
                 throw new IllegalArgumentException("Invalid chemical reaction recipe: " + id);
             }
@@ -74,6 +93,11 @@ public final class EceraChemicalRecipes {
             if (itemInputs.size() > 6 || itemOutputs.size() > 6) {
                 throw new IllegalArgumentException("Recipe exceeds 6 item slots: " + id);
             }
+        }
+
+        /** Whether this recipe requires Machinera's Heated Chemical Reaction Pool. */
+        public boolean isHeated() {
+            return !"none".equals(heatTier);
         }
 
         /** Whether this recipe requires the Fluid Tank Expansion Upgrade (&gt; 2 fluid lanes). */
@@ -104,40 +128,44 @@ public final class EceraChemicalRecipes {
         String ns = forge ? "#forge:" : "#c:";
         String gravel = forge ? "#forge:gravel" : "#c:gravels";
         return List.of(
-                // --- Group A: Water Gas + Hydrogen (same-input branching) ---
+                // --- Group A: Water Gas + Hydrogen (same-input branching, Heated Low) ---
                 new RecipeSpec(
                         "ecera:chemical_reaction/sabatier_methanation",
-                        List.of(f("ecera:water_gas", 500), f("mhera:hydrogen", 250)),
+                        List.of(f("ecera:water_gas", 1000), f("mhera:hydrogen", 500)),
                         List.of(),
-                        List.of(f("ecera:natural_gas", 400), f("mhera:distilled_water", 150)),
+                        List.of(f("ecera:natural_gas", 950), f("mhera:distilled_water", 300)),
                         List.of(),
-                        120,
-                        8),
+                        100,
+                        8,
+                        "low"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/fischer_tropsch_creosote",
-                        List.of(f("ecera:water_gas", 500), f("mhera:hydrogen", 250)),
+                        List.of(f("ecera:water_gas", 1000), f("mhera:hydrogen", 500)),
                         List.of(),
-                        List.of(f("mhera:creosote", 350), f("mhera:hot_water", 150)),
+                        List.of(f("mhera:creosote", 800), f("mhera:hot_water", 300)),
                         List.of(),
-                        120,
-                        8),
-                // --- Group B: Natural Gas + Steam (same-input branching) ---
+                        100,
+                        8,
+                        "low"),
+                // --- Group B: Natural Gas + Steam (same-input branching, carbon-conserving) ---
                 new RecipeSpec(
                         "ecera:chemical_reaction/steam_methane_reforming",
-                        List.of(f("ecera:natural_gas", 250), f("mhera:steam", 500)),
+                        List.of(f("ecera:natural_gas", 1000), f("mhera:steam", 1500)),
                         List.of(),
-                        List.of(f("ecera:water_gas", 200), f("mhera:hydrogen", 400)),
+                        List.of(f("ecera:water_gas", 750), f("mhera:hydrogen", 1400)),
                         List.of(),
                         100,
-                        8),
+                        8,
+                        "low"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/methane_pyrolysis_carbon",
-                        List.of(f("ecera:natural_gas", 250), f("mhera:steam", 500)),
+                        List.of(f("ecera:natural_gas", 1000), f("mhera:steam", 1500)),
                         List.of(),
-                        List.of(f("mhera:hydrogen", 500), f("mhera:hot_water", 250)),
+                        List.of(f("mhera:hydrogen", 1000), f("mhera:hot_water", 500)),
                         List.of(out("mhera:coal_dust", 1)),
-                        100,
-                        8),
+                        80,
+                        8,
+                        "medium"),
                 // --- Group C: Methane Ice + Water (same-input branching) ---
                 new RecipeSpec(
                         "ecera:chemical_reaction/methane_ice_dissociation",
@@ -163,7 +191,8 @@ public final class EceraChemicalRecipes {
                         List.of(f("mhera:hydrogen", 500), f("mhera:distilled_water", 200)),
                         List.of(out("mhera:fertilizer", 1)),
                         120,
-                        8),
+                        8,
+                        "low"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/compound_culture_medium",
                         List.of(f("minecraft:water", 500), f("mhera:biomass", 250)),
@@ -202,7 +231,8 @@ public final class EceraChemicalRecipes {
                         List.of(f("mhera:hot_water", 200)),
                         List.of(out("ecera:irradiant_uranium", 1)),
                         160,
-                        16),
+                        16,
+                        "medium"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/integrated_syngas_biorefinery",
                         List.of(
@@ -230,7 +260,8 @@ public final class EceraChemicalRecipes {
                         List.of(f("mhera:hot_water", 500), f("mhera:steam", 250)),
                         List.of(out("ecera:irradiant_glass_pane", 8)),
                         160,
-                        16),
+                        16,
+                        "high"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/wet_irradiant_reinforced_plate",
                         List.of(f("mhera:coolant", 500), f("ecera:natural_gas", 250)),
@@ -244,7 +275,8 @@ public final class EceraChemicalRecipes {
                         List.of(
                                 out("ecera:irradiant_reinforced_plate", 1), out("mhera:slag", 1)),
                         200,
-                        16),
+                        16,
+                        "high"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/bioleaching_slag_recovery",
                         List.of(f("ecera:culture_medium", 500), f("mhera:oxygen", 200)),

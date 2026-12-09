@@ -5,11 +5,15 @@ import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasProcessMachine;
 import com.ecolera.ecera.common.gas.GasProcessRecipe;
 import com.ecolera.ecera.common.gas.GasProcessRegistry;
+import com.ecolera.ecera.giant.GiantGasPlatform;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.Reader;
+import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,8 +24,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Shared NeoForge datapack JSON parser for {@code data/<ns>/ecera_gas_fuels/*.json} and
- * {@code data/<ns>/ecera_gas_recipes/*.json}.
+ * Shared NeoForge datapack JSON parser &amp; startup preloader for
+ * {@code data/<ns>/ecera_gas_fuels/*.json} and {@code data/<ns>/ecera_gas_recipes/*.json}.
  */
 public final class GasDatapackLoader {
 
@@ -31,6 +35,24 @@ public final class GasDatapackLoader {
     private static final Logger LOG = LoggerFactory.getLogger(GasDatapackLoader.class);
 
     private GasDatapackLoader() {}
+
+    /**
+     * Scans all loaded mods at startup (client and server) for bundled
+     * {@code data/<ns>/ecera_gas_{fuels,recipes}/*.json} and applies mod/registry pruning once.
+     */
+    public static void loadBundledDefaults() {
+        Map<String, Reader> fuelReaders = new LinkedHashMap<>();
+        for (var entry : GiantGasPlatform.scanAllModDataFolder(GAS_FUELS_FOLDER).entrySet()) {
+            fuelReaders.put(entry.getKey(), new StringReader(entry.getValue()));
+        }
+        applyGasFuels(fuelReaders);
+
+        Map<String, Reader> processReaders = new LinkedHashMap<>();
+        for (var entry : GiantGasPlatform.scanAllModDataFolder(GAS_RECIPES_FOLDER).entrySet()) {
+            processReaders.put(entry.getKey(), new StringReader(entry.getValue()));
+        }
+        applyGasProcesses(processReaders);
+    }
 
     /** Applies parsed datapack fuel JSON entries into {@link GasFuelRegistry#DEFAULT}. */
     public static void applyGasFuels(Map<String, Reader> sources) {
@@ -48,7 +70,8 @@ public final class GasDatapackLoader {
                 LOG.warn("Skipping invalid Ecolera gas fuel datapack entry {}: {}", derivedId, ex.getMessage());
             }
         }
-        GasFuelRegistry.DEFAULT.replaceDatapackEntries(parsed, modLoaded);
+        GasFuelRegistry.DEFAULT.replaceDatapackEntries(
+                parsed, modLoaded, GasDatapackLoader::fuelTargetsExist);
     }
 
     /** Applies parsed datapack gas process JSON entries into {@link GasProcessRegistry#DEFAULT}. */
@@ -70,7 +93,28 @@ public final class GasDatapackLoader {
                         ex.getMessage());
             }
         }
-        GasProcessRegistry.DEFAULT.replaceDatapackEntries(parsed, modLoaded);
+        GasProcessRegistry.DEFAULT.replaceDatapackEntries(
+                parsed, modLoaded, GasDatapackLoader::processTargetsExist);
+    }
+
+    private static boolean fuelTargetsExist(GasFuelDefinition def) {
+        return def.fluidId().isEmpty() || GiantGasPlatform.fluidExists(def.fluidId());
+    }
+
+    private static boolean processTargetsExist(GasProcessRecipe recipe) {
+        if (!GiantGasPlatform.fluidExists(recipe.outputFluidId())) {
+            return false;
+        }
+        if (recipe.inputFluidMb() > 0
+                && !recipe.inputFluidOrTag().isEmpty()
+                && !recipe.isInputFluidTag()
+                && !GiantGasPlatform.fluidExists(recipe.inputFluidOrTag())) {
+            return false;
+        }
+        if (recipe.isExactInputItem() && !GiantGasPlatform.itemExists(recipe.inputItemOrTag())) {
+            return false;
+        }
+        return true;
     }
 
     /** Parses a single {@code ecera_gas_fuels} JSON object into a {@link GasFuelDefinition}. */
@@ -89,6 +133,7 @@ public final class GasDatapackLoader {
         int furnaceMbPerItem = GsonHelper.getAsInt(json, "furnace_mb_per_item", 0);
         String displayNameKey = GsonHelper.getAsString(json, "display_name_key", "");
         String requiredMod = GsonHelper.getAsString(json, "required_mod", "");
+        List<String> requiredMods = parseRequiredMods(json);
         if ((fluidId.isBlank() && fluidTag.isBlank()) || euPerBucket <= 0 || euPerTick <= 0) {
             return Optional.empty();
         }
@@ -101,7 +146,8 @@ public final class GasDatapackLoader {
                         euPerTick,
                         Math.max(0, furnaceMbPerItem),
                         displayNameKey,
-                        requiredMod));
+                        requiredMod,
+                        requiredMods));
     }
 
     /** Parses a single {@code ecera_gas_recipes} JSON object into a {@link GasProcessRecipe}. */
@@ -137,6 +183,7 @@ public final class GasDatapackLoader {
         int ticks = GsonHelper.getAsInt(json, "ticks", 100);
         int nutritionMult = GsonHelper.getAsInt(json, "nutrition_multiplier_mb", 0);
         String requiredMod = GsonHelper.getAsString(json, "required_mod", "");
+        List<String> requiredMods = parseRequiredMods(json);
         if (outputFluid.isBlank() || (outputFluidMb <= 0 && nutritionMult <= 0) || ticks <= 0) {
             return Optional.empty();
         }
@@ -153,7 +200,33 @@ public final class GasDatapackLoader {
                         Math.max(0, euCost),
                         ticks,
                         Math.max(0, nutritionMult),
-                        requiredMod));
+                        requiredMod,
+                        requiredMods));
+    }
+
+    private static List<String> parseRequiredMods(JsonObject json) {
+        if (!json.has("required_mods")) {
+            return List.of();
+        }
+        JsonElement el = json.get("required_mods");
+        List<String> mods = new ArrayList<>();
+        if (el.isJsonPrimitive()) {
+            String s = el.getAsString().trim();
+            if (!s.isEmpty()) {
+                mods.add(s);
+            }
+        } else if (el.isJsonArray()) {
+            JsonArray arr = el.getAsJsonArray();
+            for (JsonElement item : arr) {
+                if (item.isJsonPrimitive()) {
+                    String s = item.getAsString().trim();
+                    if (!s.isEmpty()) {
+                        mods.add(s);
+                    }
+                }
+            }
+        }
+        return mods;
     }
 
     /** Strips folder prefix and {@code .json} suffix from a resource path to form {@code ns:id}. */

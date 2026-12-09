@@ -49,7 +49,7 @@ ecolera/
 └── gradle/                       # 统一五端 Gradle 9.2.1 主工程 + 可选联动依赖定义
 ```
 
-> **构建策略说明**：NeoForge 三目标（1.21.1 / 26.1.2 / 26.2）与 Forge 双目标（1.19.2 / 1.20.1）均在根目录同一 Gradle 9.2.1 主工程下通过 ModDevGradle 2.0.148（`net.neoforged.moddev` 与 `net.neoforged.moddev.legacyforge`）一键统一构建。编译期引用外部 `../.mhera-libs/` 中对应五端版本的 Machinera 3.0.0 JAR（包名 `com.machinera.mhera`），零 Mixin、通过 `MachineraExtensionProvider` SPI 原生联动。
+> **构建策略说明**：NeoForge 三目标（1.21.1 / 26.1.2 / 26.2）与 Forge 双目标（1.19.2 / 1.20.1）均在根目录同一 Gradle 9.2.1 主工程下通过 ModDevGradle 2.0.148（`net.neoforged.moddev` 与 `net.neoforged.moddev.legacyforge`）一键统一构建。编译期引用本地 `.mhera-libs/`（或 `../.mhera-libs/`，不入仓）中对应五端版本的 Machinera 3.0.0 JAR（包名 `com.machinera.mhera`），零 Mixin、通过 `MachineraExtensionProvider` SPI 原生联动。
 
 ---
 

@@ -1,5 +1,6 @@
-// Compile-only optional compatibility APIs pinned to Modrinth version IDs.
-// None of these third-party JARs are ever bundled in the Ecolera distribution JAR.
+// Compile-only optional compatibility APIs pinned to Modrinth version IDs,
+// plus optional Wikiera Java SPI compileOnly API compiled on demand from sibling WikiEra sources.
+// None of these third-party or sibling JARs are ever bundled in the Ecolera distribution JAR.
 def optionalModVersions = [
         '1.19.2': [jei: 'yr59GtS6', emiSlug: 'emi', emi: 'lvh62wOB', jade: 'kp0HjPre', wthit: 'FuMynGus', top: 'KCnKC3d7', curios: 'uUAY30IE'],
         '1.20.1': [jei: '8v3RFqan', emiSlug: 'emi', emi: 'Axuu9I9R', jade: 'xJQHCmWJ', wthit: '1wSs1E4W', top: 'jmZqfVS9', curios: 'IPQlZkz1'],
@@ -56,5 +57,66 @@ dependencies {
         if (optionalModVersions.curios != null) {
             compatTestMods "maven.modrinth:curios:${optionalModVersions.curios}"
         }
+    }
+}
+
+// Optional Wikiera SPI compileOnly dependency (com.wikiera.core.api.* & com.wikiera.core.model.*).
+def eceraRepoRoot = rootProject.file('spec/CONTRACTS.md').isFile()
+        ? rootProject.projectDir
+        : rootProject.file('..')
+
+def explicitWikieraJarPath = providers.gradleProperty('wikiera_common_jar')
+        .orElse(providers.environmentVariable('ECERA_WIKIERA_COMMON_JAR'))
+        .orNull
+def wikieraSrcDir = new File(eceraRepoRoot, '../WikiEra/src/common/src/main/java').canonicalFile
+def wikieraLibsDir = new File(eceraRepoRoot, '../WikiEra/src/common/build/libs').canonicalFile
+
+if (explicitWikieraJarPath != null && !explicitWikieraJarPath.trim().isEmpty()) {
+    def explicitWikieraJar = rootProject.file(explicitWikieraJarPath.trim())
+    if (!explicitWikieraJar.isFile()) {
+        throw new GradleException("Configured wikiera_common_jar not found: ${explicitWikieraJar.absolutePath}")
+    }
+    ext.hasWikieraCompat = true
+    dependencies {
+        compileOnly files(explicitWikieraJar)
+    }
+} else if (new File(wikieraSrcDir, 'com/wikiera/core/api/EraRecipeProvider.java').isFile()) {
+    ext.hasWikieraCompat = true
+    def wikieraClassesDir = layout.buildDirectory.dir('wikiera-api/classes')
+    def compileWikieraSpiApi = tasks.register('compileWikieraSpiApi', JavaCompile) {
+        group = 'build'
+        description = 'Compiles sibling Wikiera SPI API interfaces/records into a compileOnly JAR (never bundled).'
+        source = fileTree(wikieraSrcDir) {
+            include 'com/wikiera/core/api/**/*.java'
+            include 'com/wikiera/core/model/**/*.java'
+        }
+        classpath = files()
+        destinationDirectory.set(wikieraClassesDir)
+        options.encoding = 'UTF-8'
+        options.release.set(17)
+    }
+    def wikieraSpiApiJar = tasks.register('wikieraSpiApiJar', Jar) {
+        group = 'build'
+        description = 'Packages compiled Wikiera SPI API classes into a compileOnly JAR (never bundled).'
+        dependsOn compileWikieraSpiApi
+        archiveFileName.set('wikiera-spi-api.jar')
+        destinationDirectory.set(layout.buildDirectory.dir('wikiera-api'))
+        from(wikieraClassesDir)
+    }
+    dependencies {
+        compileOnly files(wikieraSpiApiJar)
+    }
+} else {
+    def prebuiltWikieraJars = wikieraLibsDir.isDirectory()
+            ? (wikieraLibsDir.listFiles()?.findAll { it.isFile() && it.name ==~ /common-.*\.jar/ }?.sort { it.name } ?: [])
+            : []
+    if (!prebuiltWikieraJars.isEmpty()) {
+        ext.hasWikieraCompat = true
+        dependencies {
+            compileOnly files(prebuiltWikieraJars.last())
+        }
+    } else {
+        ext.hasWikieraCompat = false
+        logger.info('Wikiera SPI sources/JAR not found; hasWikieraCompat=false')
     }
 }

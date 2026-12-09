@@ -29,12 +29,18 @@ class GasDomainTest {
         assertEquals(16.0, GasFuelSpec.BIOGAS.euPerMb(), 1e-12);
         assertEquals(2.0, GasFuelSpec.BIOGAS.mbPerTick(), 1e-12);
 
+        assertEquals(6_000, GasFuelSpec.HYDROGEN.euPerBucket());
+        assertEquals(64, GasFuelSpec.HYDROGEN.euPerTick());
+        assertEquals(6.0, GasFuelSpec.HYDROGEN.euPerMb(), 1e-12);
+        assertEquals(80, GasFuelSpec.HYDROGEN.toDefinition().furnaceMbPerItem());
+
         assertEquals(GasFuelSpec.WATER_GAS, GasFuelSpec.byFluidId("ecera:water_gas").orElseThrow());
         assertEquals(GasFuelSpec.NATURAL_GAS, GasFuelSpec.byFluidId("ecera:natural_gas").orElseThrow());
         assertEquals(GasFuelSpec.BIOGAS, GasFuelSpec.byFluidId("mhera:biogas").orElseThrow());
+        assertEquals(GasFuelSpec.HYDROGEN, GasFuelSpec.byFluidId("mhera:hydrogen").orElseThrow());
         assertTrue(GasFuelSpec.byFluidId("minecraft:water").isEmpty());
 
-        // Common fluid tag & ecc2:gas_fuel resolution across both c: and forge: namespaces
+        // Common fluid tag & ecera:gas_fuel resolution across both c: and forge: namespaces
         assertEquals(
                 GasFuelSpec.WATER_GAS,
                 GasFuelSpec.resolve("other:water_gas", "c", "c:water_gas"::equals).orElseThrow());
@@ -44,6 +50,12 @@ class GasDomainTest {
         assertEquals(
                 GasFuelSpec.BIOGAS,
                 GasFuelSpec.resolve("other:bio_gas", "c", "c:biogas"::equals).orElseThrow());
+        assertEquals(
+                GasFuelSpec.HYDROGEN,
+                GasFuelSpec.resolve("other:h2", "c", "c:hydrogen"::equals).orElseThrow());
+        assertEquals(
+                GasFuelSpec.HYDROGEN,
+                GasFuelSpec.resolve("other:h2", "forge", "forge:hydrogen"::equals).orElseThrow());
         assertEquals(
                 GasFuelSpec.WATER_GAS,
                 GasFuelSpec.resolve("datapack:syngas", "c", "ecera:gas_fuel"::equals).orElseThrow());
@@ -215,12 +227,32 @@ class GasDomainTest {
         verifyExactGeneratorConservation(GasFuelSpec.WATER_GAS, 1_000, 10_000.0);
         verifyExactGeneratorConservation(GasFuelSpec.NATURAL_GAS, 1_000, 10_000.0);
         verifyExactGeneratorConservation(GasFuelSpec.BIOGAS, 1_000, 16_000.0);
+        verifyExactGeneratorConservation(GasFuelSpec.HYDROGEN, 1_000, 6_000.0);
 
         // Odd small volumes also conserve exact EU with zero loss
         verifyExactGeneratorConservation(GasFuelSpec.WATER_GAS, 1, 10.0);
         verifyExactGeneratorConservation(GasFuelSpec.WATER_GAS, 7, 70.0);
         verifyExactGeneratorConservation(GasFuelSpec.NATURAL_GAS, 137, 1_370.0);
         verifyExactGeneratorConservation(GasFuelSpec.BIOGAS, 3, 48.0);
+        verifyExactGeneratorConservation(GasFuelSpec.HYDROGEN, 19, 114.0);
+    }
+
+    @Test
+    void gasFurnaceConsumesExact80MbPerItemForHydrogen() {
+        GasFurnaceEngine furnace = new GasFurnaceEngine();
+        ResolvedGasFuel hydrogen =
+                GasFuelRegistry.DEFAULT.resolve("mhera:hydrogen", "c", t -> false).orElseThrow();
+        assertEquals(80, hydrogen.definition().furnaceMbPerItem());
+        assertEquals(800, furnace.fillGas(hydrogen, 800, false));
+        int smelted = 0;
+        for (int t = 0; t < 10 * furnace.operationTicks(); t++) {
+            if (furnace.tick(true, true) == GasMachineOutcome.COMPLETED) {
+                smelted++;
+            }
+        }
+        assertEquals(10, smelted);
+        assertEquals(0, furnace.gasMb());
+        assertEquals("", furnace.storedFluidId());
     }
 
     private void verifyExactGeneratorConservation(GasFuelSpec fuel, int volumeMb, double expectedTotalEu) {

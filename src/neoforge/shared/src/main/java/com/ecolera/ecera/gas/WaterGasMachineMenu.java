@@ -1,6 +1,8 @@
 package com.ecolera.ecera.gas;
 
+import com.ecolera.ecera.api.EceraTelemetryFormat;
 import com.ecolera.ecera.common.config.EceraIds;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
 import com.ecolera.ecera.common.gas.WaterGasEngine;
 import com.ecolera.ecera.giant.EceraSyncData;
 import com.ecolera.ecera.giant.GiantGasModule;
@@ -8,6 +10,7 @@ import com.ecolera.ecera.giant.GiantGasPlatform;
 import com.machinera.mhera.power.EuItems;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -21,8 +24,8 @@ import net.minecraft.world.item.ItemStack;
 public final class WaterGasMachineMenu extends DeviceAccessMenu {
 
     // 0: progress (0..1000), 1..2: storedEU, 3..4: maxEU, 5: waterMb, 6: gasMb, 7: solarActive,
-    // 8: effectiveSolarDeciEuPerTick (e.g. 20 -> 2.0, 35 -> 3.5, 50 -> 5.0 EU/t)
-    private static final int DATA_COUNT = 9;
+    // 8: effectiveSolarDeciEuPerTick, 9: inputFluidRegistryId, 10: outputFluidRegistryId
+    private static final int DATA_COUNT = 11;
 
     private final Container container;
     private final ContainerData data;
@@ -41,13 +44,13 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
                     public boolean canPlaceItem(int slot, ItemStack stack) {
                         return switch (slot) {
                             case WaterGasMachineBlockEntity.SLOT_COAL_DUST ->
-                                    WaterGasMachineBlockEntity.isCoalDust(stack);
+                                    WaterGasMachineBlockEntity.isAcceptedInput(stack);
                             case WaterGasMachineBlockEntity.SLOT_WATER_CELL_IN ->
                                     GiantGasPlatform.isDrainableContainer(
-                                            stack, GiantGasPlatform::isWaterFluid);
+                                            stack, WaterGasMachineBlockEntity::isAcceptedInputFluid);
                             case WaterGasMachineBlockEntity.SLOT_GAS_CELL_IN ->
-                                    GiantGasPlatform.isFillableContainer(
-                                            stack, EceraIds.WATER_GAS_ID);
+                                    GiantGasPlatform.isFillableProcessOutputContainer(
+                                            stack, GasProcessMachine.WATER_GAS_MACHINE, "");
                             case WaterGasMachineBlockEntity.SLOT_BATTERY ->
                                     EuItems.canDischarge(stack, 14)
                                             || GiantGasPlatform.isRedstoneDust(stack);
@@ -117,6 +120,8 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
                     case 6 -> be.waterGasMb();
                     case 7 -> be.isSolarActive() ? 1 : 0;
                     case 8 -> (int) Math.round(be.effectiveSolarEuPerTick() * 10.0);
+                    case 9 -> GiantGasPlatform.fluidRegistryId(be.inputFluidId());
+                    case 10 -> GiantGasPlatform.fluidRegistryId(be.outputFluidId());
                     default -> 0;
                 };
             }
@@ -152,12 +157,13 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
         } else {
             if (WaterGasMachineBlockEntity.isAcceptedUpgrade(stack)) {
                 moveItemStackTo(stack, 6, 10, false);
-            } else if (WaterGasMachineBlockEntity.isCoalDust(stack)) {
+            } else if (WaterGasMachineBlockEntity.isAcceptedInput(stack)) {
                 moveItemStackTo(stack, 0, 1, false);
             } else if (GiantGasPlatform.isDrainableContainer(
-                    stack, GiantGasPlatform::isWaterFluid)) {
+                    stack, WaterGasMachineBlockEntity::isAcceptedInputFluid)) {
                 moveItemStackTo(stack, 1, 2, false);
-            } else if (GiantGasPlatform.isFillableContainer(stack, EceraIds.WATER_GAS_ID)) {
+            } else if (GiantGasPlatform.isFillableProcessOutputContainer(
+                    stack, GasProcessMachine.WATER_GAS_MACHINE, outputFluidId())) {
                 moveItemStackTo(stack, 3, 4, false);
             } else if (container.canPlaceItem(WaterGasMachineBlockEntity.SLOT_BATTERY, stack)) {
                 moveItemStackTo(stack, 5, 6, false);
@@ -201,6 +207,38 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
 
     public int effectiveSolarDeciEuPerTick() {
         return Math.max(0, data.get(8));
+    }
+
+    public int inputFluidRegistryId() {
+        int id = data.get(9);
+        return id > 0 ? id : GiantGasPlatform.fluidRegistryId(EceraIds.MINECRAFT_WATER_ID);
+    }
+
+    public String inputFluidId() {
+        return GiantGasPlatform.fluidIdByRegistryId(data.get(9));
+    }
+
+    public Component inputFluidDisplayName() {
+        String fid = inputFluidId();
+        return fid.isEmpty()
+                ? Component.translatable("gui.ecera.gas.water")
+                : EceraTelemetryFormat.fluidLabel(fid);
+    }
+
+    public int outputFluidRegistryId() {
+        int id = data.get(10);
+        return id > 0 ? id : GiantGasPlatform.fluidRegistryId(EceraIds.WATER_GAS_ID);
+    }
+
+    public String outputFluidId() {
+        return GiantGasPlatform.fluidIdByRegistryId(data.get(10));
+    }
+
+    public Component outputFluidDisplayName() {
+        String fid = outputFluidId();
+        return fid.isEmpty()
+                ? Component.translatable("gui.ecera.gas.water_gas")
+                : EceraTelemetryFormat.fluidLabel(fid);
     }
 
     private Slot filteredSlot(Container inv, int slot, int x, int y) {

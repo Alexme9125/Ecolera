@@ -1,9 +1,11 @@
 package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.Ecolera;
+import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import com.ecolera.ecera.common.solar.MolecularTransformerRecipeDefinition;
 import com.ecolera.ecera.common.solar.MolecularTransformerRegistry;
 import com.ecolera.ecera.common.solar.SolarHelmetSpec;
+import com.ecolera.ecera.kinetic.IridiumRotorItem;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachinePorts;
 import java.util.ArrayList;
@@ -89,7 +91,7 @@ public final class SolarPlatform {
                         : List.of(new ArmorMaterial.Layer(id));
         return new ArmorMaterial(
                 Map.of(),
-                0,
+                10,
                 SoundEvents.ARMOR_EQUIP_DIAMOND,
                 () -> Ingredient.EMPTY,
                 layers,
@@ -179,6 +181,22 @@ public final class SolarPlatform {
 
     public static DeferredItem<Item> registerSimpleItem(DeferredRegister.Items items, String path) {
         return items.registerSimpleItem(path, new Item.Properties());
+    }
+
+    public static DeferredItem<IridiumRotorItem> registerIridiumRotor(
+            DeferredRegister.Items items, String path) {
+        return items.registerItem(
+                path,
+                IridiumRotorItem::new,
+                new Item.Properties()
+                        .stacksTo(1)
+                        .durability(EceraConfigDefaults.IRIDIUM_ROTOR_MAX_DURABILITY));
+    }
+
+    public static DeferredItem<IrradiantUraniumRodItem> registerIrradiantUraniumRod(
+            DeferredRegister.Items items, String path) {
+        return items.registerItem(
+                path, IrradiantUraniumRodItem::new, new Item.Properties().stacksTo(1));
     }
 
     public static DeferredItem<SolarHelmetItem> registerHelmet(

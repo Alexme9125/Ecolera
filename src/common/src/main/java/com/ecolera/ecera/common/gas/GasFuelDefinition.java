@@ -3,7 +3,10 @@ package com.ecolera.ecera.common.gas;
 import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import com.ecolera.ecera.common.config.EceraIds;
 
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -11,9 +14,10 @@ import java.util.function.Predicate;
  * Gas Furnace.
  *
  * <p>Built-in fuels ({@link GasFuelSpec#WATER_GAS}, {@link GasFuelSpec#NATURAL_GAS},
- * {@link GasFuelSpec#BIOGAS}) are pre-populated in {@link GasFuelRegistry#DEFAULT}, while addon
- * mods and datapacks ({@code data/<ns>/ecera_gas_fuels/*.json}) can register additional fuels
- * without modifying Ecolera.
+ * {@link GasFuelSpec#BIOGAS}, {@link GasFuelSpec#HYDROGEN}) are pre-populated in
+ * {@link GasFuelRegistry#DEFAULT}, while addon mods and datapacks
+ * ({@code data/<ns>/ecera_gas_fuels/*.json}) can register additional fuels without modifying
+ * Ecolera.
  *
  * @param id               unique namespaced definition ID (e.g. {@code "ecera:water_gas"})
  * @param fluidId          canonical fluid registry ID (e.g. {@code "ecera:water_gas"}), may be empty for tag-only entries
@@ -22,7 +26,8 @@ import java.util.function.Predicate;
  * @param euPerTick        nominal output rate in EU/t in the Gas Generator ({@code > 0})
  * @param furnaceMbPerItem mB consumed per smelted item in the Gas Furnace ({@code 0} = inherit furnace default)
  * @param displayNameKey   optional translation key for UI/JEI/EMI display (empty = derive from fluid registry)
- * @param requiredMod      optional mod ID required for this definition to activate (empty = always active)
+ * @param requiredMod      optional primary mod ID required for this definition to activate (empty = always active)
+ * @param requiredMods     immutable list of all mod IDs required for this definition to activate
  */
 public record GasFuelDefinition(
         String id,
@@ -32,7 +37,8 @@ public record GasFuelDefinition(
         int euPerTick,
         int furnaceMbPerItem,
         String displayNameKey,
-        String requiredMod
+        String requiredMod,
+        List<String> requiredMods
 ) {
 
     public GasFuelDefinition {
@@ -55,7 +61,30 @@ public record GasFuelDefinition(
             throw new IllegalArgumentException("furnaceMbPerItem must be >= 0");
         }
         displayNameKey = displayNameKey == null ? "" : displayNameKey.trim();
-        requiredMod = requiredMod == null ? "" : requiredMod.trim();
+        requiredMods = normalizeRequiredMods(requiredMod, requiredMods);
+        requiredMod = requiredMods.isEmpty() ? "" : requiredMods.get(0);
+    }
+
+    /** Backward-compatible 8-argument constructor with a single optional {@code requiredMod}. */
+    public GasFuelDefinition(
+            String id,
+            String fluidId,
+            String fluidTag,
+            int euPerBucket,
+            int euPerTick,
+            int furnaceMbPerItem,
+            String displayNameKey,
+            String requiredMod) {
+        this(
+                id,
+                fluidId,
+                fluidTag,
+                euPerBucket,
+                euPerTick,
+                furnaceMbPerItem,
+                displayNameKey,
+                requiredMod,
+                List.of());
     }
 
     /** Returns exact EU generated per 1 mB of this fuel ({@code euPerBucket / 1000.0}). */
@@ -88,9 +117,22 @@ public record GasFuelDefinition(
         return furnaceMbPerItem;
     }
 
-    /** Returns {@code true} if this definition specifies a non-empty {@link #requiredMod()}. */
+    /** Returns {@code true} if this definition specifies one or more required mods. */
     public boolean hasRequiredMod() {
-        return !requiredMod.isEmpty();
+        return !requiredMods.isEmpty();
+    }
+
+    /** Returns {@code true} if all {@link #requiredMods()} satisfy {@code isModLoaded}. */
+    public boolean allRequiredModsLoaded(Predicate<String> isModLoaded) {
+        if (requiredMods.isEmpty() || isModLoaded == null) {
+            return true;
+        }
+        for (String mod : requiredMods) {
+            if (!isModLoaded.test(mod)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Returns {@code true} if this definition specifies a non-empty translation key. */
@@ -114,6 +156,9 @@ public record GasFuelDefinition(
         }
         if (EceraIds.MHERA_BIOGAS_ID.equals(id) || "biogas".equals(id)) {
             return GasFuelSpec.BIOGAS;
+        }
+        if (EceraIds.MHERA_HYDROGEN_ID.equals(id) || "hydrogen".equals(id)) {
+            return GasFuelSpec.HYDROGEN;
         }
         return null;
     }
@@ -153,7 +198,8 @@ public record GasFuelDefinition(
                 newEuPerTick,
                 furnaceMbPerItem,
                 displayNameKey,
-                requiredMod);
+                requiredMod,
+                requiredMods);
     }
 
     /**
@@ -182,5 +228,20 @@ public record GasFuelDefinition(
         }
         String trimmed = raw.trim();
         return trimmed.startsWith("#") ? trimmed.substring(1).trim() : trimmed;
+    }
+
+    private static List<String> normalizeRequiredMods(String single, List<String> many) {
+        Set<String> mods = new LinkedHashSet<>();
+        if (single != null && !single.isBlank()) {
+            mods.add(single.trim());
+        }
+        if (many != null) {
+            for (String m : many) {
+                if (m != null && !m.isBlank()) {
+                    mods.add(m.trim());
+                }
+            }
+        }
+        return mods.isEmpty() ? List.of() : List.copyOf(mods);
     }
 }

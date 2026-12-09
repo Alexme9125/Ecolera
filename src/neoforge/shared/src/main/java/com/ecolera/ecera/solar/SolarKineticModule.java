@@ -9,6 +9,7 @@ import com.ecolera.ecera.kinetic.AdvancedKineticBlockEntity;
 import com.ecolera.ecera.kinetic.AdvancedKineticMenu;
 import com.ecolera.ecera.kinetic.AdvancedWaterKineticBlock;
 import com.ecolera.ecera.kinetic.AdvancedWindKineticBlock;
+import com.ecolera.ecera.kinetic.IridiumRotorItem;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
@@ -239,6 +240,13 @@ public final class SolarKineticModule {
     public static final DeferredItem<Item> QUANTUM_CORE =
             SolarPlatform.registerSimpleItem(ITEMS, EceraIds.QUANTUM_CORE);
 
+    // ---- Late-Game Rotor & High-Flux Nuclear Fuel Rod ----
+
+    public static final DeferredItem<IridiumRotorItem> IRIDIUM_ROTOR =
+            SolarPlatform.registerIridiumRotor(ITEMS, EceraIds.IRIDIUM_ROTOR);
+    public static final DeferredItem<IrradiantUraniumRodItem> IRRADIANT_URANIUM_ROD =
+            SolarPlatform.registerIrradiantUraniumRod(ITEMS, EceraIds.IRRADIANT_URANIUM_ROD);
+
     // ---- 3 Solar Helmets ----
 
     public static final DeferredItem<SolarHelmetItem> ADVANCED_SOLAR_HELMET =
@@ -419,6 +427,8 @@ public final class SolarKineticModule {
                     output.accept(IRIDIUM_INGOT.get());
                     output.accept(MT_CORE.get());
                     output.accept(QUANTUM_CORE.get());
+                    output.accept(IRIDIUM_ROTOR.get());
+                    output.accept(IRRADIANT_URANIUM_ROD.get());
                 });
     }
 

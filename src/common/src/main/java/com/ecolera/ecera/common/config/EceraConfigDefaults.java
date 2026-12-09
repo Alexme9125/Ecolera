@@ -122,6 +122,23 @@ public final class EceraConfigDefaults {
     public static final int NATURAL_GAS_GEN_EU_PER_TICK = 64;
     public static final int BIOGAS_EU_PER_BUCKET = 16_000;
     public static final int BIOGAS_GEN_EU_PER_TICK = 32;
+    public static final int HYDROGEN_EU_PER_BUCKET = 6_000;
+    public static final int HYDROGEN_GEN_EU_PER_TICK = 64;
+    public static final int HYDROGEN_FURNACE_MB_PER_ITEM = 80;
+
+    // --- High-tier Rotor & Thermal-Nuclear Rod Defaults ---
+
+    public static final int IRIDIUM_ROTOR_MAX_DURABILITY = 1_008_000;
+    public static final int IRIDIUM_ROTOR_RATING = 180;
+    public static final int IRIDIUM_ROTOR_MAX_SAFE_WIND = 145;
+    public static final int IRIDIUM_ROTOR_WIND_DIAMETER = 13;
+    public static final int IRIDIUM_ROTOR_WATER_DIAMETER = 10;
+    public static final int IRIDIUM_ROTOR_BLADE_WIDTH = 12;
+
+    public static final int IRRADIANT_URANIUM_ROD_CELLS = 1;
+    public static final int IRRADIANT_URANIUM_ROD_MAX_CYCLES = 20_000;
+    public static final double IRRADIANT_URANIUM_ROD_EU_PER_PULSE = 10.0;
+    public static final double IRRADIANT_URANIUM_ROD_HEAT_MULTIPLIER = 12.5;
 
     public static final int CULTURE_INCUBATOR_EU_PER_OP = 200;
     public static final int CULTURE_INCUBATOR_TICKS_PER_OP = 100;

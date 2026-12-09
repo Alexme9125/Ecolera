@@ -1,6 +1,7 @@
 package com.ecolera.ecera.bridge;
 
 import com.ecolera.ecera.Ecolera;
+import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.gas.EceraChemicalRecipes;
 import com.ecolera.ecera.common.kinetic.EceraRotorDefinition;
@@ -9,9 +10,13 @@ import com.machinera.mhera.api.MachineraExtensionProvider;
 import com.machinera.mhera.compat.MheraRecipeViewerApi;
 import com.machinera.mhera.content.ChemicalReactionRecipe;
 import com.machinera.mhera.content.ChemicalReactionRecipes;
+import com.machinera.mhera.content.HeatTier;
+import java.util.List;
 import com.machinera.mhera.content.FluidFuelRegistry;
 import com.machinera.mhera.power.RotorRegistry;
 import com.machinera.mhera.power.RotorSpec;
+import com.machinera.mhera.reactor.ReactorComponent;
+import com.machinera.mhera.reactor.ReactorComponentRegistry;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -48,6 +53,7 @@ public final class EceraMachineraExtension implements MachineraExtensionProvider
         registerChemicalPoolRecipes();
         registerFluidFuels();
         registerRecipeViewerCatalysts();
+        registerReactorComponents();
         installRotorBridge();
     }
 
@@ -128,7 +134,9 @@ public final class EceraMachineraExtension implements MachineraExtensionProvider
                                                                                 o.count()))
                                                         .toList(),
                                                 spec.duration(),
-                                                spec.energyPerTick()))
+                                                spec.energyPerTick(),
+                                                List.of(),
+                                                HeatTier.byId(spec.heatTier())))
                         .toList();
         ChemicalReactionRecipes.registerAddon(recipes);
     }
@@ -155,6 +163,18 @@ public final class EceraMachineraExtension implements MachineraExtensionProvider
         MheraRecipeViewerApi.registerCatalyst(
                 "ore_washer", "ecera:" + EceraIds.GIANT_ORE_WASHER_UNIT);
         MheraRecipeViewerApi.registerCatalyst("smelting", "ecera:" + EceraIds.GAS_FURNACE);
+    }
+
+    private static void registerReactorComponents() {
+        ReactorComponentRegistry.register(
+                EceraIds.IRRADIANT_URANIUM_ROD_ID,
+                ReactorComponent.fuelRod(
+                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_CELLS,
+                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_MAX_CYCLES,
+                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_EU_PER_PULSE,
+                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_HEAT_MULTIPLIER,
+                        0.0,
+                        "depleted_uranium_fuel_rod"));
     }
 
     private static void installRotorBridge() {

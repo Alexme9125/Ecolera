@@ -30,12 +30,20 @@ public enum GasFuelSpec {
             EceraConfigDefaults.NATURAL_GAS_GEN_EU_PER_TICK
     ),
 
-    /** IC2 Biogas ({@code mhera:biogas}): 16,000 EU per 1,000 mB (16 EU/mB) at 32 EU/t. */
+    /** Machinera Biogas ({@code mhera:biogas}): 16,000 EU per 1,000 mB (16 EU/mB) at 32 EU/t. */
     BIOGAS(
             EceraIds.MHERA_BIOGAS_ID,
             EceraIds.COMMON_TAG_BIOGAS,
             EceraConfigDefaults.BIOGAS_EU_PER_BUCKET,
             EceraConfigDefaults.BIOGAS_GEN_EU_PER_TICK
+    ),
+
+    /** Machinera Hydrogen ({@code mhera:hydrogen}): 6,000 EU per 1,000 mB (6 EU/mB) at 64 EU/t. */
+    HYDROGEN(
+            EceraIds.MHERA_HYDROGEN_ID,
+            EceraIds.COMMON_TAG_HYDROGEN,
+            EceraConfigDefaults.HYDROGEN_EU_PER_BUCKET,
+            EceraConfigDefaults.HYDROGEN_GEN_EU_PER_TICK
     );
 
     private static final Map<String, GasFuelSpec> BY_FLUID_ID;
@@ -96,6 +104,7 @@ public enum GasFuelSpec {
             case WATER_GAS -> "gui.ecera.gas.water_gas";
             case NATURAL_GAS -> "gui.ecera.gas.natural_gas";
             case BIOGAS -> "gui.ecera.gas.biogas";
+            case HYDROGEN -> "gui.ecera.gas.hydrogen";
         };
     }
 
@@ -105,6 +114,7 @@ public enum GasFuelSpec {
             case WATER_GAS -> GasFuelRegistry.WATER_GAS;
             case NATURAL_GAS -> GasFuelRegistry.NATURAL_GAS;
             case BIOGAS -> GasFuelRegistry.BIOGAS;
+            case HYDROGEN -> GasFuelRegistry.HYDROGEN;
         };
     }
 

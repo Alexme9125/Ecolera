@@ -1,0 +1,79 @@
+{
+  "id": "irradiant_uranium_rod",
+  "category": "materials_components",
+  "order": 105,
+  "title": "光辉铀燃料棒",
+  "summary": "面向机电纪元核反应堆与流体核反应堆的高热流单联燃料棒，单棒输出 10 EU/t 与 25 HU/t（4 根隔离棒恰好产出 100 HU/t），持续 20,000 周期后转化为枯竭铀燃料棒。",
+  "icon": "ecera:irradiant_uranium_rod",
+  "tags": [
+    "irradiant_uranium_rod",
+    "irradiant_uranium",
+    "reactor",
+    "nuclear",
+    "heat",
+    "光辉铀燃料棒",
+    "核反应堆",
+    "流体核电"
+  ],
+  "item_bindings": [
+    "ecera:irradiant_uranium_rod"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "概述与热流参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:irradiant_uranium_rod> 可直接放入机电纪元核反应堆与流体核反应堆中运行。相比标准单联铀燃料棒（单棒 5 EU/t、4 HU/t），光辉铀燃料棒提供双倍直发电量（单棒 10 EU/t）与 6.25 倍热流输出（单棒 25 HU/t，两棒相邻时每棒 75 HU/t），完整运行 20,000 周期后生成 §<item;mhera:depleted_uranium_fuel_rod>。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "数值"
+          ],
+          "rows": [
+            [
+              "燃料联数与寿命",
+              "1 联 · 20,000 周期（400,000 刻）"
+            ],
+            [
+              "单棒发电与产热",
+              "10 EU/t · 25 HU/t（4 根隔离放置恰好 100 HU/t）"
+            ],
+            [
+              "双棒相邻发电与产热",
+              "每棒 20 EU/t · 每棒 75 HU/t（双棒组合 150 HU/t）"
+            ],
+            [
+              "耗尽产物",
+              "枯竭铀燃料棒（`mhera:depleted_uranium_fuel_rod`）"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "tip",
+          "title": "流体核电与热源联动",
+          "text": "在机电纪元流体核反应堆中隔离放置 4 根光辉铀燃料棒即可稳定产出 100 HU/t，刚好满载驱动一台液体热交换机，为蒸汽发电或下游热能转化设备持续供热。"
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "合成配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在工作台中由上至下依次摆放 1 份 §<item;ecera:sunnarium_part>、1 枚 §<item;ecera:irradiant_uranium> 与 1 根 §<item;mhera:fuel_rod> 合成。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:irradiant_uranium_rod",
+          "title": "光辉铀燃料棒合成"
+        }
+      ]
+    }
+  ]
+}

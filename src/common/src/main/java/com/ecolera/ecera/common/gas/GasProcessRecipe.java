@@ -2,7 +2,10 @@ package com.ecolera.ecera.common.gas;
 
 import com.ecolera.ecera.common.config.EceraIds;
 
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -24,7 +27,8 @@ import java.util.function.Predicate;
  * @param ticks                 base operation duration in ticks ({@code >= 1})
  * @param nutritionMultiplierMb optional multiplier for Organic Fermenter food nutrition
  *                              ({@code yield = nutrition * nutritionMultiplierMb})
- * @param requiredMod           optional mod ID required for this recipe to load (empty = always active)
+ * @param requiredMod           optional primary mod ID required for this recipe to load (empty = always active)
+ * @param requiredMods          immutable list of all mod IDs required for this recipe to load
  */
 public record GasProcessRecipe(
         String id,
@@ -38,7 +42,8 @@ public record GasProcessRecipe(
         int euCost,
         int ticks,
         int nutritionMultiplierMb,
-        String requiredMod
+        String requiredMod,
+        List<String> requiredMods
 ) {
 
     public GasProcessRecipe {
@@ -75,7 +80,38 @@ public record GasProcessRecipe(
         if (outputFluidMb == 0 && nutritionMultiplierMb == 0) {
             throw new IllegalArgumentException("Either outputFluidMb or nutritionMultiplierMb must be > 0");
         }
-        requiredMod = requiredMod == null ? "" : requiredMod.trim();
+        requiredMods = normalizeRequiredMods(requiredMod, requiredMods);
+        requiredMod = requiredMods.isEmpty() ? "" : requiredMods.get(0);
+    }
+
+    /** Backward-compatible 12-argument constructor with a single optional {@code requiredMod}. */
+    public GasProcessRecipe(
+            String id,
+            GasProcessMachine machine,
+            String inputItemOrTag,
+            int inputCount,
+            String inputFluidOrTag,
+            int inputFluidMb,
+            String outputFluidId,
+            int outputFluidMb,
+            int euCost,
+            int ticks,
+            int nutritionMultiplierMb,
+            String requiredMod) {
+        this(
+                id,
+                machine,
+                inputItemOrTag,
+                inputCount,
+                inputFluidOrTag,
+                inputFluidMb,
+                outputFluidId,
+                outputFluidMb,
+                euCost,
+                ticks,
+                nutritionMultiplierMb,
+                requiredMod,
+                List.of());
     }
 
     /** Returns {@code true} if {@link #inputItemOrTag()} refers to an item tag ({@code #ns:tag}). */
@@ -103,9 +139,27 @@ public record GasProcessRecipe(
         return isInputFluidTag() ? inputFluidOrTag.substring(1).trim() : "";
     }
 
-    /** Returns {@code true} if this recipe specifies a non-empty {@link #requiredMod()}. */
+    /** Returns {@code true} if this recipe specifies one or more required mods. */
     public boolean hasRequiredMod() {
-        return !requiredMod.isEmpty();
+        return !requiredMods.isEmpty();
+    }
+
+    /** Returns {@code true} if all {@link #requiredMods()} satisfy {@code isModLoaded}. */
+    public boolean allRequiredModsLoaded(Predicate<String> isModLoaded) {
+        if (requiredMods.isEmpty() || isModLoaded == null) {
+            return true;
+        }
+        for (String mod : requiredMods) {
+            if (!isModLoaded.test(mod)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Returns {@code true} if this recipe matches an exact item ID (neither tag nor wildcard food). */
+    public boolean isExactInputItem() {
+        return !inputItemOrTag.isEmpty() && !isInputItemTag();
     }
 
     /** Returns nominal base EU/t ({@code (double) euCost / ticks}). */
@@ -175,5 +229,20 @@ public record GasProcessRecipe(
             }
         }
         return false;
+    }
+
+    private static List<String> normalizeRequiredMods(String single, List<String> many) {
+        Set<String> mods = new LinkedHashSet<>();
+        if (single != null && !single.isBlank()) {
+            mods.add(single.trim());
+        }
+        if (many != null) {
+            for (String m : many) {
+                if (m != null && !m.isBlank()) {
+                    mods.add(m.trim());
+                }
+            }
+        }
+        return mods.isEmpty() ? List.of() : List.copyOf(mods);
     }
 }

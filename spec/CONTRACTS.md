@@ -10,7 +10,7 @@
 - **Mod ID**: `ecera`
 - **Root Package**: `com.ecolera.ecera`
 - **Repository Root**: `<repo-root>`
-- **Machinera 3.0.0 External JAR Dir (READ-ONLY, NEVER COPY INTO REPO)**: `../.mhera-libs/` (or `-Pmhera_libs_dir=<path>`)
+- **Machinera 3.0.0 External JAR Dir (READ-ONLY, NEVER TRACK IN GIT)**: `.mhera-libs/` or `../.mhera-libs/` (or `-Pmhera_libs_dir=<path>`)
   - `mhera-neoforge-1.21.1-3.0.0.jar`
   - `mhera-neoforge-26.1.2-3.0.0.jar`
   - `mhera-neoforge-26.2-3.0.0.jar`

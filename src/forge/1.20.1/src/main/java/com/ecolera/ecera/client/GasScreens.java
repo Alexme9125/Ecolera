@@ -29,22 +29,36 @@ public final class GasScreens {
     private static final int COLOR_NATURAL_GAS = EceraIds.NATURAL_GAS_TINT_ARGB;
     private static final int COLOR_CULTURE = EceraIds.CULTURE_MEDIUM_TINT_ARGB;
     private static final int COLOR_BIOGAS = 0xE07CB848;
+    private static final int COLOR_HYDROGEN = 0xD8B8E6FF;
 
     private GasScreens() {}
 
     private static int fuelColor(Fluid fluid) {
+        return fluidColor(fluid, COLOR_WATER_GAS);
+    }
+
+    private static int fluidColor(Fluid fluid, int fallbackColor) {
         if (fluid == null || fluid == Fluids.EMPTY) {
-            return COLOR_WATER_GAS;
+            return fallbackColor;
         }
         String fid = EceraBridgePlatform.fluidId(fluid);
+        if (EceraIds.MINECRAFT_WATER_ID.equals(fid)) {
+            return COLOR_WATER;
+        }
         if (EceraIds.WATER_GAS_ID.equals(fid)) {
             return COLOR_WATER_GAS;
         }
         if (EceraIds.NATURAL_GAS_ID.equals(fid)) {
             return COLOR_NATURAL_GAS;
         }
+        if (EceraIds.CULTURE_MEDIUM_ID.equals(fid)) {
+            return COLOR_CULTURE;
+        }
         if (EceraIds.MHERA_BIOGAS_ID.equals(fid)) {
             return COLOR_BIOGAS;
+        }
+        if (EceraIds.MHERA_HYDROGEN_ID.equals(fid)) {
+            return COLOR_HYDROGEN;
         }
         int tint = IClientFluidTypeExtensions.of(fluid).getTintColor();
         return tint == 0xFFFFFFFF || tint == 0 ? 0xD04EC8E8 : tint;
@@ -84,7 +98,7 @@ public final class GasScreens {
                         font,
                         Component.translatable(
                                 "gui.ecera.gas.tank",
-                                Component.translatable("gui.ecera.gas.water"),
+                                menu.inputFluidDisplayName(),
                                 menu.waterMb(),
                                 WaterGasEngine.WATER_TANK_CAPACITY_MB),
                         mouseX,
@@ -94,7 +108,7 @@ public final class GasScreens {
                         font,
                         Component.translatable(
                                 "gui.ecera.gas.tank",
-                                Component.translatable("gui.ecera.gas.water_gas"),
+                                menu.outputFluidDisplayName(),
                                 menu.waterGasMb(),
                                 WaterGasEngine.GAS_TANK_CAPACITY_MB),
                         mouseX,
@@ -123,7 +137,7 @@ public final class GasScreens {
                     50,
                     menu.waterMb(),
                     WaterGasEngine.WATER_TANK_CAPACITY_MB,
-                    COLOR_WATER);
+                    fluidColor(menu.inputFluid(), COLOR_WATER));
             drawFluidBar(
                     graphics,
                     leftPos + 108,
@@ -132,7 +146,7 @@ public final class GasScreens {
                     50,
                     menu.waterGasMb(),
                     WaterGasEngine.GAS_TANK_CAPACITY_MB,
-                    COLOR_WATER_GAS);
+                    fluidColor(menu.outputFluid(), COLOR_WATER_GAS));
 
             graphics.blit(TEX, leftPos + 14, topPos + 22, 180, 68, 16, 50);
             graphics.blit(TEX, leftPos + 108, topPos + 22, 180, 68, 16, 50);
@@ -334,7 +348,7 @@ public final class GasScreens {
                         font,
                         Component.translatable(
                                 "gui.ecera.gas.tank",
-                                Component.translatable("gui.ecera.gas.water"),
+                                menu.inputFluidDisplayName(),
                                 menu.waterMb(),
                                 CultureIncubatorEngine.WATER_TANK_CAPACITY_MB),
                         mouseX,
@@ -344,7 +358,7 @@ public final class GasScreens {
                         font,
                         Component.translatable(
                                 "gui.ecera.gas.tank",
-                                Component.translatable("gui.ecera.gas.culture_medium"),
+                                menu.outputFluidDisplayName(),
                                 menu.cultureMb(),
                                 CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB),
                         mouseX,
@@ -364,7 +378,7 @@ public final class GasScreens {
                     50,
                     menu.waterMb(),
                     CultureIncubatorEngine.WATER_TANK_CAPACITY_MB,
-                    COLOR_WATER);
+                    fluidColor(menu.inputFluid(), COLOR_WATER));
             drawFluidBar(
                     graphics,
                     leftPos + 108,
@@ -373,7 +387,7 @@ public final class GasScreens {
                     50,
                     menu.cultureMb(),
                     CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB,
-                    COLOR_CULTURE);
+                    fluidColor(menu.outputFluid(), COLOR_CULTURE));
 
             graphics.blit(TEX, leftPos + 14, topPos + 22, 180, 36, 16, 50);
             graphics.blit(TEX, leftPos + 108, topPos + 22, 180, 36, 16, 50);
@@ -421,7 +435,7 @@ public final class GasScreens {
                         font,
                         Component.translatable(
                                 "gui.ecera.gas.tank",
-                                Component.translatable("gui.ecera.gas.culture_medium"),
+                                menu.inputFluidDisplayName(),
                                 menu.cultureMb(),
                                 OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB),
                         mouseX,
@@ -431,7 +445,7 @@ public final class GasScreens {
                         font,
                         Component.translatable(
                                 "gui.ecera.gas.tank",
-                                Component.translatable("gui.ecera.gas.biogas"),
+                                menu.outputFluidDisplayName(),
                                 menu.biogasMb(),
                                 OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB),
                         mouseX,
@@ -451,7 +465,7 @@ public final class GasScreens {
                     50,
                     menu.cultureMb(),
                     OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB,
-                    COLOR_CULTURE);
+                    fluidColor(menu.inputFluid(), COLOR_CULTURE));
             drawFluidBar(
                     graphics,
                     leftPos + 108,
@@ -460,7 +474,7 @@ public final class GasScreens {
                     50,
                     menu.biogasMb(),
                     OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB,
-                    COLOR_BIOGAS);
+                    fluidColor(menu.outputFluid(), COLOR_BIOGAS));
 
             graphics.blit(TEX, leftPos + 14, topPos + 22, 180, 36, 16, 50);
             graphics.blit(TEX, leftPos + 108, topPos + 22, 180, 36, 16, 50);

@@ -1,0 +1,77 @@
+{
+  "id": "irradiant_uranium_rod",
+  "category": "materials_components",
+  "order": 105,
+  "title": "Irradiant Uranium Fuel Rod",
+  "summary": "High-flux nuclear fuel rod for Machinera Nuclear and Fluid Reactors outputting 10 EU/t and 25 HU/t solo (100 HU/t for 4 isolated rods) across 20,000 cycles before depleting into a Depleted Uranium Fuel Rod.",
+  "icon": "ecera:irradiant_uranium_rod",
+  "tags": [
+    "irradiant_uranium_rod",
+    "irradiant_uranium",
+    "reactor",
+    "nuclear",
+    "heat",
+    "fluid_reactor"
+  ],
+  "item_bindings": [
+    "ecera:irradiant_uranium_rod"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and thermal output",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:irradiant_uranium_rod> registers directly into Machinera's nuclear reactor grid as a high-flux single-cell fuel rod. Compared to a standard Uranium Fuel Rod (5 EU/t, 4 HU/t solo), it delivers double electrical output (10 EU/t solo) and 6.25x thermal flux (25 HU/t solo, or 75 HU/t per rod when paired) across 20,000 cycles, then depletes into §<item;mhera:depleted_uranium_fuel_rod>."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Fuel cells / lifespan",
+              "1 cell · 20,000 cycles (400,000 ticks)"
+            ],
+            [
+              "Solo output / heat",
+              "10 EU/t · 25 HU/t (4 isolated rods = 100 HU/t)"
+            ],
+            [
+              "Paired output / heat",
+              "20 EU/t per rod · 75 HU/t per rod (2 paired rods = 150 HU/t)"
+            ],
+            [
+              "Depleted output",
+              "Depleted Uranium Fuel Rod (`mhera:depleted_uranium_fuel_rod`)"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "tip",
+          "title": "Fluid reactor thermal synergy",
+          "text": "Four isolated Irradiant Uranium Fuel Rods in a Machinera Fluid Nuclear Reactor generate exactly 100 HU/t, saturating a Liquid Heat Exchanger for continuous hot coolant and high-temperature thermal processing."
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "Crafting recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted vertically from 1 §<item;ecera:sunnarium_part>, 1 §<item;ecera:irradiant_uranium>, and 1 §<item;mhera:fuel_rod>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:irradiant_uranium_rod",
+          "title": "Irradiant Uranium Fuel Rod recipe"
+        }
+      ]
+    }
+  ]
+}

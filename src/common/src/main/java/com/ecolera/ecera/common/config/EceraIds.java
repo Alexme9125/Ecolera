@@ -62,9 +62,10 @@ public final class EceraIds {
     public static final String NATURAL_GAS_ID = ecera(NATURAL_GAS);
     public static final String CULTURE_MEDIUM_ID = ecera(CULTURE_MEDIUM);
     public static final String MHERA_BIOGAS_ID = mhera("biogas");
+    public static final String MHERA_HYDROGEN_ID = mhera("hydrogen");
     public static final String MINECRAFT_WATER_ID = MINECRAFT_MOD_ID + ":water";
 
-    // --- Standalone Item Paths (25) ---
+    // --- Standalone Item Paths (27) ---
 
     // ASP Crafting Materials (13; Uranium Ingot reuses mhera:uranium_ingot)
     public static final String SUNNARIUM = "sunnarium";
@@ -104,6 +105,12 @@ public final class EceraIds {
     public static final String NATURAL_GAS_BUCKET = "natural_gas_bucket";
     public static final String CULTURE_MEDIUM_BUCKET = "culture_medium_bucket";
 
+    // High-tier Rotor & Thermal-Nuclear Fuel Rod (2)
+    public static final String IRIDIUM_ROTOR = "iridium_rotor";
+    public static final String IRIDIUM_ROTOR_ID = ecera(IRIDIUM_ROTOR);
+    public static final String IRRADIANT_URANIUM_ROD = "irradiant_uranium_rod";
+    public static final String IRRADIANT_URANIUM_ROD_ID = ecera(IRRADIANT_URANIUM_ROD);
+
     // --- External Machinera Resource IDs ---
 
     public static final String MHERA_WOODEN_ROTOR = mhera("wooden_rotor");
@@ -116,7 +123,11 @@ public final class EceraIds {
     public static final String MHERA_FLUID_CELL = mhera("fluid_cell");
     public static final String MHERA_BIOGAS_CELL = mhera("biogas_cell");
     public static final String MHERA_BIOGAS_BUCKET = mhera("biogas_bucket");
+    public static final String MHERA_HYDROGEN_CELL = mhera("hydrogen_cell");
+    public static final String MHERA_HYDROGEN_BUCKET = mhera("hydrogen_bucket");
     public static final String MHERA_URANIUM_INGOT = mhera("uranium_ingot");
+    public static final String MHERA_FUEL_ROD = mhera("fuel_rod");
+    public static final String MHERA_DEPLETED_URANIUM_FUEL_ROD = mhera("depleted_uranium_fuel_rod");
 
     public static final String MHERA_MACERATOR = mhera("macerator");
     public static final String MHERA_COMPRESSOR = mhera("compressor");
@@ -136,6 +147,7 @@ public final class EceraIds {
     public static final String COMMON_TAG_NATURAL_GAS = "natural_gas";
     public static final String COMMON_TAG_CULTURE_MEDIUM = "culture_medium";
     public static final String COMMON_TAG_BIOGAS = "biogas";
+    public static final String COMMON_TAG_HYDROGEN = "hydrogen";
     public static final String COMMON_TAG_WATER = "water";
     public static final String COMMON_TAG_INGOTS_IRIDIUM = "ingots/iridium";
     public static final String COMMON_TAG_INGOTS_URANIUM = "ingots/uranium";
@@ -198,7 +210,7 @@ public final class EceraIds {
             CULTURE_MEDIUM
     );
 
-    /** Immutable list of all 25 standalone item registry paths. */
+    /** Immutable list of all 27 standalone item registry paths. */
     public static final List<String> STANDALONE_ITEMS = List.of(
             SUNNARIUM,
             SUNNARIUM_PART,
@@ -224,7 +236,9 @@ public final class EceraIds {
             BASIC_CULTURE_MEDIUM_CELL,
             WATER_GAS_BUCKET,
             NATURAL_GAS_BUCKET,
-            CULTURE_MEDIUM_BUCKET
+            CULTURE_MEDIUM_BUCKET,
+            IRIDIUM_ROTOR,
+            IRRADIANT_URANIUM_ROD
     );
 
     private EceraIds() {

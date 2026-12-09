@@ -1,5 +1,6 @@
 package com.ecolera.ecera.common.kinetic;
 
+import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import com.ecolera.ecera.common.config.EceraIds;
 
 import java.util.ArrayList;
@@ -89,7 +90,20 @@ public final class EceraRotorRegistry {
             "mhera:textures/items/rotor/carbon_rotor_model.png"
     );
 
-    /** Shared default rotor registry pre-loaded with the 5 built-in rotors. */
+    public static final EceraRotorDefinition IRIDIUM = new EceraRotorDefinition(
+            EceraIds.IRIDIUM_ROTOR_ID,
+            EceraIds.IRIDIUM_ROTOR_ID,
+            EceraConfigDefaults.IRIDIUM_ROTOR_RATING,
+            EceraConfigDefaults.IRIDIUM_ROTOR_WIND_DIAMETER,
+            EceraConfigDefaults.IRIDIUM_ROTOR_WATER_DIAMETER,
+            EceraConfigDefaults.IRIDIUM_ROTOR_BLADE_WIDTH,
+            EceraConfigDefaults.IRIDIUM_ROTOR_MAX_DURABILITY,
+            EceraConfigDefaults.IRIDIUM_ROTOR_MAX_SAFE_WIND,
+            true,
+            "ecera:textures/item/iridium_rotor_model.png"
+    );
+
+    /** Shared default rotor registry pre-loaded with the 5 Machinera rotors + Ecolera Iridium Rotor. */
     public static final EceraRotorRegistry DEFAULT = new EceraRotorRegistry();
 
     private final Map<String, EceraRotorDefinition> byId = new LinkedHashMap<>();
@@ -109,6 +123,7 @@ public final class EceraRotorRegistry {
         registerInternal(IRON);
         registerInternal(STEEL);
         registerInternal(CARBON);
+        registerInternal(IRIDIUM);
         rebuildLocked();
     }
 

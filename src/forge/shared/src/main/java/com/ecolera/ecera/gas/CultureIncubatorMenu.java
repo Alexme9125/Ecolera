@@ -5,6 +5,7 @@ import com.ecolera.ecera.bridge.EceraEnergyHelper;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
@@ -12,6 +13,8 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
@@ -32,7 +35,7 @@ public final class CultureIncubatorMenu extends DeviceAccessMenu {
                 buf.readBlockPos(),
                 null,
                 createClientHandler(),
-                new SimpleContainerData(8));
+                new SimpleContainerData(10));
     }
 
     public CultureIncubatorMenu(
@@ -115,6 +118,32 @@ public final class CultureIncubatorMenu extends DeviceAccessMenu {
 
     public boolean isActive() {
         return data.get(7) != 0;
+    }
+
+    public Fluid inputFluid() {
+        Fluid fluid = EceraBridgePlatform.fluidByRegistryId(data.get(8));
+        return fluid == Fluids.EMPTY ? Fluids.WATER : fluid;
+    }
+
+    public Component inputFluidDisplayName() {
+        Fluid fluid = EceraBridgePlatform.fluidByRegistryId(data.get(8));
+        String fid = EceraBridgePlatform.fluidId(fluid);
+        return fid.isEmpty()
+                ? Component.translatable("gui.ecera.gas.water")
+                : EceraBridgePlatform.fluidLabel(fid);
+    }
+
+    public Fluid outputFluid() {
+        Fluid fluid = EceraBridgePlatform.fluidByRegistryId(data.get(9));
+        return fluid == Fluids.EMPTY ? GasRegistry.CULTURE_MEDIUM.get() : fluid;
+    }
+
+    public Component outputFluidDisplayName() {
+        Fluid fluid = EceraBridgePlatform.fluidByRegistryId(data.get(9));
+        String fid = EceraBridgePlatform.fluidId(fluid);
+        return fid.isEmpty()
+                ? Component.translatable("gui.ecera.gas.culture_medium")
+                : EceraBridgePlatform.fluidLabel(fid);
     }
 
     @Override

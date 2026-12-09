@@ -53,6 +53,8 @@
 
   "item.ecera.megastructure_component": "巨构组件",
   "item.ecera.pv_power_upgrade": "光伏板功率升级",
+  "item.ecera.iridium_rotor": "铱转子",
+  "item.ecera.irradiant_uranium_rod": "光辉铀燃料棒",
 
   "item.ecera.water_gas_cell": "水煤气单元",
   "item.ecera.natural_gas_cell": "天然气单元",
@@ -170,7 +172,10 @@
   "gui.ecera.gas.natural_gas": "天然气",
   "gui.ecera.gas.culture_medium": "培养液",
   "gui.ecera.gas.biogas": "沼气",
+  "gui.ecera.gas.hydrogen": "氢气",
 
+  "tooltip.ecera.electrical.machine": "电压等级%s  最大电压%s EU/p",
+  "tooltip.ecera.electrical.unlimited": "电压等级无上限  最大电压无上限",
   "tooltip.ecera.solar.generation": "发电量：%s EU/t（白天）/ %s EU/t（夜晚与雨天）",
   "tooltip.ecera.solar.storage": "储能：%s EU · 输出等级 %s（%s EU/t）",
   "tooltip.ecera.quantum_generator.creative": "创造模式可调 EU 电源，可自由设定输出功率与电压等级",
@@ -190,6 +195,11 @@
   "tooltip.ecera.rotor.max_safe_wind": "风力安全上限：%s MCW（超限 4× 磨损）",
   "tooltip.ecera.rotor.water_allowed": "适用于风力与流体动能发生机",
   "tooltip.ecera.rotor.wind_only": "仅适用于风力动能发生机",
+  "tooltip.ecera.iridium_rotor.stats": "效率系数：%s%% · 风速安全上限：%s MCW · 风水两用",
+  "tooltip.ecera.iridium_rotor.durability": "耐久：%s / %s（约 %s 小时）",
+  "tooltip.ecera.irradiant_uranium_rod.output": "单棒输出：%s EU/t · 单棒产热：%s HU/t",
+  "tooltip.ecera.irradiant_uranium_rod.cycles": "剩余周期：%s / %s",
+  "tooltip.ecera.irradiant_uranium_rod.hint": "适用于机电纪元核反应堆与流体核反应堆的高热流燃料棒",
 
   "tooltip.ecera.megastructure_component": "用于组装 3×3×3 巨大机器元件的工业结构核心",
   "tooltip.ecera.giant_unit": "堆叠 27 块同类元件构成实心 3×3×3 巨大机器（9 路 × 3 份并行处理）",
@@ -197,8 +207,8 @@
 
   "tooltip.ecera.water_gas_machine": "气化 100 mB 水与 1 煤粉制取 1,000 mB 水煤气 · 内置 2 EU/t 顶部光伏（可升至 5 EU/t），支持低压供电",
   "tooltip.ecera.pv_power_upgrade": "水煤气机专用升级：每个提升顶部光伏板输出 +1.5 EU/t（最多安装 2 个）",
-  "tooltip.ecera.gas_furnace": "以燃气加热烧炼物品，每次烧炼消耗 50 mB 水煤气、天然气或沼气",
-  "tooltip.ecera.gas_generator": "中压燃气发电机（等级 2）：水煤气 32 EU/t · 天然气 64 EU/t · 沼气 32 EU/t",
+  "tooltip.ecera.gas_furnace": "以燃气加热烧炼物品，每次烧炼消耗 50 mB 水煤气、天然气、沼气或 80 mB 氢气",
+  "tooltip.ecera.gas_generator": "中压燃气发电机（等级 2）：水煤气 32 EU/t · 天然气 64 EU/t · 沼气 32 EU/t · 氢气 64 EU/t",
   "tooltip.ecera.methane_ice_cluster": "分布于深海与冻洋海底，3 块甲烷冰装入通用流体单元可制得天然气单元",
   "tooltip.ecera.culture_incubator": "以骨粉或腐肉与水培育生物培养液（1 份原料 + 100 mB 水 → 100 mB · 低压）",
   "tooltip.ecera.organic_fermenter": "以 50 mB 培养液发酵各类食物制取沼气（每点饱食度产出 30 mB · 低压）",

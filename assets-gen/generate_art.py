@@ -637,6 +637,129 @@ def gen_asp_items_and_armor() -> None:
                 px(qc, x, y, PAL["slate_dark"])
     save_png(add_item_outline(qc), TEX_ROOT / "item" / "quantum_core.png")
 
+    # Iridium Rotor (16x16 4-blade swept silver-iridium turbine with gold trim & cyan hub)
+    ir_item = Image.new("RGBA", (16, 16), PAL["transparent"])
+    ir_hi = (242, 248, 255, 255)
+    ir_mid = (188, 200, 218, 255)
+    ir_lo = (118, 128, 148, 255)
+    # Four symmetric turbine blades radiating from (7.5, 7.5)
+    blade_pixels = [
+        # Top blade
+        (7, 1, ir_hi), (8, 1, PAL["gold_hi"]),
+        (6, 2, ir_hi), (7, 2, ir_mid), (8, 2, PAL["gold_mid"]),
+        (6, 3, ir_hi), (7, 3, ir_mid), (8, 3, ir_lo),
+        (7, 4, ir_mid), (8, 4, ir_lo),
+        (7, 5, ir_lo), (8, 5, ir_lo),
+        # Bottom blade
+        (7, 14, PAL["gold_hi"]), (8, 14, ir_hi),
+        (7, 13, PAL["gold_mid"]), (8, 13, ir_mid), (9, 13, ir_hi),
+        (7, 12, ir_lo), (8, 12, ir_mid), (9, 12, ir_hi),
+        (7, 11, ir_lo), (8, 11, ir_mid),
+        (7, 10, ir_lo), (8, 10, ir_lo),
+        # Left blade
+        (1, 7, PAL["gold_hi"]), (1, 8, ir_hi),
+        (2, 7, PAL["gold_mid"]), (2, 8, ir_mid), (2, 9, ir_hi),
+        (3, 7, ir_lo), (3, 8, ir_mid), (3, 9, ir_hi),
+        (4, 7, ir_lo), (4, 8, ir_mid),
+        (5, 7, ir_lo), (5, 8, ir_lo),
+        # Right blade
+        (14, 7, ir_hi), (14, 8, PAL["gold_hi"]),
+        (13, 6, ir_hi), (13, 7, ir_mid), (13, 8, PAL["gold_mid"]),
+        (12, 6, ir_hi), (12, 7, ir_mid), (12, 8, ir_lo),
+        (11, 7, ir_mid), (11, 8, ir_lo),
+        (10, 7, ir_lo), (10, 8, ir_lo),
+    ]
+    for bx, by, bc in blade_pixels:
+        px(ir_item, bx, by, bc)
+    # Precision central hub + glowing cyan core
+    fill_rect(ir_item, 6, 6, 4, 4, PAL["slate_dark"])
+    px(ir_item, 6, 6, PAL["gold_hi"])
+    px(ir_item, 9, 6, PAL["gold_mid"])
+    px(ir_item, 6, 9, PAL["gold_mid"])
+    px(ir_item, 9, 9, PAL["slate_mid"])
+    fill_rect(ir_item, 7, 7, 2, 2, PAL["cyan_glow"])
+    px(ir_item, 7, 7, PAL["cyan_white"])
+    save_png(add_item_outline(ir_item), TEX_ROOT / "item" / "iridium_rotor.png")
+
+    # Iridium Rotor 3D Model Texture (32x256 matching AdvancedRotorModel UVs)
+    ir_model = Image.new("RGBA", (32, 256), PAL["transparent"])
+    # y=0..175: 4 pitched airfoil blades (silver-iridium with sunnarium-gold ribs & cyan tip accent)
+    for y in range(176):
+        for x in range(32):
+            grad = abs(x - 15.5) / 16.0
+            c = lerp_color(ir_hi, ir_lo, grad * 0.85)
+            if y % 22 == 0 or y % 22 == 1:
+                c = PAL["slate_mid"]
+            elif x in (1, 2, 29, 30):
+                c = PAL["gold_hi"] if y % 4 < 2 else PAL["gold_mid"]
+            elif x in (15, 16) and (y % 11 < 6):
+                c = PAL["cyan_glow"]
+            elif y < 14 and 6 <= x <= 25:
+                c = lerp_color(PAL["cyan_white"], PAL["cyan_glow"], y / 14.0)
+            px(ir_model, x, y, c)
+    # y=176..191: blade root collar
+    for y in range(176, 192):
+        for x in range(32):
+            c = PAL["gold_mid"] if y in (177, 178, 189, 190) else PAL["slate_dark"]
+            if (x % 6 == 0) and 180 <= y <= 187:
+                c = PAL["bevel_hi"]
+            px(ir_model, x, y, c)
+    # y=192..207: central drive shaft
+    for y in range(192, 208):
+        for x in range(32):
+            c = PAL["slate_light"] if (x % 4 < 2) else PAL["slate_dark"]
+            if y in (192, 207):
+                c = PAL["border_dark"]
+            px(ir_model, x, y, c)
+    # y=208..231: hub wheel
+    for y in range(208, 232):
+        for x in range(32):
+            c = lerp_color(ir_mid, PAL["slate_dark"], abs(y - 219.5) / 12.0)
+            if y in (210, 211, 228, 229):
+                c = PAL["gold_hi"]
+            elif 217 <= y <= 222 and (x % 4 < 2):
+                c = PAL["cyan_glow"]
+            px(ir_model, x, y, c)
+    # y=232..255: hub nose cap
+    for y in range(232, 256):
+        for x in range(32):
+            d = math.hypot((x - 15.5) / 12.0, (y - 243.5) / 10.0)
+            if d < 0.45:
+                c = PAL["cyan_white"]
+            elif d < 0.72:
+                c = PAL["cyan_glow"]
+            elif d < 0.92:
+                c = PAL["gold_hi"]
+            else:
+                c = ir_mid
+            px(ir_model, x, y, c)
+    save_png(ir_model, TEX_ROOT / "item" / "iridium_rotor_model.png")
+
+    # Irradiant Uranium Fuel Rod (16x16 high-flux nuclear fuel rod with glowing green-gold core)
+    rod = Image.new("RGBA", (16, 16), PAL["transparent"])
+    # Top & bottom steel end-caps
+    fill_rect(rod, 5, 1, 6, 2, PAL["slate_light"])
+    px(rod, 5, 1, PAL["bevel_white"])
+    px(rod, 10, 2, PAL["slate_dark"])
+    fill_rect(rod, 5, 13, 6, 2, PAL["slate_dark"])
+    px(rod, 5, 13, PAL["slate_light"])
+    # Outer metallic sleeve + glowing irradiant uranium core
+    for y in range(3, 13):
+        px(rod, 5, y, PAL["slate_light"] if y % 2 == 0 else PAL["slate_mid"])
+        px(rod, 10, y, PAL["slate_dark"])
+        if y in (4, 8, 11):
+            # Sunnarium-gold containment rings
+            fill_rect(rod, 5, y, 6, 1, PAL["gold_mid"])
+            px(rod, 6, y, PAL["gold_hi"])
+            px(rod, 7, y, (255, 252, 210, 255))
+        else:
+            # High-flux luminescent green-cyan-gold fuel core
+            px(rod, 6, y, (84, 232, 136, 255))
+            px(rod, 7, y, (212, 255, 178, 255))
+            px(rod, 8, y, (108, 238, 172, 255))
+            px(rod, 9, y, (42, 168, 96, 255))
+    save_png(add_item_outline(rod), TEX_ROOT / "item" / "irradiant_uranium_rod.png")
+
     # 3 Solar Helmets (item sprites + armor layer_1 + 26.x equipment/humanoid)
     # 1) Advanced Solar Helmet (non-dyeable sleek dark nano shell + sapphire solar crest + cyan visor)
     save_png(

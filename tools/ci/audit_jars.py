@@ -20,6 +20,7 @@ FORBIDDEN_CLASS_PREFIXES = (
     "com/machinera/",
     "com/industrialage/",
     "com/ecocraft2/",
+    "com/wikiera/",
     "mezz/jei/",
     "dev/emi/emi/",
     "snownee/jade/",
@@ -57,6 +58,8 @@ FORBIDDEN_SOURCE_PATTERNS = (
 
 REQUIRED_SPI_SERVICE = "META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider"
 EXPECTED_SPI_IMPL = "com.ecolera.ecera.bridge.EceraMachineraExtension"
+REQUIRED_WIKIERA_SPI_SERVICE = "META-INF/services/com.wikiera.core.api.EraRecipeProvider"
+EXPECTED_WIKIERA_SPI_IMPL = "com.ecolera.ecera.compat.wikiera.EceraRecipeProvider"
 
 ALLOWED_JARS = {
     "gradle/wrapper/gradle-wrapper.jar",
@@ -217,6 +220,16 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
         if spi_class not in names:
             errors.append(f"Missing compiled SPI provider class {spi_class} in {jar_path.name}")
 
+        if REQUIRED_WIKIERA_SPI_SERVICE not in names:
+            errors.append(f"Missing {REQUIRED_WIKIERA_SPI_SERVICE} in {jar_path.name}")
+        else:
+            wspi_text = zf.read(REQUIRED_WIKIERA_SPI_SERVICE).decode("utf-8")
+            if EXPECTED_WIKIERA_SPI_IMPL not in wspi_text:
+                errors.append(f"Missing {EXPECTED_WIKIERA_SPI_IMPL} in {REQUIRED_WIKIERA_SPI_SERVICE} of {jar_path.name}")
+        wspi_class = EXPECTED_WIKIERA_SPI_IMPL.replace(".", "/") + ".class"
+        if wspi_class not in names:
+            errors.append(f"Missing compiled Wikiera SPI class {wspi_class} in {jar_path.name}")
+
         meta_path = "META-INF/mods.toml" if is_forge else "META-INF/neoforge.mods.toml"
         if meta_path not in names:
             errors.append(f"Missing {meta_path} in {jar_path.name}")
@@ -228,8 +241,8 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
                 errors.append(f"Missing ecera modId in {meta_path}")
             if "[[mixins]]" in meta_text or "ecera.mixins.json" in meta_text:
                 errors.append(f"Forbidden Mixin declaration in {meta_path} of {jar_path.name}")
-            if not re.search(r'versionRange="\[3\.0\.\d+,\)"', meta_text):
-                errors.append(f"Expected Machinera [3.0.x,) dependency range in {meta_path} of {jar_path.name}")
+            if not re.search(r'versionRange="\[3\.\d+\.\d+,\)"', meta_text):
+                errors.append(f"Expected Machinera [3.x.y,) dependency range in {meta_path} of {jar_path.name}")
             if "logo.png" not in names:
                 errors.append(f"Missing logo.png in {jar_path.name}")
 

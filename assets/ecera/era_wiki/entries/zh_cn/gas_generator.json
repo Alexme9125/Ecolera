@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 50,
   "title": "燃气发电机",
-  "summary": "中压（Tier 2，128 EU/包）六面燃气发电设备，燃烧水煤气或沼气输出 32 EU/t，燃烧天然气输出 64 EU/t，内置 16,000 mB 气舱与 16,000 EU 缓存。",
+  "summary": "中压（Tier 2，128 EU/包）六面燃气发电设备，燃烧水煤气或沼气输出 32 EU/t，燃烧天然气或氢气输出 64 EU/t，内置 16,000 mB 气舱与 16,000 EU 缓存。",
   "icon": "ecera:gas_generator",
   "tags": [
     "gas_generator",
@@ -21,7 +21,7 @@
   "sections": [
     {
       "id": "overview",
-      "title": "概述与三种燃气热值",
+      "title": "概述与四种燃气热值",
       "blocks": [
         {
           "type": "paragraph",
@@ -53,6 +53,12 @@
               "32 EU/t",
               "16,000 EU",
               "16 EU/mB · 2.0 mB/t"
+            ],
+            [
+              "氢气（`mhera:hydrogen`）",
+              "64 EU/t",
+              "6,000 EU",
+              "6 EU/mB · 10.67 mB/t"
             ]
           ]
         },

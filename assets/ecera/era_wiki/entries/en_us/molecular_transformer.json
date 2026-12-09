@@ -66,7 +66,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Ecolera ships 22 datapack recipes: 13 unconditional vanilla, Machinera, and Ecolera transmutations plus 9 tag-conditional cross-mod recipes that activate automatically when matching common tags (nickel, silver, chrome, platinum, ruby, sapphire, or certus quartz) exist. Card durations below assume a reference EU/t feed; actual ticks equal required EU divided by live input EU/t."
+          "text": "Ecolera ships 27 datapack recipes: 16 unconditional vanilla, Machinera, and Ecolera transmutations (including adventure drops such as Prismarine Crystals, Echo Shards, and Shulker Shells), 2 optional Advera (`avera`) synergy transmutations, and 9 tag-conditional cross-mod recipes that activate automatically when matching common tags exist. Card durations below assume a reference EU/t feed; actual ticks equal required EU divided by live input EU/t."
         },
         {
           "type": "machine_recipe",
@@ -206,6 +206,30 @@
               "Sunnarium / Iridium Ore / Industrial Diamond",
               "9,000,000",
               "Always active"
+            ],
+            [
+              "Prismarine Crystals",
+              "Sunnarium Part",
+              "600,000",
+              "Always active"
+            ],
+            [
+              "Echo Shard / Shulker Shell",
+              "Iridium Ore",
+              "4,500,000",
+              "Always active"
+            ],
+            [
+              "Energium Dust",
+              "2x Divine Crystal Dust",
+              "2,500,000",
+              "Advera (`avera`) loaded"
+            ],
+            [
+              "2x Divine Crystal Dust",
+              "2x Sunnarium Part",
+              "1,500,000",
+              "Advera (`avera`) loaded"
             ],
             [
               "Wither Skeleton Skull",

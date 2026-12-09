@@ -162,13 +162,14 @@ public class OrganicFermenterBlockEntity extends BlockEntity
                 @Override
                 public @NotNull FluidStack getFluidInTank(int tank) {
                     if (tank == 0) {
-                        return engine.cultureMb() > 0
-                                ? new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), engine.cultureMb())
+                        String inId = engine.inputFluidId();
+                        return engine.cultureMb() > 0 && !inId.isEmpty()
+                                ? EceraBridgePlatform.fluidStack(inId, engine.cultureMb())
                                 : FluidStack.EMPTY;
                     }
-                    Fluid biogas = biogasFluid();
-                    return engine.biogasMb() > 0 && biogas != Fluids.EMPTY
-                            ? new FluidStack(biogas, engine.biogasMb())
+                    String outId = engine.outputFluidId();
+                    return engine.biogasMb() > 0 && !outId.isEmpty()
+                            ? EceraBridgePlatform.fluidStack(outId, engine.biogasMb())
                             : FluidStack.EMPTY;
                 }
 
@@ -181,17 +182,28 @@ public class OrganicFermenterBlockEntity extends BlockEntity
 
                 @Override
                 public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
-                    return tank == 0
-                            ? EceraBridgePlatform.isCultureMediumFluid(stack)
-                            : EceraIds.MHERA_BIOGAS_ID.equals(EceraBridgePlatform.fluidId(stack));
+                    if (stack.isEmpty()) {
+                        return false;
+                    }
+                    String fid = EceraBridgePlatform.fluidId(stack);
+                    if (tank == 0) {
+                        return acceptsInputFluid(fid);
+                    }
+                    String outId = engine.outputFluidId();
+                    return outId.isEmpty() ? EceraIds.MHERA_BIOGAS_ID.equals(fid) : outId.equals(fid);
                 }
 
                 @Override
                 public int fill(FluidStack resource, FluidAction action) {
-                    if (resource.isEmpty() || !EceraBridgePlatform.isCultureMediumFluid(resource)) {
+                    if (resource.isEmpty()) {
                         return 0;
                     }
-                    int accepted = engine.fillCulture(resource.getAmount(), action.simulate());
+                    String fid = EceraBridgePlatform.fluidId(resource);
+                    if (!acceptsInputFluid(fid)) {
+                        return 0;
+                    }
+                    int accepted =
+                            engine.fillInputFluid(fid, resource.getAmount(), action.simulate());
                     if (accepted > 0 && action.execute()) {
                         setChanged();
                     }
@@ -200,8 +212,10 @@ public class OrganicFermenterBlockEntity extends BlockEntity
 
                 @Override
                 public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
+                    String outId = engine.outputFluidId();
                     if (resource.isEmpty()
-                            || !EceraIds.MHERA_BIOGAS_ID.equals(EceraBridgePlatform.fluidId(resource))) {
+                            || outId.isEmpty()
+                            || !outId.equals(EceraBridgePlatform.fluidId(resource))) {
                         return FluidStack.EMPTY;
                     }
                     return drain(resource.getAmount(), action);
@@ -209,15 +223,17 @@ public class OrganicFermenterBlockEntity extends BlockEntity
 
                 @Override
                 public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
-                    Fluid biogas = biogasFluid();
-                    if (biogas == Fluids.EMPTY) {
+                    String outId = engine.outputFluidId();
+                    if (outId.isEmpty()) {
                         return FluidStack.EMPTY;
                     }
-                    int drained = engine.drainBiogas(maxDrain, action.simulate());
+                    int drained = engine.drainOutputFluid(maxDrain, action.simulate());
                     if (drained > 0 && action.execute()) {
                         setChanged();
                     }
-                    return drained > 0 ? new FluidStack(biogas, drained) : FluidStack.EMPTY;
+                    return drained > 0
+                            ? EceraBridgePlatform.fluidStack(outId, drained)
+                            : FluidStack.EMPTY;
                 }
             };
 
@@ -236,6 +252,8 @@ public class OrganicFermenterBlockEntity extends BlockEntity
                         case 5 -> engine.biogasMb();
                         case 6 -> engine.scaledProgress(24);
                         case 7 -> engine.isActive() ? 1 : 0;
+                        case 8 -> EceraBridgePlatform.fluidRegistryId(engine.inputFluidId());
+                        case 9 -> EceraBridgePlatform.fluidRegistryId(engine.outputFluidId());
                         default -> 0;
                     };
                 }
@@ -245,7 +263,7 @@ public class OrganicFermenterBlockEntity extends BlockEntity
 
                 @Override
                 public int getCount() {
-                    return 8;
+                    return 10;
                 }
             };
 
@@ -281,18 +299,41 @@ public class OrganicFermenterBlockEntity extends BlockEntity
                 tag -> EceraBridgePlatform.hasItemTag(stack, tag));
     }
 
-    private static GasProcessRecipe matchExplicitRecipe(ItemStack stack, int nutrition) {
+    public static boolean isAcceptedInputFluid(String fluidId) {
+        if (fluidId == null || fluidId.isEmpty()) {
+            return false;
+        }
+        return EceraBridgePlatform.acceptsProcessInputFluid(
+                        GasProcessMachine.ORGANIC_FERMENTER, fluidId)
+                || EceraIds.CULTURE_MEDIUM_ID.equals(fluidId)
+                || EceraBridgePlatform.hasFluidTag(
+                        EceraBridgePlatform.findFluid(fluidId),
+                        EceraIds.commonTag("forge", EceraIds.COMMON_TAG_CULTURE_MEDIUM));
+    }
+
+    private boolean acceptsInputFluid(String fluidId) {
+        if (!isAcceptedInputFluid(fluidId)) {
+            return false;
+        }
+        return engine.cultureMb() <= 0 || engine.inputFluidId().equals(fluidId);
+    }
+
+    private static GasProcessRecipe matchProcessRecipe(
+            ItemStack stack, int nutrition, String inputFluidId) {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
+        Fluid inputFluid = EceraBridgePlatform.findFluid(inputFluidId);
         return GasProcessRegistry.DEFAULT
-                .matchItem(
+                .match(
                         GasProcessMachine.ORGANIC_FERMENTER,
                         EceraBridgePlatform.itemId(stack),
                         stack.getCount(),
                         nutrition,
-                        tag -> EceraBridgePlatform.hasItemTag(stack, tag))
-                .filter(recipe -> !recipe.isFoodNutritionRecipe())
+                        tag -> EceraBridgePlatform.hasItemTag(stack, tag),
+                        inputFluidId,
+                        "forge",
+                        tag -> EceraBridgePlatform.hasFluidTag(inputFluid, tag))
                 .orElse(null);
     }
 
@@ -374,28 +415,36 @@ public class OrganicFermenterBlockEntity extends BlockEntity
                 SLOT_CULTURE_IN,
                 SLOT_CULTURE_OUT,
                 OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB - engine.cultureMb(),
-                EceraBridgePlatform::isCultureMediumFluid,
-                fs -> engine.fillCulture(fs.getAmount(), false))) {
+                fs -> acceptsInputFluid(EceraBridgePlatform.fluidId(fs)),
+                fs ->
+                        engine.fillInputFluid(
+                                EceraBridgePlatform.fluidId(fs), fs.getAmount(), false))) {
             setChanged();
         }
-        Fluid biogas = biogasFluid();
-        if (engine.biogasMb() > 0
-                && biogas != Fluids.EMPTY
+        FluidStack outFluid =
+                engine.biogasMb() > 0
+                        ? EceraBridgePlatform.fluidStack(
+                                engine.outputFluidId(), engine.biogasMb())
+                        : FluidStack.EMPTY;
+        if (!outFluid.isEmpty()
                 && GasContainerHelper.fillItemFromTank(
                         inventory,
                         SLOT_BIOGAS_IN,
                         SLOT_BIOGAS_OUT,
-                        new FluidStack(biogas, engine.biogasMb()),
-                        filled -> engine.drainBiogas(filled, false))) {
+                        outFluid,
+                        filled -> engine.drainOutputFluid(filled, false))) {
             setChanged();
         }
 
         boolean runAllowed = GasUpgradeAutomation.isRunAllowed(serverLevel, worldPosition, upgrades);
         ItemStack foodStack = inventory.getStackInSlot(SLOT_FOOD);
         int nutrition = runAllowed ? foodNutrition(foodStack) : 0;
-        GasProcessRecipe customRecipe =
-                runAllowed ? matchExplicitRecipe(foodStack, nutrition) : null;
-        ItemStack containerRemainder = resolveFoodContainerRemainder(foodStack);
+        GasProcessRecipe matchedRecipe =
+                runAllowed
+                        ? matchProcessRecipe(foodStack, nutrition, engine.inputFluidId())
+                        : null;
+        ItemStack containerRemainder =
+                matchedRecipe != null ? resolveFoodContainerRemainder(foodStack) : ItemStack.EMPTY;
         boolean canAcceptReturn =
                 containerRemainder.isEmpty()
                         || GasContainerHelper.canFitSlot(
@@ -403,24 +452,32 @@ public class OrganicFermenterBlockEntity extends BlockEntity
 
         GasMachineOutcome outcome;
         int consumeCount = 1;
-        if (customRecipe != null) {
-            consumeCount = customRecipe.inputCount();
-            int yieldMb =
-                    customRecipe.resolveOutputMb(
-                            nutrition, OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB);
-            outcome =
-                    engine.tickCustom(
-                            true,
-                            Math.max(1, Math.abs(customRecipe.id().hashCode())),
-                            yieldMb,
-                            customRecipe.inputFluidMb(),
-                            customRecipe.baseEuPerTick(),
-                            customRecipe.ticks(),
-                            canAcceptReturn);
+        if (matchedRecipe != null) {
+            consumeCount = matchedRecipe.inputCount();
+            if (matchedRecipe.isFoodNutritionRecipe()
+                    && GasProcessRegistry.DEFAULT_ORGANIC_FERMENTER.id().equals(matchedRecipe.id())) {
+                outcome = engine.tick(nutrition, canAcceptReturn);
+            } else {
+                int yieldMb =
+                        matchedRecipe.resolveOutputMb(
+                                nutrition, OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB);
+                int fingerprint =
+                        Math.max(1, Math.abs((matchedRecipe.id() + "|" + nutrition).hashCode()));
+                outcome =
+                        engine.tickCustom(
+                                true,
+                                fingerprint,
+                                yieldMb,
+                                matchedRecipe.inputFluidMb(),
+                                matchedRecipe.baseEuPerTick(),
+                                matchedRecipe.ticks(),
+                                matchedRecipe.outputFluidId(),
+                                canAcceptReturn);
+            }
         } else {
-            outcome = engine.tick(nutrition, canAcceptReturn);
+            outcome = engine.tick(0, canAcceptReturn);
         }
-        if (outcome == GasMachineOutcome.COMPLETED) {
+        if (outcome == GasMachineOutcome.COMPLETED && matchedRecipe != null) {
             inventory.extractItem(SLOT_FOOD, consumeCount, false);
             if (!containerRemainder.isEmpty()) {
                 GasContainerHelper.insertIntoSlot(
@@ -441,22 +498,24 @@ public class OrganicFermenterBlockEntity extends BlockEntity
                             UPGRADE_IN_SLOTS,
                             UPGRADE_OUT_SLOTS,
                             OrganicFermenterBlockEntity::isAcceptedInput);
-            Fluid biogasOut = biogasFluid();
             moved |=
                     GasUpgradeAutomation.executeFluidUpgrades(
                             serverLevel,
                             this,
                             upgrades,
-                            EceraBridgePlatform::isCultureMediumFluid,
+                            fs -> acceptsInputFluid(EceraBridgePlatform.fluidId(fs)),
                             () ->
                                     OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB
                                             - engine.cultureMb(),
-                            fs -> engine.fillCulture(fs.getAmount(), false),
+                            fs ->
+                                    engine.fillInputFluid(
+                                            EceraBridgePlatform.fluidId(fs), fs.getAmount(), false),
                             () ->
-                                    engine.biogasMb() > 0 && biogasOut != Fluids.EMPTY
-                                            ? new FluidStack(biogasOut, engine.biogasMb())
+                                    engine.biogasMb() > 0
+                                            ? EceraBridgePlatform.fluidStack(
+                                                    engine.outputFluidId(), engine.biogasMb())
                                             : FluidStack.EMPTY,
-                            drained -> engine.drainBiogas(drained, false));
+                            drained -> engine.drainOutputFluid(drained, false));
             if (moved) {
                 setChanged();
             }
@@ -582,7 +641,9 @@ public class OrganicFermenterBlockEntity extends BlockEntity
         tag.put("Inventory", inventory.serializeNBT());
         tag.putDouble("StoredEu", engine.storedEu());
         tag.putInt("CultureMb", engine.cultureMb());
+        tag.putString("InputFluidId", engine.inputFluidId());
         tag.putInt("BiogasMb", engine.biogasMb());
+        tag.putString("OutputFluidId", engine.outputFluidId());
         tag.putInt("Progress", engine.progress());
         tag.putInt("ActiveNutrition", engine.activeNutrition());
     }
@@ -595,8 +656,8 @@ public class OrganicFermenterBlockEntity extends BlockEntity
         }
         refreshUpgrades();
         engine.setStoredEu(tag.getDouble("StoredEu"));
-        engine.setCultureMb(tag.getInt("CultureMb"));
-        engine.setBiogasMb(tag.getInt("BiogasMb"));
+        engine.setInputFluid(tag.getString("InputFluidId"), tag.getInt("CultureMb"));
+        engine.setOutputFluid(tag.getString("OutputFluidId"), tag.getInt("BiogasMb"));
         engine.setProgress(tag.getInt("Progress"));
         engine.setActiveNutrition(tag.getInt("ActiveNutrition"));
     }
@@ -619,26 +680,38 @@ public class OrganicFermenterBlockEntity extends BlockEntity
         tag.putLong("EuMax", (long) Math.floor(engine.energyCapacity()));
         tag.putInt("F1Amt", engine.cultureMb());
         tag.putInt("F1Cap", OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB);
+        tag.putString("F1Id", engine.inputFluidId());
         tag.putInt("F2Amt", engine.biogasMb());
         tag.putInt("F2Cap", OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB);
+        tag.putString("F2Id", engine.outputFluidId());
     }
 
     @Override
     public void appendEceraClientTelemetry(
             CompoundTag tag, @Nullable Direction hitSide, Consumer<Component> out) {
         if (tag.contains("F1Cap")) {
+            String f1Id = tag.getString("F1Id");
+            Component f1Label =
+                    f1Id.isEmpty()
+                            ? Component.translatable("gui.ecera.gas.culture_medium")
+                            : EceraBridgePlatform.fluidLabel(f1Id);
             out.accept(
                     Component.translatable(
                             "jade.ecera.fluid",
-                            Component.translatable("gui.ecera.gas.culture_medium"),
+                            f1Label,
                             tag.getInt("F1Amt"),
                             tag.getInt("F1Cap")));
         }
         if (tag.contains("F2Cap")) {
+            String f2Id = tag.getString("F2Id");
+            Component f2Label =
+                    f2Id.isEmpty()
+                            ? Component.translatable("gui.ecera.gas.biogas")
+                            : EceraBridgePlatform.fluidLabel(f2Id);
             out.accept(
                     Component.translatable(
                             "jade.ecera.fluid",
-                            Component.translatable("gui.ecera.gas.biogas"),
+                            f2Label,
                             tag.getInt("F2Amt"),
                             tag.getInt("F2Cap")));
         }
@@ -646,16 +719,24 @@ public class OrganicFermenterBlockEntity extends BlockEntity
 
     @Override
     public void appendEceraServerTelemetry(@Nullable Direction hitSide, Consumer<Component> out) {
+        Component inLabel =
+                engine.inputFluidId().isEmpty()
+                        ? Component.translatable("gui.ecera.gas.culture_medium")
+                        : EceraBridgePlatform.fluidLabel(engine.inputFluidId());
+        Component outLabel =
+                engine.outputFluidId().isEmpty()
+                        ? Component.translatable("gui.ecera.gas.biogas")
+                        : EceraBridgePlatform.fluidLabel(engine.outputFluidId());
         out.accept(
                 Component.translatable(
                         "top.ecera.fluid",
-                        Component.translatable("gui.ecera.gas.culture_medium"),
+                        inLabel,
                         engine.cultureMb(),
                         OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB));
         out.accept(
                 Component.translatable(
                         "top.ecera.fluid",
-                        Component.translatable("gui.ecera.gas.biogas"),
+                        outLabel,
                         engine.biogasMb(),
                         OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB));
     }

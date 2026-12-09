@@ -61,6 +61,17 @@ public final class GasFuelRegistry {
             ""
     );
 
+    public static final GasFuelDefinition HYDROGEN = new GasFuelDefinition(
+            EceraIds.MHERA_HYDROGEN_ID,
+            EceraIds.MHERA_HYDROGEN_ID,
+            "",
+            EceraConfigDefaults.HYDROGEN_EU_PER_BUCKET,
+            EceraConfigDefaults.HYDROGEN_GEN_EU_PER_TICK,
+            EceraConfigDefaults.HYDROGEN_FURNACE_MB_PER_ITEM,
+            "gui.ecera.gas.hydrogen",
+            ""
+    );
+
     /** Shared default registry pre-populated with Ecolera's built-in gas fuels. */
     public static final GasFuelRegistry DEFAULT = new GasFuelRegistry();
 
@@ -76,6 +87,7 @@ public final class GasFuelRegistry {
         builtIn.put(WATER_GAS.id(), WATER_GAS);
         builtIn.put(NATURAL_GAS.id(), NATURAL_GAS);
         builtIn.put(BIOGAS.id(), BIOGAS);
+        builtIn.put(HYDROGEN.id(), HYDROGEN);
         rebuildLocked();
     }
 
@@ -112,11 +124,21 @@ public final class GasFuelRegistry {
 
     /**
      * Replaces all datapack-loaded fuel definitions while preserving built-in and addon entries.
-     * Entries with a non-empty {@link GasFuelDefinition#requiredMod()} are skipped silently when
-     * {@code isModLoaded} returns {@code false}.
+     * Entries whose {@link GasFuelDefinition#requiredMods()} are not all loaded are skipped silently.
      */
     public synchronized void replaceDatapackEntries(
             Collection<GasFuelDefinition> entries, Predicate<String> isModLoaded) {
+        replaceDatapackEntries(entries, isModLoaded, null);
+    }
+
+    /**
+     * Replaces all datapack-loaded fuel definitions while applying both {@code required_mods} and
+     * an optional registry-existence filter once at load/reload time.
+     */
+    public synchronized void replaceDatapackEntries(
+            Collection<GasFuelDefinition> entries,
+            Predicate<String> isModLoaded,
+            Predicate<GasFuelDefinition> existenceFilter) {
         datapackEntries.clear();
         Predicate<String> modCheck = isModLoaded != null ? isModLoaded : mod -> true;
         if (entries != null) {
@@ -124,7 +146,10 @@ public final class GasFuelRegistry {
                 if (def == null) {
                     continue;
                 }
-                if (def.hasRequiredMod() && !modCheck.test(def.requiredMod())) {
+                if (!def.allRequiredModsLoaded(modCheck)) {
+                    continue;
+                }
+                if (existenceFilter != null && !existenceFilter.test(def)) {
                     continue;
                 }
                 datapackEntries.put(def.id(), def);

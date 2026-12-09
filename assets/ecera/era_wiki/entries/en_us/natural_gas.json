@@ -77,7 +77,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "In the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>, Natural Gas supplies hydrogen and carbon dust via steam reforming and pyrolysis, and is used as a reducing gas in high-yield solar component coating and annealing."
+          "text": "In the §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool>, Natural Gas supplies hydrogen and carbon dust via steam reforming and pyrolysis, and serves as a reducing gas in high-yield solar component coating and annealing."
         },
         {
           "type": "table",
@@ -85,32 +85,32 @@
             "Reaction",
             "Inputs",
             "Outputs",
-            "Cost"
+            "Heat tier & cost"
           ],
           "rows": [
             [
               "Steam methane reforming",
-              "250 mB Natural Gas + 500 mB Steam",
-              "200 mB Water Gas + 400 mB Hydrogen",
-              "100t · 8 EU/t"
+              "1,000 mB Natural Gas + 1,500 mB Steam",
+              "750 mB Water Gas + 1,400 mB Hydrogen",
+              "Low · 100t · 24 EU/t"
             ],
             [
               "Methane pyrolysis",
-              "250 mB Natural Gas + 500 mB Steam",
-              "500 mB Hydrogen + 250 mB Hot Water + 1 Coal Dust",
-              "100t · 8 EU/t"
+              "1,000 mB Natural Gas + 1,500 mB Steam",
+              "1,000 mB Hydrogen + 500 mB Hot Water + 1 Coal Dust",
+              "Medium · 80t · 48 EU/t"
             ],
             [
               "Wet irradiant glass coating (Fluid Tank Expansion)",
               "500 mB Distilled Water + 250 mB Natural Gas + 250 mB Coolant + 6 Reinforced Glass + 2 Glowstone Dust + 1 Sunnarium Part",
               "8 Irradiant Glass Pane + 500 mB Hot Water + 250 mB Steam",
-              "160t · 16 EU/t"
+              "High · 160t · 104 EU/t"
             ],
             [
               "Wet irradiant plate annealing (Item Tray Upgrade)",
               "500 mB Coolant + 250 mB Natural Gas + 1 Reinforced Iridium Iron Plate + 1 Sunnarium Part + 2 Redstone + 1 Glowstone Dust + 1 Industrial Diamond",
               "1 Irradiant Reinforced Plate + 1 Slag + 250 mB Hot Water",
-              "200t · 16 EU/t"
+              "High · 200t · 104 EU/t"
             ]
           ]
         }
