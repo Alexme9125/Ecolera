@@ -6,6 +6,49 @@
 
 A clean-energy and megastructure industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `ecera`, requires **Machinera (`mhera`) v3.0.1+**). Building on faithful support for high-tier photovoltaic generation and molecular transmutation, Ecolera introduces original precision wind/water kinetic turbines, 3×3×3 giant multiblock processing machines, and a complete water gas / natural gas / biogas clean-fuel industry.
 
+## Gallery
+
+Click an image to view it at full size.
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/gallery/01-machine-wall.png"><img src="docs/gallery/01-machine-wall.png" alt="Machine wall" width="260"></a><br>
+      Machine wall
+    </td>
+    <td align="center">
+      <a href="docs/gallery/02-assembled-giant-machines.png"><img src="docs/gallery/02-assembled-giant-machines.png" alt="Assembled giant machines" width="260"></a><br>
+      Assembled giant machines
+    </td>
+    <td align="center">
+      <a href="docs/gallery/en/03-gui-molecular-transformer.png"><img src="docs/gallery/en/03-gui-molecular-transformer.png" alt="Molecular Transformer" width="260"></a><br>
+      Molecular Transformer
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary>More screenshots</summary>
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/gallery/en/04-gui-gas-furnace.png"><img src="docs/gallery/en/04-gui-gas-furnace.png" alt="Gas Furnace" width="260"></a><br>
+      Gas Furnace
+    </td>
+    <td align="center">
+      <a href="docs/gallery/en/05-gui-water-gas-machine.png"><img src="docs/gallery/en/05-gui-water-gas-machine.png" alt="Water Gas Machine" width="260"></a><br>
+      Water Gas Machine
+    </td>
+    <td align="center">
+      <a href="docs/gallery/en/06-gui-giant-extractor.png"><img src="docs/gallery/en/06-gui-giant-extractor.png" alt="Giant Extractor" width="260"></a><br>
+      Giant Extractor
+    </td>
+  </tr>
+</table>
+
+</details>
+
 ## Key Features
 
 1. **High-Tier Photovoltaics & Molecular Transmutation**

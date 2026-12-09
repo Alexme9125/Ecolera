@@ -6,6 +6,27 @@
 
 面向 **纪元（Era）科技模组生态** 的新能源与巨型工业扩展模组（Mod ID: `ecera`，硬前置 **机电纪元 / Machinera `mhera` v3.0.1+**）。在部分经典高阶光伏与分子转化玩法基本还原之上，自创并拓展了精密风/水动能机组、3×3×3 巨型多方块工业机器与水煤气/天然气/沼气清洁燃气工业体系。
 
+## 游戏画廊
+
+中文界面截图启用了 Modern UI；点击图片可查看原图。
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/gallery/01-machine-wall.png"><img src="docs/gallery/01-machine-wall.png" alt="设备墙" width="260"></a><br>
+      设备墙
+    </td>
+    <td align="center">
+      <a href="docs/gallery/02-assembled-giant-machines.png"><img src="docs/gallery/02-assembled-giant-machines.png" alt="组装完成的巨型机器" width="260"></a><br>
+      组装完成的巨型机器
+    </td>
+    <td align="center">
+      <a href="docs/gallery/zh-cn/01-gui-molecular-transformer.png"><img src="docs/gallery/zh-cn/01-gui-molecular-transformer.png" alt="分子重组仪（Modern UI）" width="260"></a><br>
+      分子重组仪（Modern UI）
+    </td>
+  </tr>
+</table>
+
 ## 核心内容
 
 1. **高阶光伏与分子转化体系**
