@@ -32,7 +32,7 @@
           "type": "bullets",
           "items": [
             "On a crafting table, 6 §<item;mhera:reinforced_glass>, 2 Glowstone Dust, and 1 §<item;ecera:sunnarium_part> yield 6 panes.",
-            "In a §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> equipped with a §<item;mhera:fluid_tank_expansion_upgrade> (160t at 16 EU/t), combining those same solid inputs with 500 mB Distilled Water, 250 mB Natural Gas, and 250 mB Coolant yields 8 panes plus 500 mB Hot Water and 250 mB Steam."
+            "In a §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool> equipped with a §<item;mhera:fluid_tank_expansion_upgrade> (High heat, 160t at 104 EU/t), combining those same solid inputs with 500 mB Distilled Water, 250 mB Natural Gas, and 250 mB Coolant yields 8 panes plus 500 mB Hot Water and 250 mB Steam."
           ]
         }
       ]

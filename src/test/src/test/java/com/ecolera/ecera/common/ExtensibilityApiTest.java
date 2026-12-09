@@ -569,4 +569,187 @@ class ExtensibilityApiTest {
         assertNotNull(mt);
         assertEquals(2, mt.inputItemsOrTags().size());
     }
+
+    // ---- 6. L1-E1 Precedence / Multi-Mod Pruning & L1-E3 Dynamic Dual Fluid Tanks ----
+
+    @Test
+    void gasProcessPrecedencePrefersExactItemOverTagAndFoodWildcardAndPrunesMultiMods() {
+        GasProcessRegistry registry = new GasProcessRegistry();
+        GasProcessRecipe exactPhantom = new GasProcessRecipe(
+                "ecera:culture_incubator_phantom_membrane",
+                GasProcessMachine.CULTURE_INCUBATOR,
+                "minecraft:phantom_membrane",
+                1,
+                EceraIds.MINECRAFT_WATER_ID,
+                1_000,
+                EceraIds.CULTURE_MEDIUM_ID,
+                1_500,
+                200,
+                100,
+                0,
+                "",
+                List.of());
+        GasProcessRecipe exactSteak = new GasProcessRecipe(
+                "addon:ferment_beef_override",
+                GasProcessMachine.ORGANIC_FERMENTER,
+                "minecraft:cooked_beef",
+                1,
+                EceraIds.CULTURE_MEDIUM_ID,
+                50,
+                "avera:organic_mana",
+                500,
+                200,
+                80,
+                0,
+                "",
+                List.of("avera", "mhera"));
+        GasProcessRecipe tagRoute = new GasProcessRecipe(
+                "addon:ferment_meat_tag",
+                GasProcessMachine.ORGANIC_FERMENTER,
+                "#c:foods/cooked_meat",
+                1,
+                EceraIds.CULTURE_MEDIUM_ID,
+                50,
+                EceraIds.MHERA_BIOGAS_ID,
+                400,
+                200,
+                90,
+                0,
+                "",
+                List.of());
+        GasProcessRecipe missingTarget = new GasProcessRecipe(
+                "addon:ghost_recipe",
+                GasProcessMachine.ORGANIC_FERMENTER,
+                "missing:item",
+                1,
+                EceraIds.CULTURE_MEDIUM_ID,
+                50,
+                "missing:fluid",
+                200,
+                200,
+                100,
+                0,
+                "",
+                List.of());
+
+        registry.replaceDatapackEntries(
+                List.of(tagRoute, exactPhantom, exactSteak, missingTarget),
+                mod -> "avera".equals(mod) || "mhera".equals(mod),
+                r -> !r.outputFluidId().startsWith("missing:"));
+
+        assertTrue(registry.byId("addon:ghost_recipe").isEmpty(), "Missing fluid target must be pruned");
+
+        // Exact item beats #ecera:culture_nutrients tag even if item were also in the tag
+        GasProcessRecipe matchedCulture =
+                registry.matchItem(
+                                GasProcessMachine.CULTURE_INCUBATOR,
+                                "minecraft:phantom_membrane",
+                                1,
+                                0,
+                                "ecera:culture_nutrients"::equals)
+                        .orElseThrow();
+        assertEquals("ecera:culture_incubator_phantom_membrane", matchedCulture.id());
+
+        // Exact item beats #tag AND wildcard food nutrition on Organic Fermenter
+        GasProcessRecipe matchedBeef =
+                registry.match(
+                                GasProcessMachine.ORGANIC_FERMENTER,
+                                "minecraft:cooked_beef",
+                                1,
+                                8,
+                                "c:foods/cooked_meat"::equals,
+                                EceraIds.CULTURE_MEDIUM_ID,
+                                "c",
+                                t -> false)
+                        .orElseThrow();
+        assertEquals("addon:ferment_beef_override", matchedBeef.id());
+        assertEquals("avera:organic_mana", matchedBeef.outputFluidId());
+
+        // #tag beats wildcard food nutrition when no exact item matches
+        GasProcessRecipe matchedPork =
+                registry.match(
+                                GasProcessMachine.ORGANIC_FERMENTER,
+                                "minecraft:cooked_porkchop",
+                                1,
+                                8,
+                                "c:foods/cooked_meat"::equals,
+                                EceraIds.CULTURE_MEDIUM_ID,
+                                "c",
+                                t -> false)
+                        .orElseThrow();
+        assertEquals("addon:ferment_meat_tag", matchedPork.id());
+
+        // Multi-mod requirement drops entry if any listed mod is unloaded
+        registry.replaceDatapackEntries(List.of(exactSteak), "mhera"::equals, r -> true);
+        assertTrue(registry.byId("addon:ferment_beef_override").isEmpty());
+    }
+
+    @Test
+    void processingEnginesTrackDynamicDualFluidTanksAndCustomOperationTicks() {
+        // Culture Incubator with custom input/output fluids and 40-tick recipe
+        CultureIncubatorEngine inc = new CultureIncubatorEngine();
+        assertEquals(500, inc.fillInputFluid("avera:organic_mana", 500, false));
+        assertEquals("avera:organic_mana", inc.inputFluidId());
+        assertEquals(0, inc.fillInputFluid(EceraIds.MINECRAFT_WATER_ID, 500, false), "No mixing input fluids");
+        inc.injectEu(1_000.0);
+
+        GasMachineOutcome out = GasMachineOutcome.IDLE;
+        for (int t = 1; t <= 40; t++) {
+            out = inc.tickCustom(true, 200, 300, 4.0, 40, "avera:enriched_culture");
+            if (t == 1) {
+                assertEquals(40, inc.operationTicks(), "operationTicks must reflect active custom recipe ticks");
+            }
+        }
+        assertEquals(GasMachineOutcome.COMPLETED, out);
+        assertEquals(300, inc.inputMb());
+        assertEquals("avera:enriched_culture", inc.outputFluidId());
+        assertEquals(300, inc.outputMb());
+
+        // Output tank holding avera:enriched_culture blocks a recipe producing ecera:culture_medium
+        assertEquals(
+                GasMachineOutcome.OUTPUT_FULL,
+                inc.tickCustom(true, 100, 100, 2.0, 100, EceraIds.CULTURE_MEDIUM_ID));
+
+        // WaterGasEngine custom operationTicks and dynamic output fluid
+        WaterGasEngine wg = new WaterGasEngine();
+        wg.fillInputFluid("avera:inorganic_mana", 400, false);
+        wg.injectEu(1_000.0);
+        for (int t = 1; t <= 50; t++) {
+            out = wg.tickCustom(true, 100, 250, 5.0, 50, "avera:vapor_mana", false, false, false, false, false);
+            if (t == 1) {
+                assertEquals(50, wg.operationTicks());
+            }
+        }
+        assertEquals(GasMachineOutcome.COMPLETED, out);
+        assertEquals("avera:vapor_mana", wg.outputFluidId());
+        assertEquals(250, wg.outputMb());
+
+        // OrganicFermenterEngine dynamic output fluid + operationTicks
+        OrganicFermenterEngine ferm = new OrganicFermenterEngine();
+        ferm.fillInputFluid(EceraIds.CULTURE_MEDIUM_ID, 500, false);
+        ferm.injectEu(1_000.0);
+        for (int t = 1; t <= 60; t++) {
+            out = ferm.tickCustom(true, 1, 200, 50, 2.0, 60, "avera:organic_mana", true);
+            if (t == 1) {
+                assertEquals(60, ferm.operationTicks());
+            }
+        }
+        assertEquals(GasMachineOutcome.COMPLETED, out);
+        assertEquals("avera:organic_mana", ferm.outputFluidId());
+        assertEquals(200, ferm.outputMb());
+    }
+
+    @Test
+    void builtinIridiumRotorHasCanonicalStatsAndOutboundMirroringEligibility() {
+        EceraRotorDefinition iridium =
+                EceraRotorRegistry.DEFAULT.byItemId(EceraIds.IRIDIUM_ROTOR_ID).orElseThrow();
+        assertEquals(180, iridium.rating());
+        assertEquals(145, iridium.maxSafeWind());
+        assertEquals(1_008_000, iridium.maxDurability());
+        assertEquals(13, iridium.windDiameter());
+        assertEquals(10, iridium.waterDiameter());
+        assertTrue(iridium.waterAllowed());
+        assertEquals("ecera:textures/item/iridium_rotor_model.png", iridium.textureLocation());
+        assertTrue(iridium.legacySpec() == null, "Iridium rotor must mirror outbound into Machinera RotorRegistry");
+    }
 }

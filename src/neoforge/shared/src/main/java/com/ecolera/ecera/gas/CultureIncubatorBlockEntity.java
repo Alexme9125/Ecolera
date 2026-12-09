@@ -103,30 +103,30 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
             }
         }
 
-        // Drain water containers 1 -> 2
+        // Drain input fluid containers 1 -> 2
         changed |=
                 drainContainerSlot(
                         SLOT_WATER_CELL_IN,
                         SLOT_WATER_CELL_OUT,
-                        GiantGasPlatform::isWaterFluid,
+                        this::acceptsInputFluid,
                         CultureIncubatorEngine.WATER_TANK_CAPACITY_MB - engine.waterMb(),
-                        (fid, amt) -> engine.fillWater(amt, false));
+                        (fid, amt) -> engine.fillInputFluid(fid, amt, false));
 
-        // Fill culture medium containers 3 -> 4 (supports both ic2:fluid_cell and ic2:empty_cell!)
+        // Fill output fluid containers 3 -> 4 (supports both mhera:fluid_cell and mhera:empty_cell)
         changed |=
                 fillContainerSlot(
                         SLOT_CULTURE_CELL_IN,
                         SLOT_CULTURE_CELL_OUT,
-                        EceraIds.CULTURE_MEDIUM_ID,
+                        engine.outputFluidId(),
                         engine.cultureMb(),
-                        amt -> engine.drainCulture(amt, false));
+                        amt -> engine.drainOutputFluid(amt, false));
 
-        // Process nutrient + water -> culture_medium via GasProcessRegistry
+        // Process nutrient + input fluid -> output fluid via GasProcessRegistry
         boolean redstoneBlocked =
                 EceraUpgradeHelper.hasRedstoneInverter(upgrades)
                         && !level.hasNeighborSignal(worldPosition);
         ItemStack inputStack = items.get(SLOT_BONEMEAL);
-        GasProcessRecipe matched = matchProcessRecipe(inputStack);
+        GasProcessRecipe matched = matchProcessRecipe(inputStack, engine.inputFluidId());
         GasMachineOutcome outcome;
         if (matched != null) {
             outcome =
@@ -135,7 +135,8 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
                             matched.inputFluidMb(),
                             matched.outputFluidMb(),
                             matched.baseEuPerTick(),
-                            matched.ticks());
+                            matched.ticks(),
+                            matched.outputFluidId());
         } else {
             outcome = engine.tick(false);
         }
@@ -146,7 +147,7 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
             changed = true;
         }
 
-        // Execute IC2 item & fluid upgrades
+        // Execute Machinera item & fluid upgrades
         var endpoints = sixSideEndpoints();
         changed |=
                 EceraUpgradeHelper.executeItemUpgrades(
@@ -162,12 +163,12 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
                         level,
                         upgrades,
                         endpoints,
-                        GiantGasPlatform::isWaterFluid,
-                        (fid, amt) -> engine.fillWater(amt, false),
+                        this::acceptsInputFluid,
+                        (fid, amt) -> engine.fillInputFluid(fid, amt, false),
                         () -> CultureIncubatorEngine.WATER_TANK_CAPACITY_MB - engine.waterMb(),
-                        () -> EceraIds.CULTURE_MEDIUM_ID,
+                        engine::outputFluidId,
                         engine::cultureMb,
-                        amt -> engine.drainCulture(amt, false));
+                        amt -> engine.drainOutputFluid(amt, false));
 
         syncActiveState(level, state, engine.isActive());
         if (changed) {
@@ -195,21 +196,38 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
                 tag -> GiantGasPlatform.hasItemTag(stack, tag));
     }
 
-    private static GasProcessRecipe matchProcessRecipe(ItemStack stack) {
+    public static boolean isAcceptedInputFluid(String fluidId) {
+        return GiantGasPlatform.acceptsProcessInputFluid(
+                        GasProcessMachine.CULTURE_INCUBATOR, fluidId)
+                || GiantGasPlatform.isWaterFluid(fluidId);
+    }
+
+    private boolean acceptsInputFluid(String fluidId) {
+        if (!isAcceptedInputFluid(fluidId)) {
+            return false;
+        }
+        return engine.waterMb() <= 0 || engine.inputFluidId().equals(fluidId);
+    }
+
+    private static GasProcessRecipe matchProcessRecipe(ItemStack stack, String inputFluidId) {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
         var found =
-                GasProcessRegistry.DEFAULT.matchItem(
+                GasProcessRegistry.DEFAULT.match(
                         GasProcessMachine.CULTURE_INCUBATOR,
                         GiantGasPlatform.itemId(stack),
                         stack.getCount(),
                         0,
-                        tag -> GiantGasPlatform.hasItemTag(stack, tag));
+                        tag -> GiantGasPlatform.hasItemTag(stack, tag),
+                        inputFluidId,
+                        "c",
+                        tag -> GiantGasPlatform.hasFluidTag(inputFluidId, tag));
         if (found.isPresent()) {
             return found.get();
         }
-        if (stack.is(Items.BONE_MEAL) || stack.is(Items.ROTTEN_FLESH)) {
+        if ((stack.is(Items.BONE_MEAL) || stack.is(Items.ROTTEN_FLESH))
+                && GiantGasPlatform.isWaterFluid(inputFluidId)) {
             return GasProcessRegistry.DEFAULT
                     .byId(GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR.id())
                     .orElse(GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR);
@@ -270,10 +288,10 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
             @Override
             public String fluidId(int tank) {
                 if (tank == 0) {
-                    return engine.waterMb() > 0 ? EceraIds.MINECRAFT_WATER_ID : "";
+                    return engine.inputFluidId();
                 }
                 if (tank == 1) {
-                    return engine.cultureMb() > 0 ? EceraIds.CULTURE_MEDIUM_ID : "";
+                    return engine.outputFluidId();
                 }
                 return "";
             }
@@ -292,7 +310,7 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
 
             @Override
             public boolean acceptsFluid(int tank, String fluidId) {
-                return tank == 0 && GiantGasPlatform.isWaterFluid(fluidId);
+                return tank == 0 && acceptsInputFluid(fluidId);
             }
 
             @Override
@@ -307,10 +325,10 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
 
             @Override
             public int fillFluid(int tank, String fluidId, int amount, boolean simulate) {
-                if ((tank != -1 && tank != 0) || !GiantGasPlatform.isWaterFluid(fluidId)) {
+                if ((tank != -1 && tank != 0) || !acceptsInputFluid(fluidId)) {
                     return 0;
                 }
-                return engine.fillWater(amount, simulate);
+                return engine.fillInputFluid(fluidId, amount, simulate);
             }
 
             @Override
@@ -318,22 +336,25 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
                 if (tank != -1 && tank != 1) {
                     return 0;
                 }
-                if (!fluidId.isEmpty() && !EceraIds.CULTURE_MEDIUM_ID.equals(fluidId)) {
+                String outId = engine.outputFluidId();
+                if (outId.isEmpty() || (!fluidId.isEmpty() && !outId.equals(fluidId))) {
                     return 0;
                 }
-                return engine.drainCulture(maxDrain, simulate);
+                return engine.drainOutputFluid(maxDrain, simulate);
             }
 
             @Override
             public String defaultDrainFluidId() {
-                return engine.cultureMb() > 0 ? EceraIds.CULTURE_MEDIUM_ID : "";
+                return engine.outputFluidId();
             }
 
             @Override
             public void restoreSnapshot(Snapshot snapshot) {
                 if (snapshot.amounts().length >= 2) {
-                    engine.setWaterMb(snapshot.amounts()[0]);
-                    engine.setCultureMb(snapshot.amounts()[1]);
+                    String inId = snapshot.fluidIds().length > 0 ? snapshot.fluidIds()[0] : "";
+                    String outId = snapshot.fluidIds().length > 1 ? snapshot.fluidIds()[1] : "";
+                    engine.setInputFluid(inId, snapshot.amounts()[0]);
+                    engine.setOutputFluid(outId, snapshot.amounts()[1]);
                 }
             }
 
@@ -354,9 +375,11 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
         return switch (slot) {
             case SLOT_BONEMEAL -> isNutrientInput(stack);
             case SLOT_WATER_CELL_IN ->
-                    GiantGasPlatform.isDrainableContainer(stack, GiantGasPlatform::isWaterFluid);
+                    GiantGasPlatform.isDrainableContainer(
+                            stack, CultureIncubatorBlockEntity::isAcceptedInputFluid);
             case SLOT_CULTURE_CELL_IN ->
-                    GiantGasPlatform.isFillableContainer(stack, EceraIds.CULTURE_MEDIUM_ID);
+                    GiantGasPlatform.isFillableProcessOutputContainer(
+                            stack, GasProcessMachine.CULTURE_INCUBATOR, engine.outputFluidId());
             case SLOT_BATTERY ->
                     EuItems.canDischarge(stack, engine.inputTier())
                             || GiantGasPlatform.isRedstoneDust(stack);
@@ -406,7 +429,9 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
         out.putItems("ecera_items", items);
         out.putDouble("ecera_eu", engine.storedEu());
         out.putInt("ecera_water", engine.waterMb());
+        out.putString("ecera_input_fluid", engine.inputFluidId());
         out.putInt("ecera_culture", engine.cultureMb());
+        out.putString("ecera_output_fluid", engine.outputFluidId());
         out.putInt("ecera_progress", engine.progress());
     }
 
@@ -417,8 +442,8 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
                 EceraUpgradeHelper.readProfile(
                         items.subList(UPGRADE_START, UPGRADE_START + UPGRADE_COUNT)));
         engine.setStoredEu(in.getDouble("ecera_eu", 0.0));
-        engine.setWaterMb(in.getInt("ecera_water", 0));
-        engine.setCultureMb(in.getInt("ecera_culture", 0));
+        engine.setInputFluid(in.getString("ecera_input_fluid", ""), in.getInt("ecera_water", 0));
+        engine.setOutputFluid(in.getString("ecera_output_fluid", ""), in.getInt("ecera_culture", 0));
         engine.setProgress(in.getInt("ecera_progress", 0));
     }
 
@@ -432,8 +457,16 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
         return engine.waterMb();
     }
 
+    public String inputFluidId() {
+        return engine.inputFluidId();
+    }
+
     public int cultureMb() {
         return engine.cultureMb();
+    }
+
+    public String outputFluidId() {
+        return engine.outputFluidId();
     }
 
     public double storedEu() {
@@ -454,16 +487,18 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
 
     @Override
     public List<FluidContents> fluidContents() {
+        String inId = engine.inputFluidId();
+        String outId = engine.outputFluidId();
         return List.of(
-                engine.waterMb() > 0
+                engine.waterMb() > 0 && !inId.isEmpty()
                         ? new FluidContents(
-                                GiantGasPlatform.fluidDisplayName(EceraIds.MINECRAFT_WATER_ID),
+                                GiantGasPlatform.fluidDisplayName(inId),
                                 engine.waterMb(),
                                 CultureIncubatorEngine.WATER_TANK_CAPACITY_MB)
                         : FluidContents.empty(CultureIncubatorEngine.WATER_TANK_CAPACITY_MB),
-                engine.cultureMb() > 0
+                engine.cultureMb() > 0 && !outId.isEmpty()
                         ? new FluidContents(
-                                GiantGasPlatform.fluidDisplayName(EceraIds.CULTURE_MEDIUM_ID),
+                                GiantGasPlatform.fluidDisplayName(outId),
                                 engine.cultureMb(),
                                 CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB)
                         : FluidContents.empty(CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB));
@@ -477,8 +512,10 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
         tag.putLong("EuMax", Math.round(energyCapacity()));
         tag.putInt("F1Amt", waterMb());
         tag.putInt("F1Cap", CultureIncubatorEngine.WATER_TANK_CAPACITY_MB);
+        tag.putString("F1Id", inputFluidId());
         tag.putInt("F2Amt", cultureMb());
         tag.putInt("F2Cap", CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB);
+        tag.putString("F2Id", outputFluidId());
         tag.putInt("Prog", EceraTelemetryFormat.progressPercent(progress(), operationTicks()));
     }
 
@@ -490,8 +527,10 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
                 true,
                 tag.getLong("Eu", 0L),
                 tag.getLong("EuMax", 0L),
+                tag.getString("F1Id", ""),
                 tag.getInt("F1Amt", 0),
                 tag.getInt("F1Cap", CultureIncubatorEngine.WATER_TANK_CAPACITY_MB),
+                tag.getString("F2Id", ""),
                 tag.getInt("F2Amt", 0),
                 tag.getInt("F2Cap", CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB),
                 tag.getInt("Prog", 0));
@@ -509,8 +548,10 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
                 false,
                 Math.round(storedEu()),
                 Math.round(energyCapacity()),
+                inputFluidId(),
                 waterMb(),
                 CultureIncubatorEngine.WATER_TANK_CAPACITY_MB,
+                outputFluidId(),
                 cultureMb(),
                 CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB,
                 EceraTelemetryFormat.progressPercent(progress(), operationTicks()));
@@ -521,21 +562,31 @@ public class CultureIncubatorBlockEntity extends GasMachineBlockEntityBase
             boolean jade,
             long eu,
             long euMax,
+            String inputFluidId,
             int waterMb,
             int waterCap,
+            String outputFluidId,
             int cultureMb,
             int cultureCap,
             int progressPct) {
+        Component inLabel =
+                inputFluidId.isEmpty()
+                        ? Component.translatable("gui.ecera.gas.water")
+                        : EceraTelemetryFormat.fluidLabel(inputFluidId);
+        Component outLabel =
+                outputFluidId.isEmpty()
+                        ? Component.translatable("gui.ecera.gas.culture_medium")
+                        : EceraTelemetryFormat.fluidLabel(outputFluidId);
         out.accept(
                 Component.translatable(
                         jade ? "jade.ecera.fluid" : "top.ecera.fluid",
-                        Component.translatable("gui.ecera.gas.water"),
+                        inLabel,
                         EceraDataSync.formatInt(waterMb),
                         EceraDataSync.formatInt(waterCap)));
         out.accept(
                 Component.translatable(
                         jade ? "jade.ecera.fluid" : "top.ecera.fluid",
-                        Component.translatable("gui.ecera.gas.culture_medium"),
+                        outLabel,
                         EceraDataSync.formatInt(cultureMb),
                         EceraDataSync.formatInt(cultureCap)));
         if (progressPct > 0) {

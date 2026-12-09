@@ -44,8 +44,21 @@ def read_mhera_version() -> str:
     return "3.0.0"
 
 
-MHERA_LIBS_DIR = Path(os.environ.get("ECERA_MHERA_LIBS_DIR", str(REPO_ROOT.parent / ".mhera-libs")))
+def resolve_mhera_libs_dir(version: str) -> Path:
+    jar_name = f"mhera-neoforge-1.21.1-{version}.jar"
+    candidates: List[Path] = []
+    env_dir = os.environ.get("ECERA_MHERA_LIBS_DIR")
+    if env_dir:
+        candidates.append(Path(env_dir))
+    candidates.extend([REPO_ROOT / ".mhera-libs", REPO_ROOT.parent / ".mhera-libs"])
+    for candidate in candidates:
+        if (candidate / jar_name).is_file():
+            return candidate
+    return candidates[0]
+
+
 MHERA_VERSION = read_mhera_version()
+MHERA_LIBS_DIR = resolve_mhera_libs_dir(MHERA_VERSION)
 MHERA_REF_JAR = MHERA_LIBS_DIR / f"mhera-neoforge-1.21.1-{MHERA_VERSION}.jar"
 
 FORBIDDEN_HARDCODED_RECIPE_ITEMS = {
@@ -147,6 +160,9 @@ class Verifier:
             "entity/equipment/humanoid/ultimate_hybrid_solar.png",
             "entity/equipment/humanoid/ultimate_hybrid_solar_overlay.png",
             "item/pv_power_upgrade.png",
+            "item/iridium_rotor.png",
+            "item/iridium_rotor_model.png",
+            "item/irradiant_uranium_rod.png",
             "block/methane_ice_cluster.png",
             "block/methane_ice_cluster.png.mcmeta",
             "block/fluid/water_gas_still.png",
@@ -331,8 +347,8 @@ class Verifier:
         rdir = data_dir / cfg.recipe_dir
         craft_files = sorted(rdir.glob("*.json"))
         mt_files = sorted((rdir / "molecular_transformer").glob("*.json"))
-        if len(mt_files) != 22:
-            self.fail(f"[{target}] Expected 22 Molecular Transformer recipes, found {len(mt_files)}")
+        if len(mt_files) != 27:
+            self.fail(f"[{target}] Expected 27 Molecular Transformer recipes, found {len(mt_files)}")
 
         ecera_valid = {f"ecera:{x}" for x in ALL_PLACEABLE_BLOCKS + STANDALONE_ITEMS}
 
@@ -440,6 +456,18 @@ class Verifier:
                 if "item" in entry:
                     check_item_id(entry["item"], f"chemical_reaction/{cf.name}")
 
+        # 4c. Check Gas/Bio Process datapack recipes (4 L0-12 exact-item entries)
+        gas_proc_dir = data_dir / "ecera_gas_recipes"
+        gas_proc_files = sorted(gas_proc_dir.glob("*.json")) if gas_proc_dir.is_dir() else []
+        if len(gas_proc_files) != 4:
+            self.fail(f"[{target}] Expected 4 ecera_gas_recipes entries, got {len(gas_proc_files)}")
+        for gf in gas_proc_files:
+            doc = json.loads(gf.read_text(encoding="utf-8"))
+            if doc.get("machine") not in ("water_gas_machine", "culture_incubator", "organic_fermenter"):
+                self.fail(f"[{target}] Invalid machine in {gf.name}: {doc.get('machine')}")
+            if not doc.get("output_fluid") or doc.get("ticks", 0) <= 0:
+                self.fail(f"[{target}] Invalid output_fluid/ticks in {gf.name}")
+
         # 5. Check loot tables (all 23 blocks; methane_ice_cluster has no fortune bonus)
         ldir = data_dir / cfg.loot_dir / "blocks"
         for bid in ALL_PLACEABLE_BLOCKS:
@@ -512,7 +540,7 @@ class Verifier:
             (ns, cfg.tag_block_dir, "relocation_not_supported", [f"ecera:{b}" for b in GIANT_UNIT_BLOCKS + ["molecular_transformer"]]),
             (ns, cfg.tag_block_dir, "ores/methane_ice", ["ecera:methane_ice_cluster"]),
             (ns, cfg.tag_item_dir, "ores/methane_ice", ["ecera:methane_ice_cluster"]),
-            ("ecera", cfg.tag_fluid_dir, "gas_fuel", [f"#{ns}:water_gas", f"#{ns}:natural_gas"]),
+            ("ecera", cfg.tag_fluid_dir, "gas_fuel", [f"#{ns}:water_gas", f"#{ns}:natural_gas", {"id": f"#{ns}:hydrogen", "required": False}]),
             ("ecera", cfg.tag_item_dir, "culture_nutrients", ["minecraft:bone_meal", "minecraft:rotten_flesh"]),
         ]
         for t_ns, kdir, t_name, required_vals in assert_pairs:
@@ -520,6 +548,12 @@ class Verifier:
             for rv in required_vals:
                 if rv not in vals:
                     self.fail(f"[{target}] Tag {t_ns}:{t_name} missing required entry {rv}")
+
+        # Negative guard: phantom_membrane and slime_ball MUST NOT be in #ecera:culture_nutrients (handled via exact-item gas recipes)
+        nutrients_vals = read_tag_values("ecera", cfg.tag_item_dir, "culture_nutrients")
+        for forbidden_nutrient in ("minecraft:phantom_membrane", "minecraft:slime_ball"):
+            if forbidden_nutrient in nutrients_vals:
+                self.fail(f"[{target}] {forbidden_nutrient} must NOT be in ecera:culture_nutrients")
 
         # Negative guards: methane_ice MUST NOT pollute parent ores; irradiant_glass_pane MUST NOT pollute glass_panes
         if (data_root / ns / "tags" / cfg.tag_block_dir / "ores.json").exists():
@@ -562,6 +596,31 @@ class Verifier:
         if sd_doc.get("input", {}).get("tag") != expected_sd:
             self.fail(f"[{target}] sand_to_gravel expected {expected_sd}, got {sd_doc.get('input')}")
 
+    def verify_era_wiki(self) -> None:
+        wiki_entries = ASSETS_ROOT / "era_wiki" / "entries"
+        en_dir = wiki_entries / "en_us"
+        zh_dir = wiki_entries / "zh_cn"
+        if not en_dir.is_dir() or not zh_dir.is_dir():
+            self.fail("Missing assets/ecera/era_wiki/entries/{en_us,zh_cn}")
+            return
+        en_files = {p.name: p for p in sorted(en_dir.glob("*.json"))}
+        zh_files = {p.name: p for p in sorted(zh_dir.glob("*.json"))}
+        self.stats["wiki_entries_en"] = len(en_files)
+        self.stats["wiki_entries_zh"] = len(zh_files)
+        for missing in sorted(set(en_files) - set(zh_files)):
+            self.fail(f"Era Wiki entry missing in zh_cn: {missing}")
+        for missing in sorted(set(zh_files) - set(en_files)):
+            self.fail(f"Era Wiki entry missing in en_us: {missing}")
+        for name in sorted(set(en_files) & set(zh_files)):
+            en_doc = json.loads(en_files[name].read_text(encoding="utf-8"))
+            zh_doc = json.loads(zh_files[name].read_text(encoding="utf-8"))
+            if en_doc.get("id") != zh_doc.get("id"):
+                self.fail(f"Era Wiki entry id mismatch in {name}: {en_doc.get('id')} vs {zh_doc.get('id')}")
+            en_secs = [s.get("id") for s in en_doc.get("sections", [])]
+            zh_secs = [s.get("id") for s in zh_doc.get("sections", [])]
+            if en_secs != zh_secs:
+                self.fail(f"Era Wiki section anchor mismatch in {name}: {en_secs} vs {zh_secs}")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Verify Ecolera art, lang, GUI coords, and 5-target packs.")
@@ -573,6 +632,7 @@ def main() -> None:
     v.verify_textures()
     v.verify_gui_coordinates()
     v.verify_lang()
+    v.verify_era_wiki()
 
     if args.check_dir.exists():
         shutil.rmtree(args.check_dir)

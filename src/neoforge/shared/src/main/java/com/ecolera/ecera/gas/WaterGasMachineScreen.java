@@ -23,27 +23,17 @@ public final class WaterGasMachineScreen extends EceraScreenBase<WaterGasMachine
     protected void drawBackground(EceraCanvas c, int relMouseX, int relMouseY) {
         c.blit(TEX, 0, 0, 0, 0, 176, 180);
 
-        // Water tank [14, 22, 16, 50]
+        // Input fluid tank [14, 22, 16, 50]
         int waterH = (menu.waterMb() * 50) / WaterGasEngine.WATER_TANK_CAPACITY_MB;
         if (waterH > 0) {
-            c.drawFluid(
-                    GiantGasPlatform.fluidRegistryId(EceraIds.MINECRAFT_WATER_ID),
-                    14,
-                    22 + (50 - waterH),
-                    16,
-                    waterH);
+            c.drawFluid(menu.inputFluidRegistryId(), 14, 22 + (50 - waterH), 16, waterH);
         }
         c.blit(TEX, 14, 22, 180, 68, 16, 50);
 
-        // Water gas tank [108, 22, 16, 50]
+        // Output fluid tank [108, 22, 16, 50]
         int gasH = (menu.waterGasMb() * 50) / WaterGasEngine.GAS_TANK_CAPACITY_MB;
         if (gasH > 0) {
-            c.drawFluid(
-                    GiantGasPlatform.fluidRegistryId(EceraIds.WATER_GAS_ID),
-                    108,
-                    22 + (50 - gasH),
-                    16,
-                    gasH);
+            c.drawFluid(menu.outputFluidRegistryId(), 108, 22 + (50 - gasH), 16, gasH);
         }
         c.blit(TEX, 108, 22, 180, 68, 16, 50);
 
@@ -79,7 +69,7 @@ public final class WaterGasMachineScreen extends EceraScreenBase<WaterGasMachine
                     List.of(
                             Component.translatable(
                                     "gui.ecera.gas.tank",
-                                    Component.translatable("gui.ecera.gas.water"),
+                                    menu.inputFluidDisplayName(),
                                     menu.waterMb(),
                                     WaterGasEngine.WATER_TANK_CAPACITY_MB)),
                     screenX,
@@ -89,7 +79,7 @@ public final class WaterGasMachineScreen extends EceraScreenBase<WaterGasMachine
                     List.of(
                             Component.translatable(
                                     "gui.ecera.gas.tank",
-                                    Component.translatable("gui.ecera.gas.water_gas"),
+                                    menu.outputFluidDisplayName(),
                                     menu.waterGasMb(),
                                     WaterGasEngine.GAS_TANK_CAPACITY_MB)),
                     screenX,

@@ -5,6 +5,8 @@ import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.gas.GasFuelDefinition;
 import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
+import com.ecolera.ecera.common.gas.GasProcessRegistry;
 import com.ecolera.ecera.common.gas.ResolvedGasFuel;
 import com.ecolera.ecera.common.giant.GiantCornerPort;
 import com.ecolera.ecera.common.giant.PortAccessMode;
@@ -207,6 +209,57 @@ public final class EceraBridgePlatform {
         return ForgeCompat.fluidByRegistryId(registryId);
     }
 
+    /** Returns {@code true} if {@code id} resolves to a registered non-air item. */
+    public static boolean itemExists(String id) {
+        return findItem(id) != null;
+    }
+
+    /** Returns {@code true} if {@code id} resolves to a registered non-empty fluid. */
+    public static boolean fluidExists(String id) {
+        return findFluid(id) != Fluids.EMPTY;
+    }
+
+    /** Tests whether any active recipe for {@code machine} accepts {@code fluidId} as input. */
+    public static boolean acceptsProcessInputFluid(GasProcessMachine machine, String fluidId) {
+        if (fluidId == null || fluidId.isEmpty()) {
+            return false;
+        }
+        Fluid fluid = findFluid(fluidId);
+        return GasProcessRegistry.DEFAULT.acceptsInputFluid(
+                machine, fluidId, "forge", tag -> hasFluidTag(fluid, tag));
+    }
+
+    /** Tests whether any active recipe for {@code machine} accepts {@code stack}'s fluid as input. */
+    public static boolean acceptsProcessInputFluid(GasProcessMachine machine, FluidStack stack) {
+        return stack != null && !stack.isEmpty() && acceptsProcessInputFluid(machine, fluidId(stack));
+    }
+
+    /** Returns the localized display label for any fluid ID, favoring Ecolera's built-in gas keys. */
+    public static Component fluidLabel(String fluidId) {
+        if (fluidId == null || fluidId.isEmpty()) {
+            return Component.translatable("gui.ecera.gas.empty");
+        }
+        if (EceraIds.MINECRAFT_WATER_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.water");
+        }
+        if (EceraIds.WATER_GAS_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.water_gas");
+        }
+        if (EceraIds.NATURAL_GAS_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.natural_gas");
+        }
+        if (EceraIds.CULTURE_MEDIUM_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.culture_medium");
+        }
+        if (EceraIds.MHERA_BIOGAS_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.biogas");
+        }
+        if (EceraIds.MHERA_HYDROGEN_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.hydrogen");
+        }
+        return fluidDisplayName(fluidId);
+    }
+
     /** Returns the localized display name for any registered fluid ID. */
     public static Component fluidDisplayName(String fluidId) {
         Fluid fluid = findFluid(fluidId);
@@ -252,6 +305,7 @@ public final class EceraBridgePlatform {
             case WATER_GAS -> Component.translatable("gui.ecera.gas.water_gas");
             case NATURAL_GAS -> Component.translatable("gui.ecera.gas.natural_gas");
             case BIOGAS -> Component.translatable("gui.ecera.gas.biogas");
+            case HYDROGEN -> Component.translatable("gui.ecera.gas.hydrogen");
         };
     }
 

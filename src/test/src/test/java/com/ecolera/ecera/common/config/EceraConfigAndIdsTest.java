@@ -23,7 +23,7 @@ class EceraConfigAndIdsTest {
         assertEquals("ecera", EceraIds.MOD_ID);
         assertEquals(23, EceraIds.PLACEABLE_BLOCKS.size());
         assertEquals(3, EceraIds.FLUID_BLOCKS.size());
-        assertEquals(25, EceraIds.STANDALONE_ITEMS.size());
+        assertEquals(27, EceraIds.STANDALONE_ITEMS.size());
 
         Set<String> allBlockPaths = new HashSet<>();
         for (String path : EceraIds.PLACEABLE_BLOCKS) {
@@ -46,6 +46,8 @@ class EceraConfigAndIdsTest {
         assertFalse(allItemPaths.contains("uranium_ingot"), "ecera:uranium_ingot must be removed");
         assertTrue(allItemPaths.contains(EceraIds.IRIDIUM_INGOT), "ecera:iridium_ingot must be preserved");
         assertTrue(allItemPaths.contains(EceraIds.PV_POWER_UPGRADE_PATH), "ecera:pv_power_upgrade must be registered");
+        assertTrue(allItemPaths.contains(EceraIds.IRIDIUM_ROTOR), "ecera:iridium_rotor must be registered");
+        assertTrue(allItemPaths.contains(EceraIds.IRRADIANT_URANIUM_ROD), "ecera:irradiant_uranium_rod must be registered");
     }
 
     @Test
@@ -54,7 +56,10 @@ class EceraConfigAndIdsTest {
         assertEquals("ecera:natural_gas", EceraIds.NATURAL_GAS_ID);
         assertEquals("ecera:culture_medium", EceraIds.CULTURE_MEDIUM_ID);
         assertEquals("mhera:biogas", EceraIds.MHERA_BIOGAS_ID);
+        assertEquals("mhera:hydrogen", EceraIds.MHERA_HYDROGEN_ID);
         assertEquals("mhera:biogas_cell", EceraIds.MHERA_BIOGAS_CELL);
+        assertEquals("ecera:iridium_rotor", EceraIds.IRIDIUM_ROTOR_ID);
+        assertEquals("ecera:irradiant_uranium_rod", EceraIds.IRRADIANT_URANIUM_ROD_ID);
         assertEquals("mhera:uranium_ingot", EceraIds.MHERA_URANIUM_INGOT);
         assertEquals("ecera:iridium_ingot", EceraIds.ecera(EceraIds.IRIDIUM_INGOT));
         assertEquals("ecera:methane_ice_cluster", EceraIds.ecera(EceraIds.METHANE_ICE_CLUSTER));
@@ -110,6 +115,17 @@ class EceraConfigAndIdsTest {
                     "SPI file must register EceraMachineraExtension: " + spi);
         }
 
+        // Verify Wikiera EraRecipeProvider SPI service files on both loaders
+        for (Path spi : List.of(
+                repoRoot.resolve("src/neoforge/metadata/META-INF/services/com.wikiera.core.api.EraRecipeProvider"),
+                repoRoot.resolve("src/forge/metadata/META-INF/services/com.wikiera.core.api.EraRecipeProvider")
+        )) {
+            assertTrue(Files.isRegularFile(spi), "Missing EraRecipeProvider SPI file: " + spi);
+            assertTrue(
+                    Files.readString(spi).contains("com.ecolera.ecera.compat.wikiera.EceraRecipeProvider"),
+                    "SPI file must register EceraRecipeProvider: " + spi);
+        }
+
         // Verify both MachineraExtensionProvider implementations use platform-appropriate common tags
         Path neoExt = repoRoot.resolve(
                 "src/neoforge/shared/src/main/java/com/ecolera/ecera/bridge/EceraMachineraExtension.java");
@@ -124,6 +140,7 @@ class EceraConfigAndIdsTest {
             assertTrue(src.contains("FluidFuelRegistry"), "Must bridge clean gas fuels to FluidFuelRegistry in " + ext);
             assertTrue(src.contains("MheraRecipeViewerApi"), "Must register Giant Machine catalysts in " + ext);
             assertTrue(src.contains("RotorRegistry"), "Must bridge shared RotorRegistry in " + ext);
+            assertTrue(src.contains("ReactorComponentRegistry"), "Must register Irradiant Uranium Rod in " + ext);
         }
         String neoSrc = Files.readString(neoExt);
         assertTrue(neoSrc.contains("#c:ores/iridium"), "NeoForge compressor bridge must use #c:ores/iridium");

@@ -1,9 +1,11 @@
 package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.Ecolera;
+import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import com.ecolera.ecera.common.solar.MolecularTransformerRecipeDefinition;
 import com.ecolera.ecera.common.solar.MolecularTransformerRegistry;
 import com.ecolera.ecera.common.solar.SolarHelmetSpec;
+import com.ecolera.ecera.kinetic.IridiumRotorItem;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachinePorts;
 import java.util.ArrayList;
@@ -148,6 +150,23 @@ public final class SolarPlatform {
         return items.registerSimpleItem(path, Item.Properties::new);
     }
 
+    public static DeferredItem<IridiumRotorItem> registerIridiumRotor(
+            DeferredRegister.Items items, String path) {
+        return items.registerItem(
+                path,
+                props ->
+                        new IridiumRotorItem(
+                                props.stacksTo(1)
+                                        .durability(
+                                                EceraConfigDefaults.IRIDIUM_ROTOR_MAX_DURABILITY)));
+    }
+
+    public static DeferredItem<IrradiantUraniumRodItem> registerIrradiantUraniumRod(
+            DeferredRegister.Items items, String path) {
+        return items.registerItem(
+                path, props -> new IrradiantUraniumRodItem(props.stacksTo(1)));
+    }
+
     public static DeferredItem<SolarHelmetItem> registerHelmet(
             DeferredRegister.Items items, String path, SolarHelmetSpec spec) {
         String assetName =
@@ -166,6 +185,7 @@ public final class SolarPlatform {
                         new SolarHelmetItem(
                                 spec,
                                 props.stacksTo(1)
+                                        .enchantable(10)
                                         .component(
                                                 DataComponents.EQUIPPABLE,
                                                 Equippable.builder(EquipmentSlot.HEAD)

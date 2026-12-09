@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:irradiant_reinforced_plate> (`#c:plates/irradiant_reinforced`) is required in pairs for the default §<item;ecera:hybrid_solar_panel> recipe. Beyond standard crafting, annealing 1 §<item;ecera:reinforced_iridium_iron_plate>, 1 §<item;ecera:sunnarium_part>, 2 Redstone, 1 Glowstone Dust, and 1 §<item;mhera:industrial_diamond> with 500 mB Coolant and 250 mB Natural Gas in a §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> equipped with an §<item;mhera:item_tray_upgrade> (200t at 16 EU/t) halves the Redstone and Glowstone Dust cost while outputting 1 plate, 1 Slag, and 250 mB Hot Water."
+          "text": "§<item;ecera:irradiant_reinforced_plate> (`#c:plates/irradiant_reinforced`) is required in pairs for the default §<item;ecera:hybrid_solar_panel> recipe. Beyond standard crafting, annealing 1 §<item;ecera:reinforced_iridium_iron_plate>, 1 §<item;ecera:sunnarium_part>, 2 Redstone, 1 Glowstone Dust, and 1 §<item;mhera:industrial_diamond> with 500 mB Coolant and 250 mB Natural Gas in a §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool> equipped with an §<item;mhera:item_tray_upgrade> (High heat, 200t at 104 EU/t) halves the Redstone and Glowstone Dust cost while outputting 1 plate, 1 Slag, and 250 mB Hot Water."
         },
         {
           "type": "recipe",

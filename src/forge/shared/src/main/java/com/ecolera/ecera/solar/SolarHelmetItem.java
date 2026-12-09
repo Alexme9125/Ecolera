@@ -32,6 +32,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import org.jetbrains.annotations.Nullable;
@@ -131,6 +133,27 @@ public class SolarHelmetItem extends SolarHelmetArmorBase implements EceraSolarH
     @Override
     public boolean isDamageable(ItemStack stack) {
         return false;
+    }
+
+    @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+        return true;
+    }
+
+    @Override
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+        if (enchantment == null) {
+            return false;
+        }
+        return enchantment.category == EnchantmentCategory.ARMOR
+                || enchantment.category == EnchantmentCategory.ARMOR_HEAD
+                || enchantment.category == EnchantmentCategory.WEARABLE
+                || enchantment.category == EnchantmentCategory.VANISHABLE;
     }
 
     @Override

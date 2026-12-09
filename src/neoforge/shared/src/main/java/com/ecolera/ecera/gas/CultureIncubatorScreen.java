@@ -23,27 +23,17 @@ public final class CultureIncubatorScreen extends EceraScreenBase<CultureIncubat
     protected void drawBackground(EceraCanvas c, int relMouseX, int relMouseY) {
         c.blit(TEX, 0, 0, 0, 0, 176, 180);
 
-        // Water tank [14, 22, 16, 50]
+        // Input fluid tank [14, 22, 16, 50]
         int waterH = (menu.waterMb() * 50) / CultureIncubatorEngine.WATER_TANK_CAPACITY_MB;
         if (waterH > 0) {
-            c.drawFluid(
-                    GiantGasPlatform.fluidRegistryId(EceraIds.MINECRAFT_WATER_ID),
-                    14,
-                    22 + (50 - waterH),
-                    16,
-                    waterH);
+            c.drawFluid(menu.inputFluidRegistryId(), 14, 22 + (50 - waterH), 16, waterH);
         }
         c.blit(TEX, 14, 22, 180, 36, 16, 50);
 
-        // Culture medium tank [108, 22, 16, 50]
+        // Output fluid tank [108, 22, 16, 50]
         int cultureH = (menu.cultureMb() * 50) / CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB;
         if (cultureH > 0) {
-            c.drawFluid(
-                    GiantGasPlatform.fluidRegistryId(EceraIds.CULTURE_MEDIUM_ID),
-                    108,
-                    22 + (50 - cultureH),
-                    16,
-                    cultureH);
+            c.drawFluid(menu.outputFluidRegistryId(), 108, 22 + (50 - cultureH), 16, cultureH);
         }
         c.blit(TEX, 108, 22, 180, 36, 16, 50);
 
@@ -76,7 +66,7 @@ public final class CultureIncubatorScreen extends EceraScreenBase<CultureIncubat
                     List.of(
                             Component.translatable(
                                     "gui.ecera.gas.tank",
-                                    Component.translatable("gui.ecera.gas.water"),
+                                    menu.inputFluidDisplayName(),
                                     menu.waterMb(),
                                     CultureIncubatorEngine.WATER_TANK_CAPACITY_MB)),
                     screenX,
@@ -86,7 +76,7 @@ public final class CultureIncubatorScreen extends EceraScreenBase<CultureIncubat
                     List.of(
                             Component.translatable(
                                     "gui.ecera.gas.tank",
-                                    Component.translatable("gui.ecera.gas.culture_medium"),
+                                    menu.outputFluidDisplayName(),
                                     menu.cultureMb(),
                                     CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB)),
                     screenX,

@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 40,
   "title": "Gas Furnace",
-  "summary": "EU-free gas-fired furnace smelting any furnace recipe for a fixed 50 mB of Water Gas, Natural Gas, or Biogas per item, where Overclocker Upgrades speed up smelting without increasing fuel cost.",
+  "summary": "EU-free gas-fired furnace smelting any furnace recipe for 50 mB of Water Gas, Natural Gas, or Biogas (or 80 mB of Hydrogen) per item, where Overclocker Upgrades speed up smelting without increasing fuel cost.",
   "icon": "ecera:gas_furnace",
   "tags": [
     "gas_furnace",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:gas_furnace> smelts standard furnace recipes using `#ecera:gas_fuel` gases (Water Gas, Natural Gas, or Biogas) with zero EU input. Every smelted item consumes 50 mB of gas (20 items per 1,000 mB cell or bucket) over a 100-tick (5 s) base cycle, twice as fast as a vanilla furnace."
+          "text": "The §<item;ecera:gas_furnace> smelts standard furnace recipes using `#ecera:gas_fuel` gases (Water Gas, Natural Gas, Biogas, or Hydrogen) with zero EU input. Every smelted item consumes 50 mB of Water Gas, Natural Gas, or Biogas (20 items per 1,000 mB) or 80 mB of Hydrogen (12.5 items per 1,000 mB) over a 100-tick (5 s) base cycle, twice as fast as a vanilla furnace."
         },
         {
           "type": "table",
@@ -33,11 +33,11 @@
           "rows": [
             [
               "Accepted fuels",
-              "Water Gas, Natural Gas, or Biogas (no mixing while non-empty)"
+              "Water Gas, Natural Gas, Biogas, or Hydrogen (no mixing while non-empty)"
             ],
             [
               "Gas consumed per item",
-              "50 mB / item (20 items per 1,000 mB)"
+              "50 mB / item (Water Gas, Natural Gas, Biogas) · 80 mB / item (Hydrogen)"
             ],
             [
               "Base smelting time",

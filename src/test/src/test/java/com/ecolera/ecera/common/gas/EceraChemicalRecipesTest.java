@@ -30,6 +30,7 @@ class EceraChemicalRecipesTest {
             assertEquals(n.itemOutputs(), f.itemOutputs());
             assertEquals(n.duration(), f.duration());
             assertEquals(n.energyPerTick(), f.energyPerTick());
+            assertEquals(n.heatTier(), f.heatTier());
 
             for (var inp : n.itemInputs()) {
                 assertFalse(inp.idOrTag().startsWith("#forge:"), "NeoForge tag leak: " + inp);
@@ -38,6 +39,8 @@ class EceraChemicalRecipesTest {
                 assertFalse(inp.idOrTag().startsWith("#c:"), "Forge tag leak: " + inp);
             }
         }
+        assertEquals(8, neo.stream().filter(EceraChemicalRecipes.RecipeSpec::isHeated).count());
+        assertEquals(7, neo.stream().filter(r -> !r.isHeated()).count());
     }
 
     @Test
@@ -48,30 +51,69 @@ class EceraChemicalRecipesTest {
                                 Collectors.toMap(
                                         EceraChemicalRecipes.RecipeSpec::id, Function.identity()));
 
-        // Group A: Water Gas + Hydrogen -> Natural Gas vs Creosote
+        // Group A: Water Gas + Hydrogen -> Natural Gas vs Creosote (Heated Low)
         var sabatier = byId.get("ecera:chemical_reaction/sabatier_methanation");
         var ft = byId.get("ecera:chemical_reaction/fischer_tropsch_creosote");
         assertNotNull(sabatier);
         assertNotNull(ft);
+        assertEquals("low", sabatier.heatTier());
+        assertEquals("low", ft.heatTier());
         assertEquals(sabatier.fluidInputs(), ft.fluidInputs());
         assertEquals(sabatier.itemInputs(), ft.itemInputs());
         assertNotEquals(sabatier.fluidOutputs(), ft.fluidOutputs());
 
-        // Energy conservation: 500 mB water_gas (5,000 EU) -> 400 mB natural_gas (4,000 EU)
-        double wgInEu = 500 * GasFuelSpec.WATER_GAS.euPerMb();
-        double ngOutEu = 400 * GasFuelSpec.NATURAL_GAS.euPerMb();
+        // Energy conservation: 1,000 mB water_gas (10,000 EU) -> 950 mB natural_gas (9,500 EU)
+        double wgInEu = 1000 * GasFuelSpec.WATER_GAS.euPerMb();
+        double ngOutEu = 950 * GasFuelSpec.NATURAL_GAS.euPerMb();
         assertTrue(ngOutEu < wgInEu, "Sabatier methanation must not create free gas EU");
 
-        // Group B: Natural Gas + Steam -> Water Gas + H2 vs H2 + Coal Dust
+        // Group B: Natural Gas + Steam -> Water Gas + H2 (Low) vs H2 + Coal Dust (Medium)
         var smr = byId.get("ecera:chemical_reaction/steam_methane_reforming");
         var pyro = byId.get("ecera:chemical_reaction/methane_pyrolysis_carbon");
         assertNotNull(smr);
         assertNotNull(pyro);
+        assertEquals("low", smr.heatTier());
+        assertEquals("medium", pyro.heatTier());
         assertEquals(smr.fluidInputs(), pyro.fluidInputs());
         assertNotEquals(smr.fluidOutputs(), pyro.fluidOutputs());
         assertTrue(
-                200 * GasFuelSpec.WATER_GAS.euPerMb() < 250 * GasFuelSpec.NATURAL_GAS.euPerMb(),
+                750 * GasFuelSpec.WATER_GAS.euPerMb() < 1000 * GasFuelSpec.NATURAL_GAS.euPerMb(),
                 "Steam methane reforming must not create free gas EU");
+
+        // Anti-perpetual-motion closed-loop invariants (even under Magnetic Stirring & free solar
+        // WaterGasMachine!):
+        // Loop 1: 1000 NG -> SMR (750 WG + 1400 H2) -> 0.75x Sabatier (712.5 NG + 1025 H2 left)
+        double smrMagEu = smr.duration() * (16 + 2);
+        double sabMagEu = sabatier.duration() * (16 + 2);
+        double loop1NetDirect =
+                (0.75 * 950 - 1000) * GasFuelSpec.NATURAL_GAS.euPerMb()
+                        + (1400 - 0.75 * 500) * GasFuelSpec.HYDROGEN.euPerMb()
+                        - 1500 * 0.5
+                        - smrMagEu
+                        - 0.75 * sabMagEu;
+        assertTrue(loop1NetDirect < 0, "SMR <-> Sabatier loop must be strictly net-negative");
+
+        // Loop 2: 1000 NG -> Pyrolysis (1 coal_dust + 1000 H2) -> WaterGasMachine (1000 WG) ->
+        // Sabatier (950 NG + 500 H2 left)
+        double pyroMagEu = pyro.duration() * (40 + 2);
+        double loop2NetDirect =
+                (950 - 1000) * GasFuelSpec.NATURAL_GAS.euPerMb()
+                        + (1000 - 500) * GasFuelSpec.HYDROGEN.euPerMb()
+                        - 1500 * 0.5
+                        - pyroMagEu
+                        - sabMagEu;
+        assertTrue(
+                loop2NetDirect < 0,
+                "Pyrolysis -> WaterGas -> Sabatier loop must be strictly net-negative");
+
+        // Heated solar wet-chemistry & WGS tiers
+        assertEquals("low", byId.get("ecera:chemical_reaction/water_gas_shift_ccus").heatTier());
+        assertEquals("medium", byId.get("ecera:chemical_reaction/wet_irradiant_uranium").heatTier());
+        assertEquals(
+                "high", byId.get("ecera:chemical_reaction/wet_irradiant_glass_coating").heatTier());
+        assertEquals(
+                "high",
+                byId.get("ecera:chemical_reaction/wet_irradiant_reinforced_plate").heatTier());
 
         // Group C: Methane Ice + Water -> Natural Gas + Snowball vs Packed Ice
         var dissoc = byId.get("ecera:chemical_reaction/methane_ice_dissociation");

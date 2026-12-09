@@ -1,5 +1,6 @@
 package com.ecolera.ecera.common;
 
+import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.kinetic.EceraRotorDefinition;
 import com.ecolera.ecera.common.kinetic.EceraRotorRegistry;
@@ -10,6 +11,9 @@ import com.machinera.mhera.content.UpgradeIds;
 import com.machinera.mhera.logistics.CellFamily;
 import com.machinera.mhera.power.RotorRegistry;
 import com.machinera.mhera.power.RotorSpec;
+import com.machinera.mhera.reactor.ElectricReactor;
+import com.machinera.mhera.reactor.ReactorComponent;
+import com.machinera.mhera.reactor.ReactorComponentRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,6 +39,7 @@ class MachineraBridgeIntegrationTest {
         ProcessingMachine.clearAddonRegistrationsForTest();
         RotorRegistry.clearAddonsForTest();
         MheraRecipeViewerApi.clearForTest();
+        ReactorComponentRegistry.clearAddonsForTest();
     }
 
     @Test
@@ -310,5 +315,65 @@ class MachineraBridgeIntegrationTest {
         assertNotNull(enriched);
         assertEquals(1, enriched.inputCount());
         assertEquals(EceraIds.MHERA_URANIUM_INGOT, enriched.output());
+    }
+
+    @Test
+    void irradiantUraniumRodRegistersInMachineraReactorWithExactThermalFluxAndDepletion() {
+        ReactorComponentRegistry.register(
+                EceraIds.IRRADIANT_URANIUM_ROD_ID,
+                ReactorComponent.fuelRod(
+                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_CELLS,
+                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_MAX_CYCLES,
+                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_EU_PER_PULSE,
+                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_HEAT_MULTIPLIER,
+                        0.0,
+                        "depleted_uranium_fuel_rod"));
+
+        assertTrue(ElectricReactor.accepts(EceraIds.IRRADIANT_URANIUM_ROD_ID));
+        assertTrue(ReactorComponentRegistry.isDepletedOutput("mhera:depleted_uranium_fuel_rod"));
+
+        // 4 isolated rods -> 40 EU/t and exact 100 heat/cycle (100 HU/t in fluid reactor)
+        String[] parts = new String[ElectricReactor.SLOTS];
+        int[] wear = new int[ElectricReactor.SLOTS];
+        java.util.Arrays.fill(parts, "");
+        parts[0] = EceraIds.IRRADIANT_URANIUM_ROD_ID;
+        parts[2] = EceraIds.IRRADIANT_URANIUM_ROD_ID;
+        parts[18] = EceraIds.IRRADIANT_URANIUM_ROD_ID;
+        parts[20] = EceraIds.IRRADIANT_URANIUM_ROD_ID;
+
+        ElectricReactor.Grid grid =
+                new ElectricReactor.Grid() {
+                    @Override
+                    public String part(int slot) {
+                        return parts[slot];
+                    }
+
+                    @Override
+                    public int wear(int slot) {
+                        return wear[slot];
+                    }
+
+                    @Override
+                    public void wear(int slot, int value) {
+                        wear[slot] = value;
+                    }
+
+                    @Override
+                    public void replace(int slot, String result) {
+                        parts[slot] = result;
+                        wear[slot] = 0;
+                    }
+                };
+
+        ElectricReactor reactor = new ElectricReactor();
+        reactor.cycle(grid, 6, true, 1.0);
+        assertEquals(40.0, reactor.output(), 1e-9);
+        assertEquals(100, reactor.heat());
+        assertEquals(1, wear[0]);
+
+        // Depletion on final cycle replaces with depleted_uranium_fuel_rod
+        wear[0] = EceraConfigDefaults.IRRADIANT_URANIUM_ROD_MAX_CYCLES - 1;
+        reactor.cycle(grid, 6, true, 1.0);
+        assertEquals("depleted_uranium_fuel_rod", parts[0]);
     }
 }

@@ -33,7 +33,8 @@
           "type": "bullets",
           "items": [
             "工作台常规配方以 1 枚铀锭为中心，外围排布 8 份萤石粉。",
-            "在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中无需槽位升级（160 刻 · 16 EU/t），投入 200 mB 重水、200 mB 冷却液与 1 枚铀锭，再加 4 份萤石粉与 1 份青金石粉即可产出 1 枚光辉铀锭与 200 mB 热水，将每枚光辉铀锭的萤石粉消耗从 8 份降至 4 份。"
+            "在 §<link;mhera:heated_chemical_reaction_pool#overview;加热化学反应池>（中热档，160 刻 · 56 EU/t，无需槽位升级）中，投入 200 mB 重水、200 mB 冷却液与 1 枚铀锭，再加 4 份萤石粉与 1 份青金石粉即可产出 1 枚光辉铀锭与 200 mB 热水，将每枚光辉铀锭的萤石粉消耗从 8 份降至 4 份。",
+            "将 1 枚光辉铀锭与 1 份小块阳光化合物、1 根 §<item;mhera:fuel_rod> 组合可合成 §<link;ecera:irradiant_uranium_rod#overview;光辉铀燃料棒>，供机电纪元核反应堆与流体核反应堆使用。"
           ]
         }
       ]

@@ -35,7 +35,7 @@ public enum SolarArmorMaterials implements ArmorMaterial {
 
     @Override
     public int getEnchantmentValue() {
-        return 0;
+        return 10;
     }
 
     @Override

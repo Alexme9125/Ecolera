@@ -13,6 +13,7 @@ import com.ecolera.ecera.gas.GasRegistry;
 import com.ecolera.ecera.giant.GiantRegistry;
 import com.ecolera.ecera.network.EceraNetwork;
 import com.ecolera.ecera.registry.EceraRegistries;
+import com.ecolera.ecera.solar.EceraElectricalTooltips;
 import com.ecolera.ecera.solar.SolarHelmetItem;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
 import java.util.List;
@@ -91,6 +92,7 @@ public final class Ecolera {
         IEventBus gameBus = MinecraftForge.EVENT_BUS;
         gameBus.addListener(this::onPlayerLoggedOut);
         gameBus.addListener(EventPriority.LOW, this::onRightClickBlock);
+        gameBus.addListener(EceraElectricalTooltips::onItemTooltip);
         GasDatapackLoader.register(gameBus);
 
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> EceraClientSetup.register(modBus));
@@ -118,7 +120,11 @@ public final class Ecolera {
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(EceraNetwork::register);
+        event.enqueueWork(
+                () -> {
+                    EceraNetwork.register();
+                    GasDatapackLoader.loadBundledDefaults();
+                });
     }
 
     private void onInterModEnqueue(InterModEnqueueEvent event) {

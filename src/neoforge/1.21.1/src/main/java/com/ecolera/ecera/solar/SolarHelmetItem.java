@@ -46,6 +46,16 @@ public class SolarHelmetItem extends ArmorItem implements EceraSolarHelmet {
     }
 
     @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+        return true;
+    }
+
+    @Override
     public boolean isBarVisible(ItemStack stack) {
         return true;
     }

@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:culture_incubator> prepares Culture Medium for food fermentation and wet bioleaching. Each cycle consumes 1 `#ecera:culture_nutrients` item (§<item;minecraft:bone_meal>, §<item;minecraft:rotten_flesh>, or §<item;mhera:fertilizer>) and 100 mB of water over 100 ticks at 2 EU/t (200 EU) to yield 100 mB of Culture Medium."
+          "text": "The §<item;ecera:culture_incubator> prepares Culture Medium for food fermentation and wet bioleaching. Each standard cycle consumes 1 `#ecera:culture_nutrients` item (§<item;minecraft:bone_meal>, §<item;minecraft:rotten_flesh>, or §<item;mhera:fertilizer>) and 100 mB of water over 100 ticks at 2 EU/t (200 EU) to yield 100 mB of Culture Medium. High-yield exact-item datapack routes also convert 1 §<item;minecraft:phantom_membrane> + 1,000 mB Water into 1,500 mB Culture Medium, or 2 §<item;minecraft:slime_ball> + 1,000 mB Water into 1,250 mB Culture Medium."
         },
         {
           "type": "table",
@@ -31,7 +31,7 @@
           "rows": [
             [
               "Cultivation formula",
-              "1 Nutrient + 100 mB Water = 100 mB Culture Medium"
+              "1 Nutrient + 100 mB Water = 100 mB Culture Medium (or 1 Phantom Membrane + 1,000 mB Water = 1,500 mB; 2 Slimeballs + 1,000 mB Water = 1,250 mB)"
             ],
             [
               "Base duration and draw",

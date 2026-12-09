@@ -153,12 +153,14 @@ public class CultureIncubatorBlockEntity extends BlockEntity
                 @Override
                 public @NotNull FluidStack getFluidInTank(int tank) {
                     if (tank == 0) {
-                        return engine.waterMb() > 0
-                                ? new FluidStack(Fluids.WATER, engine.waterMb())
+                        String inId = engine.inputFluidId();
+                        return engine.waterMb() > 0 && !inId.isEmpty()
+                                ? EceraBridgePlatform.fluidStack(inId, engine.waterMb())
                                 : FluidStack.EMPTY;
                     }
-                    return engine.cultureMb() > 0
-                            ? new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), engine.cultureMb())
+                    String outId = engine.outputFluidId();
+                    return engine.cultureMb() > 0 && !outId.isEmpty()
+                            ? EceraBridgePlatform.fluidStack(outId, engine.cultureMb())
                             : FluidStack.EMPTY;
                 }
 
@@ -171,17 +173,30 @@ public class CultureIncubatorBlockEntity extends BlockEntity
 
                 @Override
                 public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
-                    return tank == 0
-                            ? EceraBridgePlatform.isWaterFluid(stack)
-                            : stack.getFluid() == GasRegistry.CULTURE_MEDIUM.get();
+                    if (stack.isEmpty()) {
+                        return false;
+                    }
+                    String fid = EceraBridgePlatform.fluidId(stack);
+                    if (tank == 0) {
+                        return acceptsInputFluid(fid);
+                    }
+                    String outId = engine.outputFluidId();
+                    return outId.isEmpty()
+                            ? EceraIds.CULTURE_MEDIUM_ID.equals(fid)
+                            : outId.equals(fid);
                 }
 
                 @Override
                 public int fill(FluidStack resource, FluidAction action) {
-                    if (resource.isEmpty() || !EceraBridgePlatform.isWaterFluid(resource)) {
+                    if (resource.isEmpty()) {
                         return 0;
                     }
-                    int accepted = engine.fillWater(resource.getAmount(), action.simulate());
+                    String fid = EceraBridgePlatform.fluidId(resource);
+                    if (!acceptsInputFluid(fid)) {
+                        return 0;
+                    }
+                    int accepted =
+                            engine.fillInputFluid(fid, resource.getAmount(), action.simulate());
                     if (accepted > 0 && action.execute()) {
                         setChanged();
                     }
@@ -190,8 +205,10 @@ public class CultureIncubatorBlockEntity extends BlockEntity
 
                 @Override
                 public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
+                    String outId = engine.outputFluidId();
                     if (resource.isEmpty()
-                            || resource.getFluid() != GasRegistry.CULTURE_MEDIUM.get()) {
+                            || outId.isEmpty()
+                            || !outId.equals(EceraBridgePlatform.fluidId(resource))) {
                         return FluidStack.EMPTY;
                     }
                     return drain(resource.getAmount(), action);
@@ -199,12 +216,16 @@ public class CultureIncubatorBlockEntity extends BlockEntity
 
                 @Override
                 public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
-                    int drained = engine.drainCulture(maxDrain, action.simulate());
+                    String outId = engine.outputFluidId();
+                    if (outId.isEmpty()) {
+                        return FluidStack.EMPTY;
+                    }
+                    int drained = engine.drainOutputFluid(maxDrain, action.simulate());
                     if (drained > 0 && action.execute()) {
                         setChanged();
                     }
                     return drained > 0
-                            ? new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), drained)
+                            ? EceraBridgePlatform.fluidStack(outId, drained)
                             : FluidStack.EMPTY;
                 }
             };
@@ -224,6 +245,8 @@ public class CultureIncubatorBlockEntity extends BlockEntity
                         case 5 -> engine.cultureMb();
                         case 6 -> engine.scaledProgress(24);
                         case 7 -> engine.isActive() ? 1 : 0;
+                        case 8 -> EceraBridgePlatform.fluidRegistryId(engine.inputFluidId());
+                        case 9 -> EceraBridgePlatform.fluidRegistryId(engine.outputFluidId());
                         default -> 0;
                     };
                 }
@@ -233,7 +256,7 @@ public class CultureIncubatorBlockEntity extends BlockEntity
 
                 @Override
                 public int getCount() {
-                    return 8;
+                    return 10;
                 }
             };
 
@@ -269,21 +292,39 @@ public class CultureIncubatorBlockEntity extends BlockEntity
                 tag -> EceraBridgePlatform.hasItemTag(stack, tag));
     }
 
-    private static GasProcessRecipe matchProcessRecipe(ItemStack stack) {
+    public static boolean isAcceptedInputFluid(String fluidId) {
+        return EceraBridgePlatform.acceptsProcessInputFluid(
+                        GasProcessMachine.CULTURE_INCUBATOR, fluidId)
+                || EceraBridgePlatform.isWaterFluid(EceraBridgePlatform.findFluid(fluidId));
+    }
+
+    private boolean acceptsInputFluid(String fluidId) {
+        if (!isAcceptedInputFluid(fluidId)) {
+            return false;
+        }
+        return engine.waterMb() <= 0 || engine.inputFluidId().equals(fluidId);
+    }
+
+    private static GasProcessRecipe matchProcessRecipe(ItemStack stack, String inputFluidId) {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
+        var inputFluid = EceraBridgePlatform.findFluid(inputFluidId);
         var found =
-                GasProcessRegistry.DEFAULT.matchItem(
+                GasProcessRegistry.DEFAULT.match(
                         GasProcessMachine.CULTURE_INCUBATOR,
                         EceraBridgePlatform.itemId(stack),
                         stack.getCount(),
                         0,
-                        tag -> EceraBridgePlatform.hasItemTag(stack, tag));
+                        tag -> EceraBridgePlatform.hasItemTag(stack, tag),
+                        inputFluidId,
+                        "forge",
+                        tag -> EceraBridgePlatform.hasFluidTag(inputFluid, tag));
         if (found.isPresent()) {
             return found.get();
         }
-        if (stack.is(Items.BONE_MEAL) || stack.is(Items.ROTTEN_FLESH)) {
+        if ((stack.is(Items.BONE_MEAL) || stack.is(Items.ROTTEN_FLESH))
+                && EceraBridgePlatform.isWaterFluid(inputFluid)) {
             return GasProcessRegistry.DEFAULT
                     .byId(GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR.id())
                     .orElse(GasProcessRegistry.DEFAULT_CULTURE_INCUBATOR);
@@ -336,23 +377,30 @@ public class CultureIncubatorBlockEntity extends BlockEntity
                 SLOT_WATER_IN,
                 SLOT_WATER_OUT,
                 CultureIncubatorEngine.WATER_TANK_CAPACITY_MB - engine.waterMb(),
-                EceraBridgePlatform::isWaterFluid,
-                fs -> engine.fillWater(fs.getAmount(), false))) {
+                fs -> acceptsInputFluid(EceraBridgePlatform.fluidId(fs)),
+                fs ->
+                        engine.fillInputFluid(
+                                EceraBridgePlatform.fluidId(fs), fs.getAmount(), false))) {
             setChanged();
         }
-        if (engine.cultureMb() > 0
+        FluidStack outFluid =
+                engine.cultureMb() > 0
+                        ? EceraBridgePlatform.fluidStack(
+                                engine.outputFluidId(), engine.cultureMb())
+                        : FluidStack.EMPTY;
+        if (!outFluid.isEmpty()
                 && GasContainerHelper.fillItemFromTank(
                         inventory,
                         SLOT_CULTURE_IN,
                         SLOT_CULTURE_OUT,
-                        new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), engine.cultureMb()),
-                        filled -> engine.drainCulture(filled, false))) {
+                        outFluid,
+                        filled -> engine.drainOutputFluid(filled, false))) {
             setChanged();
         }
 
         boolean runAllowed = GasUpgradeAutomation.isRunAllowed(serverLevel, worldPosition, upgrades);
         ItemStack inputStack = inventory.getStackInSlot(SLOT_BONEMEAL);
-        GasProcessRecipe matched = matchProcessRecipe(inputStack);
+        GasProcessRecipe matched = matchProcessRecipe(inputStack, engine.inputFluidId());
         GasMachineOutcome outcome;
         if (matched != null) {
             outcome =
@@ -361,7 +409,8 @@ public class CultureIncubatorBlockEntity extends BlockEntity
                             matched.inputFluidMb(),
                             matched.outputFluidMb(),
                             matched.baseEuPerTick(),
-                            matched.ticks());
+                            matched.ticks(),
+                            matched.outputFluidId());
         } else {
             outcome = engine.tick(false);
         }
@@ -387,16 +436,17 @@ public class CultureIncubatorBlockEntity extends BlockEntity
                             serverLevel,
                             this,
                             upgrades,
-                            EceraBridgePlatform::isWaterFluid,
+                            fs -> acceptsInputFluid(EceraBridgePlatform.fluidId(fs)),
                             () -> CultureIncubatorEngine.WATER_TANK_CAPACITY_MB - engine.waterMb(),
-                            fs -> engine.fillWater(fs.getAmount(), false),
+                            fs ->
+                                    engine.fillInputFluid(
+                                            EceraBridgePlatform.fluidId(fs), fs.getAmount(), false),
                             () ->
                                     engine.cultureMb() > 0
-                                            ? new FluidStack(
-                                                    GasRegistry.CULTURE_MEDIUM.get(),
-                                                    engine.cultureMb())
+                                            ? EceraBridgePlatform.fluidStack(
+                                                    engine.outputFluidId(), engine.cultureMb())
                                             : FluidStack.EMPTY,
-                            drained -> engine.drainCulture(drained, false));
+                            drained -> engine.drainOutputFluid(drained, false));
             if (moved) {
                 setChanged();
             }
@@ -522,7 +572,9 @@ public class CultureIncubatorBlockEntity extends BlockEntity
         tag.put("Inventory", inventory.serializeNBT());
         tag.putDouble("StoredEu", engine.storedEu());
         tag.putInt("WaterMb", engine.waterMb());
+        tag.putString("InputFluidId", engine.inputFluidId());
         tag.putInt("CultureMb", engine.cultureMb());
+        tag.putString("OutputFluidId", engine.outputFluidId());
         tag.putInt("Progress", engine.progress());
     }
 
@@ -534,8 +586,8 @@ public class CultureIncubatorBlockEntity extends BlockEntity
         }
         refreshUpgrades();
         engine.setStoredEu(tag.getDouble("StoredEu"));
-        engine.setWaterMb(tag.getInt("WaterMb"));
-        engine.setCultureMb(tag.getInt("CultureMb"));
+        engine.setInputFluid(tag.getString("InputFluidId"), tag.getInt("WaterMb"));
+        engine.setOutputFluid(tag.getString("OutputFluidId"), tag.getInt("CultureMb"));
         engine.setProgress(tag.getInt("Progress"));
     }
 
@@ -557,26 +609,38 @@ public class CultureIncubatorBlockEntity extends BlockEntity
         tag.putLong("EuMax", (long) Math.floor(engine.energyCapacity()));
         tag.putInt("F1Amt", engine.waterMb());
         tag.putInt("F1Cap", CultureIncubatorEngine.WATER_TANK_CAPACITY_MB);
+        tag.putString("F1Id", engine.inputFluidId());
         tag.putInt("F2Amt", engine.cultureMb());
         tag.putInt("F2Cap", CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB);
+        tag.putString("F2Id", engine.outputFluidId());
     }
 
     @Override
     public void appendEceraClientTelemetry(
             CompoundTag tag, @Nullable Direction hitSide, Consumer<Component> out) {
         if (tag.contains("F1Cap")) {
+            String f1Id = tag.getString("F1Id");
+            Component f1Label =
+                    f1Id.isEmpty()
+                            ? Component.translatable("gui.ecera.gas.water")
+                            : EceraBridgePlatform.fluidLabel(f1Id);
             out.accept(
                     Component.translatable(
                             "jade.ecera.fluid",
-                            Component.translatable("gui.ecera.gas.water"),
+                            f1Label,
                             tag.getInt("F1Amt"),
                             tag.getInt("F1Cap")));
         }
         if (tag.contains("F2Cap")) {
+            String f2Id = tag.getString("F2Id");
+            Component f2Label =
+                    f2Id.isEmpty()
+                            ? Component.translatable("gui.ecera.gas.culture_medium")
+                            : EceraBridgePlatform.fluidLabel(f2Id);
             out.accept(
                     Component.translatable(
                             "jade.ecera.fluid",
-                            Component.translatable("gui.ecera.gas.culture_medium"),
+                            f2Label,
                             tag.getInt("F2Amt"),
                             tag.getInt("F2Cap")));
         }
@@ -584,16 +648,24 @@ public class CultureIncubatorBlockEntity extends BlockEntity
 
     @Override
     public void appendEceraServerTelemetry(@Nullable Direction hitSide, Consumer<Component> out) {
+        Component inLabel =
+                engine.inputFluidId().isEmpty()
+                        ? Component.translatable("gui.ecera.gas.water")
+                        : EceraBridgePlatform.fluidLabel(engine.inputFluidId());
+        Component outLabel =
+                engine.outputFluidId().isEmpty()
+                        ? Component.translatable("gui.ecera.gas.culture_medium")
+                        : EceraBridgePlatform.fluidLabel(engine.outputFluidId());
         out.accept(
                 Component.translatable(
                         "top.ecera.fluid",
-                        Component.translatable("gui.ecera.gas.water"),
+                        inLabel,
                         engine.waterMb(),
                         CultureIncubatorEngine.WATER_TANK_CAPACITY_MB));
         out.accept(
                 Component.translatable(
                         "top.ecera.fluid",
-                        Component.translatable("gui.ecera.gas.culture_medium"),
+                        outLabel,
                         engine.cultureMb(),
                         CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB));
     }

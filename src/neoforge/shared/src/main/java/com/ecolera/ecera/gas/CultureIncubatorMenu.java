@@ -1,7 +1,9 @@
 package com.ecolera.ecera.gas;
 
+import com.ecolera.ecera.api.EceraTelemetryFormat;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.gas.CultureIncubatorEngine;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
 import com.ecolera.ecera.giant.EceraSyncData;
 import com.ecolera.ecera.giant.EceraUpgradeHelper;
 import com.ecolera.ecera.giant.GiantGasModule;
@@ -9,6 +11,7 @@ import com.ecolera.ecera.giant.GiantGasPlatform;
 import com.machinera.mhera.power.EuItems;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -21,8 +24,9 @@ import net.minecraft.world.item.ItemStack;
 /** Container menu for {@code ecc2:culture_incubator} aligned to {@code culture_incubator.png}. */
 public final class CultureIncubatorMenu extends DeviceAccessMenu {
 
-    // 0: progress (0..1000), 1..2: storedEU, 3..4: maxEU, 5: waterMb, 6: cultureMb
-    private static final int DATA_COUNT = 7;
+    // 0: progress (0..1000), 1..2: storedEU, 3..4: maxEU, 5: waterMb, 6: cultureMb,
+    // 7: inputFluidRegistryId, 8: outputFluidRegistryId
+    private static final int DATA_COUNT = 9;
 
     private final Container container;
     private final ContainerData data;
@@ -44,10 +48,10 @@ public final class CultureIncubatorMenu extends DeviceAccessMenu {
                                     CultureIncubatorBlockEntity.isNutrientInput(stack);
                             case CultureIncubatorBlockEntity.SLOT_WATER_CELL_IN ->
                                     GiantGasPlatform.isDrainableContainer(
-                                            stack, GiantGasPlatform::isWaterFluid);
+                                            stack, CultureIncubatorBlockEntity::isAcceptedInputFluid);
                             case CultureIncubatorBlockEntity.SLOT_CULTURE_CELL_IN ->
-                                    GiantGasPlatform.isFillableContainer(
-                                            stack, EceraIds.CULTURE_MEDIUM_ID);
+                                    GiantGasPlatform.isFillableProcessOutputContainer(
+                                            stack, GasProcessMachine.CULTURE_INCUBATOR, "");
                             case CultureIncubatorBlockEntity.SLOT_BATTERY ->
                                     EuItems.canDischarge(stack, 14)
                                             || GiantGasPlatform.isRedstoneDust(stack);
@@ -123,6 +127,8 @@ public final class CultureIncubatorMenu extends DeviceAccessMenu {
                     case 4 -> EceraSyncData.high16(cap);
                     case 5 -> be.waterMb();
                     case 6 -> be.cultureMb();
+                    case 7 -> GiantGasPlatform.fluidRegistryId(be.inputFluidId());
+                    case 8 -> GiantGasPlatform.fluidRegistryId(be.outputFluidId());
                     default -> 0;
                 };
             }
@@ -161,9 +167,10 @@ public final class CultureIncubatorMenu extends DeviceAccessMenu {
             } else if (CultureIncubatorBlockEntity.isNutrientInput(stack)) {
                 moveItemStackTo(stack, 0, 1, false);
             } else if (GiantGasPlatform.isDrainableContainer(
-                    stack, GiantGasPlatform::isWaterFluid)) {
+                    stack, CultureIncubatorBlockEntity::isAcceptedInputFluid)) {
                 moveItemStackTo(stack, 1, 2, false);
-            } else if (GiantGasPlatform.isFillableContainer(stack, EceraIds.CULTURE_MEDIUM_ID)) {
+            } else if (GiantGasPlatform.isFillableProcessOutputContainer(
+                    stack, GasProcessMachine.CULTURE_INCUBATOR, outputFluidId())) {
                 moveItemStackTo(stack, 3, 4, false);
             } else if (container.canPlaceItem(CultureIncubatorBlockEntity.SLOT_BATTERY, stack)) {
                 moveItemStackTo(stack, 5, 6, false);
@@ -199,6 +206,38 @@ public final class CultureIncubatorMenu extends DeviceAccessMenu {
 
     public int cultureMb() {
         return Math.max(0, Math.min(CultureIncubatorEngine.CULTURE_TANK_CAPACITY_MB, data.get(6)));
+    }
+
+    public int inputFluidRegistryId() {
+        int id = data.get(7);
+        return id > 0 ? id : GiantGasPlatform.fluidRegistryId(EceraIds.MINECRAFT_WATER_ID);
+    }
+
+    public String inputFluidId() {
+        return GiantGasPlatform.fluidIdByRegistryId(data.get(7));
+    }
+
+    public Component inputFluidDisplayName() {
+        String fid = inputFluidId();
+        return fid.isEmpty()
+                ? Component.translatable("gui.ecera.gas.water")
+                : EceraTelemetryFormat.fluidLabel(fid);
+    }
+
+    public int outputFluidRegistryId() {
+        int id = data.get(8);
+        return id > 0 ? id : GiantGasPlatform.fluidRegistryId(EceraIds.CULTURE_MEDIUM_ID);
+    }
+
+    public String outputFluidId() {
+        return GiantGasPlatform.fluidIdByRegistryId(data.get(8));
+    }
+
+    public Component outputFluidDisplayName() {
+        String fid = outputFluidId();
+        return fid.isEmpty()
+                ? Component.translatable("gui.ecera.gas.culture_medium")
+                : EceraTelemetryFormat.fluidLabel(fid);
     }
 
     private Slot filteredSlot(Container inv, int slot, int x, int y) {

@@ -7,17 +7,28 @@ if (file('../../minecraft/shared/src/main/java').isDirectory()) {
 }
 
 def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('3.0.0')
-def mheraLibsDir = rootProject.file(
-        providers.gradleProperty('mhera_libs_dir')
-                .orElse(providers.environmentVariable('ECERA_MHERA_LIBS_DIR'))
-                .getOrElse('../.mhera-libs')
-)
-def mheraJar = new File(mheraLibsDir, "mhera-neoforge-${minecraftVersion}-${mheraVersion}.jar")
+def mheraJarName = "mhera-neoforge-${minecraftVersion}-${mheraVersion}.jar"
+def mheraCandidateDirs = []
+def explicitMheraDir = providers.gradleProperty('mhera_libs_dir').orNull
+if (explicitMheraDir != null && !explicitMheraDir.trim().isEmpty()) {
+    mheraCandidateDirs << rootProject.file(explicitMheraDir.trim())
+}
+def envMheraDir = providers.environmentVariable('ECERA_MHERA_LIBS_DIR').orNull
+if (envMheraDir != null && !envMheraDir.trim().isEmpty()) {
+    mheraCandidateDirs << rootProject.file(envMheraDir.trim())
+}
+mheraCandidateDirs.addAll([
+        rootProject.file('.mhera-libs'),
+        rootProject.file('../.mhera-libs'),
+])
+def mheraLibsDir = mheraCandidateDirs.find { new File(it, mheraJarName).isFile() } ?: mheraCandidateDirs.first()
+def mheraJar = new File(mheraLibsDir, mheraJarName)
+def mheraSearchedPaths = mheraCandidateDirs.collect { new File(it, mheraJarName).absolutePath }.unique().join(', ')
 
 def verifyMheraJar = tasks.register('verifyMheraJar') {
     doLast {
         if (!mheraJar.isFile()) {
-            throw new GradleException("Required Machinera (mhera) ${mheraVersion} JAR not found at ${mheraJar.absolutePath}")
+            throw new GradleException("Required Machinera (mhera) ${mheraVersion} JAR (${mheraJarName}) not found. Searched: ${mheraSearchedPaths}")
         }
     }
 }

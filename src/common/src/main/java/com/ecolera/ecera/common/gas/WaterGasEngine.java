@@ -1,6 +1,7 @@
 package com.ecolera.ecera.common.gas;
 
 import com.ecolera.ecera.common.config.EceraConfigDefaults;
+import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.giant.GiantUpgradeProfile;
 import com.ecolera.ecera.common.solar.SkyCondition;
 import com.ecolera.ecera.common.solar.SolarTier;
@@ -32,15 +33,20 @@ public class WaterGasEngine {
     public static final int GAS_TANK_CAPACITY_MB = EceraConfigDefaults.WATER_GAS_TANK_CAPACITY_MB;
     public static final int BASE_INPUT_TIER = EceraConfigDefaults.WATER_GAS_INPUT_TIER;
     public static final int BASE_EU_CAPACITY = EceraConfigDefaults.WATER_GAS_BASE_EU_CAPACITY;
+    public static final String DEFAULT_INPUT_FLUID_ID = EceraIds.MINECRAFT_WATER_ID;
+    public static final String DEFAULT_OUTPUT_FLUID_ID = EceraIds.WATER_GAS_ID;
 
     private GiantUpgradeProfile upgrades = GiantUpgradeProfile.NONE;
     private double baseSolarEuPerTick = SOLAR_EU_PER_TICK;
     private int solarPowerUpgrades;
     private double customSolarBonusEuPerTick;
+    private int currentBaseTicks = BASE_TICKS_PER_OP;
     private int currentOpTicks = BASE_TICKS_PER_OP;
     private double storedEu;
     private int waterMb;
+    private String inputFluidId = "";
     private int waterGasMb;
+    private String outputFluidId = "";
     private int progress;
     private SkyCondition skyCondition = SkyCondition.NONE;
     private boolean solarActive;
@@ -157,7 +163,7 @@ public class WaterGasEngine {
 
     /**
      * Advances the Water Gas Machine by one tick using custom recipe parameters from
-     * {@link GasProcessRegistry}.
+     * {@link GasProcessRegistry} with the default output fluid ({@value #DEFAULT_OUTPUT_FLUID_ID}).
      */
     public GasMachineOutcome tickCustom(
             boolean hasInput,
@@ -165,6 +171,37 @@ public class WaterGasEngine {
             int gasOutputMb,
             double baseEuPerTick,
             int baseTicks,
+            boolean hasSky,
+            boolean seesSky,
+            boolean isDay,
+            boolean isRaining,
+            boolean canRain
+    ) {
+        return tickCustom(
+                hasInput,
+                waterCostMb,
+                gasOutputMb,
+                baseEuPerTick,
+                baseTicks,
+                DEFAULT_OUTPUT_FLUID_ID,
+                hasSky,
+                seesSky,
+                isDay,
+                isRaining,
+                canRain);
+    }
+
+    /**
+     * Advances the Water Gas Machine by one tick using custom recipe parameters and dynamic output
+     * fluid ID from {@link GasProcessRegistry}.
+     */
+    public GasMachineOutcome tickCustom(
+            boolean hasInput,
+            int waterCostMb,
+            int gasOutputMb,
+            double baseEuPerTick,
+            int baseTicks,
+            String targetOutputFluidId,
             boolean hasSky,
             boolean seesSky,
             boolean isDay,
@@ -181,6 +218,11 @@ public class WaterGasEngine {
         int safeWaterCost = Math.max(0, waterCostMb);
         int safeGasOutput = Math.max(0, gasOutputMb);
         int safeBaseTicks = Math.max(1, baseTicks);
+        String resolvedOutputId =
+                (targetOutputFluidId == null || targetOutputFluidId.isBlank())
+                        ? DEFAULT_OUTPUT_FLUID_ID
+                        : targetOutputFluidId.trim();
+        this.currentBaseTicks = safeBaseTicks;
         this.currentOpTicks = upgrades.operationTicks(safeBaseTicks);
 
         if (!hasInput || waterMb < safeWaterCost) {
@@ -189,7 +231,8 @@ public class WaterGasEngine {
             return GasMachineOutcome.IDLE;
         }
 
-        if (waterGasMb + safeGasOutput > GAS_TANK_CAPACITY_MB) {
+        if ((waterGasMb > 0 && !outputFluidId().equals(resolvedOutputId))
+                || waterGasMb + safeGasOutput > GAS_TANK_CAPACITY_MB) {
             active = false;
             return GasMachineOutcome.OUTPUT_FULL;
         }
@@ -206,8 +249,14 @@ public class WaterGasEngine {
 
         if (progress >= this.currentOpTicks) {
             progress = 0;
-            waterMb -= safeWaterCost;
+            waterMb = Math.max(0, waterMb - safeWaterCost);
+            if (waterMb == 0) {
+                inputFluidId = "";
+            }
             waterGasMb += safeGasOutput;
+            if (waterGasMb > 0) {
+                outputFluidId = resolvedOutputId;
+            }
             return GasMachineOutcome.COMPLETED;
         }
         return GasMachineOutcome.WORKING;
@@ -266,60 +315,154 @@ public class WaterGasEngine {
 
     // --- Tank API ---
 
-    /** Returns stored water in mB ({@code 0..8,000}). */
+    /** Returns stored input fluid in mB ({@code 0..8,000}). */
     public int waterMb() {
         return waterMb;
     }
 
-    /** Sets stored water in mB clamped to {@code [0, 8,000]}. */
+    /** Alias of {@link #waterMb()} for generalized dynamic fluid tank callers. */
+    public int inputMb() {
+        return waterMb;
+    }
+
+    /** Returns the fluid registry ID currently stored in the input tank, or empty when empty. */
+    public String inputFluidId() {
+        if (waterMb <= 0) {
+            return "";
+        }
+        return inputFluidId.isEmpty() ? DEFAULT_INPUT_FLUID_ID : inputFluidId;
+    }
+
+    /** Sets stored input fluid amount in mB clamped to {@code [0, 8,000]} (preserving or defaulting fluid ID). */
     public void setWaterMb(int mb) {
-        this.waterMb = Math.max(0, Math.min(WATER_TANK_CAPACITY_MB, mb));
+        setInputFluid(this.inputFluidId, mb);
+    }
+
+    /** Sets stored input fluid ID and amount in mB (defaults to {@value #DEFAULT_INPUT_FLUID_ID} when {@code mb > 0} and {@code fluidId} is blank). */
+    public void setInputFluid(String fluidId, int mb) {
+        int clamped = Math.max(0, Math.min(WATER_TANK_CAPACITY_MB, mb));
+        this.waterMb = clamped;
+        if (clamped <= 0) {
+            this.inputFluidId = "";
+        } else {
+            this.inputFluidId =
+                    (fluidId == null || fluidId.isBlank()) ? DEFAULT_INPUT_FLUID_ID : fluidId.trim();
+        }
     }
 
     /** Inserts water into the input tank and returns accepted mB. */
     public int fillWater(int amountMb, boolean simulate) {
-        if (amountMb <= 0) {
+        return fillInputFluid(DEFAULT_INPUT_FLUID_ID, amountMb, simulate);
+    }
+
+    /** Inserts an arbitrary fluid into the input tank (rejecting fluid mixing) and returns accepted mB. */
+    public int fillInputFluid(String fluidId, int amountMb, boolean simulate) {
+        if (amountMb <= 0 || fluidId == null || fluidId.isBlank()) {
+            return 0;
+        }
+        String normalized = fluidId.trim();
+        if (waterMb > 0 && !inputFluidId().equals(normalized)) {
             return 0;
         }
         int accepted = Math.min(WATER_TANK_CAPACITY_MB - waterMb, amountMb);
-        if (!simulate) {
+        if (!simulate && accepted > 0) {
             waterMb += accepted;
+            inputFluidId = normalized;
         }
         return accepted;
     }
 
-    /** Drains water from the input tank and returns drained mB. */
+    /** Drains input fluid from the input tank and returns drained mB. */
     public int drainWater(int maxDrainMb, boolean simulate) {
+        return drainInputFluid(maxDrainMb, simulate);
+    }
+
+    /** Drains input fluid from the input tank and returns drained mB. */
+    public int drainInputFluid(int maxDrainMb, boolean simulate) {
         if (maxDrainMb <= 0 || waterMb <= 0) {
             return 0;
         }
         int drained = Math.min(waterMb, maxDrainMb);
         if (!simulate) {
             waterMb -= drained;
+            if (waterMb <= 0) {
+                waterMb = 0;
+                inputFluidId = "";
+            }
         }
         return drained;
     }
 
-    /** Returns stored water gas in mB ({@code 0..8,000}). */
+    /** Drains input fluid only when it matches {@code expectedFluidId}. */
+    public int drainInputFluid(String expectedFluidId, int maxDrainMb, boolean simulate) {
+        if (waterMb <= 0 || expectedFluidId == null || !inputFluidId().equals(expectedFluidId.trim())) {
+            return 0;
+        }
+        return drainInputFluid(maxDrainMb, simulate);
+    }
+
+    /** Returns stored output fluid in mB ({@code 0..8,000}). */
     public int waterGasMb() {
         return waterGasMb;
     }
 
-    /** Sets stored water gas in mB clamped to {@code [0, 8,000]}. */
-    public void setWaterGasMb(int mb) {
-        this.waterGasMb = Math.max(0, Math.min(GAS_TANK_CAPACITY_MB, mb));
+    /** Alias of {@link #waterGasMb()} for generalized dynamic fluid tank callers. */
+    public int outputMb() {
+        return waterGasMb;
     }
 
-    /** Drains produced water gas from the output tank and returns drained mB. */
+    /** Returns the fluid registry ID currently stored in the output tank, or empty when empty. */
+    public String outputFluidId() {
+        if (waterGasMb <= 0) {
+            return "";
+        }
+        return outputFluidId.isEmpty() ? DEFAULT_OUTPUT_FLUID_ID : outputFluidId;
+    }
+
+    /** Sets stored output fluid amount in mB clamped to {@code [0, 8,000]} (preserving or defaulting fluid ID). */
+    public void setWaterGasMb(int mb) {
+        setOutputFluid(this.outputFluidId, mb);
+    }
+
+    /** Sets stored output fluid ID and amount in mB (defaults to {@value #DEFAULT_OUTPUT_FLUID_ID} when {@code mb > 0} and {@code fluidId} is blank). */
+    public void setOutputFluid(String fluidId, int mb) {
+        int clamped = Math.max(0, Math.min(GAS_TANK_CAPACITY_MB, mb));
+        this.waterGasMb = clamped;
+        if (clamped <= 0) {
+            this.outputFluidId = "";
+        } else {
+            this.outputFluidId =
+                    (fluidId == null || fluidId.isBlank()) ? DEFAULT_OUTPUT_FLUID_ID : fluidId.trim();
+        }
+    }
+
+    /** Drains produced fluid from the output tank and returns drained mB. */
     public int drainWaterGas(int maxDrainMb, boolean simulate) {
+        return drainOutputFluid(maxDrainMb, simulate);
+    }
+
+    /** Drains produced fluid from the output tank and returns drained mB. */
+    public int drainOutputFluid(int maxDrainMb, boolean simulate) {
         if (maxDrainMb <= 0 || waterGasMb <= 0) {
             return 0;
         }
         int drained = Math.min(waterGasMb, maxDrainMb);
         if (!simulate) {
             waterGasMb -= drained;
+            if (waterGasMb <= 0) {
+                waterGasMb = 0;
+                outputFluidId = "";
+            }
         }
         return drained;
+    }
+
+    /** Drains output fluid only when it matches {@code expectedFluidId}. */
+    public int drainOutputFluid(String expectedFluidId, int maxDrainMb, boolean simulate) {
+        if (waterGasMb <= 0 || expectedFluidId == null || !outputFluidId().equals(expectedFluidId.trim())) {
+            return 0;
+        }
+        return drainOutputFluid(maxDrainMb, simulate);
     }
 
     // --- Upgrades & Status ---
@@ -330,13 +473,13 @@ public class WaterGasEngine {
 
     public void setUpgrades(GiantUpgradeProfile upgrades) {
         this.upgrades = Objects.requireNonNull(upgrades, "upgrades");
-        this.currentOpTicks = this.upgrades.operationTicks(BASE_TICKS_PER_OP);
+        this.currentOpTicks = this.upgrades.operationTicks(currentBaseTicks);
         this.storedEu = Math.min(this.storedEu, energyCapacity());
     }
 
-    /** Returns upgraded operation duration in ticks. */
+    /** Returns upgraded operation duration in ticks for the active recipe. */
     public int operationTicks() {
-        return upgrades.operationTicks(BASE_TICKS_PER_OP);
+        return currentOpTicks;
     }
 
     /** Returns upgraded EU/t cost while processing. */

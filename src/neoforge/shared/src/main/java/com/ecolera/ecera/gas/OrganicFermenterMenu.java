@@ -1,6 +1,8 @@
 package com.ecolera.ecera.gas;
 
+import com.ecolera.ecera.api.EceraTelemetryFormat;
 import com.ecolera.ecera.common.config.EceraIds;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
 import com.ecolera.ecera.common.gas.OrganicFermenterEngine;
 import com.ecolera.ecera.giant.EceraSyncData;
 import com.ecolera.ecera.giant.EceraUpgradeHelper;
@@ -9,6 +11,7 @@ import com.ecolera.ecera.giant.GiantGasPlatform;
 import com.machinera.mhera.power.EuItems;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -21,8 +24,9 @@ import net.minecraft.world.item.ItemStack;
 /** Container menu for {@code ecc2:organic_fermenter} aligned to {@code organic_fermenter.png}. */
 public final class OrganicFermenterMenu extends DeviceAccessMenu {
 
-    // 0: progress (0..1000), 1..2: storedEU, 3..4: maxEU, 5: cultureMb, 6: biogasMb
-    private static final int DATA_COUNT = 7;
+    // 0: progress (0..1000), 1..2: storedEU, 3..4: maxEU, 5: cultureMb, 6: biogasMb,
+    // 7: inputFluidRegistryId, 8: outputFluidRegistryId
+    private static final int DATA_COUNT = 9;
 
     private final Container container;
     private final ContainerData data;
@@ -41,13 +45,13 @@ public final class OrganicFermenterMenu extends DeviceAccessMenu {
                     public boolean canPlaceItem(int slot, ItemStack stack) {
                         return switch (slot) {
                             case OrganicFermenterBlockEntity.SLOT_FOOD_INPUT ->
-                                    GiantGasPlatform.foodNutrition(stack) > 0;
+                                    OrganicFermenterBlockEntity.isAcceptedInput(stack);
                             case OrganicFermenterBlockEntity.SLOT_CULTURE_CELL_IN ->
                                     GiantGasPlatform.isDrainableContainer(
-                                            stack, GiantGasPlatform::isCultureMediumFluid);
+                                            stack, OrganicFermenterBlockEntity::isAcceptedInputFluid);
                             case OrganicFermenterBlockEntity.SLOT_BIOGAS_CELL_IN ->
-                                    GiantGasPlatform.isFillableContainer(
-                                            stack, EceraIds.MHERA_BIOGAS_ID);
+                                    GiantGasPlatform.isFillableProcessOutputContainer(
+                                            stack, GasProcessMachine.ORGANIC_FERMENTER, "");
                             case OrganicFermenterBlockEntity.SLOT_BATTERY ->
                                     EuItems.canDischarge(stack, 14)
                                             || GiantGasPlatform.isRedstoneDust(stack);
@@ -124,6 +128,8 @@ public final class OrganicFermenterMenu extends DeviceAccessMenu {
                     case 4 -> EceraSyncData.high16(cap);
                     case 5 -> be.cultureMb();
                     case 6 -> be.biogasMb();
+                    case 7 -> GiantGasPlatform.fluidRegistryId(be.inputFluidId());
+                    case 8 -> GiantGasPlatform.fluidRegistryId(be.outputFluidId());
                     default -> 0;
                 };
             }
@@ -159,12 +165,13 @@ public final class OrganicFermenterMenu extends DeviceAccessMenu {
         } else {
             if (EceraUpgradeHelper.isAcceptedUpgrade(stack, true, true)) {
                 moveItemStackTo(stack, 7, 11, false);
-            } else if (GiantGasPlatform.foodNutrition(stack) > 0) {
+            } else if (OrganicFermenterBlockEntity.isAcceptedInput(stack)) {
                 moveItemStackTo(stack, 0, 1, false);
             } else if (GiantGasPlatform.isDrainableContainer(
-                    stack, GiantGasPlatform::isCultureMediumFluid)) {
+                    stack, OrganicFermenterBlockEntity::isAcceptedInputFluid)) {
                 moveItemStackTo(stack, 2, 3, false);
-            } else if (GiantGasPlatform.isFillableContainer(stack, EceraIds.MHERA_BIOGAS_ID)) {
+            } else if (GiantGasPlatform.isFillableProcessOutputContainer(
+                    stack, GasProcessMachine.ORGANIC_FERMENTER, outputFluidId())) {
                 moveItemStackTo(stack, 4, 5, false);
             } else if (container.canPlaceItem(OrganicFermenterBlockEntity.SLOT_BATTERY, stack)) {
                 moveItemStackTo(stack, 6, 7, false);
@@ -200,6 +207,38 @@ public final class OrganicFermenterMenu extends DeviceAccessMenu {
 
     public int biogasMb() {
         return Math.max(0, Math.min(OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB, data.get(6)));
+    }
+
+    public int inputFluidRegistryId() {
+        int id = data.get(7);
+        return id > 0 ? id : GiantGasPlatform.fluidRegistryId(EceraIds.CULTURE_MEDIUM_ID);
+    }
+
+    public String inputFluidId() {
+        return GiantGasPlatform.fluidIdByRegistryId(data.get(7));
+    }
+
+    public Component inputFluidDisplayName() {
+        String fid = inputFluidId();
+        return fid.isEmpty()
+                ? Component.translatable("gui.ecera.gas.culture_medium")
+                : EceraTelemetryFormat.fluidLabel(fid);
+    }
+
+    public int outputFluidRegistryId() {
+        int id = data.get(8);
+        return id > 0 ? id : GiantGasPlatform.fluidRegistryId(EceraIds.MHERA_BIOGAS_ID);
+    }
+
+    public String outputFluidId() {
+        return GiantGasPlatform.fluidIdByRegistryId(data.get(8));
+    }
+
+    public Component outputFluidDisplayName() {
+        String fid = outputFluidId();
+        return fid.isEmpty()
+                ? Component.translatable("gui.ecera.gas.biogas")
+                : EceraTelemetryFormat.fluidLabel(fid);
     }
 
     private Slot filteredSlot(Container inv, int slot, int x, int y) {

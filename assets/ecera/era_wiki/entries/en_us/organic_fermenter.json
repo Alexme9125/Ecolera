@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:organic_fermenter> digests any edible food item (`H > 0` hunger points) with 50 mB of Culture Medium over 100 ticks at 2 EU/t (200 EU), producing `30 * H` mB of native Machinera §<link;mhera:biogas#overview;Biogas> (`mhera:biogas`, capped at 16,000 mB). Filled cells output as §<item;mhera:biogas_cell>."
+          "text": "The §<item;ecera:organic_fermenter> digests any edible food item (`H > 0` hunger points) with 50 mB of Culture Medium over 100 ticks at 2 EU/t (200 EU), producing `30 * H` mB of native Machinera §<link;mhera:biogas#overview;Biogas> (`mhera:biogas`, capped at 16,000 mB). Built-in exact-item datapack routes also ferment §<item;minecraft:phantom_membrane> (240 mB Biogas) and §<item;minecraft:slime_ball> (150 mB Biogas) with 50 mB Culture Medium. Filled cells output as §<item;mhera:biogas_cell>."
         },
         {
           "type": "table",
@@ -36,7 +36,7 @@
             ],
             [
               "Sample food yields",
-              "Rotten Flesh (H=4): 120 mB · Bread (H=5): 150 mB · Steak (H=8): 240 mB · Rabbit Stew (H=10): 300 mB"
+              "Rotten Flesh (H=4): 120 mB · Bread (H=5): 150 mB · Slimeball: 150 mB · Steak (H=8) / Phantom Membrane: 240 mB · Rabbit Stew (H=10): 300 mB"
             ],
             [
               "Base duration and draw",

@@ -98,6 +98,21 @@ public final class EceraTelemetryFormat {
         if (EceraIds.MINECRAFT_WATER_ID.equals(fluidId)) {
             return Component.translatable("gui.ecera.gas.water");
         }
+        if (EceraIds.WATER_GAS_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.water_gas");
+        }
+        if (EceraIds.NATURAL_GAS_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.natural_gas");
+        }
+        if (EceraIds.CULTURE_MEDIUM_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.culture_medium");
+        }
+        if (EceraIds.MHERA_BIOGAS_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.biogas");
+        }
+        if (EceraIds.MHERA_HYDROGEN_ID.equals(fluidId)) {
+            return Component.translatable("gui.ecera.gas.hydrogen");
+        }
         return GiantGasPlatform.fluidDisplayName(fluidId);
     }
 
@@ -124,6 +139,7 @@ public final class EceraTelemetryFormat {
             case WATER_GAS -> "gui.ecera.gas.water_gas";
             case NATURAL_GAS -> "gui.ecera.gas.natural_gas";
             case BIOGAS -> "gui.ecera.gas.biogas";
+            case HYDROGEN -> "gui.ecera.gas.hydrogen";
         };
     }
 }

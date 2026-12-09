@@ -5,6 +5,8 @@ import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.gas.GasFuelDefinition;
 import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
+import com.ecolera.ecera.common.gas.GasProcessMachine;
+import com.ecolera.ecera.common.gas.GasProcessRegistry;
 import com.ecolera.ecera.common.gas.ResolvedGasFuel;
 import com.ecolera.ecera.gas.GasDatapackLoader;
 import com.machinera.mhera.access.MachineAccess;
@@ -13,14 +15,22 @@ import com.machinera.mhera.access.ProcessingItemPort;
 import com.machinera.mhera.access.ProcessingSlots;
 import com.machinera.mhera.logistics.CellFamily;
 import com.machinera.mhera.logistics.CellItem;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.zip.ZipFile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -51,6 +61,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
@@ -299,6 +310,132 @@ public final class GiantGasPlatform {
 
     public static boolean isGasFuel(String fluidId) {
         return resolveGasFuelDefinition(fluidId).isPresent();
+    }
+
+    public static boolean itemExists(String itemId) {
+        return findItem(itemId) != null;
+    }
+
+    public static boolean fluidExists(String fluidId) {
+        return findFluid(fluidId) != Fluids.EMPTY;
+    }
+
+    public static boolean acceptsProcessInputFluid(GasProcessMachine machine, String fluidId) {
+        if (fluidId == null || fluidId.isEmpty()) {
+            return false;
+        }
+        return GasProcessRegistry.DEFAULT.acceptsInputFluid(
+                machine, fluidId, "c", tag -> hasFluidTag(fluidId, tag));
+    }
+
+    public static boolean isFillableProcessOutputContainer(
+            ItemStack stack, GasProcessMachine machine, String currentOutputFluidId) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        if (currentOutputFluidId != null && !currentOutputFluidId.isEmpty()) {
+            return isFillableContainer(stack, currentOutputFluidId);
+        }
+        Set<String> checked = new LinkedHashSet<>();
+        for (var recipe : GasProcessRegistry.DEFAULT.byMachine(machine)) {
+            String outId = recipe.outputFluidId();
+            if (checked.add(outId) && isFillableContainer(stack, outId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Scans {@code data/<any_namespace>/<folder>/*.json} across all loaded mod files (JARs and
+     * exploded directories) for startup preloading on both client and dedicated server.
+     */
+    public static Map<String, String> scanAllModDataFolder(String folder) {
+        Map<String, String> entries = new LinkedHashMap<>();
+        if (folder == null || folder.isBlank()) {
+            return entries;
+        }
+        for (var modFileInfo : ModList.get().getModFiles()) {
+            var modFile = modFileInfo.getFile();
+            try {
+                Path filePath = modFile.getFilePath();
+                if (filePath != null && Files.isRegularFile(filePath)) {
+                    scanZipDataFolder(filePath, folder, entries);
+                } else if (filePath != null && Files.isDirectory(filePath)) {
+                    Path dataDir = filePath.resolve("data");
+                    if (Files.isDirectory(dataDir)) {
+                        scanDataRootPath(dataDir, folder, entries);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return entries;
+    }
+
+    private static void scanDataRootPath(Path dataRoot, String folder, Map<String, String> out)
+            throws IOException {
+        try (var nsStream = Files.list(dataRoot)) {
+            for (Path nsDir : nsStream.sorted().toList()) {
+                if (!Files.isDirectory(nsDir)) {
+                    continue;
+                }
+                String ns = nsDir.getFileName().toString();
+                Path targetDir = nsDir.resolve(folder);
+                if (!Files.isDirectory(targetDir)) {
+                    continue;
+                }
+                try (var walk = Files.walk(targetDir)) {
+                    for (Path file : walk.sorted().toList()) {
+                        if (!Files.isRegularFile(file)) {
+                            continue;
+                        }
+                        String rel = targetDir.relativize(file).toString().replace('\\', '/');
+                        if (!rel.endsWith(".json")) {
+                            continue;
+                        }
+                        String id = ns + ":" + rel.substring(0, rel.length() - 5);
+                        out.putIfAbsent(id, Files.readString(file, StandardCharsets.UTF_8));
+                    }
+                }
+            }
+        }
+    }
+
+    private static void scanZipDataFolder(Path zipPath, String folder, Map<String, String> out)
+            throws IOException {
+        String marker = "/" + folder + "/";
+        try (ZipFile zip = new ZipFile(zipPath.toFile())) {
+            var it = zip.entries();
+            while (it.hasMoreElements()) {
+                var entry = it.nextElement();
+                if (entry.isDirectory()) {
+                    continue;
+                }
+                String name = entry.getName();
+                if (!name.startsWith("data/") || !name.endsWith(".json")) {
+                    continue;
+                }
+                int idx = name.indexOf(marker, 5);
+                if (idx <= 5) {
+                    continue;
+                }
+                String ns = name.substring(5, idx);
+                if (ns.contains("/")) {
+                    continue;
+                }
+                String rel = name.substring(idx + marker.length(), name.length() - 5);
+                if (rel.isEmpty()) {
+                    continue;
+                }
+                String id = ns + ":" + rel;
+                if (!out.containsKey(id)) {
+                    try (InputStream is = zip.getInputStream(entry)) {
+                        out.put(id, new String(is.readAllBytes(), StandardCharsets.UTF_8));
+                    }
+                }
+            }
+        }
     }
 
     public static String blockId(Block block) {

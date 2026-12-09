@@ -53,6 +53,8 @@
 
   "item.ecera.megastructure_component": "Megastructure Component",
   "item.ecera.pv_power_upgrade": "PV Panel Power Upgrade",
+  "item.ecera.iridium_rotor": "Iridium Rotor",
+  "item.ecera.irradiant_uranium_rod": "Irradiant Uranium Fuel Rod",
 
   "item.ecera.water_gas_cell": "Water Gas Cell",
   "item.ecera.natural_gas_cell": "Natural Gas Cell",
@@ -170,7 +172,10 @@
   "gui.ecera.gas.natural_gas": "Natural Gas",
   "gui.ecera.gas.culture_medium": "Culture Medium",
   "gui.ecera.gas.biogas": "Biogas",
+  "gui.ecera.gas.hydrogen": "Hydrogen",
 
+  "tooltip.ecera.electrical.machine": "Voltage Tier %s  Max Voltage %s EU/p",
+  "tooltip.ecera.electrical.unlimited": "Voltage Tier Unlimited  Max Voltage Unlimited",
   "tooltip.ecera.solar.generation": "Generation: %s EU/t (Day) / %s EU/t (Night & Rain)",
   "tooltip.ecera.solar.storage": "Capacity: %s EU · Output Tier %s (%s EU/t)",
   "tooltip.ecera.quantum_generator.creative": "Creative configurable EU power source with adjustable output and voltage",
@@ -190,6 +195,11 @@
   "tooltip.ecera.rotor.max_safe_wind": "Safe Wind Limit: %s MCW (4× wear above)",
   "tooltip.ecera.rotor.water_allowed": "Compatible with Wind & Water Kinetic Generators",
   "tooltip.ecera.rotor.wind_only": "Wind Kinetic Generators only",
+  "tooltip.ecera.iridium_rotor.stats": "Rating: %s%% · Max Safe Wind: %s MCW · Wind & Water",
+  "tooltip.ecera.iridium_rotor.durability": "Durability: %s / %s (%s h)",
+  "tooltip.ecera.irradiant_uranium_rod.output": "Solo Output: %s EU/t · Solo Heat: %s HU/t",
+  "tooltip.ecera.irradiant_uranium_rod.cycles": "Remaining Cycles: %s / %s",
+  "tooltip.ecera.irradiant_uranium_rod.hint": "High-flux fuel rod for Machinera Nuclear & Fluid Reactors",
 
   "tooltip.ecera.megastructure_component": "Industrial structural core for assembling 3×3×3 Giant Machine units",
   "tooltip.ecera.giant_unit": "Assemble a solid 3×3×3 cube (27 units) to form a 9-lane × 3-batch Giant Machine",
@@ -197,8 +207,8 @@
 
   "tooltip.ecera.water_gas_machine": "Gasifies 100 mB Water + 1 Coal Dust into 1,000 mB Water Gas · Built-in 2 EU/t top PV (up to 5 EU/t) & LV",
   "tooltip.ecera.pv_power_upgrade": "Water Gas Machine upgrade: boosts top PV panel output by +1.5 EU/t each (up to 2 installed)",
-  "tooltip.ecera.gas_furnace": "Smelts materials using 50 mB Water Gas, Natural Gas, or Biogas per item",
-  "tooltip.ecera.gas_generator": "MV Gas Generator (Tier 2): Water Gas 32 EU/t · Natural Gas 64 EU/t · Biogas 32 EU/t",
+  "tooltip.ecera.gas_furnace": "Smelts materials using 50 mB Water Gas, Natural Gas, or Biogas (or 80 mB Hydrogen) per item",
+  "tooltip.ecera.gas_generator": "MV Gas Generator (Tier 2): Water Gas 32 EU/t · Natural Gas 64 EU/t · Biogas 32 EU/t · Hydrogen 64 EU/t",
   "tooltip.ecera.methane_ice_cluster": "Found on deep and frozen ocean seafloors; 3× can be bottled with a Universal Fluid Cell into Natural Gas",
   "tooltip.ecera.culture_incubator": "Cultivates Culture Medium from 1 Bone Meal or Rotten Flesh + 100 mB Water → 100 mB (LV)",
   "tooltip.ecera.organic_fermenter": "Ferments food with 50 mB Culture Medium into Biogas (30 mB per nutrition · LV)",

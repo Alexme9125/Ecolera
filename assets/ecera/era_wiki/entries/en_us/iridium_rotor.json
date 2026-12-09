@@ -1,0 +1,75 @@
+{
+  "id": "iridium_rotor",
+  "category": "kinetic_generators",
+  "order": 70,
+  "title": "Iridium Rotor",
+  "summary": "Late-game wind and water kinetic rotor with 180% efficiency rating, 145 MCW safe wind ceiling, and 1,008,000 durability (280 hours base, 560 hours in Durable or Precision generators).",
+  "icon": "ecera:iridium_rotor",
+  "tags": [
+    "iridium_rotor",
+    "rotor",
+    "wind",
+    "water",
+    "kinetic",
+    "iridium"
+  ],
+  "item_bindings": [
+    "ecera:iridium_rotor"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:iridium_rotor> upgrades a §<item;mhera:carbon_rotor> with iridium ingots and sunnarium alloy reinforcement. It works in both wind and water kinetic generators across Ecolera and Machinera, delivering a 180% rating and safe operation up to 145 MCW wind strength without over-wind penalties."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Efficiency rating",
+              "180%"
+            ],
+            [
+              "Swept diameter (wind / water)",
+              "13 blocks (wind) · 10 blocks (water)"
+            ],
+            [
+              "Max safe wind",
+              "145 MCW (4x wear above limit)"
+            ],
+            [
+              "Durability",
+              "1,008,000 (280 h base · 560 h in Durable or Precision units)"
+            ],
+            [
+              "Compatibility",
+              "All Ecolera and Machinera Wind & Water Kinetic Generators"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting",
+      "title": "Crafting recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crafted by combining 4 §<item;ecera:iridium_ingot>, 4 §<item;ecera:sunnarium_alloy>, and 1 §<item;mhera:carbon_rotor>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:iridium_rotor",
+          "title": "Iridium Rotor recipe"
+        }
+      ]
+    }
+  ]
+}

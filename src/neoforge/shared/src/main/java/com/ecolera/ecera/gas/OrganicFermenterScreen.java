@@ -23,27 +23,17 @@ public final class OrganicFermenterScreen extends EceraScreenBase<OrganicFerment
     protected void drawBackground(EceraCanvas c, int relMouseX, int relMouseY) {
         c.blit(TEX, 0, 0, 0, 0, 176, 180);
 
-        // Culture medium tank [14, 22, 16, 50]
+        // Input fluid tank [14, 22, 16, 50]
         int cultureH = (menu.cultureMb() * 50) / OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB;
         if (cultureH > 0) {
-            c.drawFluid(
-                    GiantGasPlatform.fluidRegistryId(EceraIds.CULTURE_MEDIUM_ID),
-                    14,
-                    22 + (50 - cultureH),
-                    16,
-                    cultureH);
+            c.drawFluid(menu.inputFluidRegistryId(), 14, 22 + (50 - cultureH), 16, cultureH);
         }
         c.blit(TEX, 14, 22, 180, 36, 16, 50);
 
-        // Biogas tank [108, 22, 16, 50]
+        // Output fluid tank [108, 22, 16, 50]
         int biogasH = (menu.biogasMb() * 50) / OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB;
         if (biogasH > 0) {
-            c.drawFluid(
-                    GiantGasPlatform.fluidRegistryId(EceraIds.MHERA_BIOGAS_ID),
-                    108,
-                    22 + (50 - biogasH),
-                    16,
-                    biogasH);
+            c.drawFluid(menu.outputFluidRegistryId(), 108, 22 + (50 - biogasH), 16, biogasH);
         }
         c.blit(TEX, 108, 22, 180, 36, 16, 50);
 
@@ -76,7 +66,7 @@ public final class OrganicFermenterScreen extends EceraScreenBase<OrganicFerment
                     List.of(
                             Component.translatable(
                                     "gui.ecera.gas.tank",
-                                    Component.translatable("gui.ecera.gas.culture_medium"),
+                                    menu.inputFluidDisplayName(),
                                     menu.cultureMb(),
                                     OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB)),
                     screenX,
@@ -86,7 +76,7 @@ public final class OrganicFermenterScreen extends EceraScreenBase<OrganicFerment
                     List.of(
                             Component.translatable(
                                     "gui.ecera.gas.tank",
-                                    Component.translatable("gui.ecera.gas.biogas"),
+                                    menu.outputFluidDisplayName(),
                                     menu.biogasMb(),
                                     OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB)),
                     screenX,

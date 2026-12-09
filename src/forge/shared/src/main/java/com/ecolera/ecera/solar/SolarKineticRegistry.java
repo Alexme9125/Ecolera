@@ -1,6 +1,7 @@
 package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
+import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
 import com.ecolera.ecera.common.solar.SolarHelmetSpec;
@@ -8,6 +9,7 @@ import com.ecolera.ecera.common.solar.SolarTier;
 import com.ecolera.ecera.kinetic.AdvancedKineticBlock;
 import com.ecolera.ecera.kinetic.AdvancedKineticBlockEntity;
 import com.ecolera.ecera.kinetic.AdvancedKineticMenu;
+import com.ecolera.ecera.kinetic.IridiumRotorItem;
 import com.ecolera.ecera.registry.EceraRegistries;
 import java.util.function.Supplier;
 import net.minecraft.world.inventory.MenuType;
@@ -92,6 +94,24 @@ public final class SolarKineticRegistry {
     public static final RegistryObject<Item> MT_CORE = registerSimpleItem(EceraIds.MT_CORE);
     public static final RegistryObject<Item> QUANTUM_CORE =
             registerSimpleItem(EceraIds.QUANTUM_CORE);
+
+    // ---- Late-Game Rotor & High-Flux Nuclear Fuel Rod ----
+    public static final RegistryObject<Item> IRIDIUM_ROTOR =
+            EceraRegistries.ITEMS.register(
+                    EceraIds.IRIDIUM_ROTOR,
+                    () ->
+                            new IridiumRotorItem(
+                                    EceraRegistries.tabItemProperties()
+                                            .stacksTo(1)
+                                            .durability(
+                                                    EceraConfigDefaults
+                                                            .IRIDIUM_ROTOR_MAX_DURABILITY)));
+    public static final RegistryObject<Item> IRRADIANT_URANIUM_ROD =
+            EceraRegistries.ITEMS.register(
+                    EceraIds.IRRADIANT_URANIUM_ROD,
+                    () ->
+                            new IrradiantUraniumRodItem(
+                                    EceraRegistries.tabItemProperties().stacksTo(1)));
 
     // ---- 3 Solar Helmets ----
     public static final RegistryObject<Item> ADVANCED_SOLAR_HELMET =

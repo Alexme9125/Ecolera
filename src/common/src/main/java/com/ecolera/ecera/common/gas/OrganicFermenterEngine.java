@@ -1,6 +1,7 @@
 package com.ecolera.ecera.common.gas;
 
 import com.ecolera.ecera.common.config.EceraConfigDefaults;
+import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.giant.GiantUpgradeProfile;
 import com.ecolera.ecera.common.solar.SolarTier;
 
@@ -24,14 +25,19 @@ public class OrganicFermenterEngine {
     public static final int BIOGAS_TANK_CAPACITY_MB = EceraConfigDefaults.ORGANIC_FERMENTER_BIOGAS_TANK_MB;
     public static final int BASE_INPUT_TIER = EceraConfigDefaults.ORGANIC_FERMENTER_INPUT_TIER;
     public static final int BASE_EU_CAPACITY = EceraConfigDefaults.ORGANIC_FERMENTER_BASE_EU_CAPACITY;
+    public static final String DEFAULT_INPUT_FLUID_ID = EceraIds.CULTURE_MEDIUM_ID;
+    public static final String DEFAULT_OUTPUT_FLUID_ID = EceraIds.MHERA_BIOGAS_ID;
 
     private GiantUpgradeProfile upgrades = GiantUpgradeProfile.NONE;
     private int biogasPerNutritionMb = BIOGAS_PER_NUTRITION_MB;
     private int culturePerOpMb = CULTURE_PER_OP_MB;
+    private int currentBaseTicks = BASE_TICKS_PER_OP;
     private int currentOpTicks = BASE_TICKS_PER_OP;
     private double storedEu;
     private int cultureMb;
+    private String inputFluidId = "";
     private int biogasMb;
+    private String outputFluidId = "";
     private int progress;
     private int activeNutrition;
     private int lastCompletedBiogasMb;
@@ -133,10 +139,40 @@ public class OrganicFermenterEngine {
             double baseEuPerTick,
             int baseTicks,
             boolean canAcceptContainerReturn) {
+        return tickCustom(
+                hasInput,
+                recipeFingerprint,
+                yieldMb,
+                cultureCostMb,
+                baseEuPerTick,
+                baseTicks,
+                DEFAULT_OUTPUT_FLUID_ID,
+                canAcceptContainerReturn);
+    }
+
+    /**
+     * Advances the Organic Fermenter by one tick using custom recipe parameters and dynamic output
+     * fluid ID from {@link GasProcessRegistry}.
+     */
+    public GasMachineOutcome tickCustom(
+            boolean hasInput,
+            int recipeFingerprint,
+            int yieldMb,
+            int cultureCostMb,
+            double baseEuPerTick,
+            int baseTicks,
+            String targetOutputFluidId,
+            boolean canAcceptContainerReturn) {
         this.lastCompletedBiogasMb = 0;
         int safeCultureCost = Math.max(0, cultureCostMb);
         int safeYield = Math.max(0, Math.min(BIOGAS_TANK_CAPACITY_MB, yieldMb));
-        this.currentOpTicks = upgrades.operationTicks(Math.max(1, baseTicks));
+        int safeBaseTicks = Math.max(1, baseTicks);
+        String resolvedOutputId =
+                (targetOutputFluidId == null || targetOutputFluidId.isBlank())
+                        ? DEFAULT_OUTPUT_FLUID_ID
+                        : targetOutputFluidId.trim();
+        this.currentBaseTicks = safeBaseTicks;
+        this.currentOpTicks = upgrades.operationTicks(safeBaseTicks);
 
         if (!hasInput || safeYield <= 0 || cultureMb < safeCultureCost) {
             progress = 0;
@@ -151,7 +187,9 @@ public class OrganicFermenterEngine {
         }
         activeNutrition = key;
 
-        if (!canAcceptContainerReturn || biogasMb + safeYield > BIOGAS_TANK_CAPACITY_MB) {
+        if (!canAcceptContainerReturn
+                || (biogasMb > 0 && !outputFluidId().equals(resolvedOutputId))
+                || biogasMb + safeYield > BIOGAS_TANK_CAPACITY_MB) {
             active = false;
             return GasMachineOutcome.OUTPUT_FULL;
         }
@@ -169,8 +207,14 @@ public class OrganicFermenterEngine {
         if (progress >= this.currentOpTicks) {
             progress = 0;
             activeNutrition = 0;
-            cultureMb -= safeCultureCost;
+            cultureMb = Math.max(0, cultureMb - safeCultureCost);
+            if (cultureMb == 0) {
+                inputFluidId = "";
+            }
             biogasMb += safeYield;
+            if (biogasMb > 0) {
+                outputFluidId = resolvedOutputId;
+            }
             lastCompletedBiogasMb = safeYield;
             return GasMachineOutcome.COMPLETED;
         }
@@ -223,49 +267,132 @@ public class OrganicFermenterEngine {
         return cultureMb;
     }
 
+    public int inputMb() {
+        return cultureMb;
+    }
+
+    public String inputFluidId() {
+        if (cultureMb <= 0) {
+            return "";
+        }
+        return inputFluidId.isEmpty() ? DEFAULT_INPUT_FLUID_ID : inputFluidId;
+    }
+
     public void setCultureMb(int mb) {
-        this.cultureMb = Math.max(0, Math.min(CULTURE_TANK_CAPACITY_MB, mb));
+        setInputFluid(this.inputFluidId, mb);
+    }
+
+    public void setInputFluid(String fluidId, int mb) {
+        int clamped = Math.max(0, Math.min(CULTURE_TANK_CAPACITY_MB, mb));
+        this.cultureMb = clamped;
+        if (clamped <= 0) {
+            this.inputFluidId = "";
+        } else {
+            this.inputFluidId =
+                    (fluidId == null || fluidId.isBlank()) ? DEFAULT_INPUT_FLUID_ID : fluidId.trim();
+        }
     }
 
     public int fillCulture(int amountMb, boolean simulate) {
-        if (amountMb <= 0) {
+        return fillInputFluid(DEFAULT_INPUT_FLUID_ID, amountMb, simulate);
+    }
+
+    public int fillInputFluid(String fluidId, int amountMb, boolean simulate) {
+        if (amountMb <= 0 || fluidId == null || fluidId.isBlank()) {
+            return 0;
+        }
+        String normalized = fluidId.trim();
+        if (cultureMb > 0 && !inputFluidId().equals(normalized)) {
             return 0;
         }
         int accepted = Math.min(CULTURE_TANK_CAPACITY_MB - cultureMb, amountMb);
-        if (!simulate) {
+        if (!simulate && accepted > 0) {
             cultureMb += accepted;
+            inputFluidId = normalized;
         }
         return accepted;
     }
 
     public int drainCulture(int maxDrainMb, boolean simulate) {
+        return drainInputFluid(maxDrainMb, simulate);
+    }
+
+    public int drainInputFluid(int maxDrainMb, boolean simulate) {
         if (maxDrainMb <= 0 || cultureMb <= 0) {
             return 0;
         }
         int drained = Math.min(cultureMb, maxDrainMb);
         if (!simulate) {
             cultureMb -= drained;
+            if (cultureMb <= 0) {
+                cultureMb = 0;
+                inputFluidId = "";
+            }
         }
         return drained;
+    }
+
+    public int drainInputFluid(String expectedFluidId, int maxDrainMb, boolean simulate) {
+        if (cultureMb <= 0 || expectedFluidId == null || !inputFluidId().equals(expectedFluidId.trim())) {
+            return 0;
+        }
+        return drainInputFluid(maxDrainMb, simulate);
     }
 
     public int biogasMb() {
         return biogasMb;
     }
 
+    public int outputMb() {
+        return biogasMb;
+    }
+
+    public String outputFluidId() {
+        if (biogasMb <= 0) {
+            return "";
+        }
+        return outputFluidId.isEmpty() ? DEFAULT_OUTPUT_FLUID_ID : outputFluidId;
+    }
+
     public void setBiogasMb(int mb) {
-        this.biogasMb = Math.max(0, Math.min(BIOGAS_TANK_CAPACITY_MB, mb));
+        setOutputFluid(this.outputFluidId, mb);
+    }
+
+    public void setOutputFluid(String fluidId, int mb) {
+        int clamped = Math.max(0, Math.min(BIOGAS_TANK_CAPACITY_MB, mb));
+        this.biogasMb = clamped;
+        if (clamped <= 0) {
+            this.outputFluidId = "";
+        } else {
+            this.outputFluidId =
+                    (fluidId == null || fluidId.isBlank()) ? DEFAULT_OUTPUT_FLUID_ID : fluidId.trim();
+        }
     }
 
     public int drainBiogas(int maxDrainMb, boolean simulate) {
+        return drainOutputFluid(maxDrainMb, simulate);
+    }
+
+    public int drainOutputFluid(int maxDrainMb, boolean simulate) {
         if (maxDrainMb <= 0 || biogasMb <= 0) {
             return 0;
         }
         int drained = Math.min(biogasMb, maxDrainMb);
         if (!simulate) {
             biogasMb -= drained;
+            if (biogasMb <= 0) {
+                biogasMb = 0;
+                outputFluidId = "";
+            }
         }
         return drained;
+    }
+
+    public int drainOutputFluid(String expectedFluidId, int maxDrainMb, boolean simulate) {
+        if (biogasMb <= 0 || expectedFluidId == null || !outputFluidId().equals(expectedFluidId.trim())) {
+            return 0;
+        }
+        return drainOutputFluid(maxDrainMb, simulate);
     }
 
     // --- Upgrades & Status ---
@@ -276,12 +403,12 @@ public class OrganicFermenterEngine {
 
     public void setUpgrades(GiantUpgradeProfile upgrades) {
         this.upgrades = Objects.requireNonNull(upgrades, "upgrades");
-        this.currentOpTicks = this.upgrades.operationTicks(BASE_TICKS_PER_OP);
+        this.currentOpTicks = this.upgrades.operationTicks(currentBaseTicks);
         this.storedEu = Math.min(this.storedEu, energyCapacity());
     }
 
     public int operationTicks() {
-        return upgrades.operationTicks(BASE_TICKS_PER_OP);
+        return currentOpTicks;
     }
 
     public double euPerTick() {

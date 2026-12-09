@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:organic_fermenter> 利用 50 mB 培养液催化任意饱食度 `H > 0` 的食物发酵，单次耗时 100 刻、耗电 2 EU/t（共 200 EU），产出 `30 × H` mB 沼气（`mhera:biogas`，单次封顶 16,000 mB）。产出的沼气与机电纪元原生 §<link;mhera:biogas#overview;沼气> 完全通用，可灌入通用流体单元得到 §<item;mhera:biogas_cell>。"
+          "text": "§<item;ecera:organic_fermenter> 利用 50 mB 培养液催化任意饱食度 `H > 0` 的食物发酵，单次耗时 100 刻、耗电 2 EU/t（共 200 EU），产出 `30 × H` mB 沼气（`mhera:biogas`，单次封顶 16,000 mB）。内置精准物品数据包路线还支持将非食物生物质 §<item;minecraft:phantom_membrane>（240 mB 沼气）与 §<item;minecraft:slime_ball>（150 mB 沼气）配合 50 mB 培养液直接发酵。产出的沼气与机电纪元原生 §<link;mhera:biogas#overview;沼气> 完全通用，可灌入通用流体单元得到 §<item;mhera:biogas_cell>。"
         },
         {
           "type": "table",
@@ -40,7 +40,7 @@
             ],
             [
               "典型食物产出示例",
-              "腐肉(H=4): 120 mB · 面包(H=5): 150 mB · 牛排(H=8): 240 mB · 兔肉煲(H=10): 300 mB"
+              "腐肉(H=4): 120 mB · 面包(H=5) / 黏液球: 150 mB · 牛排(H=8) / 幻翼膜: 240 mB · 兔肉煲(H=10): 300 mB"
             ],
             [
               "基础耗时与功耗",

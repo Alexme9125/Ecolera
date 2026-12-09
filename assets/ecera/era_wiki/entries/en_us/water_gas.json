@@ -77,7 +77,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Inside the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>, Water Gas is co-produced during Steam Methane Reforming (250 mB Natural Gas + 500 mB Steam = 200 mB Water Gas + 400 mB Hydrogen, 100t at 8 EU/t) and feeds four downstream synthesis processes."
+          "text": "Inside the §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool>, Water Gas is co-produced during Steam Methane Reforming (1,000 mB Natural Gas + 1,500 mB Steam = 750 mB Water Gas + 1,400 mB Hydrogen, Low heat, 100t at 24 EU/t) and feeds four downstream synthesis processes across the Heated and standard §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>."
         },
         {
           "type": "table",
@@ -85,32 +85,32 @@
             "Reaction",
             "Inputs",
             "Outputs",
-            "Cost"
+            "Pool & cost"
           ],
           "rows": [
             [
               "Sabatier methanation",
-              "500 mB Water Gas + 250 mB Hydrogen",
-              "400 mB Natural Gas + 150 mB Distilled Water",
-              "120t · 8 EU/t"
+              "1,000 mB Water Gas + 500 mB Hydrogen",
+              "950 mB Natural Gas + 300 mB Distilled Water",
+              "Heated Low · 100t · 24 EU/t"
             ],
             [
               "Fischer-Tropsch creosote",
-              "500 mB Water Gas + 250 mB Hydrogen",
-              "350 mB Creosote + 150 mB Hot Water",
-              "120t · 8 EU/t"
+              "1,000 mB Water Gas + 500 mB Hydrogen",
+              "800 mB Creosote + 300 mB Hot Water",
+              "Heated Low · 100t · 24 EU/t"
             ],
             [
               "Water-gas shift CCUS",
               "400 mB Water Gas + 400 mB Steam + 1 Ashes",
               "500 mB Hydrogen + 200 mB Distilled Water + 1 Fertilizer",
-              "120t · 8 EU/t"
+              "Heated Low · 120t · 24 EU/t"
             ],
             [
               "Integrated syngas biorefinery (requires Fluid Tank Expansion)",
               "400 mB Water Gas + 200 mB Culture Medium + 200 mB Steam + 2 Bio Chaff + 1 Ashes",
               "300 mB Natural Gas + 250 mB Biogas + 200 mB Distilled Water + 2 Fertilizer",
-              "180t · 16 EU/t"
+              "Ambient · 180t · 16 EU/t"
             ]
           ]
         }

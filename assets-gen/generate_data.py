@@ -2,8 +2,9 @@
 """Multi-version resource & data pack generator for Ecolera (ecera).
 
 Generates clean, version-accurate assets (blockstates, block/item models, 26.x item
-definitions & armor equipment JSONs) and data (crafting recipes, 22 Molecular
-Transformer recipes, loot tables, tags, and seafloor methane_ice_cluster worldgen)
+definitions & armor equipment JSONs) and data (crafting recipes, 27 Molecular
+Transformer recipes, 15 Chemical Reaction recipes, 4 Gas/Bio Process recipes,
+loot tables, tags, and seafloor methane_ice_cluster worldgen)
 for all five target platforms:
   - neoforge-1.21.1
   - neoforge-26.1.2
@@ -115,7 +116,7 @@ BUCKETS = [
 STANDALONE_ITEMS = (
     SOLAR_CRAFTING_ITEMS
     + SOLAR_HELMETS
-    + ["megastructure_component", "pv_power_upgrade"]
+    + ["megastructure_component", "pv_power_upgrade", "iridium_rotor", "irradiant_uranium_rod"]
     + NAMED_CELLS
     + BUCKETS
 )
@@ -204,6 +205,12 @@ class TargetConfig:
                 "type": self.cond_tag_empty,
                 "tag": clean,
             },
+        }
+
+    def mod_loaded_condition(self, mod_id: str) -> Dict[str, Any]:
+        return {
+            "type": "forge:mod_loaded" if self.is_forge else "neoforge:mod_loaded",
+            "modid": mod_id,
         }
 
     def config_flag_condition(self, flag: str) -> Dict[str, Any]:
@@ -824,6 +831,26 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
                 f"ecera:precision_{kind}_kinetic_generator",
             ))
 
+    # --- L2-2 Iridium Rotor & L2-3 Irradiant Uranium Fuel Rod ---
+    emit("iridium_rotor", shaped(
+        cfg, ["ISI", "SRS", "ISI"],
+        {
+            "I": cfg.tag("ingots/iridium"),
+            "S": "ecera:sunnarium_alloy",
+            "R": "mhera:carbon_rotor",
+        },
+        "ecera:iridium_rotor",
+    ))
+    emit("irradiant_uranium_rod", shaped(
+        cfg, [" S ", " U ", " F "],
+        {
+            "S": "ecera:sunnarium_part",
+            "U": "ecera:irradiant_uranium",
+            "F": "mhera:fuel_rod",
+        },
+        "ecera:irradiant_uranium_rod",
+    ))
+
     # --- Giant Machines (Mid-tier Megastructure Component + 5 Giant Machine Units) ---
     emit("megastructure_component", shaped(
         cfg, ["CAC", "EME", "GAG"],
@@ -921,37 +948,44 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
 
 
 def generate_mt_recipes(out_root: Path, cfg: TargetConfig) -> int:
-    """Emit all 22 canonical Molecular Transformer JSON recipes."""
+    """Emit all 27 canonical Molecular Transformer JSON recipes."""
     mt_dir = out_root / "data" / MOD_ID / cfg.recipe_dir / "molecular_transformer"
-    # Tuple: (name, input_spec, input_count, output_spec_or_tag, output_count, energy_eu, required_tags)
-    mt_entries: List[Tuple[str, str, int, str, int, int, List[str]]] = [
-        # 13 unconditional vanilla + Machinera + Ecolera entries
-        ("wither_skull_to_nether_star", "minecraft:wither_skeleton_skull", 1, "minecraft:nether_star", 1, 250_000_000, []),
-        ("iron_to_iridium_ore", cfg.tag("ingots/iron"), 1, "mhera:iridium_ore", 1, 9_000_000, []),
-        ("netherrack_to_gunpowder", cfg.tag("netherracks"), 1, "minecraft:gunpowder", 2, 70_000, []),
-        ("sand_to_gravel", cfg.tag("sands"), 1, "minecraft:gravel", 1, 50_000, []),
-        ("dirt_to_clay", "minecraft:dirt", 1, "minecraft:clay", 1, 50_000, []),
-        ("charcoal_to_coal", "minecraft:charcoal", 1, "minecraft:coal", 1, 60_000, []),
-        ("glowstone_dust_to_sunnarium_part", cfg.tag("dusts/glowstone"), 1, "ecera:sunnarium_part", 1, 1_000_000, []),
-        ("glowstone_to_sunnarium", "minecraft:glowstone", 1, "ecera:sunnarium", 1, 9_000_000, []),
-        ("yellow_wool_to_glowstone", "minecraft:yellow_wool", 1, "minecraft:glowstone", 1, 500_000, []),
-        ("blue_wool_to_lapis_block", "minecraft:blue_wool", 1, "minecraft:lapis_block", 1, 500_000, []),
-        ("red_wool_to_redstone_block", "minecraft:red_wool", 1, "minecraft:redstone_block", 1, 500_000, []),
-        ("coal_to_industrial_diamond", "minecraft:coal", 1, "mhera:industrial_diamond", 1, 9_000_000, []),
-        ("industrial_diamond_to_diamond", "mhera:industrial_diamond", 1, "minecraft:diamond", 1, 1_000_000, []),
+    # Tuple: (name, input_spec, input_count, output_spec_or_tag, output_count, energy_eu, required_tags, required_mods)
+    mt_entries: List[Tuple[str, str, int, str, int, int, List[str], List[str]]] = [
+        # 16 unconditional vanilla + Machinera + Ecolera entries
+        ("wither_skull_to_nether_star", "minecraft:wither_skeleton_skull", 1, "minecraft:nether_star", 1, 250_000_000, [], []),
+        ("iron_to_iridium_ore", cfg.tag("ingots/iron"), 1, "mhera:iridium_ore", 1, 9_000_000, [], []),
+        ("netherrack_to_gunpowder", cfg.tag("netherracks"), 1, "minecraft:gunpowder", 2, 70_000, [], []),
+        ("sand_to_gravel", cfg.tag("sands"), 1, "minecraft:gravel", 1, 50_000, [], []),
+        ("dirt_to_clay", "minecraft:dirt", 1, "minecraft:clay", 1, 50_000, [], []),
+        ("charcoal_to_coal", "minecraft:charcoal", 1, "minecraft:coal", 1, 60_000, [], []),
+        ("glowstone_dust_to_sunnarium_part", cfg.tag("dusts/glowstone"), 1, "ecera:sunnarium_part", 1, 1_000_000, [], []),
+        ("glowstone_to_sunnarium", "minecraft:glowstone", 1, "ecera:sunnarium", 1, 9_000_000, [], []),
+        ("yellow_wool_to_glowstone", "minecraft:yellow_wool", 1, "minecraft:glowstone", 1, 500_000, [], []),
+        ("blue_wool_to_lapis_block", "minecraft:blue_wool", 1, "minecraft:lapis_block", 1, 500_000, [], []),
+        ("red_wool_to_redstone_block", "minecraft:red_wool", 1, "minecraft:redstone_block", 1, 500_000, [], []),
+        ("coal_to_industrial_diamond", "minecraft:coal", 1, "mhera:industrial_diamond", 1, 9_000_000, [], []),
+        ("industrial_diamond_to_diamond", "mhera:industrial_diamond", 1, "minecraft:diamond", 1, 1_000_000, [], []),
+        # Vanilla adventure drop conversion channels (L0-10)
+        ("prismarine_crystals_to_sunnarium_part", "minecraft:prismarine_crystals", 1, "ecera:sunnarium_part", 1, 600_000, [], []),
+        ("echo_shard_to_iridium_ore", "minecraft:echo_shard", 1, "mhera:iridium_ore", 1, 4_500_000, [], []),
+        ("shulker_shell_to_iridium_ore", "minecraft:shulker_shell", 1, "mhera:iridium_ore", 1, 4_500_000, [], []),
+        # 2 optional Advera (avera) synergy entries (L0-10)
+        ("energium_dust_to_divine_crystal_dust", "mhera:energium_dust", 1, "avera:divine_crystal_dust", 2, 2_500_000, [], ["avera"]),
+        ("divine_crystal_dust_to_sunnarium_part", "avera:divine_crystal_dust", 2, "ecera:sunnarium_part", 2, 1_500_000, [], ["avera"]),
         # 9 conditional external-mod tag-aware entries
-        ("lapis_to_sapphire", cfg.tag("gems/lapis"), 1, cfg.tag("gems/sapphire"), 1, 5_000_000, [cfg.tag("gems/sapphire")]),
-        ("redstone_to_ruby", cfg.tag("dusts/redstone"), 1, cfg.tag("gems/ruby"), 1, 5_000_000, [cfg.tag("gems/ruby")]),
-        ("titanium_dust_to_chrome_dust", cfg.tag("dusts/titanium"), 1, cfg.tag("dusts/chrome"), 1, 500_000, [cfg.tag("dusts/titanium"), cfg.tag("dusts/chrome")]),
-        ("titanium_ingot_to_chrome_ingot", cfg.tag("ingots/titanium"), 1, cfg.tag("ingots/chrome"), 1, 500_000, [cfg.tag("ingots/titanium"), cfg.tag("ingots/chrome")]),
-        ("quartz_to_certus_quartz", cfg.tag("gems/quartz"), 1, cfg.tag("gems/certus_quartz"), 1, 500_000, [cfg.tag("gems/certus_quartz")]),
-        ("copper_to_nickel", cfg.tag("ingots/copper"), 1, cfg.tag("ingots/nickel"), 1, 300_000, [cfg.tag("ingots/nickel")]),
-        ("tin_to_silver", cfg.tag("ingots/tin"), 1, cfg.tag("ingots/silver"), 1, 500_000, [cfg.tag("ingots/tin"), cfg.tag("ingots/silver")]),
-        ("silver_to_gold", cfg.tag("ingots/silver"), 1, "minecraft:gold_ingot", 1, 500_000, [cfg.tag("ingots/silver")]),
-        ("gold_to_platinum", cfg.tag("ingots/gold"), 1, cfg.tag("ingots/platinum"), 1, 9_000_000, [cfg.tag("ingots/platinum")]),
+        ("lapis_to_sapphire", cfg.tag("gems/lapis"), 1, cfg.tag("gems/sapphire"), 1, 5_000_000, [cfg.tag("gems/sapphire")], []),
+        ("redstone_to_ruby", cfg.tag("dusts/redstone"), 1, cfg.tag("gems/ruby"), 1, 5_000_000, [cfg.tag("gems/ruby")], []),
+        ("titanium_dust_to_chrome_dust", cfg.tag("dusts/titanium"), 1, cfg.tag("dusts/chrome"), 1, 500_000, [cfg.tag("dusts/titanium"), cfg.tag("dusts/chrome")], []),
+        ("titanium_ingot_to_chrome_ingot", cfg.tag("ingots/titanium"), 1, cfg.tag("ingots/chrome"), 1, 500_000, [cfg.tag("ingots/titanium"), cfg.tag("ingots/chrome")], []),
+        ("quartz_to_certus_quartz", cfg.tag("gems/quartz"), 1, cfg.tag("gems/certus_quartz"), 1, 500_000, [cfg.tag("gems/certus_quartz")], []),
+        ("copper_to_nickel", cfg.tag("ingots/copper"), 1, cfg.tag("ingots/nickel"), 1, 300_000, [cfg.tag("ingots/nickel")], []),
+        ("tin_to_silver", cfg.tag("ingots/tin"), 1, cfg.tag("ingots/silver"), 1, 500_000, [cfg.tag("ingots/tin"), cfg.tag("ingots/silver")], []),
+        ("silver_to_gold", cfg.tag("ingots/silver"), 1, "minecraft:gold_ingot", 1, 500_000, [cfg.tag("ingots/silver")], []),
+        ("gold_to_platinum", cfg.tag("ingots/gold"), 1, cfg.tag("ingots/platinum"), 1, 9_000_000, [cfg.tag("ingots/platinum")], []),
     ]
 
-    for name, inp, in_cnt, out_spec, out_cnt, energy, req_tags in mt_entries:
+    for name, inp, in_cnt, out_spec, out_cnt, energy, req_tags, req_mods in mt_entries:
         in_obj = {"tag": inp[1:]} if inp.startswith("#") else {"item": inp}
         if out_spec.startswith("#"):
             out_obj: Dict[str, Any] = {"tag": out_spec[1:], "count": out_cnt}
@@ -964,11 +998,88 @@ def generate_mt_recipes(out_root: Path, cfg: TargetConfig) -> int:
             "output": out_obj,
             "energy": energy,
         }
-        if req_tags:
-            doc[cfg.cond_key] = [cfg.tag_not_empty_condition(t) for t in req_tags]
+        conditions: List[Dict[str, Any]] = []
+        for mod_id in req_mods:
+            conditions.append(cfg.mod_loaded_condition(mod_id))
+        for t in req_tags:
+            conditions.append(cfg.tag_not_empty_condition(t))
+        if conditions:
+            doc[cfg.cond_key] = conditions
         write_json(mt_dir / f"{name}.json", doc)
 
     return len(mt_entries)
+
+
+def generate_gas_process_recipes(out_root: Path, cfg: TargetConfig) -> int:
+    """Emit Ecolera data-driven Gas/Bio processing recipes (L0-12 exact-item overrides)."""
+    gas_dir = out_root / "data" / MOD_ID / "ecera_gas_recipes"
+    # Note: phantom_membrane and slime_ball are intentionally NOT added to #ecera:culture_nutrients
+    # so they resolve exclusively via exact-item precedence with bespoke yields.
+    entries: List[Tuple[str, Dict[str, Any]]] = [
+        (
+            "culture_incubator_phantom_membrane",
+            {
+                "id": f"{MOD_ID}:culture_incubator_phantom_membrane",
+                "machine": "culture_incubator",
+                "input_item": "minecraft:phantom_membrane",
+                "input_count": 1,
+                "input_fluid": "minecraft:water",
+                "input_fluid_mb": 1000,
+                "output_fluid": f"{MOD_ID}:culture_medium",
+                "output_fluid_mb": 1500,
+                "eu_cost": 200,
+                "ticks": 100,
+            },
+        ),
+        (
+            "culture_incubator_slime_ball",
+            {
+                "id": f"{MOD_ID}:culture_incubator_slime_ball",
+                "machine": "culture_incubator",
+                "input_item": "minecraft:slime_ball",
+                "input_count": 2,
+                "input_fluid": "minecraft:water",
+                "input_fluid_mb": 1000,
+                "output_fluid": f"{MOD_ID}:culture_medium",
+                "output_fluid_mb": 1250,
+                "eu_cost": 200,
+                "ticks": 100,
+            },
+        ),
+        (
+            "organic_fermenter_phantom_membrane",
+            {
+                "id": f"{MOD_ID}:organic_fermenter_phantom_membrane",
+                "machine": "organic_fermenter",
+                "input_item": "minecraft:phantom_membrane",
+                "input_count": 1,
+                "input_fluid": f"{MOD_ID}:culture_medium",
+                "input_fluid_mb": 50,
+                "output_fluid": "mhera:biogas",
+                "output_fluid_mb": 240,
+                "eu_cost": 200,
+                "ticks": 100,
+            },
+        ),
+        (
+            "organic_fermenter_slime_ball",
+            {
+                "id": f"{MOD_ID}:organic_fermenter_slime_ball",
+                "machine": "organic_fermenter",
+                "input_item": "minecraft:slime_ball",
+                "input_count": 1,
+                "input_fluid": f"{MOD_ID}:culture_medium",
+                "input_fluid_mb": 50,
+                "output_fluid": "mhera:biogas",
+                "output_fluid_mb": 150,
+                "eu_cost": 200,
+                "ticks": 100,
+            },
+        ),
+    ]
+    for stem, doc in entries:
+        write_json(gas_dir / f"{stem}.json", doc)
+    return len(entries)
 
 
 def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int:
@@ -986,45 +1097,49 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
     def fluid_io(fluid_id: str, amount: int) -> Dict[str, Any]:
         return {"fluid": fluid_id, "amount": amount}
 
-    # Tuple: (stem, fluid_inputs, item_inputs, fluid_outputs, item_outputs, duration, energy_per_tick)
-    entries: List[Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]], int, int]] = [
-        # Group A: Water Gas + Hydrogen (same-input branching)
+    # Tuple: (stem, fluid_inputs, item_inputs, fluid_outputs, item_outputs, duration, energy_per_tick, heat_tier)
+    entries: List[Tuple[str, List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]], int, int, str]] = [
+        # Group A: Water Gas + Hydrogen (same-input branching, Heated Low)
         (
             "sabatier_methanation",
-            [fluid_io("ecera:water_gas", 500), fluid_io("mhera:hydrogen", 250)],
+            [fluid_io("ecera:water_gas", 1000), fluid_io("mhera:hydrogen", 500)],
             [],
-            [fluid_io("ecera:natural_gas", 400), fluid_io("mhera:distilled_water", 150)],
+            [fluid_io("ecera:natural_gas", 950), fluid_io("mhera:distilled_water", 300)],
             [],
-            120,
+            100,
             8,
+            "low",
         ),
         (
             "fischer_tropsch_creosote",
-            [fluid_io("ecera:water_gas", 500), fluid_io("mhera:hydrogen", 250)],
+            [fluid_io("ecera:water_gas", 1000), fluid_io("mhera:hydrogen", 500)],
             [],
-            [fluid_io("mhera:creosote", 350), fluid_io("mhera:hot_water", 150)],
-            [],
-            120,
-            8,
-        ),
-        # Group B: Natural Gas + Steam (same-input branching)
-        (
-            "steam_methane_reforming",
-            [fluid_io("ecera:natural_gas", 250), fluid_io("mhera:steam", 500)],
-            [],
-            [fluid_io("ecera:water_gas", 200), fluid_io("mhera:hydrogen", 400)],
+            [fluid_io("mhera:creosote", 800), fluid_io("mhera:hot_water", 300)],
             [],
             100,
             8,
+            "low",
+        ),
+        # Group B: Natural Gas + Steam (same-input branching, carbon-conserving)
+        (
+            "steam_methane_reforming",
+            [fluid_io("ecera:natural_gas", 1000), fluid_io("mhera:steam", 1500)],
+            [],
+            [fluid_io("ecera:water_gas", 750), fluid_io("mhera:hydrogen", 1400)],
+            [],
+            100,
+            8,
+            "low",
         ),
         (
             "methane_pyrolysis_carbon",
-            [fluid_io("ecera:natural_gas", 250), fluid_io("mhera:steam", 500)],
+            [fluid_io("ecera:natural_gas", 1000), fluid_io("mhera:steam", 1500)],
             [],
-            [fluid_io("mhera:hydrogen", 500), fluid_io("mhera:hot_water", 250)],
+            [fluid_io("mhera:hydrogen", 1000), fluid_io("mhera:hot_water", 500)],
             [item_out("mhera:coal_dust", 1)],
-            100,
+            80,
             8,
+            "medium",
         ),
         # Group C: Methane Ice + Water (same-input branching)
         (
@@ -1035,6 +1150,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [item_out("minecraft:snowball", 2)],
             80,
             8,
+            "none",
         ),
         (
             "methane_ice_cryo_freeze",
@@ -1044,6 +1160,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [item_out("minecraft:packed_ice", 2)],
             80,
             8,
+            "none",
         ),
         # Clean Gas & Bio-Industry Loops
         (
@@ -1054,6 +1171,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [item_out("mhera:fertilizer", 1)],
             120,
             8,
+            "low",
         ),
         (
             "compound_culture_medium",
@@ -1067,6 +1185,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [item_out("mhera:fertilizer", 2)],
             140,
             8,
+            "none",
         ),
         (
             "anaerobic_biomass_digestion",
@@ -1076,6 +1195,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [item_out("mhera:fertilizer", 2)],
             140,
             8,
+            "none",
         ),
         (
             "methane_ice_coolant",
@@ -1085,6 +1205,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [],
             100,
             8,
+            "none",
         ),
         # Mid/Late Wet-Chemistry Solar & Bioleaching
         (
@@ -1099,6 +1220,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [item_out("ecera:irradiant_uranium", 1)],
             160,
             16,
+            "medium",
         ),
         (
             "integrated_syngas_biorefinery",
@@ -1116,6 +1238,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [item_out("mhera:fertilizer", 2)],
             180,
             16,
+            "none",
         ),
         (
             "wet_irradiant_glass_coating",
@@ -1133,6 +1256,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [item_out("ecera:irradiant_glass_pane", 8)],
             160,
             16,
+            "high",
         ),
         (
             "wet_irradiant_reinforced_plate",
@@ -1148,6 +1272,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [item_out("ecera:irradiant_reinforced_plate", 1), item_out("mhera:slag", 1)],
             200,
             16,
+            "high",
         ),
         (
             "bioleaching_slag_recovery",
@@ -1170,10 +1295,11 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             ],
             200,
             16,
+            "none",
         ),
     ]
 
-    for stem, fluid_in, item_in_list, fluid_out, item_out_list, duration, eu_per_tick in entries:
+    for stem, fluid_in, item_in_list, fluid_out, item_out_list, duration, eu_per_tick, heat_tier in entries:
         doc: Dict[str, Any] = {
             "fluid_inputs": fluid_in,
             "item_inputs": item_in_list,
@@ -1182,6 +1308,8 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             "duration": duration,
             "energy_per_tick": eu_per_tick,
         }
+        if heat_tier and heat_tier != "none":
+            doc["heat_tier"] = heat_tier
         write_json(chem_dir / f"{stem}.json", doc)
 
     return len(entries)
@@ -1290,18 +1418,24 @@ def generate_tags(out_root: Path, cfg: TargetConfig) -> int:
         {"id": "mhera:biogas", "required": False},
         {"id": "mhera:flowing_biogas", "required": False},
     ])
+    emit_tag(cfg.common_ns, cfg.tag_fluid_dir, "hydrogen", [
+        {"id": "mhera:hydrogen", "required": False},
+        {"id": "mhera:flowing_hydrogen", "required": False},
+    ])
     if not cfg.is_forge:
         emit_tag(cfg.common_ns, cfg.tag_fluid_dir, "gaseous", [
             f"#{cfg.common_ns}:water_gas",
             f"#{cfg.common_ns}:natural_gas",
             {"id": f"#{cfg.common_ns}:biogas", "required": False},
+            {"id": f"#{cfg.common_ns}:hydrogen", "required": False},
         ])
 
-    # Ecolera unified gas_fuel fluid tag (Water Gas + Natural Gas + Biogas via common fluid tags)
+    # Ecolera unified gas_fuel fluid tag (Water Gas + Natural Gas + Biogas + Hydrogen via common fluid tags)
     emit_tag(MOD_ID, cfg.tag_fluid_dir, "gas_fuel", [
         f"#{cfg.common_ns}:water_gas",
         f"#{cfg.common_ns}:natural_gas",
         {"id": f"#{cfg.common_ns}:biogas", "required": False},
+        {"id": f"#{cfg.common_ns}:hydrogen", "required": False},
     ])
 
     # Ecolera Culture Incubator nutrients item tag
@@ -1394,6 +1528,7 @@ def generate_target(target: str, output_dir: Path) -> Dict[str, int]:
         "assets_json": generate_assets(output_dir, cfg),
         "crafting_recipes": generate_crafting_recipes(output_dir, cfg),
         "mt_recipes": generate_mt_recipes(output_dir, cfg),
+        "gas_process_recipes": generate_gas_process_recipes(output_dir, cfg),
         "chemical_reaction_recipes": generate_chemical_reaction_recipes(output_dir, cfg),
         "loot_tables": generate_loot_tables(output_dir, cfg),
         "tags": generate_tags(output_dir, cfg),

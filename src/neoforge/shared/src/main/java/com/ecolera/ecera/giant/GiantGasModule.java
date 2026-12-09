@@ -6,6 +6,7 @@ import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.gas.CultureIncubatorBlockEntity;
 import com.ecolera.ecera.gas.CultureIncubatorMenu;
 import com.ecolera.ecera.gas.EceraFluids;
+import com.ecolera.ecera.gas.GasDatapackLoader;
 import com.ecolera.ecera.gas.GasFurnaceBlockEntity;
 import com.ecolera.ecera.gas.GasFurnaceMenu;
 import com.ecolera.ecera.gas.GasGeneratorBlockEntity;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.network.IContainerFactory;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -312,6 +314,9 @@ public final class GiantGasModule {
         CAPABILITY_BE_TYPES.add(ORGANIC_FERMENTER_BE);
         GiantGasPlatform.registerCapabilities(modBus, CAPABILITY_BE_TYPES);
         GiantGasPlatform.registerDatapackReloadListeners(gameBus);
+        modBus.addListener(
+                FMLCommonSetupEvent.class,
+                event -> event.enqueueWork(GasDatapackLoader::loadBundledDefaults));
 
         GiantGasPlatform.registerServerboundPayload(
                 modBus,

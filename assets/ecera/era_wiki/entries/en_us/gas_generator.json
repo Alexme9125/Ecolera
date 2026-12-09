@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 50,
   "title": "Gas Generator",
-  "summary": "Tier 2 (MV, 128 EU/p) six-sided gas turbine generating 32 EU/t from Water Gas or Biogas and 64 EU/t from Natural Gas, with a 16,000 mB tank and 16,000 EU buffer.",
+  "summary": "Tier 2 (MV, 128 EU/p) six-sided gas turbine generating 32 EU/t from Water Gas or Biogas and 64 EU/t from Natural Gas or Hydrogen, with a 16,000 mB tank and 16,000 EU buffer.",
   "icon": "ecera:gas_generator",
   "tags": [
     "gas_generator",
@@ -51,6 +51,12 @@
               "32 EU/t",
               "16,000 EU",
               "16 EU/mB · 2.0 mB/t"
+            ],
+            [
+              "Hydrogen (`mhera:hydrogen`)",
+              "64 EU/t",
+              "6,000 EU",
+              "6 EU/mB · 10.67 mB/t"
             ]
           ]
         },
