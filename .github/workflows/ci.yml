@@ -10,12 +10,6 @@ on:
 permissions:
   contents: read
 
-env:
-  MOD_VERSION: "3.0.0"
-  MHERA_VERSION: "3.0.0"
-  MHERA_RELEASE_URL_PRIMARY: "https://github.com/spectrum527/Machinera/releases/download/v3.0.0-hotfix"
-  MHERA_RELEASE_URL_FALLBACK: "https://github.com/spectrum527/Machinera/releases/download/v3.0.0"
-
 jobs:
   assets-and-packaging:
     name: Assets & Packaging Audit
@@ -30,12 +24,14 @@ jobs:
       - name: Install Pillow
         run: python3 -m pip install --quiet pillow
 
-      - name: Fetch verified Machinera 3.0.0 reference JAR (external to repo)
+      - name: Fetch Machinera reference JAR (external to repo)
         run: |
+          MHERA_VERSION="$(sed -n 's/^mhera_version=//p' gradle.properties)"
+          test -n "$MHERA_VERSION"
+          RELEASE_URL="https://github.com/spectrum527/Machinera/releases/download/v${MHERA_VERSION}"
           mkdir -p ../.mhera-libs
           NAME="mhera-neoforge-1.21.1-$MHERA_VERSION.jar"
-          curl -fsSL "$MHERA_RELEASE_URL_PRIMARY/$NAME" -o "../.mhera-libs/$NAME" \
-            || curl -fsSL "$MHERA_RELEASE_URL_FALLBACK/$NAME" -o "../.mhera-libs/$NAME"
+          curl -fsSL --retry 3 "$RELEASE_URL/$NAME" -o "../.mhera-libs/$NAME"
 
       - name: Verify textures, GUI coordinates, lang parity, and 5-target datagen
         run: python3 assets-gen/verify_assets.py
@@ -79,14 +75,16 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 3.0.0 NeoForge JARs (external to repo)
+      - name: Fetch Machinera NeoForge JARs (external to repo)
         run: |
+          MHERA_VERSION="$(sed -n 's/^mhera_version=//p' gradle.properties)"
+          test -n "$MHERA_VERSION"
+          RELEASE_URL="https://github.com/spectrum527/Machinera/releases/download/v${MHERA_VERSION}"
           mkdir -p ../.mhera-libs
           for ver in 1.21.1 "${{ matrix.target }}"; do
             NAME="mhera-neoforge-${ver}-$MHERA_VERSION.jar"
             if [ ! -f "../.mhera-libs/$NAME" ]; then
-              curl -fsSL "$MHERA_RELEASE_URL_PRIMARY/$NAME" -o "../.mhera-libs/$NAME" \
-                || curl -fsSL "$MHERA_RELEASE_URL_FALLBACK/$NAME" -o "../.mhera-libs/$NAME"
+              curl -fsSL --retry 3 "$RELEASE_URL/$NAME" -o "../.mhera-libs/$NAME"
             fi
           done
 
@@ -98,8 +96,10 @@ jobs:
 
       - name: Audit packaged JAR
         run: |
+          MOD_VERSION="$(sed -n 's/^mod_version=//p' gradle.properties)"
+          test -n "$MOD_VERSION"
           python3 tools/ci/audit_jars.py \
-            --jar "src/neoforge/${{ matrix.target }}/build/libs/ecera-neoforge-${{ matrix.target }}-${{ env.MOD_VERSION }}.jar" \
+            --jar "src/neoforge/${{ matrix.target }}/build/libs/ecera-neoforge-${{ matrix.target }}-${MOD_VERSION}.jar" \
             --target "neoforge-${{ matrix.target }}"
 
       - uses: actions/upload-artifact@v4
@@ -139,13 +139,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 3.0.0 Forge ${{ matrix.target }} JAR (external to repo)
+      - name: Fetch Machinera Forge ${{ matrix.target }} JAR (external to repo)
         run: |
+          MHERA_VERSION="$(sed -n 's/^mhera_version=//p' gradle.properties)"
+          test -n "$MHERA_VERSION"
+          RELEASE_URL="https://github.com/spectrum527/Machinera/releases/download/v${MHERA_VERSION}"
           mkdir -p ../.mhera-libs
           NAME="mhera-forge-${{ matrix.target }}-$MHERA_VERSION.jar"
           JAR="../.mhera-libs/$NAME"
-          curl -fsSL "$MHERA_RELEASE_URL_PRIMARY/$NAME" -o "$JAR" \
-            || curl -fsSL "$MHERA_RELEASE_URL_FALLBACK/$NAME" -o "$JAR"
+          curl -fsSL --retry 3 "$RELEASE_URL/$NAME" -o "$JAR"
 
       - name: Build and SRG-reobfuscate Forge ${{ matrix.target }} JAR
         run: |
@@ -157,8 +159,10 @@ jobs:
 
       - name: Audit packaged Forge ${{ matrix.target }} JAR
         run: |
+          MOD_VERSION="$(sed -n 's/^mod_version=//p' gradle.properties)"
+          test -n "$MOD_VERSION"
           python3 tools/ci/audit_jars.py \
-            --jar "src/forge/${{ matrix.target }}/build/libs/ecera-forge-${{ matrix.target }}-${{ env.MOD_VERSION }}.jar" \
+            --jar "src/forge/${{ matrix.target }}/build/libs/ecera-forge-${{ matrix.target }}-${MOD_VERSION}.jar" \
             --target "forge-${{ matrix.target }}"
 
       - name: Dedicated server smoke test (PR runs 1.20.1; tags & manual runs full matrix)
