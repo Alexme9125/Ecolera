@@ -64,7 +64,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "上层放 1 台 §<item;ecera:advanced_solar_panel>，中层放 2 块 §<item;mhera:advanced_circuit> 与 1 顶 §<item;mhera:nano_helmet>，下层放 3 根 §<item;mhera:glass_fibre_cable> 合成。除露天自充外，也可放入 §<link;mhera:mfe#overview;MFE储电箱>、§<link;mhera:mfsu#overview;MFSU储电箱> 或任意四级环保纪元太阳能发电机的充电槽内补电。"
+          "text": "上层放 1 台 §<item;ecera:advanced_solar_panel>，中层放 2 块 §<item;mhera:advanced_circuit> 与 1 顶 §<item;mhera:nano_helmet>，下层放 3 根 §<item;mhera:glass_fibre_cable> 合成。除露天自充外，也可放入 §<link;mhera:mfe#overview;高压储电箱>、§<link;mhera:mfsu#overview;超高压储电箱> 或任意四级环保纪元太阳能发电机的充电槽内补电。"
         },
         {
           "type": "recipe",

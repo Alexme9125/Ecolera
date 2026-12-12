@@ -60,7 +60,7 @@
           "type": "callout",
           "style": "danger",
           "title": "Wiring for voltage tier 5",
-          "text": "Use §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> to carry tier 5 packets to a §<link;mhera:ev_transformer#overview;Tier 4–5 Transformer>. Its step-down output can feed an §<link;mhera:mfsu#overview;MFSU> directly. Step down further for lower tiers. The §<item;ecera:molecular_transformer> accepts Tier 5 power directly."
+          "text": "Use §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> to carry tier 5 packets to a §<link;mhera:ev_transformer#overview;Tier 4–5 Transformer>. Its step-down output can feed an §<link;mhera:mfsu#overview;EV Storage Unit> directly. Step down further for lower tiers. The §<item;ecera:molecular_transformer> accepts Tier 5 power directly."
         }
       ]
     },

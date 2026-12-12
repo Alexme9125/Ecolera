@@ -61,7 +61,7 @@
           "type": "callout",
           "style": "danger",
           "title": "电压等级5的布线与降压要求",
-          "text": "用 §<link;mhera:glass_fibre_cable#overview;玻璃纤维导线> 传输本机输出的 5 级能量包。先用 §<item;mhera:ev_transformer> 降压后即可接入 §<link;mhera:mfsu#overview;MFSU储电箱>。接入更低电压的设备还需逐级降压。直连 §<item;ecera:molecular_transformer> 时无需降压。"
+          "text": "用 §<link;mhera:glass_fibre_cable#overview;玻璃纤维导线> 传输本机输出的 5 级能量包。先用 §<item;mhera:ev_transformer> 降压后即可接入 §<link;mhera:mfsu#overview;超高压储电箱>。接入更低电压的设备还需逐级降压。直连 §<item;ecera:molecular_transformer> 时无需降压。"
         }
       ]
     },

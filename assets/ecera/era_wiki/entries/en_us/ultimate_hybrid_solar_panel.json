@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:ultimate_hybrid_solar_panel> uses enriched sunnarium alloy cells to deliver 512 EU/t during clear daytime and 64 EU/t at night or during rain. Its tier 3 power (max voltage 512 EU/p) connects directly to an §<link;mhera:mfe#overview;MFE>, all five 3x3x3 giant machines, and the §<item;ecera:molecular_transformer> without step-down transformers."
+          "text": "The §<item;ecera:ultimate_hybrid_solar_panel> uses enriched sunnarium alloy cells to deliver 512 EU/t during clear daytime and 64 EU/t at night or during rain. Its tier 3 power (max voltage 512 EU/p) connects directly to an §<link;mhera:mfe#overview;HV Storage Unit>, all five 3x3x3 giant machines, and the §<item;ecera:molecular_transformer> without step-down transformers."
         },
         {
           "type": "table",

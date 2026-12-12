@@ -61,7 +61,7 @@
           "type": "callout",
           "style": "warning",
           "title": "降压供电",
-          "text": "本机电压等级2，最大电压128 EU/p，可直连 §<link;mhera:cesu#overview;CESU储电箱>。发电机和CESU储电箱为未升级的1 级机器供电时，都要先接 §<link;mhera:lv_transformer#overview;低压变压器> 降压。"
+          "text": "本机电压等级2，最大电压128 EU/p，可直连 §<link;mhera:cesu#overview;中压储电箱>。发电机和中压储电箱为未升级的1 级机器供电时，都要先接 §<link;mhera:lv_transformer#overview;低压变压器> 降压。"
         }
       ]
     },

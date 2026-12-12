@@ -60,7 +60,7 @@
           "type": "callout",
           "style": "warning",
           "title": "Stepping down to tier 1",
-          "text": "The panel delivers up to 128 EU/p and can feed a §<link;mhera:cesu#overview;CESU> directly. Use a §<link;mhera:lv_transformer#overview;Tier 1–2 Transformer> in step-down mode before feeding unupgraded tier 1 machines from either device."
+          "text": "The panel delivers up to 128 EU/p and can feed an §<link;mhera:cesu#overview;MV Storage Unit> directly. Use a §<link;mhera:lv_transformer#overview;Tier 1–2 Transformer> in step-down mode before feeding unupgraded tier 1 machines from either device."
         }
       ]
     },

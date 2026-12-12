@@ -76,7 +76,7 @@
           "type": "bullets",
           "items": [
             "面板内的 4 个充电槽会先于外部导线消耗缓存电量，支持充入 1 级电动工具，也特许直接为 3 至 4 级的三顶环保纪元太阳能头盔充电。",
-            "可直接用 §<link;mhera:tin_cable#overview;锡导线> 或 §<link;mhera:copper_cable#overview;铜导线> 并联接入电压等级1的机器与 §<link;mhera:batbox#overview;储电箱>；常规挖掘需铁镐及以上工具，工业拆卸可使用 §<link;mhera:wrench#overview;扳手>。"
+            "可直接用 §<link;mhera:tin_cable#overview;锡导线> 或 §<link;mhera:copper_cable#overview;铜导线> 并联接入电压等级1的机器与 §<link;mhera:batbox#overview;低压储电箱>；常规挖掘需铁镐及以上工具，工业拆卸可使用 §<link;mhera:wrench#overview;扳手>。"
           ]
         }
       ]

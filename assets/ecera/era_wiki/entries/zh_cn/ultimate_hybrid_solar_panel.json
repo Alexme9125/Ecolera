@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:ultimate_hybrid_solar_panel> 采用富集阳光合金阵列，在晴朗白昼输出 512 EU/t，夜晚与降雨时段输出 64 EU/t。电压等级3，最大电压512 EU/p，无需降压即可直连 §<link;mhera:mfe#overview;MFE储电箱>、五种 3×3×3 巨型机器或 §<item;ecera:molecular_transformer>。"
+          "text": "§<item;ecera:ultimate_hybrid_solar_panel> 采用富集阳光合金阵列，在晴朗白昼输出 512 EU/t，夜晚与降雨时段输出 64 EU/t。电压等级3，最大电压512 EU/p，无需降压即可直连 §<link;mhera:mfe#overview;高压储电箱>、五种 3×3×3 巨型机器或 §<item;ecera:molecular_transformer>。"
         },
         {
           "type": "table",
