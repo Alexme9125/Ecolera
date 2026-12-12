@@ -125,12 +125,19 @@ class EceraChemicalRecipesTest {
         assertNotEquals(dissoc.itemOutputs(), cryo.itemOutputs());
 
         // Dedicated upgrade gates
+        var wetGlass = byId.get("ecera:chemical_reaction/wet_irradiant_glass_coating");
+        assertTrue(
+                wetGlass.itemInputs().stream()
+                        .anyMatch(i -> "ecera:irradiant_uranium".equals(i.idOrTag()) && i.count() == 1),
+                "wet_irradiant_glass_coating must use ecera:irradiant_uranium to avoid MT deadlock");
+        assertTrue(
+                wetGlass.itemInputs().stream()
+                        .noneMatch(i -> "ecera:sunnarium_part".equals(i.idOrTag())),
+                "wet_irradiant_glass_coating must not require ecera:sunnarium_part");
         assertTrue(
                 byId.get("ecera:chemical_reaction/integrated_syngas_biorefinery")
                         .requiresFluidExpansion());
-        assertTrue(
-                byId.get("ecera:chemical_reaction/wet_irradiant_glass_coating")
-                        .requiresFluidExpansion());
+        assertTrue(wetGlass.requiresFluidExpansion());
         assertTrue(
                 byId.get("ecera:chemical_reaction/wet_irradiant_reinforced_plate")
                         .requiresItemTray());

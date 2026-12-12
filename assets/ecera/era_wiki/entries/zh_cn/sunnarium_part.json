@@ -3,7 +3,7 @@
   "category": "materials_components",
   "order": 10,
   "title": "小块阳光化合物",
-  "summary": "由萤石粉在分子重组仪中耗电 1,000,000 EU 转化而成的初级光伏材料，用于合成整块阳光化合物、光辉玻璃板与光辉铱铁合金板。",
+  "summary": "由萤石粉或海晶砂粒在分子重组仪中转化而成的阳光化合物基础原料，用于合成整块阳光化合物、光辉铱铁合金板与光辉铀燃料棒。",
   "icon": "ecera:sunnarium_part",
   "tags": [
     "sunnarium_part",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:sunnarium_part> 是高级光伏材料链的起点，无法在普通工作台凭空合成，需将 1 份 §<item;minecraft:glowstone_dust> 放入 §<link;ecera:molecular_transformer#overview;分子重组仪> 注入 1,000,000 EU 重组制得。"
+          "text": "§<item;ecera:sunnarium_part> 是阳光化合物材料链的起点，无法在普通工作台直接合成，需在 §<link;ecera:molecular_transformer#overview;分子重组仪> 中将 1 份 §<item;minecraft:glowstone_dust> 注入 1,000,000 EU（或将 1 份 §<item;minecraft:prismarine_crystals> 注入 600,000 EU）重组制得。"
         },
         {
           "type": "machine_recipe",
@@ -50,7 +50,7 @@
           "type": "bullets",
           "items": [
             "9 个小块阳光化合物可在 3×3 工作台中合成为 1 个 §<item;ecera:sunnarium>。",
-            "与强化玻璃和萤石粉配合可合成 §<item;ecera:irradiant_glass_pane>（工作台每批产 6 片，化学反应池湿法镀膜每批产 8 片）。",
+            "与 §<item;ecera:irradiant_uranium> 和 §<item;mhera:fuel_rod> 组合可合成 §<item;ecera:irradiant_uranium_rod>，用于核反应堆高通量发电。",
             "与 §<item;ecera:reinforced_iridium_iron_plate>、工业钻石等合成 §<item;ecera:irradiant_reinforced_plate>。"
           ]
         }

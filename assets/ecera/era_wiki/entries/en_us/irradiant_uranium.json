@@ -3,7 +3,7 @@
   "category": "materials_components",
   "order": 100,
   "title": "Irradiant Uranium",
-  "summary": "Luminescent uranium ingot used to craft Enriched Sunnarium, produced either on a crafting table with 8 Glowstone Dust or in the Chemical Reaction Pool using 4 Glowstone Dust.",
+  "summary": "Luminescent uranium ingot used to craft Irradiant Glass Panes, Enriched Sunnarium, and Irradiant Uranium Fuel Rods, produced on a crafting table with 8 Glowstone Dust or in the Chemical Reaction Pool with 4.",
   "icon": "ecera:irradiant_uranium",
   "tags": [
     "irradiant_uranium",
@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Eight §<item;ecera:irradiant_uranium> ingots surround 1 Sunnarium to craft §<item;ecera:enriched_sunnarium>. The input Uranium Ingot (`#c:ingots/uranium`, §<item;mhera:uranium_ingot>) can be compressed in a §<link;mhera:compressor#overview;Compressor> or §<link;ecera:giant_compressor_unit#overview;Giant Compressor> from uranium ore, crushed or purified uranium, uranium dust, or §<item;mhera:uranium>. Raw uranium (§<item;mhera:raw_uranium>) follows Machinera's unified 9-to-1 compression rule into §<item;mhera:raw_uranium_block>; to obtain uranium ingots from raw uranium, smelt it in a furnace, blast furnace, or electric furnace, or macerate it first before compressing or smelting."
+          "text": "§<item;ecera:irradiant_uranium> crafts §<item;ecera:irradiant_glass_pane> (1 ingot per batch of 6 panes dry, or 8 via wet chemical coating) and §<item;ecera:enriched_sunnarium> (8 ingots per Sunnarium). The input Uranium Ingot (`#c:ingots/uranium`, §<item;mhera:uranium_ingot>) can be compressed in a §<link;mhera:compressor#overview;Compressor> or §<link;ecera:giant_compressor_unit#overview;Giant Compressor> from uranium ore, crushed or purified uranium, uranium dust, or §<item;mhera:uranium>. Raw uranium (§<item;mhera:raw_uranium>) follows Machinera's unified 9-to-1 compression rule into §<item;mhera:raw_uranium_block>; to obtain uranium ingots from raw uranium, smelt it in a furnace, blast furnace, or electric furnace, or macerate it first before compressing or smelting."
         },
         {
           "type": "recipe",
@@ -32,6 +32,7 @@
           "items": [
             "On a crafting table, surround 1 Uranium Ingot with 8 Glowstone Dust.",
             "In the §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool> (Medium heat, 160t at 56 EU/t, no slot upgrade needed), react 200 mB Heavy Water, 200 mB Coolant, 1 Uranium Ingot, 4 Glowstone Dust, and 1 Lapis Dust to obtain 1 Irradiant Uranium and 200 mB Hot Water, cutting Glowstone Dust usage in half.",
+            "Combine 1 Irradiant Uranium with 6 §<item;mhera:reinforced_glass> and 2 Glowstone Dust to craft 6 §<item;ecera:irradiant_glass_pane> (or 8 via Heated Chemical Reaction Pool wet coating) for Advanced Solar Panels and MT Cores.",
             "Combine 1 Irradiant Uranium, 1 Sunnarium Part, and 1 §<item;mhera:fuel_rod> to assemble an §<link;ecera:irradiant_uranium_rod#overview;Irradiant Uranium Fuel Rod> for Machinera Nuclear and Fluid Reactors."
           ]
         }

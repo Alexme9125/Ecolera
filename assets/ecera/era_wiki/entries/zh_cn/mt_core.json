@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:mt_core> 是组装 §<item;ecera:molecular_transformer> 的等离子体约束核心。合成时左右两列各排 3 片 §<item;ecera:irradiant_glass_pane>，上下中格各放 1 个 §<item;mhera:advanced_heat_vent>，中心格留空。若尚未拥有小块阳光化合物来制作光辉玻璃板，可先通过探索或与其他产线配合，亦可在拥有首台分子重组仪后批量扩产。"
+          "text": "§<item;ecera:mt_core> 是组装 §<item;ecera:molecular_transformer> 的等离子体约束核心。合成时左右两列各排 3 片 §<item;ecera:irradiant_glass_pane>，上下中格各放 1 个 §<item;mhera:advanced_heat_vent>，中心格留空。"
         },
         {
           "type": "recipe",

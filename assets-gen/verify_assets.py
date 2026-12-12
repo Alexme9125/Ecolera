@@ -490,7 +490,186 @@ class Verifier:
         # 7. Common Tag directory, namespace, rename, parent-aggregation, and version gates
         self._verify_common_tags(target, cfg, out_dir, rdir)
 
+        # 8. Survival progression reachability gate (no crafting/machine dependency deadlocks)
+        self._verify_survival_reachability(target, cfg, out_dir, rdir, chem_dir)
+
         return stats
+
+    def _verify_survival_reachability(
+        self, target: str, cfg: TargetConfig, out_dir: Path, rdir: Path, chem_dir: Path
+    ) -> None:
+        """Verify every survival ecera item/block is reachable without circular dependencies."""
+        data_root = out_dir / "data"
+        ns = cfg.common_ns
+        ecera_tags: Dict[str, Set[str]] = {}
+        for jp in data_root.rglob("*.json"):
+            rel = jp.relative_to(data_root).parts
+            if len(rel) >= 4 and rel[1] == "tags" and rel[2] == cfg.tag_item_dir:
+                tname = f"{rel[0]}:{'/'.join(rel[3:])[:-5]}"
+                doc = json.loads(jp.read_text(encoding="utf-8"))
+                vals = ecera_tags.setdefault(tname, set())
+                for v in doc.get("values", []):
+                    vals.add(v["id"] if isinstance(v, dict) else v)
+
+        def parse_ing(raw: Any) -> str:
+            if isinstance(raw, str):
+                return raw
+            if "tag" in raw:
+                return f"#{raw['tag']}"
+            return raw["item"]
+
+        crafting_recipes = []
+        for rf in sorted(rdir.glob("*.json")):
+            doc = json.loads(rf.read_text(encoding="utf-8"))
+            conds = [
+                c.get("flag", "")
+                for c in doc.get(cfg.cond_key, [])
+                if c.get("type") == "ecera:config_flag"
+            ]
+            res = doc["result"]
+            res_id = res["item"] if cfg.is_forge else res["id"]
+            if doc["type"] == "minecraft:crafting_shaped":
+                ings = {parse_ing(v) for v in doc["key"].values()}
+            else:
+                ings = {parse_ing(v) for v in doc["ingredients"]}
+            crafting_recipes.append((rf.stem, ings, res_id, conds))
+
+        mt_recipes = []
+        for mf in sorted((rdir / "molecular_transformer").glob("*.json")):
+            doc = json.loads(mf.read_text(encoding="utf-8"))
+            if cfg.cond_key in doc:
+                continue
+            inp = doc["input"]
+            in_spec = f"#{inp['tag']}" if "tag" in inp else inp["item"]
+            outp = doc["output"]
+            if "tag" not in outp:
+                out_id = outp["item"] if cfg.is_forge else outp["id"]
+                mt_recipes.append((mf.stem, in_spec, out_id))
+
+        chem_recipes = []
+        for cf in sorted(chem_dir.glob("*.json")):
+            doc = json.loads(cf.read_text(encoding="utf-8"))
+            fin = {x["fluid"] for x in doc.get("fluid_inputs", [])}
+            fout = {x["fluid"] for x in doc.get("fluid_outputs", [])}
+            iin = {(f"#{x['tag']}" if "tag" in x else x["item"]) for x in doc.get("item_inputs", [])}
+            iout = {x["item"] for x in doc.get("item_outputs", [])}
+            chem_recipes.append((cf.stem, fin, iin, fout, iout))
+
+        all_survival_ecera = {
+            f"ecera:{x}" for x in ALL_PLACEABLE_BLOCKS + STANDALONE_ITEMS if x != "quantum_generator"
+        }
+
+        for hard_recipes in (True, False):
+            for easy_solar in (False, True):
+                active_flags = {
+                    "molecular_transformer",
+                    "quantum_solar_panel",
+                    "advanced_solar_helmet",
+                    "hybrid_solar_helmet",
+                    "ultimate_hybrid_solar_helmet",
+                    "hybrid_solar_panel_any",
+                    "ultimate_hybrid_solar_panel_any",
+                    "advanced_solar_panel_easy" if easy_solar else "advanced_solar_panel",
+                    "hybrid_solar_panel" if hard_recipes else "hybrid_solar_panel_normal",
+                    "ultimate_hybrid_solar_panel" if hard_recipes else "ultimate_hybrid_solar_panel_normal",
+                }
+                obtainable_items: Set[str] = {"ecera:methane_ice_cluster"}
+                obtainable_fluids: Set[str] = {
+                    "minecraft:water",
+                    "mhera:hydrogen",
+                    "mhera:oxygen",
+                    "mhera:steam",
+                    "mhera:distilled_water",
+                    "mhera:hot_water",
+                    "mhera:coolant",
+                    "mhera:heavy_water",
+                    "mhera:biomass",
+                    "mhera:biogas",
+                    "mhera:creosote",
+                }
+
+                def item_ok(spec: str) -> bool:
+                    if spec.startswith("#"):
+                        tid = spec[1:]
+                        # Only tags owned/populated by ecera need reachability checks; vanilla/mhera tags are base inputs.
+                        if tid in ecera_tags:
+                            for v in ecera_tags[tid]:
+                                if v.startswith("#") and item_ok(v):
+                                    return True
+                                if v.startswith(("minecraft:", "mhera:")) or v in obtainable_items:
+                                    return True
+                            return False
+                        return True
+                    if spec.startswith(("minecraft:", "mhera:")):
+                        return True
+                    return spec in obtainable_items
+
+                changed = True
+                while changed:
+                    changed = False
+                    for _, ings, res_id, conds in crafting_recipes:
+                        if conds and not all(c in active_flags for c in conds):
+                            continue
+                        if all(item_ok(i) for i in ings) and res_id not in obtainable_items:
+                            obtainable_items.add(res_id)
+                            changed = True
+                    # Machinera bridge recipes (Compressor, Metal Former Extruding, Canner Bottling)
+                    for inp, outp in (
+                        (f"#{ns}:ores/iridium", "ecera:iridium_ingot"),
+                        ("mhera:iridium", "ecera:iridium_ingot"),
+                        ("ecera:methane_ice_cluster", "ecera:natural_gas_cell"),
+                    ):
+                        if item_ok(inp) and outp not in obtainable_items:
+                            obtainable_items.add(outp)
+                            changed = True
+                    if "ecera:water_gas_machine" in obtainable_items and "ecera:water_gas" not in obtainable_fluids:
+                        obtainable_fluids.add("ecera:water_gas")
+                        changed = True
+                    if "ecera:culture_incubator" in obtainable_items and "ecera:culture_medium" not in obtainable_fluids:
+                        obtainable_fluids.add("ecera:culture_medium")
+                        changed = True
+                    if "ecera:natural_gas_cell" in obtainable_items and "ecera:natural_gas" not in obtainable_fluids:
+                        obtainable_fluids.add("ecera:natural_gas")
+                        changed = True
+                    for fl, containers in (
+                        ("ecera:water_gas", ("ecera:water_gas_bucket", "ecera:water_gas_cell")),
+                        ("ecera:natural_gas", ("ecera:natural_gas_bucket", "ecera:natural_gas_cell")),
+                        (
+                            "ecera:culture_medium",
+                            (
+                                "ecera:culture_medium_bucket",
+                                "ecera:culture_medium_cell",
+                                "ecera:basic_culture_medium_cell",
+                            ),
+                        ),
+                    ):
+                        if fl in obtainable_fluids:
+                            for c_item in containers:
+                                if c_item not in obtainable_items:
+                                    obtainable_items.add(c_item)
+                                    changed = True
+                    for _, fin, iin, fout, iout in chem_recipes:
+                        if all(f in obtainable_fluids for f in fin) and all(item_ok(i) for i in iin):
+                            for f in fout:
+                                if f not in obtainable_fluids:
+                                    obtainable_fluids.add(f)
+                                    changed = True
+                            for it in iout:
+                                if it not in obtainable_items:
+                                    obtainable_items.add(it)
+                                    changed = True
+                    if "ecera:molecular_transformer" in obtainable_items:
+                        for _, inp, out_id in mt_recipes:
+                            if item_ok(inp) and out_id not in obtainable_items:
+                                obtainable_items.add(out_id)
+                                changed = True
+
+                unreachable = sorted(all_survival_ecera - obtainable_items)
+                if unreachable:
+                    self.fail(
+                        f"[{target}] Unreachable survival items under hardRecipes={hard_recipes}, "
+                        f"easySolarRecipe={easy_solar}: {unreachable}"
+                    )
 
     def _verify_common_tags(self, target: str, cfg: TargetConfig, out_dir: Path, rdir: Path) -> None:
         data_root = out_dir / "data"

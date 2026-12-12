@@ -256,7 +256,7 @@ public final class EceraChemicalRecipes {
                         List.of(
                                 in("mhera:reinforced_glass", 6),
                                 in(ns + "dusts/glowstone", 2),
-                                in("ecera:sunnarium_part", 1)),
+                                in("ecera:irradiant_uranium", 1)),
                         List.of(f("mhera:hot_water", 500), f("mhera:steam", 250)),
                         List.of(out("ecera:irradiant_glass_pane", 8)),
                         160,

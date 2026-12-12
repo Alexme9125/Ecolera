@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:irradiant_uranium> 用于合成 §<item;ecera:enriched_sunnarium>（每份需 8 枚）。所需的 `#c:ingots/uranium`（§<item;mhera:uranium_ingot>）可在压缩机或巨型压缩机中由铀矿石、粉碎铀矿、纯净粉碎铀矿、铀粉或浓缩铀（§<item;mhera:uranium>）压制获得；粗铀（§<item;mhera:raw_uranium>）在压缩机中按机电纪元统一规则 9 份压成 §<item;mhera:raw_uranium_block>，制取铀锭可直接经熔炉、高炉或电炉烧制，或先粉碎后再压制或烧制。"
+          "text": "§<item;ecera:irradiant_uranium> 用于合成 §<item;ecera:irradiant_glass_pane>（工作台每批消耗 1 枚产 6 片，湿法镀膜产 8 片）与 §<item;ecera:enriched_sunnarium>（每份需 8 枚）。所需的 `#c:ingots/uranium`（§<item;mhera:uranium_ingot>）可在压缩机或巨型压缩机中由铀矿石、粉碎铀矿、纯净粉碎铀矿、铀粉或浓缩铀（§<item;mhera:uranium>）压制获得；粗铀（§<item;mhera:raw_uranium>）在压缩机中按机电纪元统一规则 9 份压成 §<item;mhera:raw_uranium_block>，制取铀锭可直接经熔炉、高炉或电炉烧制，或先粉碎后再压制或烧制。"
         },
         {
           "type": "recipe",
@@ -34,6 +34,7 @@
           "items": [
             "工作台常规配方以 1 枚铀锭为中心，外围排布 8 份萤石粉。",
             "在 §<link;mhera:heated_chemical_reaction_pool#overview;加热化学反应池>（中热档，160 刻 · 56 EU/t，无需槽位升级）中，投入 200 mB 重水、200 mB 冷却液与 1 枚铀锭，再加 4 份萤石粉与 1 份青金石粉即可产出 1 枚光辉铀锭与 200 mB 热水，将每枚光辉铀锭的萤石粉消耗从 8 份降至 4 份。",
+            "与 6 块 §<item;mhera:reinforced_glass> 和 2 份萤石粉组合可合成 6 片 §<item;ecera:irradiant_glass_pane>（在加热化学反应池湿法镀膜可增产至 8 片），用于制造高级太阳能发电机与分子重组核心。",
             "将 1 枚光辉铀锭与 1 份小块阳光化合物、1 根 §<item;mhera:fuel_rod> 组合可合成 §<link;ecera:irradiant_uranium_rod#overview;光辉铀燃料棒>，供机电纪元核反应堆与流体核反应堆使用。"
           ]
         }
