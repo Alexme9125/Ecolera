@@ -3,7 +3,7 @@
   "category": "materials_components",
   "order": 10,
   "title": "Sunnarium Part",
-  "summary": "Primary photovoltaic intermediate transmuted from 1 Glowstone Dust for 1,000,000 EU in the Molecular Transformer.",
+  "summary": "Primary Sunnarium intermediate transmuted from Glowstone Dust (1,000,000 EU) or Prismarine Crystals (600,000 EU) in the Molecular Transformer.",
   "icon": "ecera:sunnarium_part",
   "tags": [
     "sunnarium_part",
@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:sunnarium_part> is the entry material of Ecolera's photovoltaic crafting ladder, produced by transmuting 1 §<item;minecraft:glowstone_dust> with 1,000,000 EU inside the §<link;ecera:molecular_transformer#overview;Molecular Transformer>."
+          "text": "§<item;ecera:sunnarium_part> is the entry material of Ecolera's Sunnarium crafting chain, produced by transmuting 1 §<item;minecraft:glowstone_dust> for 1,000,000 EU (or 1 §<item;minecraft:prismarine_crystals> for 600,000 EU) inside the §<link;ecera:molecular_transformer#overview;Molecular Transformer>."
         },
         {
           "type": "machine_recipe",
@@ -48,7 +48,7 @@
           "type": "bullets",
           "items": [
             "Nine Sunnarium Parts combine in a 3x3 crafting grid to form 1 §<item;ecera:sunnarium>.",
-            "Used with Reinforced Glass and Glowstone Dust to craft §<item;ecera:irradiant_glass_pane> (6 panes dry in a crafting table, or 8 panes via wet coating in the Chemical Reaction Pool).",
+            "Combines with §<item;ecera:irradiant_uranium> and §<item;mhera:fuel_rod> to craft §<item;ecera:irradiant_uranium_rod>.",
             "Used to craft §<item;ecera:irradiant_reinforced_plate>."
           ]
         }

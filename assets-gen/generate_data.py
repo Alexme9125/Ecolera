@@ -639,8 +639,8 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
         cfg, [" A ", "ASA", " A "], {"A": "ecera:sunnarium_alloy", "S": "ecera:enriched_sunnarium"}, "ecera:enriched_sunnarium_alloy",
     ))
     emit("irradiant_glass_pane", shaped(
-        cfg, ["GGG", "DSD", "GGG"],
-        {"G": "mhera:reinforced_glass", "D": cfg.tag("dusts/glowstone"), "S": "ecera:sunnarium_part"},
+        cfg, ["GGG", "DUD", "GGG"],
+        {"G": "mhera:reinforced_glass", "D": cfg.tag("dusts/glowstone"), "U": "ecera:irradiant_uranium"},
         "ecera:irradiant_glass_pane", 6,
     ))
     emit("iridium_iron_plate", shaped(
@@ -1250,7 +1250,7 @@ def generate_chemical_reaction_recipes(out_root: Path, cfg: TargetConfig) -> int
             [
                 item_in("mhera:reinforced_glass", 6),
                 item_in(cfg.tag("dusts/glowstone"), 2),
-                item_in("ecera:sunnarium_part", 1),
+                item_in("ecera:irradiant_uranium", 1),
             ],
             [fluid_io("mhera:hot_water", 500), fluid_io("mhera:steam", 250)],
             [item_out("ecera:irradiant_glass_pane", 8)],
