@@ -53,7 +53,7 @@
             ],
             [
               "Base input tier and slots",
-              "Tier 3 (HV, 512 EU/p) · 25 slots including water cell in/out"
+              "Voltage tier 3, max voltage 512 EU/p · 25 slots including water cell in/out"
             ]
           ]
         }

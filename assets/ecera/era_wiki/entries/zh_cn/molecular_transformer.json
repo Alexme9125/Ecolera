@@ -3,7 +3,7 @@
   "category": "processing_machines",
   "order": 10,
   "title": "分子重组仪",
-  "summary": "受电等级达 Tier 14 的高能物质转化设备，消耗定额 EU 将萤石与铁锭等原料重组为阳光化合物、铱矿石及下界之星。",
+  "summary": "输入电压不限的高能物质转化设备，消耗定额 EU 将萤石与铁锭等原料重组为阳光化合物、铱矿石及下界之星。",
   "icon": "ecera:molecular_transformer",
   "tags": [
     "molecular_transformer",
@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:molecular_transformer> 是环保纪元的高能物质转化装置，支持在未建造 §<link;mhera:matter_generator#overview;物质生成机> 的情况下直接制备阳光化合物与铱矿石。机器六个面均可接入 EU，受电上限设为 Tier 14，接入任何常规电压电网均不会发生过压损毁；输入功率越高，单件转化耗时越短。"
+          "text": "§<item;ecera:molecular_transformer> 是环保纪元的高能物质转化装置，支持在未建造 §<link;mhera:matter_generator#overview;物质生成机> 的情况下直接制备阳光化合物与铱矿石。机器六个面均可接入 EU，输入电压不限。输入功率越高，单件转化耗时越短。"
         },
         {
           "type": "table",
@@ -35,8 +35,8 @@
           ],
           "rows": [
             [
-              "受电电压等级",
-              "Tier 14（六面受电，常规电压无过压损毁限制）"
+              "输入电压",
+              "电压等级无上限，最大电压无上限，六面均可接电"
             ],
             [
               "物品槽位",

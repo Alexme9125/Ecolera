@@ -36,7 +36,7 @@
             [
               "High-tier solar and helmets",
               "Advanced to Quantum Solar Panels",
-              "LV (Tier 1) to IV (Tier 5)",
+              "Voltage tiers 1 to 5, max voltage 32 to 8192 EU/p",
               "Day and night EU generation plus worn gear charging"
             ],
             [
@@ -48,13 +48,13 @@
             [
               "Transmutation and giant machines",
               "Molecular Transformer and five 3x3x3 units",
-              "Tier 14 sink / HV (Tier 3) base",
+              "Unlimited input for the Molecular Transformer. Giant machines start at voltage tier 3, max voltage 512 EU/p.",
               "Sunnarium and iridium synthesis, 27-batch parallel processing"
             ],
             [
               "Clean gas and wet chemistry",
               "Water Gas Machine, Gas Furnace, Gas Generator",
-              "LV sink / MV source / pure gas heat",
+              "Tier 1 input (32 EU/p), tier 2 output (128 EU/p), or direct gas heating",
               "Gasified coal, seafloor methane ice, biogas, and 15 pool reactions"
             ]
           ]
@@ -62,8 +62,8 @@
         {
           "type": "callout",
           "style": "warning",
-          "title": "Step down high-voltage outputs",
-          "text": "Hybrid Solar Panels and Gas Generators emit MV packets (Tier 2, 128 EU/p), Ultimate Hybrid Solar Panels emit HV packets (Tier 3, 512 EU/p), and Quantum Solar Panels emit IV packets (Tier 5, 8,192 EU/p). Step power down through §<link;mhera:lv_transformer#overview;transformers> or install §<item;mhera:transformer_upgrade> modules before feeding lower-tier machines."
+          "title": "Stepping down solar and gas generator output",
+          "text": "Hybrid Solar Panels and Gas Generators emit tier 2 power (max voltage 128 EU/p), Ultimate Hybrid Solar Panels emit tier 3 power (max voltage 512 EU/p), and Quantum Solar Panels emit tier 5 power (max voltage 8192 EU/p). Step power down through §<link;mhera:lv_transformer#overview;transformers> or install §<item;mhera:transformer_upgrade> modules before feeding lower-tier machines."
         }
       ]
     },
@@ -74,7 +74,7 @@
         {
           "type": "bullets",
           "items": [
-            "Early industry can start with the §<item;ecera:water_gas_machine> to gasify coal dust and water, or pair the §<item;ecera:culture_incubator> with the §<item;ecera:organic_fermenter> to turn bone meal, rotten flesh, and surplus food into biogas. Both fuels run the EU-free §<item;ecera:gas_furnace> and the MV §<item;ecera:gas_generator>, while seafloor §<item;ecera:methane_ice_cluster> deposits supply bottled Natural Gas.",
+            "Early industry can start with the §<item;ecera:water_gas_machine> to gasify coal dust and water, or pair the §<item;ecera:culture_incubator> with the §<item;ecera:organic_fermenter> to turn bone meal, rotten flesh, and surplus food into biogas. Both fuels run the EU-free §<item;ecera:gas_furnace> and the tier 2 §<item;ecera:gas_generator>, while seafloor §<item;ecera:methane_ice_cluster> deposits supply bottled Natural Gas.",
             "Mid-game factories can deploy §<item;ecera:durable_wind_kinetic_generator> and §<item;ecera:overclocked_water_kinetic_generator> turbines, craft §<item;ecera:megastructure_component> cores to assemble 9-lane by 3-batch 3x3x3 giant machines, and unlock 15 wet-chemistry and syngas recipes in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>.",
             "Late-game progression centers on the §<item;ecera:molecular_transformer>, which consumes high-voltage EU to transmute glowstone dust, glowstone, and iron ingots into §<item;ecera:sunnarium_part>, §<item;ecera:sunnarium>, and §<item;mhera:iridium_ore>. Those materials unlock §<item;ecera:hybrid_solar_panel>, §<item;ecera:ultimate_hybrid_solar_panel>, §<item;ecera:quantum_solar_panel>, Precision kinetic units, and the three solar helmets."
           ]

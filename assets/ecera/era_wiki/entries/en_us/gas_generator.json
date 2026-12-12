@@ -3,14 +3,14 @@
   "category": "gas_machines",
   "order": 50,
   "title": "Gas Generator",
-  "summary": "Tier 2 (MV, 128 EU/p) six-sided gas turbine generating 32 EU/t from Water Gas or Biogas and 64 EU/t from Natural Gas or Hydrogen, with a 16,000 mB tank and 16,000 EU buffer.",
+  "summary": "Six-sided gas turbine generating 32 EU/t from Water Gas or Biogas and 64 EU/t from Natural Gas or Hydrogen, with a 16,000 mB tank and 16,000 EU buffer. Voltage tier 2, max voltage 128 EU/p.",
   "icon": "ecera:gas_generator",
   "tags": [
     "gas_generator",
     "water_gas",
     "natural_gas",
     "biogas",
-    "mv",
+    "Voltage tier 2",
     "generator"
   ],
   "item_bindings": [
@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:gas_generator> burns `#ecera:gas_fuel` gases into a 16,000 EU buffer and emits MV power (Tier 2, up to 128 EU/p) from all six faces. Fractional combustion chamber accounting (`pendingEu`) preserves exact energy across fractional burn rates (such as 3.2 mB/t or 6.4 mB/t), and combustion pauses automatically whenever the EU buffer is full."
+          "text": "The §<item;ecera:gas_generator> burns `#ecera:gas_fuel` gases into a 16,000 EU buffer and emits tier 2 power (max voltage 128 EU/p) from all six faces. Fractional combustion chamber accounting (`pendingEu`) preserves exact energy across fractional burn rates (such as 3.2 mB/t or 6.4 mB/t), and combustion pauses automatically whenever the EU buffer is full."
         },
         {
           "type": "table",
@@ -63,8 +63,8 @@
         {
           "type": "callout",
           "style": "warning",
-          "title": "MV output voltage",
-          "text": "Packets up to 128 EU require an §<link;mhera:lv_transformer#overview;LV Transformer> or §<item;mhera:transformer_upgrade> before connecting LV machines such as the Water Gas Machine, Culture Incubator, or Organic Fermenter."
+          "title": "Connecting tier 1 machines",
+          "text": "Packets up to 128 EU require a §<link;mhera:lv_transformer#overview;Tier 1–2 Transformer> or §<item;mhera:transformer_upgrade> before connecting tier 1 machines such as the Water Gas Machine, Culture Incubator, or Organic Fermenter."
         }
       ]
     },

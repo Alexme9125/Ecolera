@@ -3,15 +3,14 @@
   "category": "solar_generators",
   "order": 20,
   "title": "混合太阳能发电机",
-  "summary": "中压（Tier 2）光伏发电机，白昼输出 64 EU/t，夜晚与雨天输出 8 EU/t，内置 100,000 EU 缓存与 4 个充电槽。",
+  "summary": "光伏发电机，白昼输出 64 EU/t，夜晚与雨天输出 8 EU/t，内置 100,000 EU 缓存与 4 个充电槽。电压等级2，最大电压128 EU/p。",
   "icon": "ecera:hybrid_solar_panel",
   "tags": [
     "hybrid_solar_panel",
     "solar",
-    "mv",
+    "电压等级2",
     "混合太阳能发电机",
-    "太阳能",
-    "中压"
+    "太阳能"
   ],
   "item_bindings": [
     "ecera:hybrid_solar_panel"
@@ -23,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:hybrid_solar_panel> 结合光辉铱铁强化板与兰波顿储能结构，将白昼发电功率提升至 64 EU/t，并在夜晚和降雨时段保持 8 EU/t 输出。整机输出电压为 MV（Tier 2，最大 128 EU/包），内置 100,000 EU 缓存与 4 个充电槽。"
+          "text": "§<item;ecera:hybrid_solar_panel> 结合光辉铱铁强化板与兰波顿储能结构，将白昼发电功率提升至 64 EU/t，并在夜晚和降雨时段保持 8 EU/t 输出。电压等级2，最大电压128 EU/p，内置 100,000 EU 缓存与 4 个充电槽。"
         },
         {
           "type": "table",
@@ -45,12 +44,12 @@
               "100,000 EU"
             ],
             [
-              "输出电压等级",
-              "Tier 2（MV，128 EU/包，六面输出）"
+              "输出电压",
+              "电压等级2，最大电压128 EU/p，六面输出"
             ],
             [
               "内置物品充电槽",
-              "4 格（兼容 Tier 1 至 2 电动装备及全部太阳能头盔）"
+              "4 格（兼容 1 至 2 级电动装备及全部太阳能头盔）"
             ],
             [
               "天空光照重检周期",
@@ -61,8 +60,8 @@
         {
           "type": "callout",
           "style": "warning",
-          "title": "中压包输出提示",
-          "text": "本机单包最高可输出 128 EU，直接接入未装高压升级的低压机器会导致过压损毁，需先经过 §<link;mhera:lv_transformer#overview;低压变压器> 或接入 §<link;mhera:cesu#overview;CESU>。"
+          "title": "降压供电",
+          "text": "本机电压等级2，最大电压128 EU/p，可直连 §<link;mhera:cesu#overview;中压储电箱>。发电机和中压储电箱为未升级的1 级机器供电时，都要先接 §<link;mhera:lv_transformer#overview;低压变压器> 降压。"
         }
       ]
     },

@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 10,
   "title": "水煤气机",
-  "summary": "将 100 mB 水与 1 份煤粉气化为 1,000 mB 水煤气的低压制气设备，自带 2 EU/t 顶面光伏板（可加装升级至 5 EU/t 离网运行）。",
+  "summary": "将 100 mB 水与 1 份煤粉气化为 1,000 mB 水煤气的制气设备，自带 2 EU/t 顶面光伏板（可加装升级至 5 EU/t 离网运行）。电压等级1，最大电压32 EU/p。",
   "icon": "ecera:water_gas_machine",
   "tags": [
     "water_gas_machine",
@@ -48,7 +48,7 @@
             ],
             [
               "外部受电与缓存",
-              "Tier 1（LV，32 EU/包，六面受电）· 4,000 EU 基础缓存"
+              "电压等级1，最大电压32 EU/p，六面受电，4,000 EU 基础缓存"
             ],
             [
               "流体舱容量",

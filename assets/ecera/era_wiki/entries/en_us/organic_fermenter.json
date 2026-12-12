@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 30,
   "title": "Organic Fermenter",
-  "summary": "LV anaerobic fermenter consuming 50 mB Culture Medium and any edible item (nutrition H > 0) to produce 30 x H mB of Machinera Biogas while returning empty bowls and bottles.",
+  "summary": "Anaerobic fermenter consuming 50 mB Culture Medium and any edible item (nutrition H > 0) to produce 30 x H mB of Machinera Biogas while returning empty bowls and bottles. Voltage tier 1, max voltage 32 EU/p.",
   "icon": "ecera:organic_fermenter",
   "tags": [
     "organic_fermenter",
@@ -44,7 +44,7 @@
             ],
             [
               "Input tier and buffer",
-              "Tier 1 (LV, 32 EU/p, all 6 faces) · 4,000 EU base buffer"
+              "Voltage tier 1, max voltage 32 EU/p, all six faces · 4,000 EU base buffer"
             ],
             [
               "Internal tanks",

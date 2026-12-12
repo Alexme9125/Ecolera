@@ -37,7 +37,7 @@
             ],
             [
               "Battery and tier",
-              "1,000,000 EU · Tier 3 (3,000 EU/t transfer limit)"
+              "1,000,000 EU · voltage tier 3 (3,000 EU/t transfer limit)"
             ],
             [
               "Damage absorption",
@@ -61,7 +61,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 1 §<item;ecera:advanced_solar_panel>, 2 §<item;mhera:advanced_circuit>, 1 §<item;mhera:nano_helmet>, and 3 §<item;mhera:glass_fibre_cable>. Can also be charged in an §<link;mhera:mfe#overview;MFE>, §<link;mhera:mfsu#overview;MFSU>, or any of the four Ecolera solar panel generators."
+          "text": "Crafted from 1 §<item;ecera:advanced_solar_panel>, 2 §<item;mhera:advanced_circuit>, 1 §<item;mhera:nano_helmet>, and 3 §<item;mhera:glass_fibre_cable>. Can also be charged in an §<link;mhera:mfe#overview;HV Storage Unit>, §<link;mhera:mfsu#overview;EV Storage Unit>, or any of the four Ecolera solar panel generators."
         },
         {
           "type": "recipe",

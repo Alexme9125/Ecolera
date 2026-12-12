@@ -3,12 +3,12 @@
   "category": "solar_generators",
   "order": 30,
   "title": "Ultimate Hybrid Solar Panel",
-  "summary": "Tier 3 (HV) photovoltaic generator producing 512 EU/t in clear daylight and 64 EU/t at night or during rain, with a 1,000,000 EU buffer and 4 charging slots.",
+  "summary": "Photovoltaic generator producing 512 EU/t in clear daylight and 64 EU/t at night or during rain, with a 1,000,000 EU buffer and 4 charging slots. Voltage tier 3, max voltage 512 EU/p.",
   "icon": "ecera:ultimate_hybrid_solar_panel",
   "tags": [
     "ultimate_hybrid_solar_panel",
     "solar",
-    "hv",
+    "Voltage tier 3",
     "generator"
   ],
   "item_bindings": [
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:ultimate_hybrid_solar_panel> uses enriched sunnarium alloy cells to deliver 512 EU/t during clear daytime and 64 EU/t at night or during rain. Its HV output (Tier 3, up to 512 EU/p) connects directly to §<link;mhera:mfe#overview;MFE> units, all five 3x3x3 giant machines, and the §<item;ecera:molecular_transformer> without step-down transformers."
+          "text": "The §<item;ecera:ultimate_hybrid_solar_panel> uses enriched sunnarium alloy cells to deliver 512 EU/t during clear daytime and 64 EU/t at night or during rain. Its tier 3 power (max voltage 512 EU/p) connects directly to an §<link;mhera:mfe#overview;HV Storage Unit>, all five 3x3x3 giant machines, and the §<item;ecera:molecular_transformer> without step-down transformers."
         },
         {
           "type": "table",
@@ -43,8 +43,8 @@
               "1,000,000 EU"
             ],
             [
-              "Output voltage tier",
-              "Tier 3 (HV, 512 EU/p, all 6 faces)"
+              "Output voltage",
+              "Voltage tier 3, max voltage 512 EU/p, all six faces"
             ],
             [
               "Charging slots",

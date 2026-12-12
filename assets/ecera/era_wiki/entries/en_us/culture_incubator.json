@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 20,
   "title": "Culture Incubator",
-  "summary": "LV bio-cultivation machine converting 1 Bone Meal, Rotten Flesh, or Fertilizer plus 100 mB Water into 100 mB Culture Medium for 200 EU.",
+  "summary": "Bio-cultivation machine converting 1 Bone Meal, Rotten Flesh, or Fertilizer plus 100 mB Water into 100 mB Culture Medium for 200 EU. Voltage tier 1, max voltage 32 EU/p.",
   "icon": "ecera:culture_incubator",
   "tags": [
     "culture_incubator",
@@ -39,7 +39,7 @@
             ],
             [
               "Input tier and buffer",
-              "Tier 1 (LV, 32 EU/p, all 6 faces) · 4,000 EU base buffer"
+              "Voltage tier 1, max voltage 32 EU/p, all six faces · 4,000 EU base buffer"
             ],
             [
               "Internal tanks",

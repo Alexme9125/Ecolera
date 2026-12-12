@@ -3,15 +3,14 @@
   "category": "solar_generators",
   "order": 40,
   "title": "量子太阳能发电机",
-  "summary": "特高压（Tier 5，IV）光伏发电机，白昼输出 4,096 EU/t，夜晚与雨天输出 2,048 EU/t，内置 10,000,000 EU 缓存与 4 个充电槽。",
+  "summary": "光伏发电机，白昼输出 4,096 EU/t，夜晚与雨天输出 2,048 EU/t，内置 10,000,000 EU 缓存与 4 个充电槽。电压等级5，最大电压8192 EU/p。",
   "icon": "ecera:quantum_solar_panel",
   "tags": [
     "quantum_solar_panel",
     "solar",
-    "iv",
+    "电压等级5",
     "量子太阳能发电机",
-    "太阳能",
-    "特高压"
+    "太阳能"
   ],
   "item_bindings": [
     "ecera:quantum_solar_panel"
@@ -23,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:quantum_solar_panel> 是环保纪元最高等级的生存模式光伏电源。晴朗白昼输出 4,096 EU/t，夜晚与雨天仍保留一半功率（2,048 EU/t），内置 10,000,000 EU 缓存，输出等级为 Tier 5（IV，最大 8,192 EU/包）。"
+          "text": "§<item;ecera:quantum_solar_panel> 是环保纪元最高等级的生存模式光伏电源。晴朗白昼输出 4,096 EU/t，夜晚与雨天仍保留一半功率（2,048 EU/t），内置 10,000,000 EU 缓存，电压等级5，最大电压8192 EU/p。"
         },
         {
           "type": "table",
@@ -45,12 +44,12 @@
               "10,000,000 EU"
             ],
             [
-              "输出电压等级",
-              "Tier 5（IV，8,192 EU/包，六面输出）"
+              "输出电压",
+              "电压等级5，最大电压8192 EU/p，六面输出"
             ],
             [
               "内置物品充电槽",
-              "4 格（兼容 Tier 1 至 5 电动装备）"
+              "4 格（兼容 1 至 5 级电动装备）"
             ],
             [
               "天空光照重检周期",
@@ -61,8 +60,8 @@
         {
           "type": "callout",
           "style": "danger",
-          "title": "Tier 5（8,192 EU/包）布线与降压要求",
-          "text": "量子太阳能发出的 IV 能量包需要使用 §<link;mhera:glass_fibre_cable#overview;玻璃纤维导线> 传输；送入 §<link;mhera:mfsu#overview;MFSU>（Tier 4）或更低等级电网前，必须先串联 §<item;mhera:ev_transformer> 降压。直连 §<item;ecera:molecular_transformer> 时无需降压。"
+          "title": "电压等级5的布线与降压要求",
+          "text": "用 §<link;mhera:glass_fibre_cable#overview;玻璃纤维导线> 传输本机输出的 5 级能量包。先用 §<item;mhera:ev_transformer> 降压后即可接入 §<link;mhera:mfsu#overview;超高压储电箱>。接入更低电压的设备还需逐级降压。直连 §<item;ecera:molecular_transformer> 时无需降压。"
         }
       ]
     },

@@ -4,7 +4,7 @@
 
 ![环保纪元 (Ecolera) 项目封面](assets/brand/cover.jpg)
 
-面向 **纪元（Era）科技模组生态** 的新能源与巨型工业扩展模组（Mod ID: `ecera`，硬前置 **机电纪元 / Machinera `mhera` v3.1.0+**）。在部分经典高阶光伏与分子转化玩法基本还原之上，自创并拓展了精密风/水动能机组、3×3×3 巨型多方块工业机器与水煤气/天然气/沼气清洁燃气工业体系。
+面向 **纪元（Era）科技模组生态** 的新能源与巨型工业扩展模组（Mod ID: `ecera`，硬前置 **机电纪元 / Machinera `mhera` v3.2.5+**）。在部分经典高阶光伏与分子转化玩法基本还原之上，自创并拓展了精密风/水动能机组、3×3×3 巨型多方块工业机器与水煤气/天然气/沼气清洁燃气工业体系。
 
 ## 游戏画廊
 
@@ -56,15 +56,15 @@
 | 1.19.2 | Forge 43.5.0 | 17 | `./gradlew :forge:1.19.2:build :forge:1.19.2:reobfJar` |
 | 1.20.1 | Forge 47.4.28 | 17 | `./gradlew :forge:1.20.1:build :forge:1.20.1:reobfJar` |
 
-## 正式发布（v3.1.0）
+## 正式发布（v3.2.5）
 
-前往 [GitHub Releases (`v3.1.0`)](https://github.com/Alexme9125/Ecolera/releases/tag/v3.1.0) 获取对应平台构建产物（需前置 **机电纪元 / Machinera (`mhera`) v3.1.0+**）：
+前往 [GitHub Releases (`v3.2.5`)](https://github.com/Alexme9125/Ecolera/releases/tag/v3.2.5) 获取对应平台构建产物（需前置 **机电纪元 / Machinera (`mhera`) v3.2.5+**）：
 
-- `ecera-neoforge-1.21.1-3.1.0.jar`
-- `ecera-neoforge-26.1.2-3.1.0.jar`
-- `ecera-neoforge-26.2-3.1.0.jar`
-- `ecera-forge-1.19.2-3.1.0.jar`
-- `ecera-forge-1.20.1-3.1.0.jar`
+- `ecera-neoforge-1.21.1-3.2.5.jar`
+- `ecera-neoforge-26.1.2-3.2.5.jar`
+- `ecera-neoforge-26.2-3.2.5.jar`
+- `ecera-forge-1.19.2-3.2.5.jar`
+- `ecera-forge-1.20.1-3.2.5.jar`
 
 ## 授权
 

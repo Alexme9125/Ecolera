@@ -3,7 +3,7 @@
   "category": "armor_upgrades",
   "order": 30,
   "title": "终极混合太阳能头盔",
-  "summary": "高功率可染色 Tier 4 量子级太阳能头盔，白昼充能 512 EU/t、夜晚与雨天 64 EU/t，兼具完整量子头盔生命维持能力与 10,000,000 EU 电池。",
+  "summary": "高功率可染色 4 级量子级太阳能头盔，白昼充能 512 EU/t、夜晚与雨天 64 EU/t，兼具完整量子头盔生命维持能力与 10,000,000 EU 电池。",
   "icon": "ecera:ultimate_hybrid_solar_helmet",
   "tags": [
     "ultimate_hybrid_solar_helmet",
@@ -41,7 +41,7 @@
             ],
             [
               "内置电量与电压等级",
-              "10,000,000 EU · Tier 4（充放电传输上限 10,000 EU/t）"
+              "10,000,000 EU · 电压等级4（充放电传输上限 10,000 EU/t）"
             ],
             [
               "伤害吸收与套装兼容",

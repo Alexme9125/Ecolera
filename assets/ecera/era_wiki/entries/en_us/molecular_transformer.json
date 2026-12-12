@@ -3,7 +3,7 @@
   "category": "processing_machines",
   "order": 10,
   "title": "Molecular Transformer",
-  "summary": "Tier 14 high-energy transmutation machine consuming fixed EU totals to convert glowstone, iron ingots, coal, and wither skeleton skulls into sunnarium, iridium ore, industrial diamonds, and nether stars.",
+  "summary": "High-energy transmutation machine consuming fixed EU totals to convert glowstone, iron ingots, coal, and wither skeleton skulls into sunnarium, iridium ore, industrial diamonds, and nether stars.",
   "icon": "ecera:molecular_transformer",
   "tags": [
     "molecular_transformer",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:molecular_transformer> restructures matter using large EU totals and produces sunnarium and iridium ore directly without §<link;mhera:matter_generator#overview;UU-Matter>. It accepts EU on all six faces at input Tier 14, so no standard power line can over-volt it; higher EU/t input shortens processing time proportionally."
+          "text": "The §<item;ecera:molecular_transformer> restructures matter using large EU totals and produces sunnarium and iridium ore directly without §<link;mhera:matter_generator#overview;UU-Matter>. It accepts EU on all six faces without a voltage limit. Higher input power shortens processing time."
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "Input voltage tier",
-              "Tier 14 (all 6 faces, immune to standard grid over-voltage)"
+              "Input voltage",
+              "Unlimited voltage tier and max voltage, input on all six faces"
             ],
             [
               "Inventory slots",
