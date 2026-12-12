@@ -53,7 +53,7 @@
             ],
             [
               "Base input tier and buffer",
-              "Tier 3 (HV, 512 EU/p) · 32,000 EU"
+              "Voltage tier 3, max voltage 512 EU/p · 32,000 EU"
             ]
           ]
         }

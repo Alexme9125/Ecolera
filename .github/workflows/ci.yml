@@ -80,7 +80,7 @@ jobs:
           MHERA_VERSION="$(sed -n 's/^mhera_version=//p' gradle.properties)"
           test -n "$MHERA_VERSION"
           RELEASE_URL="https://github.com/spectrum527/Machinera/releases/download/v${MHERA_VERSION}"
-          WIKIERA_RELEASE_URL="https://github.com/spectrum527/Wikiera/releases/download/v3.1.0"
+          WIKIERA_RELEASE_URL="https://github.com/spectrum527/Wikiera/releases/download/v3.2.5"
           mkdir -p ../.mhera-libs
           for ver in 1.21.1 "${{ matrix.target }}"; do
             NAME="mhera-neoforge-${ver}-$MHERA_VERSION.jar"
@@ -88,14 +88,14 @@ jobs:
               curl -fsSL --retry 3 "$RELEASE_URL/$NAME" -o "../.mhera-libs/$NAME"
             fi
           done
-          curl -fsSL --retry 3 "$WIKIERA_RELEASE_URL/wikiera-forge-1.20.1-3.1.0.jar" \
-            -o "../.mhera-libs/wikiera-common-3.1.0.jar"
+          curl -fsSL --retry 3 "$WIKIERA_RELEASE_URL/wikiera-forge-1.20.1-3.2.5.jar" \
+            -o "../.mhera-libs/wikiera-common-3.2.5.jar"
 
       - name: Build common, run JUnit 5 suite, and package NeoForge ${{ matrix.target }} JAR
         run: |
           ./gradlew :common:build :test:test :neoforge:${{ matrix.target }}:jar \
             --no-daemon --console=plain \
-            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-3.1.0.jar" \
+            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-3.2.5.jar" \
             -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }},${{ steps.java25.outputs.path }}"
 
       - name: Audit packaged JAR
@@ -148,13 +148,13 @@ jobs:
           MHERA_VERSION="$(sed -n 's/^mhera_version=//p' gradle.properties)"
           test -n "$MHERA_VERSION"
           RELEASE_URL="https://github.com/spectrum527/Machinera/releases/download/v${MHERA_VERSION}"
-          WIKIERA_RELEASE_URL="https://github.com/spectrum527/Wikiera/releases/download/v3.1.0"
+          WIKIERA_RELEASE_URL="https://github.com/spectrum527/Wikiera/releases/download/v3.2.5"
           mkdir -p ../.mhera-libs
           NAME="mhera-forge-${{ matrix.target }}-$MHERA_VERSION.jar"
           JAR="../.mhera-libs/$NAME"
           curl -fsSL --retry 3 "$RELEASE_URL/$NAME" -o "$JAR"
-          curl -fsSL --retry 3 "$WIKIERA_RELEASE_URL/wikiera-forge-1.20.1-3.1.0.jar" \
-            -o "../.mhera-libs/wikiera-common-3.1.0.jar"
+          curl -fsSL --retry 3 "$WIKIERA_RELEASE_URL/wikiera-forge-1.20.1-3.2.5.jar" \
+            -o "../.mhera-libs/wikiera-common-3.2.5.jar"
 
       - name: Build and SRG-reobfuscate Forge ${{ matrix.target }} JAR
         run: |
@@ -162,7 +162,7 @@ jobs:
             --no-daemon --console=plain \
             -Dorg.gradle.internal.http.connectionTimeout=120000 \
             -Dorg.gradle.internal.http.socketTimeout=120000 \
-            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-3.1.0.jar" \
+            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-3.2.5.jar" \
             -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }}"
 
       - name: Audit packaged Forge ${{ matrix.target }} JAR
@@ -179,7 +179,7 @@ jobs:
           python3 tools/ci/server_smoke.py \
             --version "${{ matrix.target }}" \
             --timeout 360 \
-            --gradle-arg="-Pwikiera_common_jar=../.mhera-libs/wikiera-common-3.1.0.jar" \
+            --gradle-arg="-Pwikiera_common_jar=../.mhera-libs/wikiera-common-3.2.5.jar" \
             --gradle-arg="-Porg.gradle.java.installations.paths=${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }}"
 
       - uses: actions/upload-artifact@v4

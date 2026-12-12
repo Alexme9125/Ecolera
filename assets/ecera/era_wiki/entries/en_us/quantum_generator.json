@@ -3,7 +3,7 @@
   "category": "solar_generators",
   "order": 50,
   "title": "Quantum Generator",
-  "summary": "Creative-only configurable EU source with adjustable output up to 2,097,152 EU/t, selectable voltage tiers from Tier 1 to Tier 6 (MAX), and redstone shutoff.",
+  "summary": "Creative-only configurable EU source with adjustable output up to 2,097,152 EU/t, voltage tiers 1 to 6, and redstone shutoff.",
   "icon": "ecera:quantum_generator",
   "tags": [
     "quantum_generator",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:quantum_generator> is a six-sided creative EU source built for grid testing and creative builds, with no survival crafting recipe. Newly placed blocks start active (light level 6) at 512 EU/t and Tier 3 (HV, 512 EU/p), even when placed by non-player automation."
+          "text": "The §<item;ecera:quantum_generator> is a six-sided creative EU source built for grid testing and creative builds, with no survival crafting recipe. Newly placed blocks start active (light level 6) at 512 EU/t and voltage tier 3 (max voltage 512 EU/p), even when placed by non-player automation."
         },
         {
           "type": "table",
@@ -36,15 +36,15 @@
             ],
             [
               "Default settings",
-              "512 EU/t at Tier 3 (512 EU/p)"
+              "512 EU/t, voltage tier 3, max voltage 512 EU/p"
             ],
             [
               "Configurable output range",
               "0 to 2,097,152 EU/t (64 packets x 32,768 EU/p)"
             ],
             [
-              "Selectable voltage tiers",
-              "Tier 1 (32), Tier 2 (128), Tier 3 (512), Tier 4 (2,048), Tier 5 (8,192), Tier 6 MAX (32,768 EU/p)"
+              "Output settings",
+              "Voltage tier 1, max voltage 32 EU/p\nVoltage tier 2, max voltage 128 EU/p\nVoltage tier 3, max voltage 512 EU/p\nVoltage tier 4, max voltage 2048 EU/p\nVoltage tier 5, max voltage 8192 EU/p\nVoltage tier 6, max voltage 32768 EU/p"
             ],
             [
               "Multi-packet splitting",

@@ -56,7 +56,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 4 Tin Plates, 1 §<item;mhera:solar_generator>, 3 §<item;mhera:insulated_copper_cable>, and 1 Electronic Circuit. Modules beyond 2 add no further PV output; if Overclocker Upgrades raise draw past 5 EU/t, an LV cable or battery supplies the difference."
+          "text": "Crafted from 4 Tin Plates, 1 §<item;mhera:solar_generator>, 3 §<item;mhera:insulated_copper_cable>, and 1 Electronic Circuit. Modules beyond 2 add no further PV output; if Overclocker Upgrades raise draw past 5 EU/t, a tier 1 cable or battery supplies the difference."
         },
         {
           "type": "recipe",

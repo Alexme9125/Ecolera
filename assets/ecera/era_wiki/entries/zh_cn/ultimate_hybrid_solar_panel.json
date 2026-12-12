@@ -3,15 +3,14 @@
   "category": "solar_generators",
   "order": 30,
   "title": "终极混合太阳能发电机",
-  "summary": "高压（Tier 3）光伏发电机，白昼输出 512 EU/t，夜晚与雨天输出 64 EU/t，内置 1,000,000 EU 缓存与 4 个充电槽。",
+  "summary": "光伏发电机，白昼输出 512 EU/t，夜晚与雨天输出 64 EU/t，内置 1,000,000 EU 缓存与 4 个充电槽。电压等级3，最大电压512 EU/p。",
   "icon": "ecera:ultimate_hybrid_solar_panel",
   "tags": [
     "ultimate_hybrid_solar_panel",
     "solar",
-    "hv",
+    "电压等级3",
     "终极混合太阳能发电机",
-    "太阳能",
-    "高压"
+    "太阳能"
   ],
   "item_bindings": [
     "ecera:ultimate_hybrid_solar_panel"
@@ -23,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:ultimate_hybrid_solar_panel> 采用富集阳光合金阵列，在晴朗白昼输出 512 EU/t，夜晚与降雨时段输出 64 EU/t。输出电压等级为 HV（Tier 3，最大 512 EU/包），无需降压即可直连 §<link;mhera:mfe#overview;MFE>、五种 3×3×3 巨型机器或 §<item;ecera:molecular_transformer>。"
+          "text": "§<item;ecera:ultimate_hybrid_solar_panel> 采用富集阳光合金阵列，在晴朗白昼输出 512 EU/t，夜晚与降雨时段输出 64 EU/t。电压等级3，最大电压512 EU/p，无需降压即可直连 §<link;mhera:mfe#overview;MFE储电箱>、五种 3×3×3 巨型机器或 §<item;ecera:molecular_transformer>。"
         },
         {
           "type": "table",
@@ -45,12 +44,12 @@
               "1,000,000 EU"
             ],
             [
-              "输出电压等级",
-              "Tier 3（HV，512 EU/包，六面输出）"
+              "输出电压",
+              "电压等级3，最大电压512 EU/p，六面输出"
             ],
             [
               "内置物品充电槽",
-              "4 格（兼容 Tier 1 至 3 电动装备及全部太阳能头盔）"
+              "4 格（兼容 1 至 3 级电动装备及全部太阳能头盔）"
             ],
             [
               "天空光照重检周期",

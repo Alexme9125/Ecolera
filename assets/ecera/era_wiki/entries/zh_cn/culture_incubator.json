@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 20,
   "title": "菌种培育机",
-  "summary": "低压生物培育设备，消耗 200 EU 将 1 份骨粉、腐肉或肥料与 100 mB 水培育为 100 mB 培养液。",
+  "summary": "生物培育设备，消耗 200 EU 将 1 份骨粉、腐肉或肥料与 100 mB 水培育为 100 mB 培养液。电压等级1，最大电压32 EU/p。",
   "icon": "ecera:culture_incubator",
   "tags": [
     "culture_incubator",
@@ -42,7 +42,7 @@
             ],
             [
               "受电等级与缓存",
-              "Tier 1（LV，32 EU/包，六面受电）· 4,000 EU 基础缓存"
+              "电压等级1，最大电压32 EU/p，六面受电，4,000 EU 基础缓存"
             ],
             [
               "流体舱容量",

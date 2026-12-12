@@ -3,12 +3,12 @@
   "category": "solar_generators",
   "order": 20,
   "title": "Hybrid Solar Panel",
-  "summary": "Tier 2 (MV) photovoltaic generator producing 64 EU/t in clear daylight and 8 EU/t at night or during rain, with a 100,000 EU buffer and 4 charging slots.",
+  "summary": "Photovoltaic generator producing 64 EU/t in clear daylight and 8 EU/t at night or during rain, with a 100,000 EU buffer and 4 charging slots. Voltage tier 2, max voltage 128 EU/p.",
   "icon": "ecera:hybrid_solar_panel",
   "tags": [
     "hybrid_solar_panel",
     "solar",
-    "mv",
+    "Voltage tier 2",
     "generator"
   ],
   "item_bindings": [
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:hybrid_solar_panel> incorporates irradiant iridium plating and lapotron storage to generate 64 EU/t during clear daytime and 8 EU/t at night or during rain. It outputs MV power (Tier 2, up to 128 EU/p) on all six faces, backed by a 100,000 EU internal buffer and 4 item charging slots."
+          "text": "The §<item;ecera:hybrid_solar_panel> incorporates irradiant iridium plating and lapotron storage to generate 64 EU/t during clear daytime and 8 EU/t at night or during rain. It outputs tier 2 power (max voltage 128 EU/p) on all six faces, backed by a 100,000 EU internal buffer and 4 item charging slots."
         },
         {
           "type": "table",
@@ -43,8 +43,8 @@
               "100,000 EU"
             ],
             [
-              "Output voltage tier",
-              "Tier 2 (MV, 128 EU/p, all 6 faces)"
+              "Output voltage",
+              "Voltage tier 2, max voltage 128 EU/p, all six faces"
             ],
             [
               "Charging slots",
@@ -59,8 +59,8 @@
         {
           "type": "callout",
           "style": "warning",
-          "title": "MV packet limit",
-          "text": "Packets from this generator reach 128 EU. Route lines through an §<link;mhera:lv_transformer#overview;LV Transformer> or a §<link;mhera:cesu#overview;CESU> before connecting un-upgraded LV machines."
+          "title": "Stepping down to tier 1",
+          "text": "The panel delivers up to 128 EU/p and can feed a §<link;mhera:cesu#overview;CESU> directly. Use a §<link;mhera:lv_transformer#overview;Tier 1–2 Transformer> in step-down mode before feeding unupgraded tier 1 machines from either device."
         }
       ]
     },

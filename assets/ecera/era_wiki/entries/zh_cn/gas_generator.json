@@ -3,17 +3,16 @@
   "category": "gas_machines",
   "order": 50,
   "title": "燃气发电机",
-  "summary": "中压（Tier 2，128 EU/包）六面燃气发电设备，燃烧水煤气或沼气输出 32 EU/t，燃烧天然气或氢气输出 64 EU/t，内置 16,000 mB 气舱与 16,000 EU 缓存。",
+  "summary": "六面燃气发电设备，燃烧水煤气或沼气输出 32 EU/t，燃烧天然气或氢气输出 64 EU/t，内置 16,000 mB 气舱与 16,000 EU 缓存。电压等级2，最大电压128 EU/p。",
   "icon": "ecera:gas_generator",
   "tags": [
     "gas_generator",
     "water_gas",
     "natural_gas",
     "biogas",
-    "mv",
+    "电压等级2",
     "燃气发电机",
-    "发电",
-    "中压"
+    "发电"
   ],
   "item_bindings": [
     "ecera:gas_generator"
@@ -25,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:gas_generator> 是清洁燃气体系的中压发电设备（Tier 2，最大 128 EU/包，六面输出）。内部采用小数燃烧室余量记账（`pendingEu`），即使在 3.2 mB/t 或 6.4 mB/t 等非整数耗气速率下也不会损失任何热值，且在 16,000 EU 缓存充满时自动停止耗气。"
+          "text": "§<item;ecera:gas_generator> 可向六面供电，电压等级2，最大电压128 EU/p。内部采用小数燃烧室余量记账（`pendingEu`），即使在 3.2 mB/t 或 6.4 mB/t 等非整数耗气速率下也不会损失任何热值，且在 16,000 EU 缓存充满时自动停止耗气。"
         },
         {
           "type": "table",
@@ -65,8 +64,8 @@
         {
           "type": "callout",
           "style": "warning",
-          "title": "Tier 2 中压输出提醒",
-          "text": "燃气发电机输出上限为 128 EU/包，直接连接低压设备（如未装变压升级的水煤气机、菌种培育机与有机发酵机）前，请串联 §<link;mhera:lv_transformer#overview;低压变压器> 降压。"
+          "title": "为电压等级1的机器供电",
+          "text": "燃气发电机的电压等级2，最大电压128 EU/p。连接电压等级1的设备（如未装变压升级的水煤气机、菌种培育机与有机发酵机）前，请串联 §<link;mhera:lv_transformer#overview;低压变压器> 降压。"
         }
       ]
     },
@@ -76,7 +75,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "上层放 2 根 §<item;mhera:insulated_copper_cable> 与 1 台 §<item;mhera:generator>，中层放 2 个 §<item;mhera:fluid_cell> 与 1 个 §<item;mhera:machine>，下层放 2 块基础电子电路与 1 个 §<item;mhera:electric_motor> 合成。界面包含燃气单元/桶输入与空容器输出槽、16,000 mB 燃气舱（清空前不混装异种燃气）以及 1 个可充 Tier 1 至 2 电动装备的充电槽。"
+          "text": "上层放 2 根 §<item;mhera:insulated_copper_cable> 与 1 台 §<item;mhera:generator>，中层放 2 个 §<item;mhera:fluid_cell> 与 1 个 §<item;mhera:machine>，下层放 2 块基础电子电路与 1 个 §<item;mhera:electric_motor> 合成。界面包含燃气单元/桶输入与空容器输出槽、16,000 mB 燃气舱（清空前不混装异种燃气）以及 1 个可充 1 至 2 级电动装备的充电槽。"
         },
         {
           "type": "recipe",

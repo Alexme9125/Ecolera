@@ -37,7 +37,7 @@
             [
               "0 张（未安装）",
               "2.0 EU/t",
-              "40%（需间歇蓄电或接 LV 电网）"
+              "40%（需间歇蓄电或接入 1 级电网）"
             ],
             [
               "1 张",
@@ -59,7 +59,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "四角放 4 张锡板，顶中放 1 台 §<item;mhera:solar_generator>，中格放 1 块基础电子电路，左右与底中放 3 根 §<item;mhera:insulated_copper_cable> 合成。超出 2 张的部分不会继续增加光伏功率；若水煤气机同时安装了 §<item;mhera:overclocker_upgrade>，超出 5 EU/t 的功耗差额仍可通过 LV 电线或电池槽补充。"
+          "text": "四角放 4 张锡板，顶中放 1 台 §<item;mhera:solar_generator>，中格放 1 块基础电子电路，左右与底中放 3 根 §<item;mhera:insulated_copper_cable> 合成。超出 2 张的部分不会继续增加光伏功率；若水煤气机同时安装了 §<item;mhera:overclocker_upgrade>，超出 5 EU/t 的功耗差额仍可通过 1 级导线或电池槽补充。"
         },
         {
           "type": "recipe",

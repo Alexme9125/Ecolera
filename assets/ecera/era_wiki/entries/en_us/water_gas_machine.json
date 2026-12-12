@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 10,
   "title": "Water Gas Machine",
-  "summary": "LV gasification unit converting 100 mB Water and 1 Coal Dust into 1,000 mB Water Gas, equipped with a built-in 2 EU/t top solar array (upgradable to 5 EU/t).",
+  "summary": "Gasification unit converting 100 mB Water and 1 Coal Dust into 1,000 mB Water Gas, equipped with a built-in 2 EU/t top solar array (upgradable to 5 EU/t). Voltage tier 1, max voltage 32 EU/p.",
   "icon": "ecera:water_gas_machine",
   "tags": [
     "water_gas_machine",
@@ -44,7 +44,7 @@
             ],
             [
               "Grid input and buffer",
-              "Tier 1 (LV, 32 EU/p, all 6 faces) · 4,000 EU base buffer"
+              "Voltage tier 1, max voltage 32 EU/p, all six faces · 4,000 EU base buffer"
             ],
             [
               "Internal tanks",
