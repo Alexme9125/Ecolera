@@ -44,7 +44,7 @@
 | Giant Machine | `giant_recycler_unit` | 3×3×3 Giant Recycler Unit | same |
 | Giant Machine | `giant_extractor_unit` | 3×3×3 Giant Extractor Unit | same |
 | Giant Machine | `giant_ore_washer_unit` | 3×3×3 Giant Ore Washing Plant Unit | same |
-| Water Gas | `water_gas_machine` | Water Gas Machine (solar 8 FE/t, up to 20 FE/t w/ 2× PV upgrades + LV) | `facing` (H4), `active` |
+| Water Gas | `water_gas_machine` | Water Gas Machine (solar 8 FE/t, up to 20 FE/t w/ 2× PV upgrades and FE input) | `facing` (H4), `active` |
 | Gas Industry | `gas_furnace` | Gas Furnace (50 mB gas/item, 100t) | `facing` (H4), `active` |
 | Gas Industry | `gas_generator` | Gas Generator (512 FE/t base output, 64,000 FE buffer) | `facing` (H4), `active` |
 | Natural Gas | `methane_ice_cluster` | Methane Ice Cluster (seafloor ore, iron pickaxe+, light 4) | default |
@@ -74,6 +74,10 @@
 
 ---
 
+## 4.x electrical data
+
+Forge and NeoForge use `fe` for machine energy and `pending_fe` for ungenerated fuel credit. The molecular transformer stores `total_fe`, `energy_used_fe` and `energy_in_fe` independently as signed 64-bit values. The quantum generator saves `production_fe` as an integer rate. Solar helmets use `ecera_fe` in Forge NBT and the `ecera:fe` NeoForge component. Use the offline migrator on a copy of a 3.9.9 save. Convert electrical values once at 4 FE per legacy unit. Keep HU, KU, ticks and fluid volumes unchanged.
+
 ## 3. Core Pure-Java Domain API (`src/common`, Java 17)
 
 Package root: `com.ecolera.ecera.common` (MUST compile with Java 17 and have ZERO Minecraft / NeoForge / Forge / Machinera imports!).
@@ -100,8 +104,8 @@ Package root: `com.ecolera.ecera.common` (MUST compile with Java 17 and have ZER
    - `WaterGasEngine` uses 4,000 FE, 100 mB of water and one coal dust per 1,000 mB of water gas in 200 ticks. Its panel generates 8 FE/t in daylight plus 6 FE/t for each of at most two PV upgrades.
    - `GasFurnaceEngine` — `50 mB` of any `GasFuelSpec` per smelted item; base `100 tick/item`; overclocker accelerates ticks while preserving exact `50 mB/item` total gas cost.
    - `GasGeneratorEngine` uses a 16,000 mB tank and a 64,000 FE buffer. The four fuels supply 128, 256, 128 and 256 FE/t respectively. Slot 3 accepts up to four I/O upgrades. Cables and charging use the same 512 FE/t base output allowance.
-   - `CultureIncubatorEngine` — `1 bonemeal or rotten_flesh + 100 mB water + 800 FE / 100t -> 100 mB culture_medium` (LV Tier 1, 8,000 mB water & culture tanks).
-   - `OrganicFermenterEngine` — `50 mB culture_medium + any food with nutrition H > 0 + 800 FE / 100t -> 30 * H mB mhera:biogas` (LV Tier 1, 8,000 mB culture tank, 16,000 mB biogas tank).
+   - `CultureIncubatorEngine` — `1 bonemeal or rotten_flesh + 100 mB water + 800 FE / 100t -> 100 mB culture_medium` (16,000 FE buffer, 4,096 FE/t base input, 8,000 mB water & culture tanks).
+   - `OrganicFermenterEngine` — `50 mB culture_medium + any food with nutrition H > 0 + 800 FE / 100t -> 30 * H mB mhera:biogas` (16,000 FE buffer, 4,096 FE/t base input, 8,000 mB culture tank, 16,000 mB biogas tank).
 5. `com.ecolera.ecera.common.config`:
    - `EceraConfigDefaults` — all solar, kinetic, giant machine, and gas/biogas balance defaults.
 
