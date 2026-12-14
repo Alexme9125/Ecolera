@@ -47,9 +47,9 @@ runs:
         if [[ "$LOADER" == forge ]]; then task=reobfJar; fi
         # Common integration tests run against the 1.21.1 platform artifact.
         if [[ "$LOADER" == neoforge && "$TARGET" != 1.21.1 ]]; then
-          ./gradlew :neoforge:1.21.1:jar --console=plain
+          python3 tools/qa/retry_gradle.py -- ./gradlew :neoforge:1.21.1:jar --console=plain
           cp "src/neoforge/1.21.1/build/libs/mhera-neoforge-1.21.1-$version.jar" "$libs/"
         fi
-        ./gradlew ":${LOADER}:${TARGET}:$task" --console=plain
+        python3 tools/qa/retry_gradle.py -- ./gradlew ":${LOADER}:${TARGET}:$task" --console=plain
         cp "src/$LOADER/$TARGET/build/libs/mhera-$LOADER-$TARGET-$version.jar" "$libs/"
         sha256sum "$libs/"*.jar

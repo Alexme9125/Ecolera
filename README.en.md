@@ -56,7 +56,7 @@ Click an image to view it at full size.
 1. **High-Tier Photovoltaics & Molecular Transmutation**
    - Advanced / Hybrid / Ultimate Hybrid / Quantum Solar Panels (clear/night/rain sky indicators and 4 equipment charging slots)
    - Creative Quantum Generator (adjustable up to 8,388,608 FE/t across all faces, disabled by redstone)
-   - Molecular Transformer (22 built-in datapack JSON recipes with an animated 3D plasma core enabled by default)
+   - Molecular Transformer (27 recipe definitions including conditional recipes, accepting only the remaining FE for the current recipe)
    - 13 crafting materials and 3 Solar Helmets (full Machinera Nano/Quantum suit damage-reduction integration, full Quantum Helmet abilities, and leather dyeing)
 2. **Advanced Wind & Water Kinetic Generators**
    - Durable (80% KU, 50% wear), Overclocked (220% KU, 200% wear), and Precision (240% KU, 50% wear) tiers
@@ -69,6 +69,12 @@ Click an image to view it at full size.
 5. **Natural Gas**: Naturally generated Methane Ice Clusters on deep ocean and frozen ocean seafloors; can 3 clusters with a Universal Fluid Cell into a 1000 mB Natural Gas Cell
 6. **Biogas**: Culture Incubator (bone meal or rotten flesh + water → Culture Medium, supporting both universal and basic cells) and Organic Fermenter (Culture Medium + any food → 30×H mB reusing Machinera `mhera:biogas`)
 7. **Chemical Reaction Pool Synergy (15 Recipes)**: Same-input branching for water gas / natural gas / methane ice, 40% culture-medium biogas recycling, 3-fluid integrated syngas biorefinery and wet irradiant glass coating (Fluid Tank Expansion), 5-item wet irradiant reinforced plate and bioleaching slag lithium recovery (Item Tray), plus methane-ice cryo coolant synthesis
+
+## Power and saves in 4.x
+
+Solar panels and gas generators share their output allowance between item charging and cables. Their dedicated slot accepts four I/O upgrades. Each multiplies throughput by four while generation remains unchanged. All 27 blocks of a giant machine share the core buffer. Only lanes that advance consume power.
+
+Use Machinera’s offline migration tool on a copy of the old world. It scales electrical energy and power by four once. The molecular transformer saves the recipe cost, paid progress and pending intake separately. The four original solar charging slots and the three original gas generator slots retain their positions.
 
 ## Supported Platforms
 
