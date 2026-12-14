@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Shapeless crafting recipe for upgrading a Hybrid Solar Helmet into an Ultimate Hybrid Solar
- * Helmet while preserving stored EU and custom leather dye color across normal clicks, Shift-click,
+ * Helmet while preserving stored FE and custom leather dye color across normal clicks, Shift-click,
  * and crafting previews.
  */
 public final class SolarHelmetUpgradeRecipe implements ForgeCraftingRecipeCompat {
@@ -55,7 +55,7 @@ public final class SolarHelmetUpgradeRecipe implements ForgeCraftingRecipeCompat
     }
 
     /**
-     * Copies stored EU (and custom leather dye color when both helmets are dyeable) from any
+     * Copies stored FE (and custom leather dye color when both helmets are dyeable) from any
      * source {@link EceraSolarHelmet} to any compatible target {@link EceraSolarHelmet}.
      */
     public static void copyHelmetUpgradeData(ItemStack source, ItemStack target) {
@@ -74,9 +74,9 @@ public final class SolarHelmetUpgradeRecipe implements ForgeCraftingRecipeCompat
                 && srcDye.hasCustomColor(source)) {
             dstDye.setColor(target, srcDye.getColor(source));
         }
-        double priorEu = sourceHelmet.eceraStored(source);
-        if (priorEu > 0.0) {
-            targetHelmet.eceraSetStored(target, priorEu);
+        double priorFe = sourceHelmet.eceraStored(source);
+        if (priorFe > 0.0) {
+            targetHelmet.eceraSetStored(target, priorFe);
         }
     }
 

@@ -9,48 +9,48 @@ import java.util.Locale;
 public enum SolarHelmetSpec implements SolarHelmetDefinition {
 
     /**
-     * Advanced Solar Helmet: 8/1 EU/t, Tier 3, 1,000,000 EU, 3,000 EU/t transfer,
-     * 800 EU/damage, 0.9 absorption ratio (Nano Helmet equivalent), not dyeable.
+     * Advanced Solar Helmet: 8/4 FE/t, Tier 3, 4,000,000 FE, 12,000 FE/t transfer,
+     * 3,200 FE/damage, 0.9 absorption ratio (Nano Helmet equivalent), not dyeable.
      */
     ADVANCED(
             EceraIds.ADVANCED_SOLAR_HELMET,
             SolarTier.ADVANCED,
             3,
-            1_000_000,
-            3_000,
-            800,
+            4_000_000,
+            12_000,
+            3_200,
             0.9,
             false,
             false
     ),
 
     /**
-     * Hybrid Solar Helmet: 64/8 EU/t, Tier 4, 10,000,000 EU, 10,000 EU/t transfer,
-     * 2,000 EU/damage, 1.0 absorption ratio (Quantum Helmet equivalent), quantum abilities, dyeable.
+     * Hybrid Solar Helmet: 64/32 FE/t, Tier 4, 40,000,000 FE, 40,000 FE/t transfer,
+     * 8,000 FE/damage, 1.0 absorption ratio (Quantum Helmet equivalent), quantum abilities, dyeable.
      */
     HYBRID(
             EceraIds.HYBRID_SOLAR_HELMET,
             SolarTier.HYBRID,
             4,
-            10_000_000,
-            10_000,
-            2_000,
+            40_000_000,
+            40_000,
+            8_000,
             1.0,
             true,
             true
     ),
 
     /**
-     * Ultimate Hybrid Solar Helmet: 512/64 EU/t, Tier 4, 10,000,000 EU, 10,000 EU/t transfer,
-     * 2,000 EU/damage, 1.0 absorption ratio (Quantum Helmet equivalent), quantum abilities, dyeable.
+     * Ultimate Hybrid Solar Helmet: 512/256 FE/t, Tier 4, 40,000,000 FE, 40,000 FE/t transfer,
+     * 8,000 FE/damage, 1.0 absorption ratio (Quantum Helmet equivalent), quantum abilities, dyeable.
      */
     ULTIMATE_HYBRID(
             EceraIds.ULTIMATE_HYBRID_SOLAR_HELMET,
             SolarTier.ULTIMATE_HYBRID,
             4,
-            10_000_000,
-            10_000,
-            2_000,
+            40_000_000,
+            40_000,
+            8_000,
             1.0,
             true,
             true
@@ -61,7 +61,7 @@ public enum SolarHelmetSpec implements SolarHelmetDefinition {
     private final int tier;
     private final int capacity;
     private final int transferLimit;
-    private final int euPerDamage;
+    private final int fePerDamage;
     private final double damageAbsorptionRatio;
     private final boolean quantumAbilities;
     private final boolean dyeable;
@@ -72,7 +72,7 @@ public enum SolarHelmetSpec implements SolarHelmetDefinition {
             int tier,
             int capacity,
             int transferLimit,
-            int euPerDamage,
+            int fePerDamage,
             double damageAbsorptionRatio,
             boolean quantumAbilities,
             boolean dyeable
@@ -82,7 +82,7 @@ public enum SolarHelmetSpec implements SolarHelmetDefinition {
         this.tier = tier;
         this.capacity = capacity;
         this.transferLimit = transferLimit;
-        this.euPerDamage = euPerDamage;
+        this.fePerDamage = fePerDamage;
         this.damageAbsorptionRatio = damageAbsorptionRatio;
         this.quantumAbilities = quantumAbilities;
         this.dyeable = dyeable;
@@ -100,7 +100,7 @@ public enum SolarHelmetSpec implements SolarHelmetDefinition {
         return itemPath;
     }
 
-    /** Returns the backing {@link SolarTier} determining default day/night EU/t. */
+    /** Returns the backing {@link SolarTier} determining default day/night FE/t. */
     public SolarTier solarTier() {
         return solarTier;
     }
@@ -110,13 +110,13 @@ public enum SolarHelmetSpec implements SolarHelmetDefinition {
         return solarTier;
     }
 
-    /** Returns the default daytime generation in EU/t. */
+    /** Returns the default daytime generation in FE/t. */
     @Override
     public int defaultDayPower() {
         return solarTier.defaultDayPower();
     }
 
-    /** Returns the default nighttime/rain generation in EU/t. */
+    /** Returns the default nighttime/rain generation in FE/t. */
     @Override
     public int defaultNightPower() {
         return solarTier.defaultNightPower();
@@ -128,22 +128,22 @@ public enum SolarHelmetSpec implements SolarHelmetDefinition {
         return tier;
     }
 
-    /** Returns the internal EU battery capacity. */
+    /** Returns the internal FE battery capacity. */
     @Override
     public int capacity() {
         return capacity;
     }
 
-    /** Returns the max EU/t charge/discharge transfer limit. */
+    /** Returns the max FE/t charge/discharge transfer limit. */
     @Override
     public int transferLimit() {
         return transferLimit;
     }
 
-    /** Returns EU consumed per 1.0 point of absorbed damage. */
+    /** Returns FE consumed per 1.0 point of absorbed damage. */
     @Override
-    public int euPerDamage() {
-        return euPerDamage;
+    public int fePerDamage() {
+        return fePerDamage;
     }
 
     /** Returns armor damage absorption ratio (0.9 for Nano-class, 1.0 for Quantum-class). */

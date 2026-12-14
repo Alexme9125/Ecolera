@@ -8,7 +8,7 @@ import com.ecolera.ecera.giant.EceraSyncData;
 import com.ecolera.ecera.giant.EceraUpgradeHelper;
 import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantGasPlatform;
-import com.machinera.mhera.power.EuItems;
+import com.machinera.mhera.power.FeItems;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 /** Container menu for {@code ecc2:organic_fermenter} aligned to {@code organic_fermenter.png}. */
 public final class OrganicFermenterMenu extends DeviceAccessMenu {
 
-    // 0: progress (0..1000), 1..2: storedEU, 3..4: maxEU, 5: cultureMb, 6: biogasMb,
+    // 0: progress (0..1000), 1..2: storedFE, 3..4: maxFE, 5: cultureMb, 6: biogasMb,
     // 7: inputFluidRegistryId, 8: outputFluidRegistryId
     private static final int DATA_COUNT = 9;
 
@@ -53,7 +53,7 @@ public final class OrganicFermenterMenu extends DeviceAccessMenu {
                                     GiantGasPlatform.isFillableProcessOutputContainer(
                                             stack, GasProcessMachine.ORGANIC_FERMENTER, "");
                             case OrganicFermenterBlockEntity.SLOT_BATTERY ->
-                                    EuItems.canDischarge(stack, 14)
+                                    FeItems.canDischarge(stack)
                                             || GiantGasPlatform.isRedstoneDust(stack);
                             case 7, 8, 9, 10 ->
                                     EceraUpgradeHelper.isAcceptedUpgrade(stack, true, true);
@@ -118,12 +118,12 @@ public final class OrganicFermenterMenu extends DeviceAccessMenu {
         return new ContainerData() {
             @Override
             public int get(int index) {
-                int eu = (int) Math.min(Integer.MAX_VALUE, Math.round(be.storedEu()));
+                int fe = (int) Math.min(Integer.MAX_VALUE, Math.round(be.storedFe()));
                 int cap = (int) Math.min(Integer.MAX_VALUE, Math.round(be.energyCapacity()));
                 return switch (index) {
                     case 0 -> be.engine().scaledProgress(1000);
-                    case 1 -> EceraSyncData.low16(eu);
-                    case 2 -> EceraSyncData.high16(eu);
+                    case 1 -> EceraSyncData.low16(fe);
+                    case 2 -> EceraSyncData.high16(fe);
                     case 3 -> EceraSyncData.low16(cap);
                     case 4 -> EceraSyncData.high16(cap);
                     case 5 -> be.cultureMb();
@@ -193,7 +193,7 @@ public final class OrganicFermenterMenu extends DeviceAccessMenu {
         return Math.max(0, Math.min(1000, data.get(0)));
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return EceraSyncData.unpack32(data.get(1), data.get(2));
     }
 

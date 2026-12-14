@@ -86,16 +86,16 @@ public final class KineticCalculation {
     }
 
     /**
-     * Converts kinetic units (KU) to electrical units (EU) using the IC2 standard 4 KU = 1 EU ratio.
+     * Converts kinetic units (KU) to electrical units (FE) using the IC2 standard 4 KU = 4 FE ratio.
      *
      * @param ku kinetic output in KU
-     * @return equivalent EU ({@code >= 0.0})
+     * @return equivalent FE ({@code >= 0.0})
      */
-    public static double kuToEu(double ku) {
+    public static double kuToFe(double ku) {
         if (ku <= 0.0 || !Double.isFinite(ku)) {
             return 0.0;
         }
-        return ku / EceraConfigDefaults.KU_PER_EU;
+        return ku / EceraConfigDefaults.KU_PER_FE;
     }
 
     /**

@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
-/** GUI screen for the Creative Quantum Generator (176x193, ±1/10/100 Shift ±5/50/500, Tier 1..5+MAX). */
+/** GUI screen for the Creative Quantum Generator (176x193, ±1/10/100 Shift ±5/50/500, Output presets). */
 public final class QuantumGeneratorScreen extends AbstractContainerScreen<QuantumGeneratorMenu> {
 
     private static final ResourceLocation TEXTURE =
@@ -20,13 +20,13 @@ public final class QuantumGeneratorScreen extends AbstractContainerScreen<Quantu
 
     private static final int[] BTN_X = {12, 38, 64, 90, 116, 142};
     private static final int PROD_Y = 68;
-    private static final int TIER_Y = 87;
+    private static final int PRESET_Y = 87;
     private static final int BTN_W = 24;
     private static final int BTN_H = 16;
 
     private static final String[] PROD_LABELS = {"-100", "-10", "-1", "+1", "+10", "+100"};
     private static final String[] SHIFT_LABELS = {"-500", "-50", "-5", "+5", "+50", "+500"};
-    private static final String[] TIER_LABELS = {"T1", "T2", "T3", "T4", "T5", "MAX"};
+    private static final String[] PRESET_LABELS = {"128", "512", "2k", "8k", "32k", "MAX"};
 
     public QuantumGeneratorScreen(QuantumGeneratorMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -62,13 +62,13 @@ public final class QuantumGeneratorScreen extends AbstractContainerScreen<Quantu
             blit(poseStack, leftPos + BTN_X[i], topPos + PROD_Y, 180, hover ? 44 : 26, BTN_W, BTN_H);
         }
 
-        // Tier selection buttons row
-        int currentTier = menu.tier();
+        // Rate preset buttons row
+        int currentPreset = menu.selectedPreset();
         for (int i = 0; i < 6; i++) {
-            boolean selected = currentTier == i + 1;
-            boolean hover = isHovering(BTN_X[i], TIER_Y, BTN_W, BTN_H, mouseX, mouseY);
+            boolean selected = currentPreset == i + 1;
+            boolean hover = isHovering(BTN_X[i], PRESET_Y, BTN_W, BTN_H, mouseX, mouseY);
             int spriteY = selected ? 62 : (hover ? 44 : 26);
-            blit(poseStack, leftPos + BTN_X[i], topPos + TIER_Y, 180, spriteY, BTN_W, BTN_H);
+            blit(poseStack, leftPos + BTN_X[i], topPos + PRESET_Y, 180, spriteY, BTN_W, BTN_H);
         }
     }
 
@@ -85,36 +85,20 @@ public final class QuantumGeneratorScreen extends AbstractContainerScreen<Quantu
                 x,
                 (int) (22 / 0.8f),
                 0x8DF0FF);
-        String tierStr = menu.tier() == 6 ? "MAX" : String.valueOf(menu.tier());
-        font.draw(
-                poseStack,
-                Component.translatable(
-                        "gui.ecera.quantum_generator.tier", tierStr, menu.tierPacketSize()),
-                x,
-                (int) (33 / 0.8f),
-                0xD0E4F0);
-        int perPacket = menu.production() / menu.packetCount();
-        font.draw(
-                poseStack,
-                Component.translatable(
-                        "gui.ecera.quantum_generator.packets", menu.packetCount(), perPacket),
-                x,
-                (int) (44 / 0.8f),
-                0x7FFFB0);
-        poseStack.popPose();
+        font.draw(poseStack, Component.translatable(menu.isActive() ? "gui.ecera.quantum_generator.active" : "gui.ecera.quantum_generator.stopped"), 15, 34, menu.isActive() ? 0x72F2A8 : 0xE87878);
+        font.draw(poseStack, Component.translatable("gui.ecera.quantum_generator.shift_hint"), 15, 46, 0xB8D4E4);
 
-        // Button captions
         String[] prodLabels = Screen.hasShiftDown() ? SHIFT_LABELS : PROD_LABELS;
         for (int i = 0; i < 6; i++) {
             int cx = BTN_X[i] + (BTN_W - font.width(prodLabels[i])) / 2;
             font.draw(poseStack, prodLabels[i], cx, PROD_Y + 4, 0xE6F2FA);
-            int tx = BTN_X[i] + (BTN_W - font.width(TIER_LABELS[i])) / 2;
+            int tx = BTN_X[i] + (BTN_W - font.width(PRESET_LABELS[i])) / 2;
             font.draw(
                     poseStack,
-                    TIER_LABELS[i],
+                    PRESET_LABELS[i],
                     tx,
-                    TIER_Y + 4,
-                    menu.tier() == i + 1 ? 0x0B2430 : 0xE6F2FA);
+                    PRESET_Y + 4,
+                    menu.selectedPreset() == i + 1 ? 0x0B2430 : 0xE6F2FA);
         }
     }
 
@@ -127,7 +111,7 @@ public final class QuantumGeneratorScreen extends AbstractContainerScreen<Quantu
                     EceraNetwork.sendQuantumButton(menu.pos(), (shift ? 10 : 0) + i);
                     return true;
                 }
-                if (isHovering(BTN_X[i], TIER_Y, BTN_W, BTN_H, mouseX, mouseY)) {
+                if (isHovering(BTN_X[i], PRESET_Y, BTN_W, BTN_H, mouseX, mouseY)) {
                     EceraNetwork.sendQuantumButton(menu.pos(), 20 + i);
                     return true;
                 }

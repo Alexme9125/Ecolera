@@ -7,7 +7,7 @@ import com.ecolera.ecera.common.gas.WaterGasEngine;
 import com.ecolera.ecera.giant.EceraSyncData;
 import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantGasPlatform;
-import com.machinera.mhera.power.EuItems;
+import com.machinera.mhera.power.FeItems;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -23,8 +23,8 @@ import net.minecraft.world.item.ItemStack;
 /** Container menu for {@code ecc2:water_gas_machine} aligned to {@code water_gas_machine.png}. */
 public final class WaterGasMachineMenu extends DeviceAccessMenu {
 
-    // 0: progress (0..1000), 1..2: storedEU, 3..4: maxEU, 5: waterMb, 6: gasMb, 7: solarActive,
-    // 8: effectiveSolarDeciEuPerTick, 9: inputFluidRegistryId, 10: outputFluidRegistryId
+    // 0: progress (0..1000), 1..2: storedFE, 3..4: maxFE, 5: waterMb, 6: gasMb, 7: solarActive,
+    // 8: effectiveSolarDeciFePerTick, 9: inputFluidRegistryId, 10: outputFluidRegistryId
     private static final int DATA_COUNT = 11;
 
     private final Container container;
@@ -52,7 +52,7 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
                                     GiantGasPlatform.isFillableProcessOutputContainer(
                                             stack, GasProcessMachine.WATER_GAS_MACHINE, "");
                             case WaterGasMachineBlockEntity.SLOT_BATTERY ->
-                                    EuItems.canDischarge(stack, 14)
+                                    FeItems.canDischarge(stack)
                                             || GiantGasPlatform.isRedstoneDust(stack);
                             case 6, 7, 8, 9 ->
                                     WaterGasMachineBlockEntity.isAcceptedUpgrade(stack);
@@ -108,18 +108,18 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
         return new ContainerData() {
             @Override
             public int get(int index) {
-                int eu = (int) Math.min(Integer.MAX_VALUE, Math.round(be.storedEu()));
+                int fe = (int) Math.min(Integer.MAX_VALUE, Math.round(be.storedFe()));
                 int cap = (int) Math.min(Integer.MAX_VALUE, Math.round(be.energyCapacity()));
                 return switch (index) {
                     case 0 -> be.engine().scaledProgress(1000);
-                    case 1 -> EceraSyncData.low16(eu);
-                    case 2 -> EceraSyncData.high16(eu);
+                    case 1 -> EceraSyncData.low16(fe);
+                    case 2 -> EceraSyncData.high16(fe);
                     case 3 -> EceraSyncData.low16(cap);
                     case 4 -> EceraSyncData.high16(cap);
                     case 5 -> be.waterMb();
                     case 6 -> be.waterGasMb();
                     case 7 -> be.isSolarActive() ? 1 : 0;
-                    case 8 -> (int) Math.round(be.effectiveSolarEuPerTick() * 10.0);
+                    case 8 -> (int) Math.round(be.effectiveSolarFePerTick() * 10.0);
                     case 9 -> GiantGasPlatform.fluidRegistryId(be.inputFluidId());
                     case 10 -> GiantGasPlatform.fluidRegistryId(be.outputFluidId());
                     default -> 0;
@@ -185,7 +185,7 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
         return Math.max(0, Math.min(1000, data.get(0)));
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return EceraSyncData.unpack32(data.get(1), data.get(2));
     }
 
@@ -205,7 +205,7 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
         return data.get(7) != 0;
     }
 
-    public int effectiveSolarDeciEuPerTick() {
+    public int effectiveSolarDeciFePerTick() {
         return Math.max(0, data.get(8));
     }
 

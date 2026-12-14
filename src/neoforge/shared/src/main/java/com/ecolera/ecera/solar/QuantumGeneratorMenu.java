@@ -1,6 +1,6 @@
 package com.ecolera.ecera.solar;
 
-import com.ecolera.ecera.common.solar.SolarTier;
+import com.ecolera.ecera.common.solar.QuantumGeneratorEngine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 /** Container menu for the creative {@code ecc2:quantum_generator}. */
 public final class QuantumGeneratorMenu extends AbstractContainerMenu {
 
-    private static final int DATA_SLOTS = 5;
+    private static final int DATA_SLOTS = 3;
 
     private final BlockPos blockPos;
     private final QuantumGeneratorBlockEntity blockEntity;
@@ -70,29 +70,15 @@ public final class QuantumGeneratorMenu extends AbstractContainerMenu {
         return Math.max(0, EceraDataSync.combine32(data.get(0), data.get(1)));
     }
 
-    public int tier() {
-        return Math.max(1, Math.min(6, data.get(2)));
+    public int selectedPreset() {
+        for (int i = 0; i < 6; i++) {
+            if (production() == QuantumGeneratorEngine.preset(i)) return i + 1;
+        }
+        return 0;
     }
 
     public boolean isActive() {
-        return data.get(3) != 0;
-    }
-
-    public int packetCount() {
-        long cap = (long) SolarTier.packetSize(tier());
-        int prod = production();
-        return prod > cap ? (int) (((long) prod + cap - 1L) / cap) : 1;
-    }
-
-    public double offeredPerPacket() {
-        if (!isActive() || production() <= 0) {
-            return 0.0;
-        }
-        return (double) production() / packetCount();
-    }
-
-    public double tierPacketSize() {
-        return SolarTier.packetSize(tier());
+        return data.get(2) != 0;
     }
 
     @Override
@@ -135,9 +121,7 @@ public final class QuantumGeneratorMenu extends AbstractContainerMenu {
             return switch (index) {
                 case 0 -> EceraDataSync.lo16(prod);
                 case 1 -> EceraDataSync.hi16(prod);
-                case 2 -> entity.getTier();
-                case 3 -> entity.isActive() ? 1 : 0;
-                case 4 -> entity.getPacketCount();
+                case 2 -> entity.isActive() ? 1 : 0;
                 default -> 0;
             };
         }

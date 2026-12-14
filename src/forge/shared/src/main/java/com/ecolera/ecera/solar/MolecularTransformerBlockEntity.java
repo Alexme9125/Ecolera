@@ -38,7 +38,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * BlockEntity for the Molecular Transformer (unlimited Tier 14 input, exact EU acceptance &
+ * BlockEntity for the Molecular Transformer (unlimited Tier 14 input, exact FE acceptance &
  * remainder return, zero item loss on full output, non-overflowing idle counter, 3D plasma BER).
  */
 public class MolecularTransformerBlockEntity extends BlockEntity
@@ -110,23 +110,14 @@ public class MolecularTransformerBlockEntity extends BlockEntity
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int total = (int) Math.min(Integer.MAX_VALUE, Math.round(engine.totalEu()));
-                    int used = (int) Math.min(Integer.MAX_VALUE, Math.round(engine.energyUsed()));
-                    int power =
-                            (int) Math.min(Integer.MAX_VALUE, Math.round(engine.lastTickPower()));
+                    if (index >= 0 && index < 16) return engine.energyWord(index);
                     int flags =
                             (engine.isWorking() ? 1 : 0)
                                     | (engine.isOutputBlocked() ? 2 : 0)
                                     | (engine.isActive() ? 4 : 0);
                     return switch (index) {
-                        case 0 -> total & 0xFFFF;
-                        case 1 -> (total >>> 16) & 0xFFFF;
-                        case 2 -> used & 0xFFFF;
-                        case 3 -> (used >>> 16) & 0xFFFF;
-                        case 4 -> power & 0xFFFF;
-                        case 5 -> (power >>> 16) & 0xFFFF;
-                        case 6 -> engine.progressPercent();
-                        case 7 -> flags;
+                        case 16 -> engine.progressPercent();
+                        case 17 -> flags;
                         default -> 0;
                     };
                 }
@@ -136,7 +127,7 @@ public class MolecularTransformerBlockEntity extends BlockEntity
 
                 @Override
                 public int getCount() {
-                    return 8;
+                    return 18;
                 }
             };
 
@@ -177,20 +168,20 @@ public class MolecularTransformerBlockEntity extends BlockEntity
         MolecularTransformerRecipe recipe = findMatchingRecipe(serverLevel);
         boolean canAccept = false;
         String recipeKey = null;
-        double recipeEu = 0.0;
+        long recipeFe = 0;
         ItemStack outputPreview = ItemStack.EMPTY;
 
         if (recipe != null) {
             outputPreview = recipe.resolveOutput();
             if (!outputPreview.isEmpty()) {
                 recipeKey = recipe.getId().toString();
-                recipeEu = recipe.energy();
+                recipeFe = recipe.energy();
                 canAccept = canFitOutput(outputPreview);
             }
         }
 
         boolean wasActive = engine.isActive();
-        var result = engine.tick(recipeKey, recipeEu, canAccept);
+        var result = engine.tick(recipeKey, recipeFe, canAccept);
 
         if (result == MolecularTransformerEngine.TickResult.COMPLETED
                 && recipe != null
@@ -295,6 +286,7 @@ public class MolecularTransformerBlockEntity extends BlockEntity
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(
             @NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ENERGY) return portCache.energy(side).cast();
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
             if (side != null && !MachineAccess.connects(this, side)) {
                 return LazyOptional.empty();
@@ -319,27 +311,17 @@ public class MolecularTransformerBlockEntity extends BlockEntity
         if (!Double.isFinite(amount) || amount <= 0.0) {
             return 0.0;
         }
-        double remainder = engine.inject(amount);
-        double accepted = Math.max(0.0, amount - remainder);
-        if (accepted > 0.0) {
-            setChanged();
-        }
-        return accepted;
+        return receiveFe((long) amount, false);
     }
 
-    @Override
-    public double packetLimit() {
-        // Tier 14 unlimited input — Molecular Transformer never explodes from high voltage.
-        return Double.MAX_VALUE;
-    }
 
     @Override
     public EuBuffer.Reading bufferedEu() {
-        if (engine.totalEu() <= 0.0) {
+        if (engine.totalFe() <= 0.0) {
             return new EuBuffer.Reading(0.0, 0.0);
         }
         double stored = engine.isWorking() ? engine.energyUsed() + engine.energyIn() : 0.0;
-        return new EuBuffer.Reading(stored, engine.totalEu());
+        return new EuBuffer.Reading(stored, engine.totalFe());
     }
 
     // ---- NBT, Client Sync & MenuProvider ----
@@ -352,9 +334,10 @@ public class MolecularTransformerBlockEntity extends BlockEntity
         if (engine.activeRecipeKey() != null) {
             tag.putString("ActiveRecipe", engine.activeRecipeKey());
         }
-        tag.putDouble("TotalEu", engine.totalEu());
-        tag.putDouble("EnergyUsed", engine.energyUsed());
-        tag.putDouble("EnergyIn", engine.energyIn());
+        tag.putBoolean("output_blocked", engine.isOutputBlocked());
+        tag.putLong("total_fe", engine.totalFe());
+        tag.putLong("energy_used_fe", engine.energyUsed());
+        tag.putLong("energy_in_fe", engine.energyIn());
         tag.putInt("IdleTicks", engine.idleTicks());
     }
 
@@ -368,12 +351,12 @@ public class MolecularTransformerBlockEntity extends BlockEntity
         engine.restoreState(
                 tag.getBoolean("Working"),
                 key,
-                tag.getDouble("TotalEu"),
-                tag.getDouble("EnergyUsed"),
-                tag.getDouble("EnergyIn"),
+                tag.getLong("total_fe"),
+                tag.getLong("energy_used_fe"),
+                tag.getLong("energy_in_fe"),
                 tag.contains("IdleTicks")
                         ? tag.getInt("IdleTicks")
-                        : MolecularTransformerEngine.MAX_IDLE_TICKS);
+                        : MolecularTransformerEngine.MAX_IDLE_TICKS, tag.getBoolean("output_blocked"));
         clientActive = engine.isActive();
     }
 
@@ -411,6 +394,10 @@ public class MolecularTransformerBlockEntity extends BlockEntity
     public void writeEceraTelemetry(CompoundTag tag, @Nullable Direction hitSide) {
         if (engine.isWorking()) {
             tag.putInt("Prog", engine.progressPercent());
+            tag.putLong("FeUsed", engine.energyUsed());
+            tag.putLong("FeTotal", engine.totalFe());
+            tag.putLong("FeIn", engine.lastTickPower());
+            tag.putLong("FeBuffered", engine.energyIn());
         }
     }
 
@@ -419,6 +406,9 @@ public class MolecularTransformerBlockEntity extends BlockEntity
             CompoundTag tag, @Nullable Direction hitSide, Consumer<Component> out) {
         if (tag.contains("Prog")) {
             out.accept(Component.translatable("jade.ecera.progress", tag.getInt("Prog")));
+            out.accept(Component.translatable("jade.ecera.fe", tag.getLong("FeUsed"), tag.getLong("FeTotal")));
+            out.accept(Component.translatable("gui.ecera.mt.input_fe", tag.getLong("FeIn")));
+            out.accept(Component.translatable("gui.ecera.mt.buffered", tag.getLong("FeBuffered")));
         }
     }
 
@@ -426,6 +416,28 @@ public class MolecularTransformerBlockEntity extends BlockEntity
     public void appendEceraServerTelemetry(@Nullable Direction hitSide, Consumer<Component> out) {
         if (engine.isWorking()) {
             out.accept(Component.translatable("top.ecera.progress", engine.progressPercent()));
+            out.accept(Component.translatable("top.ecera.fe", engine.energyUsed(), engine.totalFe()));
+            out.accept(Component.translatable("gui.ecera.mt.input_fe", engine.lastTickPower()));
+            out.accept(Component.translatable("gui.ecera.mt.buffered", engine.energyIn()));
         }
+    }
+
+    @Override
+    public long feStored() { return engine.energyUsed() + engine.energyIn(); }
+
+    @Override
+    public long feCapacity() { return engine.totalFe(); }
+
+    @Override
+    public long maxReceive() { return Long.MAX_VALUE; }
+
+    @Override
+    public long maxExtract() { return 0; }
+
+    @Override
+    public long receiveFe(long amount, boolean simulate) {
+        long accepted = engine.receive(amount, simulate);
+        if (!simulate && accepted > 0) setChanged();
+        return accepted;
     }
 }

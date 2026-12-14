@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * {@link MachineraExtensionProvider} SPI discovered once during Machinera 3.0.0 initialization
+ * {@link MachineraExtensionProvider} SPI discovered once during Machinera 4.0.0 initialization
  * (before NeoForge capability registration fires).
  *
  * <p>Registers Ecolera's 4 named fluid cells, compressor/extruder/canner recipes, chemical reaction
@@ -143,10 +143,10 @@ public final class EceraMachineraExtension implements MachineraExtensionProvider
 
     private static void registerFluidFuels() {
         // Expose Ecolera clean gases to Machinera's Semifluid Generator & Liquid Fuel Firebox.
-        FluidFuelRegistry.registerSemifluidFuel(EceraIds.WATER_GAS_ID, 10, 1);
-        FluidFuelRegistry.registerSemifluidFuel("#c:water_gas", 10, 1);
-        FluidFuelRegistry.registerSemifluidFuel(EceraIds.NATURAL_GAS_ID, 10, 2);
-        FluidFuelRegistry.registerSemifluidFuel("#c:natural_gas", 10, 2);
+        FluidFuelRegistry.registerSemifluidFuel(EceraIds.WATER_GAS_ID, 40, 1);
+        FluidFuelRegistry.registerSemifluidFuel("#c:water_gas", 40, 1);
+        FluidFuelRegistry.registerSemifluidFuel(EceraIds.NATURAL_GAS_ID, 40, 2);
+        FluidFuelRegistry.registerSemifluidFuel("#c:natural_gas", 40, 2);
 
         FluidFuelRegistry.registerFluidHeatFuel(EceraIds.WATER_GAS_ID, 25, 1);
         FluidFuelRegistry.registerFluidHeatFuel("#c:water_gas", 25, 1);
@@ -171,7 +171,7 @@ public final class EceraMachineraExtension implements MachineraExtensionProvider
                 ReactorComponent.fuelRod(
                         EceraConfigDefaults.IRRADIANT_URANIUM_ROD_CELLS,
                         EceraConfigDefaults.IRRADIANT_URANIUM_ROD_MAX_CYCLES,
-                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_EU_PER_PULSE,
+                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_FE_PER_PULSE,
                         EceraConfigDefaults.IRRADIANT_URANIUM_ROD_HEAT_MULTIPLIER,
                         0.0,
                         "depleted_uranium_fuel_rod"));

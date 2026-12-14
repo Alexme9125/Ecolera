@@ -159,8 +159,8 @@ public final class ForgeCompat {
 
     /** Optionally charges electric items equipped in Curios 5.x slots when Curios is installed. */
     public static double chargeCuriosSlots(
-            Player player, ItemStack helmetStack, double offerEu, int helmetTier) {
-        if (offerEu <= 0.0 || !ModList.get().isLoaded("curios")) {
+            Player player, ItemStack helmetStack, double offerFe, int helmetTier) {
+        if (offerFe <= 0.0 || !ModList.get().isLoaded("curios")) {
             return 0.0;
         }
         try {
@@ -176,7 +176,7 @@ public final class ForgeCompat {
             if (!(equipped instanceof IItemHandler curiosInv)) {
                 return 0.0;
             }
-            double remaining = offerEu;
+            double remaining = offerFe;
             double total = 0.0;
             for (int i = 0; i < curiosInv.getSlots() && remaining > 0.0; i++) {
                 ItemStack stack = curiosInv.getStackInSlot(i);

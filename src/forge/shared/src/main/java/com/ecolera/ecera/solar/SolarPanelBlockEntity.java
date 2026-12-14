@@ -45,22 +45,31 @@ import org.jetbrains.annotations.Nullable;
 public class SolarPanelBlockEntity extends BlockEntity
         implements WorldPowerPort, EuBuffer, MenuProvider, EceraTelemetryProvider {
 
+    /** Appended after the existing slots so pre-upgrade inventories retain their ordering. */
+    public static final int SLOT_IO = 4;
+
+    static boolean isIoUpgrade(ItemStack stack) {
+        return !stack.isEmpty() && com.machinera.mhera.content.UpgradeIds.TRANSFORMER
+                .equals(com.ecolera.ecera.bridge.EceraBridgePlatform.itemId(stack));
+    }
+
     public static final int CHARGE_SLOT_COUNT = 4;
+    public static final int INVENTORY_SIZE = 5;
 
     private final SolarTierSpec solarTierSpec;
     private final SolarPanelEngine engine;
     private long lastTick = Long.MIN_VALUE;
 
     private final ItemStackHandler chargeSlots =
-            new ItemStackHandler(CHARGE_SLOT_COUNT) {
+            new ItemStackHandler(INVENTORY_SIZE) {
                 @Override
                 public int getSlotLimit(int slot) {
-                    return 1;
+                    return slot == SLOT_IO ? 4 : 1;
                 }
 
                 @Override
                 public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-                    return EceraEnergyHelper.acceptsCharge(stack, engine.tier(), true);
+                    return slot == SLOT_IO ? isIoUpgrade(stack) : EceraEnergyHelper.acceptsCharge(stack, engine.tier(), true);
                 }
 
                 @Override
@@ -69,22 +78,21 @@ public class SolarPanelBlockEntity extends BlockEntity
                 }
             };
 
-    private LazyOptional<IItemHandler> itemHandlerCap = LazyOptional.of(() -> chargeSlots);
+    private LazyOptional<IItemHandler> itemHandlerCap = LazyOptional.of(() -> new net.minecraftforge.items.wrapper.RangedWrapper(chargeSlots, 0, CHARGE_SLOT_COUNT));
 
     private final ContainerData syncData =
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int stored = (int) Math.floor(engine.storage());
-                    int max = engine.maxStorage();
+                    long stored = (long) engine.storage();
+                    long max = engine.maxStorage();
                     return switch (index) {
-                        case 0 -> stored & 0xFFFF;
-                        case 1 -> (stored >>> 16) & 0xFFFF;
-                        case 2 -> max & 0xFFFF;
-                        case 3 -> (max >>> 16) & 0xFFFF;
-                        case 4 -> engine.currentGenerating();
-                        case 5 -> engine.skyCondition().ordinal();
-                        case 6 -> engine.tier();
+                        case 0, 1, 2, 3 -> (int) (stored >>> (16 * index)) & 0xffff;
+                        case 4, 5, 6, 7 -> (int) (max >>> (16 * (index - 4))) & 0xffff;
+                        case 8 -> engine.currentGenerating() & 0xffff;
+                        case 9 -> (engine.currentGenerating() >>> 16) & 0xffff;
+                        case 10 -> engine.tier();
+                        case 11 -> engine.skyCondition().ordinal();
                         default -> 0;
                     };
                 }
@@ -94,7 +102,7 @@ public class SolarPanelBlockEntity extends BlockEntity
 
                 @Override
                 public int getCount() {
-                    return 7;
+                    return 12;
                 }
             };
 
@@ -161,7 +169,7 @@ public class SolarPanelBlockEntity extends BlockEntity
         return spec.defaultNightPower();
     }
 
-    public static int configuredStorage(SolarTierSpec spec) {
+    public static long configuredStorage(SolarTierSpec spec) {
         SolarTier legacy = spec.legacyTier();
         if (legacy == SolarTier.ADVANCED) {
             return EceraConfig.advancedSolarStorage();
@@ -217,8 +225,8 @@ public class SolarPanelBlockEntity extends BlockEntity
     }
 
     public Container dropInventory() {
-        SimpleContainer drops = new SimpleContainer(CHARGE_SLOT_COUNT);
-        for (int i = 0; i < CHARGE_SLOT_COUNT; i++) {
+        SimpleContainer drops = new SimpleContainer(INVENTORY_SIZE);
+        for (int i = 0; i < INVENTORY_SIZE; i++) {
             drops.setItem(i, chargeSlots.getStackInSlot(i));
         }
         return drops;
@@ -237,19 +245,17 @@ public class SolarPanelBlockEntity extends BlockEntity
         Biome biome = serverLevel.getBiome(above).value();
         boolean canRain = ForgeCompat.biomeCanPrecipitate(biome, worldPosition);
 
-        List<ChargeSink> sinks = new ArrayList<>(CHARGE_SLOT_COUNT);
+        double before = engine.storage();
+        var io = chargeSlots.getStackInSlot(SLOT_IO);
+        engine.setIoUpgrades(isIoUpgrade(io) ? io.getCount() : 0);
+        engine.tick(hasSky, seesSky, isDay, isRaining, canRain);
+        long charged = 0;
         for (int i = 0; i < CHARGE_SLOT_COUNT; i++) {
-            final int slotIdx = i;
-            ItemStack stack = chargeSlots.getStackInSlot(slotIdx);
+            ItemStack stack = chargeSlots.getStackInSlot(i);
             if (!stack.isEmpty()) {
-                sinks.add(
-                        (offer, tier) ->
-                                EceraEnergyHelper.chargeStack(
-                                        chargeSlots.getStackInSlot(slotIdx), offer, tier, true));
+                charged += com.machinera.mhera.power.FeTransfer.charge(this, stack, maxExtract());
             }
         }
-        double before = engine.storage();
-        double charged = engine.tick(hasSky, seesSky, isDay, isRaining, canRain, sinks);
         if (charged > 0.0 || engine.storage() != before) {
             setChanged();
         }
@@ -280,18 +286,20 @@ public class SolarPanelBlockEntity extends BlockEntity
     @Override
     public void invalidateCaps() {
         super.invalidateCaps();
+        energyCache.invalidate();
         itemHandlerCap.invalidate();
     }
 
     @Override
     public void reviveCaps() {
         super.reviveCaps();
-        itemHandlerCap = LazyOptional.of(() -> chargeSlots);
+        itemHandlerCap = LazyOptional.of(() -> new net.minecraftforge.items.wrapper.RangedWrapper(chargeSlots, 0, CHARGE_SLOT_COUNT));
     }
 
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(
             @NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ENERGY) return energyCache.energy(side).cast();
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
             return itemHandlerCap.cast();
         }
@@ -318,10 +326,6 @@ public class SolarPanelBlockEntity extends BlockEntity
         return engine.offeredEnergy();
     }
 
-    @Override
-    public int packetsPerTick() {
-        return 1;
-    }
 
     @Override
     public double draw(double amount) {
@@ -332,10 +336,6 @@ public class SolarPanelBlockEntity extends BlockEntity
         return drawn;
     }
 
-    @Override
-    public double packetLimit() {
-        return engine.packetSize();
-    }
 
     @Override
     public EuBuffer.Reading bufferedEu() {
@@ -347,7 +347,7 @@ public class SolarPanelBlockEntity extends BlockEntity
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putDouble("Storage", engine.storage());
+        tag.putLong("fe", (long) engine.storage());
         tag.putInt("SkyCondition", engine.skyCondition().ordinal());
         tag.putInt("TickCounter", engine.tickCounter());
         tag.put("ChargeSlots", chargeSlots.serializeNBT());
@@ -356,7 +356,7 @@ public class SolarPanelBlockEntity extends BlockEntity
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        engine.setStorage(tag.getDouble("Storage"));
+        engine.setStorage(tag.getLong("fe"));
         int condOrd = tag.getInt("SkyCondition");
         SkyCondition[] values = SkyCondition.values();
         if (condOrd >= 0 && condOrd < values.length) {
@@ -364,7 +364,9 @@ public class SolarPanelBlockEntity extends BlockEntity
         }
         engine.setTickCounter(tag.getInt("TickCounter"));
         if (tag.contains("ChargeSlots")) {
-            chargeSlots.deserializeNBT(tag.getCompound("ChargeSlots"));
+            CompoundTag saved = tag.getCompound("ChargeSlots").copy();
+            saved.putInt("Size", INVENTORY_SIZE);
+            chargeSlots.deserializeNBT(saved);
         }
     }
 
@@ -385,8 +387,8 @@ public class SolarPanelBlockEntity extends BlockEntity
 
     @Override
     public void writeEceraTelemetry(CompoundTag tag, @Nullable Direction hitSide) {
-        tag.putLong("Eu", (long) Math.floor(engine.storage()));
-        tag.putLong("EuMax", engine.maxStorage());
+        tag.putLong("Fe", (long) Math.floor(engine.storage()));
+        tag.putLong("FeMax", engine.maxStorage());
         tag.putInt("Gen", engine.currentGenerating());
     }
 
@@ -402,4 +404,13 @@ public class SolarPanelBlockEntity extends BlockEntity
     public void appendEceraServerTelemetry(@Nullable Direction hitSide, Consumer<Component> out) {
         out.accept(Component.translatable("top.ecera.generating", engine.currentGenerating()));
     }
+
+    private final com.machinera.mhera.access.MachinePortCache energyCache =
+            new com.machinera.mhera.access.MachinePortCache(this);
+
+    @Override
+    public long maxReceive() { return 0; }
+
+    @Override
+    public long maxExtract() { return (long) engine.outputLimit(); }
 }

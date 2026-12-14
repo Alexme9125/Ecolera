@@ -3,21 +3,21 @@ package com.ecolera.ecera.common.solar;
 /**
  * Sky illumination state for solar panels, solar helmets, and solar-assisted machines.
  *
- * <p>{@link #RAIN} produces the same EU/t as {@link #NIGHT} while preserving a distinct
+ * <p>{@link #RAIN} produces the same FE/t as {@link #NIGHT} while preserving a distinct
  * state so GUIs can display a dedicated rain icon.
  */
 public enum SkyCondition {
 
-    /** No sky access or dimension lacks a sky light channel; generates 0 EU/t. */
+    /** No sky access or dimension lacks a sky light channel; generates 0 FE/t. */
     NONE,
 
-    /** Sky is visible at night; generates nighttime EU/t. */
+    /** Sky is visible at night; generates nighttime FE/t. */
     NIGHT,
 
-    /** Sky is visible during daytime rain in a rain-capable biome; generates nighttime EU/t. */
+    /** Sky is visible during daytime rain in a rain-capable biome; generates nighttime FE/t. */
     RAIN,
 
-    /** Clear daytime sky access (or rain in a non-raining biome); generates full daytime EU/t. */
+    /** Clear daytime sky access (or rain in a non-raining biome); generates full daytime FE/t. */
     DAY;
 
     /** Returns {@code true} if this sky condition yields positive solar generation. */
@@ -60,11 +60,11 @@ public enum SkyCondition {
     }
 
     /**
-     * Resolves EU/t generation for this sky condition.
+     * Resolves FE/t generation for this sky condition.
      *
-     * @param dayPower   daytime EU/t
-     * @param nightPower nighttime and rain EU/t
-     * @return generated EU/t
+     * @param dayPower   daytime FE/t
+     * @param nightPower nighttime and rain FE/t
+     * @return generated FE/t
      */
     public int generationFor(int dayPower, int nightPower) {
         return switch (this) {

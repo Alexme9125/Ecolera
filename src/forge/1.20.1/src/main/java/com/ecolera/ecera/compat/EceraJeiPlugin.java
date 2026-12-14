@@ -179,7 +179,7 @@ public final class EceraJeiPlugin implements IModPlugin {
             var font = Minecraft.getInstance().font;
             Component text =
                     Component.translatable(
-                            "jei.ecera.fuel_output", recipe.euPerBucket(), recipe.euPerTick());
+                            "jei.ecera.fuel_output", recipe.fePerBucket(), recipe.fePerTick());
             graphics.drawString(font, text, 34, 16, 0xFF334455, false);
         }
     }
@@ -242,7 +242,7 @@ public final class EceraJeiPlugin implements IModPlugin {
                 double mouseX,
                 double mouseY) {
             var font = Minecraft.getInstance().font;
-            Component text = Component.translatable("jei.ecera.energy_cost", recipe.euCost());
+            Component text = Component.translatable("jei.ecera.energy_cost", recipe.feCost());
             graphics.drawString(font, text, 58, 18, 0xFF334455, false);
         }
     }

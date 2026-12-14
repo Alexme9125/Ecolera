@@ -93,11 +93,11 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
         }
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return (data.get(0) & 0xFFFF) | ((data.get(1) & 0xFFFF) << 16);
     }
 
-    public int capacityEu() {
+    public int capacityFe() {
         return Math.max(1, (data.get(2) & 0xFFFF) | ((data.get(3) & 0xFFFF) << 16));
     }
 
@@ -121,7 +121,7 @@ public final class WaterGasMachineMenu extends DeviceAccessMenu {
         return (data.get(7) & 2) != 0;
     }
 
-    public int effectiveSolarDeciEuPerTick() {
+    public int effectiveSolarDeciFePerTick() {
         return Math.max(0, data.get(8));
     }
 

@@ -5,27 +5,17 @@ import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import java.util.Objects;
 
 /**
- * Pure-Java state machine for the Molecular Transformer.
- *
- * <p>Fixes all upstream ASP Molecular Transformer defects:
- * <ul>
- *     <li>{@link #demanded()} returns exact {@code max(0, totalEu - energyUsed - energyIn)}.</li>
- *     <li>{@link #inject(double)} accepts {@code min(amount, demanded())} and returns the exact unaccepted remainder.</li>
- *     <li>Clears {@code energyIn} on recipe completion so surplus energy never bleeds into the next craft.</li>
- *     <li>Pauses completion when output cannot fit so zero input or output items are ever lost.</li>
- *     <li>Uses an {@code int idleTicks} counter capped at {@value #MAX_IDLE_TICKS} (zero signed-byte overflow flicker).</li>
- *     <li>Rejects non-positive or non-finite {@code totalEu <= 0}.</li>
- * </ul>
+ * A Molecular Transformer accepts the unpaid part of one recipe. Both the paid balance and the
+ * intake since the previous work tick survive a save independently.
  */
 public final class MolecularTransformerEngine {
 
-    /** Unlimited input tier (Tier 14, never explodes from over-voltage). */
+    /** Historical API identifier. Transfer limits are determined by the active recipe. */
     public static final int INPUT_TIER = EceraConfigDefaults.MOLECULAR_TRANSFORMER_INPUT_TIER;
 
     /** Maximum idle grace ticks before visual active state turns off. */
     public static final int MAX_IDLE_TICKS = EceraConfigDefaults.MOLECULAR_TRANSFORMER_MAX_IDLE_TICKS;
 
-    private static final double COMPLETION_EPSILON = 1e-9;
 
     /** Result of a single Molecular Transformer tick. */
     public enum TickResult {
@@ -33,9 +23,9 @@ public final class MolecularTransformerEngine {
         IDLE,
         /** An in-progress craft was aborted because the input or recipe disappeared. */
         CANCELLED,
-        /** Actively accumulating EU toward the current recipe. */
+        /** Actively accumulating FE toward the current recipe. */
         WORKING,
-        /** Required EU reached, but paused because the output slot cannot accept the result yet. */
+        /** Required FE reached, but paused because the output slot cannot accept the result yet. */
         OUTPUT_BLOCKED,
         /** Recipe finished cleanly; caller should consume input and insert output. */
         COMPLETED
@@ -43,60 +33,47 @@ public final class MolecularTransformerEngine {
 
     private boolean working;
     private String activeRecipeKey;
-    private double totalEu;
-    private double energyUsed;
-    private double energyIn;
-    private double lastTickPower;
+    private long totalFe;
+    private long energyUsed;
+    private long energyIn;
+    private long lastTickPower;
     private int idleTicks = MAX_IDLE_TICKS;
     private boolean outputBlocked;
 
     /**
-     * Returns the exact remaining EU demanded for the active craft:
-     * {@code max(0, totalEu - energyUsed - energyIn)}.
+     * Returns the exact remaining FE demanded for the active craft:
+     * {@code max(0, totalFe - energyUsed - energyIn)}.
      *
-     * @return demanded EU ({@code >= 0})
+     * @return demanded FE ({@code >= 0})
      */
-    public double demanded() {
-        if (!working || totalEu <= 0.0) {
-            return 0.0;
+    public long demanded() {
+        if (!working || outputBlocked || totalFe <= 0L) {
+            return 0L;
         }
-        return Math.max(0.0, totalEu - energyUsed - energyIn);
+        return Math.max(0L, totalFe - energyUsed - energyIn);
+    }
+
+    /** Accepts at most the outstanding balance and returns the actual amount delivered. */
+    public long inject(long amount) {
+        return receive(amount, false);
     }
 
     /**
-     * Injects EU into the transformer, accepting only {@code min(amount, demanded())}
-     * and returning the exact unaccepted remainder.
-     *
-     * @param amount offered EU from the power grid
-     * @return unaccepted remainder EU (equals {@code 0.0} if {@code amount <= 0} or non-finite;
-     *         equals {@code amount - accepted} for positive finite amounts)
-     */
-    public double inject(double amount) {
-        if (amount <= 0.0 || !Double.isFinite(amount)) {
-            return 0.0;
-        }
-        double wanted = demanded();
-        double accepted = Math.min(amount, wanted);
-        energyIn += accepted;
-        return amount - accepted;
-    }
-
-    /**
-     * Explicitly begins a craft for a recipe requiring {@code recipeTotalEu} EU.
+     * Explicitly begins a craft for a recipe requiring {@code recipeTotalFe} FE.
      *
      * @param recipeKey     optional recipe identifier (may be {@code null})
-     * @param recipeTotalEu required EU (must be strictly positive and finite)
-     * @throws IllegalArgumentException if {@code recipeTotalEu <= 0} or non-finite
+     * @param recipeTotalFe required FE (must be strictly positive)
+     * @throws IllegalArgumentException if {@code recipeTotalFe <= 0}
      */
-    public void beginRecipe(String recipeKey, double recipeTotalEu) {
-        if (recipeTotalEu <= 0.0 || !Double.isFinite(recipeTotalEu)) {
-            throw new IllegalArgumentException("recipeTotalEu must be positive and finite: " + recipeTotalEu);
+    public void beginRecipe(String recipeKey, long recipeTotalFe) {
+        if (recipeTotalFe <= 0L) {
+            throw new IllegalArgumentException("recipeTotalFe must be positive: " + recipeTotalFe);
         }
         this.working = true;
         this.activeRecipeKey = recipeKey;
-        this.totalEu = recipeTotalEu;
-        this.energyUsed = 0.0;
-        this.energyIn = 0.0;
+        this.totalFe = recipeTotalFe;
+        this.energyUsed = 0L;
+        this.energyIn = 0L;
         this.outputBlocked = false;
     }
 
@@ -104,65 +81,63 @@ public final class MolecularTransformerEngine {
      * Advances the Molecular Transformer by one tick without a recipe key.
      *
      * @param hasValidRecipe  whether a matching recipe exists for the input slot
-     * @param recipeTotalEu   EU required by the recipe (values {@code <= 0} are rejected)
+     * @param recipeTotalFe   FE required by the recipe (values {@code <= 0} are rejected)
      * @param canAcceptOutput whether the output slot can currently receive the recipe output
      * @return {@link TickResult} describing what happened on this tick
      */
-    public TickResult tick(boolean hasValidRecipe, double recipeTotalEu, boolean canAcceptOutput) {
-        return tick(hasValidRecipe ? "" : null, recipeTotalEu, canAcceptOutput);
+    public TickResult tick(boolean hasValidRecipe, long recipeTotalFe, boolean canAcceptOutput) {
+        return tick(hasValidRecipe ? "" : null, recipeTotalFe, canAcceptOutput);
     }
 
     /**
      * Advances the Molecular Transformer by one tick.
      *
      * @param recipeKey       non-null recipe key if a valid recipe matches the input slot, or {@code null} if none
-     * @param recipeTotalEu   EU required by the recipe (non-positive or non-finite values are rejected)
+     * @param recipeTotalFe   FE required by the recipe (non-positive values are rejected)
      * @param canAcceptOutput whether the output slot can currently receive the recipe output
      * @return {@link TickResult} describing what happened on this tick
      */
-    public TickResult tick(String recipeKey, double recipeTotalEu, boolean canAcceptOutput) {
-        boolean validRecipe = recipeKey != null && recipeTotalEu > 0.0 && Double.isFinite(recipeTotalEu);
+    public TickResult tick(String recipeKey, long recipeTotalFe, boolean canAcceptOutput) {
+        boolean validRecipe = recipeKey != null && recipeTotalFe > 0L;
         if (!validRecipe) {
             boolean wasWorking = working;
             resetWork();
-            lastTickPower = 0.0;
+            lastTickPower = 0L;
             incrementIdleTicks();
             return wasWorking ? TickResult.CANCELLED : TickResult.IDLE;
         }
 
-        // If recipe changed mid-craft (different key or different EU requirement), restart cleanly.
-        if (working && (!Objects.equals(activeRecipeKey, recipeKey) || Double.compare(totalEu, recipeTotalEu) != 0)) {
+        // If recipe changed mid-craft (different key or different FE requirement), restart cleanly.
+        if (working && (!Objects.equals(activeRecipeKey, recipeKey) || totalFe != recipeTotalFe)) {
             resetWork();
         }
 
         if (!working) {
             if (!canAcceptOutput) {
-                lastTickPower = 0.0;
+                lastTickPower = 0L;
                 outputBlocked = true;
                 incrementIdleTicks();
                 return TickResult.OUTPUT_BLOCKED;
             }
-            beginRecipe(recipeKey, recipeTotalEu);
+            beginRecipe(recipeKey, recipeTotalFe);
         }
 
-        double consumed = energyIn;
+        long consumed = energyIn;
         lastTickPower = consumed;
-        energyIn = 0.0;
+        energyIn = 0L;
 
-        if (consumed > 0.0) {
-            energyUsed = Math.min(totalEu, energyUsed + consumed);
+        if (consumed > 0L) {
+            energyUsed = Math.min(totalFe, energyUsed + consumed);
             idleTicks = 0;
         } else {
             incrementIdleTicks();
         }
 
-        if (energyUsed >= totalEu - COMPLETION_EPSILON) {
-            if (!canAcceptOutput) {
-                energyUsed = totalEu;
-                energyIn = 0.0;
-                outputBlocked = true;
-                return TickResult.OUTPUT_BLOCKED;
-            }
+        if (!canAcceptOutput) {
+            outputBlocked = true;
+            return TickResult.OUTPUT_BLOCKED;
+        }
+        if (energyUsed >= totalFe) {
             // Complete cleanly: clear energyIn and reset state for next craft.
             resetWork();
             idleTicks = 0;
@@ -196,23 +171,23 @@ public final class MolecularTransformerEngine {
         return activeRecipeKey;
     }
 
-    /** Returns the required EU of the active craft, or {@code 0.0} when idle. */
-    public double totalEu() {
-        return totalEu;
+    /** Returns the required FE of the active craft, or {@code 0L} when idle. */
+    public long totalFe() {
+        return totalFe;
     }
 
-    /** Returns cumulative EU consumed toward the active craft. */
-    public double energyUsed() {
+    /** Returns cumulative FE consumed toward the active craft. */
+    public long energyUsed() {
         return energyUsed;
     }
 
-    /** Returns EU buffered since the last tick awaiting consumption. */
-    public double energyIn() {
+    /** Returns FE buffered since the last tick awaiting consumption. */
+    public long energyIn() {
         return energyIn;
     }
 
-    /** Returns EU consumed during the most recent tick (for GUI EU/t readout). */
-    public double lastTickPower() {
+    /** Returns FE consumed during the most recent tick (for GUI FE/t readout). */
+    public long lastTickPower() {
         return lastTickPower;
     }
 
@@ -223,15 +198,15 @@ public final class MolecularTransformerEngine {
 
     /** Returns normalized craft progress in {@code [0.0, 1.0]}. */
     public double progress() {
-        if (!working || totalEu <= 0.0) {
-            return 0.0;
+        if (!working || totalFe <= 0L) {
+            return 0L;
         }
-        return Math.max(0.0, Math.min(1.0, energyUsed / totalEu));
+        return Math.max(0L, Math.min(1.0, (double) energyUsed / totalFe));
     }
 
     /** Returns integer progress percentage in {@code [0, 100]}. */
     public int progressPercent() {
-        return (int) Math.floor(progress() * 100.0);
+        return (int) Math.floor(progress() * 100L);
     }
 
     /**
@@ -252,39 +227,63 @@ public final class MolecularTransformerEngine {
      *
      * @param working         whether a craft was in progress
      * @param activeRecipeKey active recipe key
-     * @param totalEu         required EU for the active craft
-     * @param energyUsed      EU already consumed
-     * @param energyIn        buffered EU awaiting tick consumption
+     * @param totalFe         required FE for the active craft
+     * @param energyUsed      FE already consumed
+     * @param energyIn        buffered FE awaiting tick consumption
      * @param idleTicks       idle counter
+     * @param outputBlocked   whether output space must be rechecked before accepting FE
      */
     public void restoreState(
             boolean working,
             String activeRecipeKey,
-            double totalEu,
-            double energyUsed,
-            double energyIn,
-            int idleTicks
+            long totalFe,
+            long energyUsed,
+            long energyIn,
+            int idleTicks,
+            boolean outputBlocked
     ) {
         this.idleTicks = Math.max(0, Math.min(MAX_IDLE_TICKS, idleTicks));
-        this.lastTickPower = 0.0;
+        this.lastTickPower = 0L;
         this.outputBlocked = false;
-        if (working && totalEu > 0.0 && Double.isFinite(totalEu)) {
+        if (working && totalFe > 0L) {
             this.working = true;
             this.activeRecipeKey = activeRecipeKey;
-            this.totalEu = totalEu;
-            this.energyUsed = sanitizeNonNegative(energyUsed, totalEu);
-            this.energyIn = sanitizeNonNegative(energyIn, Math.max(0.0, totalEu - this.energyUsed));
+            this.totalFe = totalFe;
+            this.energyUsed = sanitizeNonNegative(energyUsed, totalFe);
+            this.energyIn = sanitizeNonNegative(energyIn, totalFe - this.energyUsed);
+            this.outputBlocked = outputBlocked;
         } else {
             resetWork();
         }
     }
 
+    /** Splits the four synchronized FE values into little-endian, signed-slot-safe words. */
+    public int energyWord(int index) {
+        long value = switch (index >>> 2) {
+            case 0 -> totalFe;
+            case 1 -> energyUsed;
+            case 2 -> lastTickPower;
+            case 3 -> energyIn;
+            default -> throw new IndexOutOfBoundsException(index);
+        };
+        return (int) (value >>> (16 * (index & 3))) & 0xffff;
+    }
+
+    /** Reassembles one FE value using unsigned words even if a platform sign-extended them. */
+    public static long readEnergy(java.util.function.IntUnaryOperator word, int offset) {
+        long value = 0;
+        for (int i = 0; i < 4; i++) {
+            value |= (word.applyAsInt(offset + i) & 0xffffL) << (16 * i);
+        }
+        return value;
+    }
+
     private void resetWork() {
         this.working = false;
         this.activeRecipeKey = null;
-        this.totalEu = 0.0;
-        this.energyUsed = 0.0;
-        this.energyIn = 0.0;
+        this.totalFe = 0L;
+        this.energyUsed = 0L;
+        this.energyIn = 0L;
         this.outputBlocked = false;
     }
 
@@ -294,10 +293,17 @@ public final class MolecularTransformerEngine {
         }
     }
 
-    private static double sanitizeNonNegative(double value, double max) {
-        if (!Double.isFinite(value) || value <= 0.0) {
-            return 0.0;
+    private static long sanitizeNonNegative(long value, long max) {
+        if (value <= 0L) {
+            return 0L;
         }
         return Math.min(value, max);
+    }
+
+    /** Returns the accepted FE. A dry run changes neither outstanding work nor paid input. */
+    public long receive(long amount, boolean simulate) {
+        long accepted = Math.min(Math.max(0, amount), demanded());
+        if (!simulate && accepted > 0) energyIn += accepted;
+        return accepted;
     }
 }

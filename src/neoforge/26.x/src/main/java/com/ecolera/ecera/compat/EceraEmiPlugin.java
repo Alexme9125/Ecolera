@@ -196,14 +196,14 @@ public final class EceraEmiPlugin implements EmiPlugin {
 
             widgets.addText(
                     Component.translatable(
-                            "gui.ecera.mt.energy", EceraDataSync.formatInt(entry.energyEu())),
+                            "gui.ecera.mt.energy", EceraDataSync.formatInt(entry.energyFe())),
                     36,
                     14,
                     0xFF283240,
                     false);
             widgets.addText(
                     Component.translatable(
-                            "jei.ecera.energy_cost", EceraDataSync.formatCompact(entry.energyEu())),
+                            "jei.ecera.energy_cost", EceraDataSync.formatCompact(entry.energyFe())),
                     36,
                     29,
                     0xFF1A5A6E,
@@ -240,7 +240,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
 
             widgets.addText(
                     Component.literal(
-                            EceraDataSync.formatInt(entry.euCost()) + " EU / " + entry.ticks() + "t"),
+                            EceraDataSync.formatInt(entry.feCost()) + " FE / " + entry.ticks() + "t"),
                     112,
                     11,
                     0xFF283240,
@@ -315,8 +315,8 @@ public final class EceraEmiPlugin implements EmiPlugin {
             widgets.addText(
                     Component.translatable(
                             "jei.ecera.fuel_output",
-                            EceraDataSync.formatInt(entry.euPerBucket()),
-                            EceraDataSync.formatInt(entry.euPerTick())),
+                            EceraDataSync.formatInt(entry.fePerBucket()),
+                            EceraDataSync.formatInt(entry.fePerTick())),
                     52,
                     22,
                     0xFF2C4A2C,
@@ -363,7 +363,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
                     Component.translatable(
                             "jei.ecera.fermenter.cost",
                             entry.cultureMb(),
-                            entry.euCost(),
+                            entry.feCost(),
                             entry.ticks()),
                     8,
                     41,

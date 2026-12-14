@@ -10,10 +10,10 @@ import net.minecraft.world.item.ItemStack;
  */
 public interface EceraElectricItem extends EuItem {
 
-    /** Returns the maximum EU storage capacity of this item stack. */
+    /** Returns the maximum FE storage capacity of this item stack. */
     double eceraCapacity(ItemStack stack);
 
-    /** Returns the per-tick EU transfer limit of this item stack. */
+    /** Returns the per-tick FE transfer limit of this item stack. */
     double eceraTransferLimit(ItemStack stack);
 
     /** Returns the voltage tier (1=LV, 2=MV, 3=HV, 4=EV, 5=IV) of this item stack. */
@@ -22,21 +22,21 @@ public interface EceraElectricItem extends EuItem {
     /** Returns {@code true} if this item can discharge into machines or other items. */
     boolean eceraCanProvide(ItemStack stack);
 
-    /** Returns the currently stored EU of this item stack. */
+    /** Returns the currently stored FE of this item stack. */
     double eceraStored(ItemStack stack);
 
-    /** Sets the stored EU of this item stack, clamped to {@code [0, eceraCapacity(stack)]}. */
-    void eceraSetStored(ItemStack stack, double eu);
+    /** Sets the stored FE of this item stack, clamped to {@code [0, eceraCapacity(stack)]}. */
+    void eceraSetStored(ItemStack stack, double fe);
 
     /**
-     * Charges this item stack by up to {@code offer} EU.
+     * Charges this item stack by up to {@code offer} FE.
      *
      * @param stack the target item stack
-     * @param offer offered EU amount
+     * @param offer offered FE amount
      * @param chargerTier voltage tier of the charger
      * @param ignoreLimit when {@code true}, bypasses per-tick transfer limit
-     * @param simulate when {@code true}, computes accepted EU without mutating {@code stack}
-     * @return accepted EU amount
+     * @param simulate when {@code true}, computes accepted FE without mutating {@code stack}
+     * @return accepted FE amount
      */
     double eceraCharge(
             ItemStack stack,
@@ -46,14 +46,14 @@ public interface EceraElectricItem extends EuItem {
             boolean simulate);
 
     /**
-     * Discharges up to {@code requested} EU from this item stack.
+     * Discharges up to {@code requested} FE from this item stack.
      *
      * @param stack the source item stack
-     * @param requested requested EU amount
+     * @param requested requested FE amount
      * @param chargerTier voltage tier of the consumer
      * @param ignoreLimit when {@code true}, bypasses per-tick transfer limit
-     * @param simulate when {@code true}, computes extracted EU without mutating {@code stack}
-     * @return extracted EU amount
+     * @param simulate when {@code true}, computes extracted FE without mutating {@code stack}
+     * @return extracted FE amount
      */
     double eceraDischarge(
             ItemStack stack,
@@ -70,8 +70,8 @@ public interface EceraElectricItem extends EuItem {
     }
 
     @Override
-    default void setStoredEu(ItemStack stack, double eu) {
-        eceraSetStored(stack, eu);
+    default void setStoredEu(ItemStack stack, double fe) {
+        eceraSetStored(stack, fe);
     }
 
     @Override

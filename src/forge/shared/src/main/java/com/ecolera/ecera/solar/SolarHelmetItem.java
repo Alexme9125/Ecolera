@@ -45,7 +45,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class SolarHelmetItem extends SolarHelmetArmorBase implements EceraSolarHelmet {
 
-    public static final String ENERGY_TAG = "EceraEnergy";
+    public static final String ENERGY_TAG = "ecera_fe";
 
     private static final Map<UUID, Map<String, SolarHelmetEngine>> PLAYER_ENGINES =
             new ConcurrentHashMap<>();
@@ -207,8 +207,8 @@ public class SolarHelmetItem extends SolarHelmetArmorBase implements EceraSolarH
                 isRaining,
                 canRain,
                 EceraConfig.helmetsChargeArmorOnly(),
-                (targetSlot, offerEu, helmetTier) ->
-                        routeCharge(player, stack, targetSlot, offerEu, helmetTier));
+                (targetSlot, offerFe, helmetTier) ->
+                        routeCharge(player, stack, targetSlot, offerFe, helmetTier));
 
         if (definition.hasQuantumAbilities() && player instanceof ServerPlayer serverPlayer) {
             applyQuantumAbilities(engine, stack, serverPlayer);
@@ -219,25 +219,25 @@ public class SolarHelmetItem extends SolarHelmetArmorBase implements EceraSolarH
             Player player,
             ItemStack helmetStack,
             SolarHelmetEngine.ChargeTargetSlot targetSlot,
-            double offerEu,
+            double offerFe,
             int helmetTier) {
         return switch (targetSlot) {
-            case FEET -> chargeIfValid(player.getItemBySlot(EquipmentSlot.FEET), offerEu, helmetTier);
-            case LEGS -> chargeIfValid(player.getItemBySlot(EquipmentSlot.LEGS), offerEu, helmetTier);
+            case FEET -> chargeIfValid(player.getItemBySlot(EquipmentSlot.FEET), offerFe, helmetTier);
+            case LEGS -> chargeIfValid(player.getItemBySlot(EquipmentSlot.LEGS), offerFe, helmetTier);
             case CHEST -> {
                 double accepted =
                         chargeIfValid(
-                                player.getItemBySlot(EquipmentSlot.CHEST), offerEu, helmetTier);
-                if (accepted < offerEu) {
+                                player.getItemBySlot(EquipmentSlot.CHEST), offerFe, helmetTier);
+                if (accepted < offerFe) {
                     accepted +=
                             ForgeCompat.chargeCuriosSlots(
-                                    player, helmetStack, offerEu - accepted, helmetTier);
+                                    player, helmetStack, offerFe - accepted, helmetTier);
                 }
                 yield accepted;
             }
-            case OFFHAND -> chargeIfValid(player.getOffhandItem(), offerEu, helmetTier);
+            case OFFHAND -> chargeIfValid(player.getOffhandItem(), offerFe, helmetTier);
             case MAIN -> {
-                double remaining = offerEu;
+                double remaining = offerFe;
                 double total = 0.0;
                 for (int i = 0; i < player.getInventory().items.size() && remaining > 0.0; i++) {
                     ItemStack invStack = player.getInventory().items.get(i);
@@ -250,15 +250,15 @@ public class SolarHelmetItem extends SolarHelmetArmorBase implements EceraSolarH
                 }
                 yield total;
             }
-            case SELF -> eceraCharge(helmetStack, offerEu, helmetTier, false, false);
+            case SELF -> eceraCharge(helmetStack, offerFe, helmetTier, false, false);
         };
     }
 
-    private static double chargeIfValid(ItemStack target, double offerEu, int helmetTier) {
+    private static double chargeIfValid(ItemStack target, double offerFe, int helmetTier) {
         if (target.isEmpty() || target.getCount() != 1) {
             return 0.0;
         }
-        return EceraEnergyHelper.chargeStack(target, offerEu, helmetTier, false);
+        return EceraEnergyHelper.chargeStack(target, offerFe, helmetTier, false);
     }
 
     private void applyQuantumAbilities(
@@ -282,10 +282,10 @@ public class SolarHelmetItem extends SolarHelmetArmorBase implements EceraSolarH
             return;
         }
         double prior = eceraStored(helmetStack);
-        if (prior < plan.totalEuCost()) {
+        if (prior < plan.totalFeCost()) {
             return;
         }
-        eceraSetStored(helmetStack, prior - plan.totalEuCost());
+        eceraSetStored(helmetStack, prior - plan.totalFeCost());
 
         if (plan.refillOxygen()) {
             player.setAirSupply(SolarHelmetEngine.OXYGEN_REFILL_TARGET_AIR);
@@ -386,15 +386,15 @@ public class SolarHelmetItem extends SolarHelmetArmorBase implements EceraSolarH
         if (tag == null || !tag.contains(ENERGY_TAG)) {
             return 0.0;
         }
-        double value = tag.getDouble(ENERGY_TAG);
+        double value = tag.getLong(ENERGY_TAG);
         return Double.isFinite(value) ? Math.max(0.0, Math.min(eceraCapacity(stack), value)) : 0.0;
     }
 
     @Override
-    public void eceraSetStored(ItemStack stack, double eu) {
+    public void eceraSetStored(ItemStack stack, double fe) {
         double clamped =
-                Double.isFinite(eu) ? Math.max(0.0, Math.min(eceraCapacity(stack), eu)) : 0.0;
-        stack.getOrCreateTag().putDouble(ENERGY_TAG, clamped);
+                Double.isFinite(fe) ? Math.max(0.0, Math.min(eceraCapacity(stack), fe)) : 0.0;
+        stack.getOrCreateTag().putLong(ENERGY_TAG, (long) clamped);
     }
 
     @Override
@@ -404,7 +404,7 @@ public class SolarHelmetItem extends SolarHelmetArmorBase implements EceraSolarH
             int chargerTier,
             boolean ignoreLimit,
             boolean simulate) {
-        if (!Double.isFinite(offer) || offer <= 0.0 || chargerTier < eceraTier(stack)) {
+        if (!Double.isFinite(offer) || offer <= 0.0) {
             return 0.0;
         }
         double stored = eceraStored(stack);

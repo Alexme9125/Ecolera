@@ -15,21 +15,21 @@ public interface SolarTierSpec {
     /** Canonical block registry path (without namespace, e.g. {@code "advanced_solar_panel"}). */
     String blockPath();
 
-    /** Default daytime EU/t generation rate ({@code >= 0}). */
+    /** Default daytime FE/t generation rate ({@code >= 0}). */
     int defaultDayPower();
 
-    /** Default nighttime/rain EU/t generation rate ({@code >= 0}). */
+    /** Default nighttime/rain FE/t generation rate ({@code >= 0}). */
     int defaultNightPower();
 
-    /** Default internal EU buffer capacity ({@code >= 0}). */
+    /** Default internal FE buffer capacity ({@code >= 0}). */
     int defaultMaxStorage();
 
     /** Default Machinera/IC2 output voltage tier ({@code >= 1}). */
     int defaultTier();
 
-    /** Default single-packet EU output limit for {@link #defaultTier()}. */
-    default double defaultPacketSize() {
-        return SolarTier.packetSize(defaultTier());
+    /** Default single-packet FE output limit for {@link #defaultTier()}. */
+    default double defaultOutputLimit() {
+        return SolarTier.outputLimit(defaultTier());
     }
 
     /** Returns the matching built-in {@link SolarTier}, or {@code null} for custom addon tiers. */

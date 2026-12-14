@@ -3,12 +3,11 @@
   "category": "solar_generators",
   "order": 40,
   "title": "Quantum Solar Panel",
-  "summary": "Survival photovoltaic generator producing 4,096 EU/t in clear daylight and 2,048 EU/t at night or during rain, with a 10,000,000 EU buffer and 4 charging slots. Voltage tier 5, max voltage 8192 EU/p.",
+  "summary": "Survival photovoltaic generator producing 16,384 FE/t in clear daylight and 8,192 FE/t at night or during rain, with a 40,000,000 FE buffer and 4 charging slots.",
   "icon": "ecera:quantum_solar_panel",
   "tags": [
     "quantum_solar_panel",
     "solar",
-    "Voltage tier 5",
     "generator"
   ],
   "item_bindings": [
@@ -21,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:quantum_solar_panel> is the highest survival photovoltaic generator in Ecolera. It produces 4,096 EU/t in clear daylight and retains 50% output (2,048 EU/t) throughout nighttime and rain, storing up to 10,000,000 EU and emitting tier 5 power (max voltage 8192 EU/p) from all six faces."
+          "text": "The §<item;ecera:quantum_solar_panel> is the highest survival photovoltaic generator in Ecolera. It produces 16,384 FE/t in clear daylight and retains 50% output (8,192 FE/t) throughout nighttime and rain, storing up to 40,000,000 FE and emitting up to 32,768 FE/t from all six faces."
         },
         {
           "type": "table",
@@ -32,23 +31,23 @@
           "rows": [
             [
               "Clear daytime output",
-              "4,096 EU/t"
+              "16,384 FE/t"
             ],
             [
               "Night and rain output",
-              "2,048 EU/t (50% of daytime rate)"
+              "8,192 FE/t (50% of daytime rate)"
             ],
             [
-              "Internal EU buffer",
-              "10,000,000 EU"
+              "Internal FE buffer",
+              "40,000,000 FE"
             ],
             [
-              "Output voltage",
-              "Voltage tier 5, max voltage 8192 EU/p, all six faces"
+              "FE connection",
+              "32,768 FE/t"
             ],
             [
               "Charging slots",
-              "4 slots (Tier 1 to 5 electric items)"
+              "4 slots for rechargeable items"
             ],
             [
               "Sky check interval",
@@ -59,8 +58,8 @@
         {
           "type": "callout",
           "style": "danger",
-          "title": "Wiring for voltage tier 5",
-          "text": "Use §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> to carry tier 5 packets to a §<link;mhera:ev_transformer#overview;Tier 4–5 Transformer>. Its step-down output can feed an §<link;mhera:mfsu#overview;EV Storage Unit> directly. Step down further for lower tiers. The §<item;ecera:molecular_transformer> accepts Tier 5 power directly."
+          "title": "Wiring",
+          "text": "All faces and charging slots share 32,768 FE/t. Check the remaining capacity on any shared cable."
         }
       ]
     },

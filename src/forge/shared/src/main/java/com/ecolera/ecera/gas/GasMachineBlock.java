@@ -144,7 +144,7 @@ public class GasMachineBlock<BE extends BlockEntity & GasMachineBlock.TickableMa
         super.onRemove(state, level, pos, newState, isMoving);
     }
 
-    /** EU-powered variant implementing {@link EceraPowerConnectable} for Machinera cable connections. */
+    /** FE-powered variant implementing {@link EceraPowerConnectable} for Machinera cable connections. */
     public static final class Powered<BE extends BlockEntity & TickableMachine>
             extends GasMachineBlock<BE> implements EceraPowerConnectable {
 

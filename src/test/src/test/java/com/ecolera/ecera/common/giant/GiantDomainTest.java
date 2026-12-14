@@ -24,23 +24,23 @@ class GiantDomainTest {
 
         GiantMachineSpec macerator = registry.byId("macerator").orElseThrow();
         assertEquals(300, macerator.baseOperationTicks());
-        assertEquals(2, macerator.baseEuPerTick());
+        assertEquals(8, macerator.baseFePerTick());
         assertEquals(3, macerator.baseTier());
-        assertEquals(32_000, macerator.baseEnergyCapacity());
+        assertEquals(128_000, macerator.baseEnergyCapacity());
         assertFalse(macerator.usesWater());
 
         GiantMachineSpec recycler = registry.byUnitBlockPath("giant_recycler_unit").orElseThrow();
         assertEquals(45, recycler.baseOperationTicks());
-        assertEquals(1, recycler.baseEuPerTick());
+        assertEquals(4, recycler.baseFePerTick());
         assertEquals(8, recycler.scrapChanceDenominator());
         assertTrue(recycler.isRecycler());
 
         GiantMachineSpec washer = registry.byId("ore_washer").orElseThrow();
         assertEquals(500, washer.baseOperationTicks());
-        assertEquals(16, washer.baseEuPerTick());
+        assertEquals(64, washer.baseFePerTick());
         assertEquals(64_000, washer.waterTankCapacityMb());
         assertEquals(1_000, washer.waterPerOperationMb());
-        assertEquals(216_000, washer.baseEnergyCapacity()); // 27 * 500 * 16 = 216,000
+        assertEquals(864_000, washer.baseEnergyCapacity()); // 27 * 500 * 64 = 864,000
         assertTrue(washer.usesWater());
 
         // Addon expansion works cleanly without touching engine code
@@ -234,13 +234,13 @@ class GiantDomainTest {
     // --- GiantMachineEngine (9x3 Concurrency, Partial Batches, Upgrades, Ore Washer, Recycler) ---
 
     @Test
-    void giantMaceratorRunsFull9x3ConcurrencyAtExact54EuPerTick() {
+    void giantMaceratorRunsFull9x3ConcurrencyAtExact216FePerTick() {
         GiantMachineEngine engine = new GiantMachineEngine(GiantMachineKind.MACERATOR);
         assertEquals(3, engine.inputTier());
-        assertEquals(512.0, engine.maxInputPacket());
-        assertEquals(32_000.0, engine.energyCapacity());
+        assertEquals(13_824.0, engine.inputLimit());
+        assertEquals(128_000.0, engine.energyCapacity());
 
-        engine.injectEu(32_000.0);
+        engine.injectFe(128_000L);
 
         int[] inputs = {6, 6, 6, 6, 6, 6, 6, 6, 6};
         int[] completed = new int[9];
@@ -257,20 +257,20 @@ class GiantDomainTest {
             }
         };
 
-        double totalEu = 0.0;
+        double totalFe = 0.0;
         int totalOps = 0;
         for (int t = 1; t <= 300; t++) {
             var summary = engine.tick(handler);
             assertEquals(9, summary.activeLanes());
             assertEquals(27, summary.activeTotalBatch());
-            assertEquals(54.0, summary.euConsumed(), 1e-12);
-            totalEu += summary.euConsumed();
+            assertEquals(216.0, summary.feConsumed(), 1e-12);
+            totalFe += summary.feConsumed();
             totalOps += summary.completedOps();
         }
 
-        assertEquals(16_200.0, totalEu, 1e-9);
+        assertEquals(64_800.0, totalFe, 1e-9);
         assertEquals(27, totalOps);
-        assertEquals(32_000.0 - 16_200.0, engine.storedEu(), 1e-9);
+        assertEquals(128_000.0 - 64_800.0, engine.storedFe(), 1e-9);
         for (int i = 0; i < 9; i++) {
             assertEquals(3, inputs[i]);
             assertEquals(3, completed[i]);
@@ -280,7 +280,7 @@ class GiantDomainTest {
     @Test
     void giantMachineRunsPartial1And2OpBatchesIndependently() {
         GiantMachineEngine engine = new GiantMachineEngine(GiantMachineKind.COMPRESSOR);
-        engine.injectEu(32_000.0);
+        engine.injectFe(128_000L);
 
         // Lane 0: 1 item, Lane 1: 2 items, Lane 2: 5 items, Lanes 3..8: empty
         int[] inputs = {1, 2, 5, 0, 0, 0, 0, 0, 0};
@@ -298,11 +298,11 @@ class GiantDomainTest {
             }
         };
 
-        // Tick 1: starts batches 1, 2, 3 -> total M = 6 -> 12 EU/t
+        // Tick 1: starts batches 1, 2, 3 -> total M = 6 -> 48 FE/t
         var first = engine.tick(handler);
         assertEquals(3, first.activeLanes());
         assertEquals(6, first.activeTotalBatch());
-        assertEquals(12.0, first.euConsumed(), 1e-12);
+        assertEquals(48.0, first.feConsumed(), 1e-12);
         assertEquals(1, engine.laneBatchSize(0));
         assertEquals(2, engine.laneBatchSize(1));
         assertEquals(3, engine.laneBatchSize(2));
@@ -322,7 +322,7 @@ class GiantDomainTest {
         var next = engine.tick(handler);
         assertEquals(1, next.activeLanes());
         assertEquals(2, next.activeTotalBatch());
-        assertEquals(4.0, next.euConsumed(), 1e-12);
+        assertEquals(16.0, next.feConsumed(), 1e-12);
     }
 
     @Test
@@ -331,12 +331,12 @@ class GiantDomainTest {
         washer.setUpgrades(new GiantUpgradeProfile(2, 1, 3)); // 2 overclockers, 1 transformer, 3 storage
 
         assertEquals(4, washer.inputTier()); // HV(3) + 1 = EV(4)
-        assertEquals(2_048.0, washer.maxInputPacket());
-        assertEquals(216_000.0 + 30_000.0, washer.energyCapacity(), 1e-9);
+        assertEquals(442_368.0, washer.inputLimit());
+        assertEquals(864_000.0 + 120_000.0, washer.energyCapacity(), 1e-9);
         assertEquals(245, washer.operationTicks()); // round(500 * 0.49) = 245
-        assertEquals(16.0 * 2.56, washer.upgradedEuPerTick(), 1e-12);
+        assertEquals(164.0, washer.upgradedFePerTick(), 1e-12);
 
-        washer.injectEu(washer.energyCapacity());
+        washer.injectFe(washer.energyCapacity());
         // Supply only 4,000 mB water for two lanes each holding 3 crushed ore -> Lane 0 gets batch 3, Lane 1 gets batch 1!
         assertEquals(4_000, washer.fillWater(4_000, false));
 
@@ -360,7 +360,7 @@ class GiantDomainTest {
         assertEquals(4, tick1.activeTotalBatch());
         assertEquals(3, washer.laneBatchSize(0));
         assertEquals(1, washer.laneBatchSize(1));
-        assertEquals(4 * 16.0 * 2.56, tick1.euConsumed(), 1e-9);
+        assertEquals(4 * 164.0, tick1.feConsumed(), 1e-9);
 
         // Complete the 245-tick cycle -> exact 4,000 mB water deducted
         int totalWaterSpent = tick1.waterConsumedMb();
@@ -374,10 +374,10 @@ class GiantDomainTest {
         assertEquals(0, inputs[0]);
         assertEquals(2, inputs[1]);
 
-        // With 0 mB water left, remaining 2 items in Lane 1 wait cleanly without spending EU
+        // With 0 mB water left, remaining 2 items in Lane 1 wait cleanly without spending FE
         var dryTick = washer.tick(handler);
         assertEquals(0, dryTick.activeLanes());
-        assertEquals(0.0, dryTick.euConsumed());
+        assertEquals(0.0, dryTick.feConsumed());
     }
 
     @Test
@@ -395,8 +395,8 @@ class GiantDomainTest {
         }
         assertEquals(1, hits);
 
-        // Brownout: only 7 EU available when 3 lanes of batch 3 want 3 EU/t each -> 2 lanes advance (6 EU), 3rd waits
-        recycler.injectEu(7.0);
+        // Brownout: only 28 FE available when 3 lanes of batch 3 want 12 FE/t each -> 2 lanes advance (24 FE), 3rd waits
+        recycler.injectFe(28L);
         int[] inputs = {3, 3, 3, 0, 0, 0, 0, 0, 0};
         GiantMachineEngine.LaneHandler handler = new GiantMachineEngine.LaneHandler() {
             @Override
@@ -413,8 +413,8 @@ class GiantDomainTest {
         var summary = recycler.tick(handler);
         assertEquals(2, summary.activeLanes());
         assertEquals(6, summary.activeTotalBatch());
-        assertEquals(6.0, summary.euConsumed(), 1e-12);
-        assertEquals(1.0, recycler.storedEu(), 1e-12);
+        assertEquals(24.0, summary.feConsumed(), 1e-12);
+        assertEquals(4.0, recycler.storedFe(), 1e-12);
         assertEquals(1, recycler.laneProgress(0));
         assertEquals(1, recycler.laneProgress(1));
         assertEquals(0, recycler.laneProgress(2));
@@ -758,5 +758,50 @@ class GiantDomainTest {
             }
         }
         return c;
+    }
+
+    @Test
+    void giantSharedStorageSurvivesShrinkReloadAndSignedMenuWords() {
+        var engine = new GiantMachineEngine(GiantMachineKind.ORE_WASHER);
+        engine.setUpgrades(new GiantUpgradeProfile(0, 5, 3));
+        assertEquals(110_592L * 256, engine.inputLimit());
+        assertEquals(984_000, engine.energyCapacity());
+        assertEquals(984_000, engine.receive(Long.MAX_VALUE, true));
+        assertEquals(0, engine.storedFe());
+        assertEquals(984_000, engine.injectFe(Long.MAX_VALUE));
+        engine.setUpgrades(GiantUpgradeProfile.NONE);
+        assertEquals(984_000, engine.storedFe());
+        assertEquals(0, engine.demandedFe());
+        engine.setStoredFe(4_000_000_000L);
+        assertEquals(4_000_000_000L, GiantMachineEngine.readEnergy(i -> (short) engine.energyWord(i), 0));
+        assertEquals(4_000_000_000L, GiantMachineEngine.readEnergy(i -> (short) engine.energyWord(i), 4));
+        engine.setUpgrades(new GiantUpgradeProfile(256, 0, 0));
+        assertEquals(Long.MAX_VALUE, engine.upgradedFePerTick());
+    }
+
+    @Test
+    void giantRecipeChangesAndOverclocksCannotClaimUnpaidProgress() {
+        var engine = new GiantMachineEngine(GiantMachineKind.MACERATOR);
+        engine.injectFe(128_000L);
+        String[] key = {"ore|dust_a"};
+        var handler = new GiantMachineEngine.LaneHandler() {
+            public String recipeKey(int lane) { return key[0]; }
+            public int availableBatch(int lane, int maxBatch) { return lane == 0 ? 1 : 0; }
+            public void completeOperations(int lane, int count) {
+                throw new AssertionError("A changed recipe cannot finish using previous work");
+            }
+        };
+        for (int i = 0; i < 299; i++) engine.tick(handler);
+        engine.setUpgrades(new GiantUpgradeProfile(1, 0, 0));
+        assertEquals(299 * 8 / 13, engine.laneProgress(0));
+        var reloaded = new GiantMachineEngine(GiantMachineKind.MACERATOR);
+        reloaded.setUpgrades(engine.upgrades());
+        reloaded.restoreLanes(engine.copyLaneProgress(), engine.copyLaneBatchSizes());
+        reloaded.restoreRecipeKey(0, engine.recipeKey(0));
+        reloaded.setStoredFe(engine.storedFe());
+        key[0] = "ore|dust_b";
+        reloaded.tick(handler);
+        assertEquals(1, reloaded.laneProgress(0));
+        assertEquals(13, reloaded.lastTickFeConsumed());
     }
 }

@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:overclocked_wind_kinetic_generator> uses dual motors and overclocker circuitry to raise kinetic output to 220% of a standard wind unit, doubling rotor wear to 200% in exchange. Its rear face feeds KU/t directly into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (`4 KU = 1 EU`)."
+          "text": "The §<item;ecera:overclocked_wind_kinetic_generator> uses dual motors and overclocker circuitry to raise kinetic output to 220% of a standard wind unit, doubling rotor wear to 200% in exchange. Its rear face feeds KU/t directly into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (`1 KU = 1 FE`)."
         },
         {
           "type": "table",

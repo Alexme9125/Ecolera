@@ -191,24 +191,24 @@ class EceraConfigAndIdsTest {
     @Test
     void aspAndEcoCraftConfigDefaultsMatchSpec() {
         // ASP Solar tiers
-        assertEquals(8, EceraConfigDefaults.ADV_SOLAR_GEN_DAY);
-        assertEquals(1, EceraConfigDefaults.ADV_SOLAR_GEN_NIGHT);
-        assertEquals(32_000, EceraConfigDefaults.ADV_SOLAR_STORAGE);
+        assertEquals(32, EceraConfigDefaults.ADV_SOLAR_GEN_DAY);
+        assertEquals(4, EceraConfigDefaults.ADV_SOLAR_GEN_NIGHT);
+        assertEquals(128_000, EceraConfigDefaults.ADV_SOLAR_STORAGE);
         assertEquals(1, EceraConfigDefaults.ADV_SOLAR_TIER);
 
-        assertEquals(64, EceraConfigDefaults.HYBRID_SOLAR_GEN_DAY);
-        assertEquals(8, EceraConfigDefaults.HYBRID_SOLAR_GEN_NIGHT);
-        assertEquals(100_000, EceraConfigDefaults.HYBRID_SOLAR_STORAGE);
+        assertEquals(256, EceraConfigDefaults.HYBRID_SOLAR_GEN_DAY);
+        assertEquals(32, EceraConfigDefaults.HYBRID_SOLAR_GEN_NIGHT);
+        assertEquals(400_000, EceraConfigDefaults.HYBRID_SOLAR_STORAGE);
         assertEquals(2, EceraConfigDefaults.HYBRID_SOLAR_TIER);
 
-        assertEquals(512, EceraConfigDefaults.ULTIMATE_SOLAR_GEN_DAY);
-        assertEquals(64, EceraConfigDefaults.ULTIMATE_SOLAR_GEN_NIGHT);
-        assertEquals(1_000_000, EceraConfigDefaults.ULTIMATE_SOLAR_STORAGE);
+        assertEquals(2_048, EceraConfigDefaults.ULTIMATE_SOLAR_GEN_DAY);
+        assertEquals(256, EceraConfigDefaults.ULTIMATE_SOLAR_GEN_NIGHT);
+        assertEquals(4_000_000, EceraConfigDefaults.ULTIMATE_SOLAR_STORAGE);
         assertEquals(3, EceraConfigDefaults.ULTIMATE_SOLAR_TIER);
 
-        assertEquals(4_096, EceraConfigDefaults.QUANTUM_SOLAR_GEN_DAY);
-        assertEquals(2_048, EceraConfigDefaults.QUANTUM_SOLAR_GEN_NIGHT);
-        assertEquals(10_000_000, EceraConfigDefaults.QUANTUM_SOLAR_STORAGE);
+        assertEquals(16_384, EceraConfigDefaults.QUANTUM_SOLAR_GEN_DAY);
+        assertEquals(8_192, EceraConfigDefaults.QUANTUM_SOLAR_GEN_NIGHT);
+        assertEquals(40_000_000, EceraConfigDefaults.QUANTUM_SOLAR_STORAGE);
         assertEquals(5, EceraConfigDefaults.QUANTUM_SOLAR_TIER);
 
         // ASP recipe & behavior fixes
@@ -225,11 +225,11 @@ class EceraConfigAndIdsTest {
         assertEquals(3, EceraConfigDefaults.GIANT_MAX_BATCH_PER_LANE);
         assertEquals(3, EceraConfigDefaults.GIANT_BASE_TIER);
         assertEquals(64_000, EceraConfigDefaults.GIANT_ORE_WASHER_TANK_CAPACITY_MB);
-        assertEquals(2, EceraConfigDefaults.WATER_GAS_SOLAR_EU_PER_TICK);
-        assertEquals(1.5, EceraConfigDefaults.WATER_GAS_SOLAR_UPGRADE_BONUS_EU_PER_TICK, 1e-12);
+        assertEquals(8, EceraConfigDefaults.WATER_GAS_SOLAR_FE_PER_TICK);
+        assertEquals(6.0, EceraConfigDefaults.WATER_GAS_SOLAR_UPGRADE_BONUS_FE_PER_TICK, 1e-12);
         assertEquals(2, EceraConfigDefaults.WATER_GAS_SOLAR_UPGRADE_MAX_EFFECTIVE);
         assertEquals(50, EceraConfigDefaults.GAS_FURNACE_MB_PER_ITEM);
-        assertEquals(16_000, EceraConfigDefaults.GAS_GENERATOR_EU_CAPACITY);
+        assertEquals(64_000, EceraConfigDefaults.GAS_GENERATOR_FE_CAPACITY);
         assertEquals(30, EceraConfigDefaults.ORGANIC_FERMENTER_BIOGAS_PER_NUTRITION_MB);
     }
 }

@@ -82,11 +82,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 1,
+          "energy_per_tick": 8,
           "duration_ticks": 200,
           "fluid_input": "",
           "fluid_output": "1,000 mB 天然气",
-          "progress_style": "arrow"
+          "progress_style": "arrow",
+          "energy_unit": "FE"
         },
         {
           "type": "table",
@@ -101,19 +102,19 @@
               "水合解离产气",
               "250 mB 水 + 3 甲烷冰",
               "1,000 mB 天然气 + 2 雪球",
-              "80 刻 · 8 EU/t"
+              "80 刻 · 32 FE/t"
             ],
             [
               "低温急冷制冰",
               "250 mB 水 + 3 甲烷冰",
               "400 mB 天然气 + 2 浮冰",
-              "80 刻 · 8 EU/t"
+              "80 刻 · 32 FE/t"
             ],
             [
               "深冷配制冷却液",
               "1,000 mB 蒸馏水 + 1 甲烷冰 + 4 青金石粉",
               "1,000 mB 冷却液 + 250 mB 天然气",
-              "100 刻 · 8 EU/t"
+              "100 刻 · 32 FE/t"
             ]
           ]
         }

@@ -47,12 +47,12 @@ public final class WaterGasMachineScreen extends EceraScreenBase<WaterGasMachine
         }
 
         // Energy bolt [62, 65, 14, 14]
-        int euH =
+        int feH =
                 Math.min(
                         14,
-                        (int) (((long) menu.storedEu() * 14L) / Math.max(1, menu.energyCapacity())));
-        if (euH > 0) {
-            c.blit(TEX, 62, 65 + (14 - euH), 180, 18 + (14 - euH), 14, euH);
+                        (int) (((long) menu.storedFe() * 14L) / Math.max(1, menu.energyCapacity())));
+        if (feH > 0) {
+            c.blit(TEX, 62, 65 + (14 - feH), 180, 18 + (14 - feH), 14, feH);
         }
     }
 
@@ -90,15 +90,15 @@ public final class WaterGasMachineScreen extends EceraScreenBase<WaterGasMachine
                             ? Component.translatable(
                                     "gui.ecera.gas.solar_active",
                                     WaterGasEngine.formatSolarRateDeci(
-                                            menu.effectiveSolarDeciEuPerTick()))
+                                            menu.effectiveSolarDeciFePerTick()))
                             : Component.translatable("gui.ecera.gas.solar_inactive");
             c.renderTooltip(List.of(solarTip), screenX, screenY);
         } else if (inside(relMouseX, relMouseY, 62, 65, 14, 14)) {
             c.renderTooltip(
                     List.of(
                             Component.translatable(
-                                    "gui.ecera.giant.eu_stored",
-                                    menu.storedEu(),
+                                    "gui.ecera.giant.fe_stored",
+                                    menu.storedFe(),
                                     menu.energyCapacity())),
                     screenX,
                     screenY);

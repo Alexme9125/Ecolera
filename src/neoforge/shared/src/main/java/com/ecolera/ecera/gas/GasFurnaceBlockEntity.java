@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Gas Furnace ({@code ecera:gas_furnace}): pure gas-driven smelting (no EU required) consuming
+ * Gas Furnace ({@code ecera:gas_furnace}): pure gas-driven smelting (no FE required) consuming
  * per-fuel {@code furnaceMbPerItem} (default 50 mB) of any registered combustible gas fuel per
  * smelted item while strictly preserving the original stored {@code fluidId}.
  */

@@ -22,8 +22,8 @@ import java.util.function.Predicate;
  * @param id               unique namespaced definition ID (e.g. {@code "ecera:water_gas"})
  * @param fluidId          canonical fluid registry ID (e.g. {@code "ecera:water_gas"}), may be empty for tag-only entries
  * @param fluidTag         optional fluid tag ID without leading {@code '#'} (e.g. {@code "c:hydrogen"}), may be empty
- * @param euPerBucket      total EU produced per 1,000 mB (1 bucket) in the Gas Generator ({@code > 0})
- * @param euPerTick        nominal output rate in EU/t in the Gas Generator ({@code > 0})
+ * @param fePerBucket      total FE produced per 1,000 mB (1 bucket) in the Gas Generator ({@code > 0})
+ * @param fePerTick        nominal output rate in FE/t in the Gas Generator ({@code > 0})
  * @param furnaceMbPerItem mB consumed per smelted item in the Gas Furnace ({@code 0} = inherit furnace default)
  * @param displayNameKey   optional translation key for UI/JEI/EMI display (empty = derive from fluid registry)
  * @param requiredMod      optional primary mod ID required for this definition to activate (empty = always active)
@@ -33,8 +33,8 @@ public record GasFuelDefinition(
         String id,
         String fluidId,
         String fluidTag,
-        int euPerBucket,
-        int euPerTick,
+        int fePerBucket,
+        int fePerTick,
         int furnaceMbPerItem,
         String displayNameKey,
         String requiredMod,
@@ -51,11 +51,11 @@ public record GasFuelDefinition(
         if (fluidId.isEmpty() && fluidTag.isEmpty()) {
             throw new IllegalArgumentException("At least one of fluidId or fluidTag must be non-empty");
         }
-        if (euPerBucket <= 0) {
-            throw new IllegalArgumentException("euPerBucket must be > 0");
+        if (fePerBucket <= 0) {
+            throw new IllegalArgumentException("fePerBucket must be > 0");
         }
-        if (euPerTick <= 0) {
-            throw new IllegalArgumentException("euPerTick must be > 0");
+        if (fePerTick <= 0) {
+            throw new IllegalArgumentException("fePerTick must be > 0");
         }
         if (furnaceMbPerItem < 0) {
             throw new IllegalArgumentException("furnaceMbPerItem must be >= 0");
@@ -70,8 +70,8 @@ public record GasFuelDefinition(
             String id,
             String fluidId,
             String fluidTag,
-            int euPerBucket,
-            int euPerTick,
+            int fePerBucket,
+            int fePerTick,
             int furnaceMbPerItem,
             String displayNameKey,
             String requiredMod) {
@@ -79,22 +79,22 @@ public record GasFuelDefinition(
                 id,
                 fluidId,
                 fluidTag,
-                euPerBucket,
-                euPerTick,
+                fePerBucket,
+                fePerTick,
                 furnaceMbPerItem,
                 displayNameKey,
                 requiredMod,
                 List.of());
     }
 
-    /** Returns exact EU generated per 1 mB of this fuel ({@code euPerBucket / 1000.0}). */
-    public double euPerMb() {
-        return euPerBucket / 1_000.0;
+    /** Returns exact FE generated per 1 mB of this fuel ({@code fePerBucket / 1000.0}). */
+    public double fePerMb() {
+        return fePerBucket / 1_000.0;
     }
 
     /** Returns nominal mB consumed per tick at full generator output. */
     public double mbPerTick() {
-        return euPerTick / euPerMb();
+        return fePerTick / fePerMb();
     }
 
     /**
@@ -188,14 +188,14 @@ public record GasFuelDefinition(
         return false;
     }
 
-    /** Returns a copy of this definition with updated generator EU/bucket and EU/t values. */
-    public GasFuelDefinition withGeneratorStats(int newEuPerBucket, int newEuPerTick) {
+    /** Returns a copy of this definition with updated generator FE/bucket and FE/t values. */
+    public GasFuelDefinition withGeneratorStats(int newFePerBucket, int newFePerTick) {
         return new GasFuelDefinition(
                 id,
                 fluidId,
                 fluidTag,
-                newEuPerBucket,
-                newEuPerTick,
+                newFePerBucket,
+                newFePerTick,
                 furnaceMbPerItem,
                 displayNameKey,
                 requiredMod,
@@ -215,8 +215,8 @@ public record GasFuelDefinition(
                 actualFluidId,
                 actualFluidId,
                 EceraIds.TAG_GAS_FUEL,
-                EceraConfigDefaults.WATER_GAS_EU_PER_BUCKET,
-                EceraConfigDefaults.WATER_GAS_GEN_EU_PER_TICK,
+                EceraConfigDefaults.WATER_GAS_FE_PER_BUCKET,
+                EceraConfigDefaults.WATER_GAS_GEN_FE_PER_TICK,
                 EceraConfigDefaults.GAS_FURNACE_MB_PER_ITEM,
                 "",
                 "");

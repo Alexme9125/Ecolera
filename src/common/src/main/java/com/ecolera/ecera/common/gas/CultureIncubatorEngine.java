@@ -10,27 +10,27 @@ import java.util.Objects;
 /**
  * Pure-Java state machine for the Culture Incubator ({@code ecc2:culture_incubator}).
  *
- * <p>Process: {@code 1 bonemeal or rotten flesh + 100 mB water + 200 EU / 100 ticks -> 100 mB ecc2:culture_medium}
+ * <p>Process: {@code 1 bonemeal or rotten flesh + 100 mB water + 800 FE / 100 ticks -> 100 mB ecc2:culture_medium}
  * (LV Tier 1 input, 8,000 mB water & culture medium tanks, standard IC2 upgrades).
  */
 public class CultureIncubatorEngine {
 
-    public static final int BASE_EU_PER_OP = EceraConfigDefaults.CULTURE_INCUBATOR_EU_PER_OP;
+    public static final int BASE_FE_PER_OP = EceraConfigDefaults.CULTURE_INCUBATOR_FE_PER_OP;
     public static final int BASE_TICKS_PER_OP = EceraConfigDefaults.CULTURE_INCUBATOR_TICKS_PER_OP;
-    public static final int BASE_EU_PER_TICK = BASE_EU_PER_OP / BASE_TICKS_PER_OP; // 2 EU/t
+    public static final int BASE_FE_PER_TICK = BASE_FE_PER_OP / BASE_TICKS_PER_OP; // 8 FE/t
     public static final int WATER_PER_OP_MB = EceraConfigDefaults.CULTURE_INCUBATOR_WATER_PER_OP_MB;
     public static final int CULTURE_OUTPUT_PER_OP_MB = EceraConfigDefaults.CULTURE_INCUBATOR_OUTPUT_PER_OP_MB;
     public static final int WATER_TANK_CAPACITY_MB = EceraConfigDefaults.CULTURE_INCUBATOR_TANK_CAPACITY_MB;
     public static final int CULTURE_TANK_CAPACITY_MB = EceraConfigDefaults.CULTURE_INCUBATOR_TANK_CAPACITY_MB;
     public static final int BASE_INPUT_TIER = EceraConfigDefaults.CULTURE_INCUBATOR_INPUT_TIER;
-    public static final int BASE_EU_CAPACITY = EceraConfigDefaults.CULTURE_INCUBATOR_BASE_EU_CAPACITY;
+    public static final int BASE_FE_CAPACITY = EceraConfigDefaults.CULTURE_INCUBATOR_BASE_FE_CAPACITY;
     public static final String DEFAULT_INPUT_FLUID_ID = EceraIds.MINECRAFT_WATER_ID;
     public static final String DEFAULT_OUTPUT_FLUID_ID = EceraIds.CULTURE_MEDIUM_ID;
 
     private GiantUpgradeProfile upgrades = GiantUpgradeProfile.NONE;
     private int currentBaseTicks = BASE_TICKS_PER_OP;
     private int currentOpTicks = BASE_TICKS_PER_OP;
-    private double storedEu;
+    private double storedFe;
     private int waterMb;
     private String inputFluidId = "";
     private int cultureMb;
@@ -49,7 +49,7 @@ public class CultureIncubatorEngine {
                 hasBonemeal,
                 WATER_PER_OP_MB,
                 CULTURE_OUTPUT_PER_OP_MB,
-                BASE_EU_PER_TICK,
+                BASE_FE_PER_TICK,
                 BASE_TICKS_PER_OP);
     }
 
@@ -58,13 +58,13 @@ public class CultureIncubatorEngine {
             boolean hasInput,
             int waterCostMb,
             int cultureOutputMb,
-            double baseEuPerTick,
+            double baseFePerTick,
             int baseTicks) {
         return tickCustom(
                 hasInput,
                 waterCostMb,
                 cultureOutputMb,
-                baseEuPerTick,
+                baseFePerTick,
                 baseTicks,
                 DEFAULT_OUTPUT_FLUID_ID);
     }
@@ -74,7 +74,7 @@ public class CultureIncubatorEngine {
             boolean hasInput,
             int waterCostMb,
             int cultureOutputMb,
-            double baseEuPerTick,
+            double baseFePerTick,
             int baseTicks,
             String targetOutputFluidId) {
         int safeWater = Math.max(0, waterCostMb);
@@ -99,13 +99,13 @@ public class CultureIncubatorEngine {
             return GasMachineOutcome.OUTPUT_FULL;
         }
 
-        double cost = upgrades.euPerTickPerOp(Math.max(0.0, baseEuPerTick));
-        if (storedEu + 1e-12 < cost) {
+        double cost = upgrades.fePerTickPerOp(Math.max(0.0, baseFePerTick));
+        if (storedFe + 1e-12 < cost) {
             active = false;
             return GasMachineOutcome.NO_POWER;
         }
 
-        storedEu = Math.max(0.0, storedEu - cost);
+        storedFe = Math.max(0.0, storedFe - cost);
         progress++;
         active = true;
 
@@ -130,37 +130,37 @@ public class CultureIncubatorEngine {
         return upgrades.effectiveTier(BASE_INPUT_TIER);
     }
 
-    public double maxInputPacket() {
-        return SolarTier.packetSize(inputTier());
+    public double inputLimit() {
+        return upgrades.inputRate(BASE_FE_PER_TICK);
     }
 
     public double energyCapacity() {
-        return upgrades.energyCapacity(BASE_EU_CAPACITY);
+        return Math.max(storedFe, Math.max(fePerTick(), upgrades.energyCapacity(BASE_FE_CAPACITY)));
     }
 
-    public double storedEu() {
-        return storedEu;
+    public double storedFe() {
+        return storedFe;
     }
 
-    public void setStoredEu(double eu) {
-        if (!Double.isFinite(eu) || eu <= 0.0) {
-            this.storedEu = 0.0;
+    public void setStoredEu(double fe) {
+        if (!Double.isFinite(fe) || fe <= 0.0) {
+            this.storedFe = 0.0;
         } else {
-            this.storedEu = Math.min(energyCapacity(), eu);
+            this.storedFe = Math.min(energyCapacity(), fe);
         }
     }
 
-    public double demandedEu() {
-        return Math.max(0.0, energyCapacity() - storedEu);
+    public double demandedFe() {
+        return Math.max(0.0, energyCapacity() - storedFe);
     }
 
-    /** Injects EU and returns exact unaccepted remainder. */
-    public double injectEu(double amount) {
+    /** Injects FE and returns exact unaccepted remainder. */
+    public double injectFe(double amount) {
         if (amount <= 0.0 || !Double.isFinite(amount)) {
             return 0.0;
         }
-        double accepted = Math.min(amount, demandedEu());
-        storedEu = Math.min(energyCapacity(), storedEu + accepted);
+        double accepted = Math.min(amount, demandedFe());
+        storedFe = Math.min(energyCapacity(), storedFe + accepted);
         return amount - accepted;
     }
 
@@ -307,15 +307,15 @@ public class CultureIncubatorEngine {
     public void setUpgrades(GiantUpgradeProfile upgrades) {
         this.upgrades = Objects.requireNonNull(upgrades, "upgrades");
         this.currentOpTicks = this.upgrades.operationTicks(currentBaseTicks);
-        this.storedEu = Math.min(this.storedEu, energyCapacity());
+
     }
 
     public int operationTicks() {
         return currentOpTicks;
     }
 
-    public double euPerTick() {
-        return upgrades.euPerTickPerOp(BASE_EU_PER_TICK);
+    public double fePerTick() {
+        return upgrades.fePerTickPerOp(BASE_FE_PER_TICK);
     }
 
     public int progress() {

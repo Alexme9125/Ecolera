@@ -12,20 +12,20 @@ import java.util.Objects;
  * <ul>
  *     <li>Refreshes sky visibility every {@code checkSkyInterval} ticks (default 128), starting on tick 0.</li>
  *     <li>Clamps internal {@code storage} strictly to {@code [0, maxStorage]} (fixes negative storage bugs).</li>
- *     <li>Charges internal charging slots BEFORE offering remaining EU to the power grid.</li>
- *     <li>{@link #offeredEnergy()} equals {@code min(storage, SolarTier.packetSize(tier))}.</li>
+ *     <li>Charges internal charging slots BEFORE offering remaining FE to the power grid.</li>
+ *     <li>{@link #offeredEnergy()} equals {@code min(storage, SolarTier.outputLimit(tier))}.</li>
  * </ul>
  */
 public class SolarPanelEngine {
 
     private final int dayPower;
     private final int nightPower;
-    private final int maxStorage;
+    private final long maxStorage;
     private final int tier;
     private final int checkSkyInterval;
 
     private double storage;
-    private double tickDischargedEu;
+    private double tickDischargedFe;
     private SkyCondition skyCondition = SkyCondition.NONE;
     private int currentGenerating;
     private int tickCounter;
@@ -58,25 +58,25 @@ public class SolarPanelEngine {
      * Creates a panel engine with custom configured power, storage, and output tier,
      * using the default 128-tick sky refresh cadence.
      *
-     * @param dayPower   daytime EU/t ({@code >= 0})
-     * @param nightPower nighttime/rain EU/t ({@code >= 0})
-     * @param maxStorage maximum internal EU storage ({@code >= 0})
+     * @param dayPower   daytime FE/t ({@code >= 0})
+     * @param nightPower nighttime/rain FE/t ({@code >= 0})
+     * @param maxStorage maximum internal FE storage ({@code >= 0})
      * @param tier       IC2 voltage output tier ({@code >= 1})
      */
-    public SolarPanelEngine(int dayPower, int nightPower, int maxStorage, int tier) {
+    public SolarPanelEngine(int dayPower, int nightPower, long maxStorage, int tier) {
         this(dayPower, nightPower, maxStorage, tier, EceraConfigDefaults.SOLAR_SKY_CHECK_INTERVAL_TICKS);
     }
 
     /**
      * Creates a panel engine with custom parameters and sky check interval.
      *
-     * @param dayPower         daytime EU/t ({@code >= 0})
-     * @param nightPower       nighttime/rain EU/t ({@code >= 0})
-     * @param maxStorage       maximum internal EU storage ({@code >= 0})
+     * @param dayPower         daytime FE/t ({@code >= 0})
+     * @param nightPower       nighttime/rain FE/t ({@code >= 0})
+     * @param maxStorage       maximum internal FE storage ({@code >= 0})
      * @param tier             IC2 voltage output tier ({@code >= 1})
      * @param checkSkyInterval ticks between sky checks ({@code >= 1})
      */
-    public SolarPanelEngine(int dayPower, int nightPower, int maxStorage, int tier, int checkSkyInterval) {
+    public SolarPanelEngine(int dayPower, int nightPower, long maxStorage, int tier, int checkSkyInterval) {
         if (dayPower < 0) {
             throw new IllegalArgumentException("dayPower must be >= 0");
         }
@@ -114,7 +114,7 @@ public class SolarPanelEngine {
 
     /**
      * Advances the solar panel by one tick, refreshing sky state on tick 0 and every
-     * {@code checkSkyInterval} ticks, generating EU, and charging item slots prior to grid export.
+     * {@code checkSkyInterval} ticks, generating FE, and charging item slots prior to grid export.
      *
      * @param hasSky      whether the dimension has a sky
      * @param seesSky     whether the block can see the sky
@@ -122,7 +122,7 @@ public class SolarPanelEngine {
      * @param isRaining   whether rain is active globally
      * @param canRain     whether the biome can experience rain
      * @param chargeSinks ordered charging slots to feed before grid export
-     * @return total EU transferred to charging slots during this tick
+     * @return total FE transferred to charging slots during this tick
      */
     public double tick(
             boolean hasSky,
@@ -132,7 +132,7 @@ public class SolarPanelEngine {
             boolean canRain,
             List<? extends ChargeSink> chargeSinks
     ) {
-        this.tickDischargedEu = 0.0;
+        this.tickDischargedFe = 0.0;
         if (tickCounter == 0) {
             refreshSky(hasSky, seesSky, isDay, isRaining, canRain);
         }
@@ -172,10 +172,10 @@ public class SolarPanelEngine {
 
     /**
      * Charges a single electric item slot using up to {@link #offeredEnergy()} at this panel's tier,
-     * consuming from the shared per-tick discharge budget ({@link #packetSize()}).
+     * consuming from the shared per-tick discharge budget ({@link #outputLimit()}).
      *
      * @param sink target charging slot
-     * @return actual EU transferred and deducted from storage
+     * @return actual FE transferred and deducted from storage
      */
     public double chargeSlot(ChargeSink sink) {
         Objects.requireNonNull(sink, "sink");
@@ -186,13 +186,13 @@ public class SolarPanelEngine {
         double rawAccepted = sink.charge(offer, tier);
         double accepted = sanitizeTransfer(rawAccepted, offer);
         storage = clampStorage(storage - accepted);
-        tickDischargedEu = Math.min(packetSize(), tickDischargedEu + accepted);
+        tickDischargedFe = Math.min(outputLimit(), tickDischargedFe + accepted);
         return accepted;
     }
 
     /**
-     * Returns the maximum EU available for grid emission this tick, bounded by both internal storage
-     * and the remaining shared per-tick discharge budget ({@code packetSize(tier) - tickDischargedEu}).
+     * Returns the maximum FE available for grid emission this tick, bounded by both internal storage
+     * and the remaining shared per-tick discharge budget ({@code outputLimit(tier) - tickDischargedFe}).
      */
     public double offeredEnergy() {
         return Math.min(storage, remainingTickBudget());
@@ -201,8 +201,8 @@ public class SolarPanelEngine {
     /**
      * Draws energy from internal storage for the power grid. Storage is strictly clamped {@code >= 0}.
      *
-     * @param amount requested EU
-     * @return actual EU drawn
+     * @param amount requested FE
+     * @return actual FE drawn
      */
     public double drawEnergy(double amount) {
         if (amount <= 0.0 || !Double.isFinite(amount)) {
@@ -210,46 +210,53 @@ public class SolarPanelEngine {
         }
         double drawn = Math.min(offeredEnergy(), amount);
         storage = clampStorage(storage - drawn);
-        tickDischargedEu = Math.min(packetSize(), tickDischargedEu + drawn);
+        tickDischargedFe = Math.min(outputLimit(), tickDischargedFe + drawn);
         return drawn;
     }
 
     private double remainingTickBudget() {
-        return Math.max(0.0, packetSize() - tickDischargedEu);
+        return Math.max(0.0, outputLimit() - tickDischargedFe);
     }
 
-    /** Returns the single-packet EU limit for this panel's voltage tier. */
-    public double packetSize() {
-        return SolarTier.packetSize(tier);
+    private int ioUpgrades;
+
+    /** Updates the shared cable and charging-slot rate. Generation is independent of this count. */
+    public void setIoUpgrades(int count) {
+        ioUpgrades = Math.min(4, Math.max(0, count));
     }
 
-    /** Returns current stored EU, always in {@code [0, maxStorage]}. */
+    /** Returns the maximum aggregate output in FE per tick. */
+    public double outputLimit() {
+        return SolarTier.outputLimit(tier) * (1L << (2 * ioUpgrades));
+    }
+
+    /** Returns current stored FE, always in {@code [0, maxStorage]}. */
     public double storage() {
         return storage;
     }
 
     /**
-     * Sets stored EU (for NBT deserialization), clamped strictly to {@code [0, maxStorage]}.
+     * Sets stored FE (for NBT deserialization), clamped strictly to {@code [0, maxStorage]}.
      *
-     * @param eu stored EU value
+     * @param fe stored FE value
      */
-    public void setStorage(double eu) {
-        this.storage = clampStorage(eu);
-        this.tickDischargedEu = 0.0;
+    public void setStorage(double fe) {
+        this.storage = clampStorage(fe);
+        this.tickDischargedFe = 0.0;
     }
 
-    /** Returns the configured daytime EU/t. */
+    /** Returns the configured daytime FE/t. */
     public int dayPower() {
         return dayPower;
     }
 
-    /** Returns the configured nighttime/rain EU/t. */
+    /** Returns the configured nighttime/rain FE/t. */
     public int nightPower() {
         return nightPower;
     }
 
-    /** Returns the maximum EU storage capacity. */
-    public int maxStorage() {
+    /** Returns the maximum FE storage capacity. */
+    public long maxStorage() {
         return maxStorage;
     }
 
@@ -278,7 +285,7 @@ public class SolarPanelEngine {
         this.currentGenerating = this.skyCondition.generationFor(dayPower, nightPower);
     }
 
-    /** Returns the current generation rate in EU/t. */
+    /** Returns the current generation rate in FE/t. */
     public int currentGenerating() {
         return currentGenerating;
     }

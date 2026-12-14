@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Block entity for the creative {@code ecc2:quantum_generator}.
  *
- * <p>Emits exact multi-packet EU across all six faces with a no-op {@link #draw(double)} (creative
+ * <p>Emits exact multi-packet FE across all six faces with a no-op {@link #draw(double)} (creative
  * infinite source) and redstone-inverted active control.
  */
 public class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
@@ -53,8 +53,7 @@ public class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
         super(type, pos, state);
         this.engine =
                 new QuantumGeneratorEngine(
-                        EceraConfig.quantumGeneratorDefaultProduction(),
-                        EceraConfig.quantumGeneratorDefaultTier());
+                        EceraConfig.quantumGeneratorDefaultProduction());
     }
 
     /** Server tick maintaining redstone-inverted active state and power-grid participation. */
@@ -101,21 +100,12 @@ public class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
         return engine.production();
     }
 
-    public int getTier() {
-        return engine.tier();
-    }
 
     public boolean isActive() {
         return engine.isActive();
     }
 
-    public int getPacketCount() {
-        return engine.packetCount();
-    }
 
-    public double getOfferedPerPacket() {
-        return engine.offeredPerPacket();
-    }
 
     // ---- WorldPowerPort & EuBuffer ----
 
@@ -154,20 +144,28 @@ public class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
         return true;
     }
 
+
     @Override
-    public int packetsPerTick() {
-        return engine.packetCount();
-    }
+    public long feStored() { return engine.totalOfferedEnergy(); }
+
+    @Override
+    public long feCapacity() { return engine.production(); }
+
+    @Override
+    public long maxExtract() { return engine.totalOfferedEnergy(); }
+
+    @Override
+    public long maxReceive() { return 0; }
 
     @Override
     public double offer() {
-        return engine.offeredPerPacket();
+        return engine.totalOfferedEnergy();
     }
 
     @Override
     public double draw(double amount) {
         // Creative generator never depletes.
-        return amount;
+        return Double.isFinite(amount) ? Math.min(engine.totalOfferedEnergy(), Math.max(0, (long) amount)) : 0;
     }
 
     @Override
@@ -180,16 +178,14 @@ public class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
 
     @Override
     protected void saveEcera(EceraTagIO.Writer out) {
-        out.putInt("production", engine.production());
-        out.putInt("tier", engine.tier());
+        out.putInt("production_fe", engine.production());
         out.putBoolean("active", engine.isActive());
     }
 
     @Override
     protected void loadEcera(EceraTagIO.Reader in) {
         engine.setProduction(
-                in.getInt("production", EceraConfig.quantumGeneratorDefaultProduction()));
-        engine.setTier(in.getInt("tier", EceraConfig.quantumGeneratorDefaultTier()));
+                in.getInt("production_fe", EceraConfig.quantumGeneratorDefaultProduction()));
         engine.updateRedstone(!in.getBoolean("active", true));
     }
 
@@ -211,9 +207,6 @@ public class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
     public void writeEceraTelemetry(CompoundTag tag, Direction hitSide) {
         tag.putBoolean("Active", isActive());
         tag.putInt("Prod", getProduction());
-        tag.putInt("Tier", getTier());
-        tag.putInt("Packets", getPacketCount());
-        tag.putDouble("PerPacket", getOfferedPerPacket());
     }
 
     @Override
@@ -223,10 +216,7 @@ public class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
                 out,
                 true,
                 tag.getBoolean("Active", false),
-                tag.getInt("Prod", 0),
-                tag.getInt("Tier", 1),
-                tag.getInt("Packets", 1),
-                tag.getDouble("PerPacket", 0.0));
+                tag.getInt("Prod", 0));
     }
 
     @Override
@@ -240,20 +230,14 @@ public class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
                 out,
                 false,
                 isActive(),
-                getProduction(),
-                getTier(),
-                getPacketCount(),
-                getOfferedPerPacket());
+                getProduction());
     }
 
     private static void emitTelemetry(
             Consumer<Component> out,
             boolean jade,
             boolean active,
-            int production,
-            int tier,
-            int packets,
-            double perPacket) {
+            int production) {
         out.accept(
                 Component.translatable(
                                 active
@@ -264,24 +248,5 @@ public class QuantumGeneratorBlockEntity extends EceraSaveBlockEntity
                 Component.translatable(
                         jade ? "jade.ecera.generating" : "top.ecera.generating",
                         EceraDataSync.formatInt(active ? production : 0)));
-        Component tierText =
-                tier >= 6
-                        ? Component.translatable("gui.ecera.quantum_generator.tier_max")
-                        : Component.literal(String.valueOf(tier));
-        long packetCap = Math.round(SolarTier.packetSize(tier));
-        out.accept(
-                Component.translatable(
-                                "gui.ecera.quantum_generator.tier",
-                                tierText,
-                                EceraDataSync.formatInt(packetCap))
-                        .withStyle(ChatFormatting.AQUA));
-        String perPacketStr =
-                perPacket == Math.rint(perPacket)
-                        ? EceraDataSync.formatInt(Math.round(perPacket))
-                        : String.format(Locale.ROOT, "%.1f", perPacket);
-        out.accept(
-                Component.translatable(
-                                "gui.ecera.quantum_generator.packets", packets, perPacketStr)
-                        .withStyle(ChatFormatting.GRAY));
     }
 }

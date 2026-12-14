@@ -41,7 +41,7 @@ def read_mhera_version() -> str:
             line = raw.strip()
             if line.startswith("mhera_version="):
                 return line.split("=", 1)[1].strip()
-    return "3.0.0"
+    return "4.0.0"
 
 
 def resolve_mhera_libs_dir(version: str) -> Path:
@@ -418,8 +418,8 @@ class Verifier:
             doc = json.loads(mf.read_text(encoding="utf-8"))
             if doc.get("type") != "ecera:molecular_transformer":
                 self.fail(f"[{target}] MT recipe {mf.name} wrong type {doc.get('type')}")
-            if not isinstance(doc.get("energy"), int) or doc["energy"] <= 0:
-                self.fail(f"[{target}] MT recipe {mf.name} invalid energy {doc.get('energy')}")
+            if not isinstance(doc.get("fe_cost"), int) or doc["fe_cost"] <= 0:
+                self.fail(f"[{target}] MT recipe {mf.name} invalid energy {doc.get('fe_cost')}")
             if "item" in doc.get("input", {}):
                 check_item_id(doc["input"]["item"], f"mt/{mf.name}")
             out = doc.get("output", {})
@@ -447,8 +447,8 @@ class Verifier:
                 self.fail(f"[{target}] Chemical reaction {cf.name} exceeds max pool slot counts")
             if not isinstance(doc.get("duration"), int) or doc["duration"] < 1:
                 self.fail(f"[{target}] Chemical reaction {cf.name} invalid duration")
-            if not isinstance(doc.get("energy_per_tick"), int) or doc["energy_per_tick"] < 0:
-                self.fail(f"[{target}] Chemical reaction {cf.name} invalid energy_per_tick")
+            if not isinstance(doc.get("fe_per_tick"), int) or doc["fe_per_tick"] < 0:
+                self.fail(f"[{target}] Chemical reaction {cf.name} invalid fe_per_tick")
             for entry in iin:
                 if "item" in entry:
                     check_ingredient_item(entry["item"], f"chemical_reaction/{cf.name}")

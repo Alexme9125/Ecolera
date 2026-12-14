@@ -12,7 +12,7 @@ public record SimpleSolarHelmetDefinition(
         int tier,
         int capacity,
         int transferLimit,
-        int euPerDamage,
+        int fePerDamage,
         double damageAbsorptionRatio,
         boolean hasQuantumAbilities,
         boolean isDyeable
@@ -37,8 +37,8 @@ public record SimpleSolarHelmetDefinition(
         if (transferLimit <= 0) {
             throw new IllegalArgumentException("transferLimit must be > 0");
         }
-        if (euPerDamage < 0) {
-            throw new IllegalArgumentException("euPerDamage must be >= 0");
+        if (fePerDamage < 0) {
+            throw new IllegalArgumentException("fePerDamage must be >= 0");
         }
         if (!Double.isFinite(damageAbsorptionRatio)
                 || damageAbsorptionRatio < 0.0

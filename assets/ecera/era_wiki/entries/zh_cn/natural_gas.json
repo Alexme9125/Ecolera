@@ -3,7 +3,7 @@
   "category": "fluids_resources",
   "order": 30,
   "title": "天然气",
-  "summary": "高功率清洁燃气燃料，在燃气发电机中以 64 EU/t 高功率输出（每桶 10,000 EU），涵盖流体本体、天然气单元与天然气桶。",
+  "summary": "高功率清洁燃气燃料，在燃气发电机中以 256 FE/t 高功率输出（每桶 40,000 FE），涵盖流体本体、天然气单元与天然气桶。",
   "icon": "ecera:natural_gas_cell",
   "tags": [
     "natural_gas",
@@ -27,7 +27,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "天然气（`ecera:natural_gas`）是环保纪元单机发电功率最高的气体燃料（`#c:natural_gas`、`#ecera:gas_fuel`）。装入 §<item;ecera:natural_gas_cell>（排空返还 §<item;mhera:fluid_cell>）或 §<item;ecera:natural_gas_bucket> 后可投入燃气发电机与气炉使用；在 §<item;ecera:gas_generator> 中输出功率达 64 EU/t，是水煤气与沼气的两倍。天然气也可通过装罐机灌入机电纪元的 §<item;mhera:high_pressure_flamethrower> 作为火焰喷射燃料。"
+          "text": "天然气（`ecera:natural_gas`）是环保纪元单机发电功率最高的气体燃料（`#c:natural_gas`、`#ecera:gas_fuel`）。装入 §<item;ecera:natural_gas_cell>（排空返还 §<item;mhera:fluid_cell>）或 §<item;ecera:natural_gas_bucket> 后可投入燃气发电机与气炉使用；在 §<item;ecera:gas_generator> 中输出功率达 256 FE/t，是水煤气与沼气的两倍。天然气也可通过装罐机灌入机电纪元的 §<item;mhera:high_pressure_flamethrower> 作为火焰喷射燃料。"
         },
         {
           "type": "table",
@@ -46,7 +46,7 @@
             ],
             [
               "燃气发电机热值",
-              "64 EU/t · 10,000 EU / 1,000 mB（10 EU/mB）"
+              "256 FE/t · 40,000 FE / 1,000 mB（40 FE/mB）"
             ],
             [
               "气炉烧炼消耗",
@@ -95,25 +95,25 @@
               "蒸汽甲烷重整",
               "1,000 mB 天然气 + 1,500 mB 蒸汽",
               "750 mB 水煤气 + 1,400 mB 氢气",
-              "低热 · 100 刻 · 24 EU/t"
+              "低热 · 100 刻 · 96 FE/t"
             ],
             [
               "甲烷热解制碳",
               "1,000 mB 天然气 + 1,500 mB 蒸汽",
               "1,000 mB 氢气 + 500 mB 热水 + 1 煤粉",
-              "中热 · 80 刻 · 48 EU/t"
+              "中热 · 80 刻 · 192 FE/t"
             ],
             [
               "光辉玻璃湿法镀膜（需流体罐扩展升级）",
               "500 mB 蒸馏水 + 250 mB 天然气 + 250 mB 冷却液 + 6 强化玻璃 + 2 萤石粉 + 1 光辉铀锭",
               "8 光辉玻璃板 + 500 mB 热水 + 250 mB 蒸汽",
-              "高热 · 160 刻 · 104 EU/t"
+              "高热 · 160 刻 · 416 FE/t"
             ],
             [
               "光辉强化板湿法退火（需物体托盘升级）",
               "500 mB 冷却液 + 250 mB 天然气 + 1 强化铱铁合金板 + 1 小块阳光化合物 + 2 红石 + 1 萤石粉 + 1 工业钻石",
               "1 光辉铱铁合金板 + 1 矿渣 + 250 mB 热水",
-              "高热 · 200 刻 · 104 EU/t"
+              "高热 · 200 刻 · 416 FE/t"
             ]
           ]
         }

@@ -22,7 +22,7 @@ import net.minecraft.world.entity.player.Inventory;
  *
  * <ul>
  *   <li>9 independent 16x3 cyan micro-progress bars + batch badges ({@code x1/x2/x3})
- *   <li>Central EU core column, active batch counter ({@code M/27}), EU/t draw LCD, flow arrow
+ *   <li>Central FE core column, active batch counter ({@code M/27}), FE/t draw LCD, flow arrow
  *   <li>Optional 64,000 mB water tank column for Giant Ore Washing Plant
  *   <li>Interactive 8 Lower-Corner Port Access top-down matrix popup toggled by the side gear button
  * </ul>
@@ -136,7 +136,7 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
                 renderTooltip(
                         poseStack,
                         Component.translatable(
-                                "gui.ecera.giant.eu_stored", menu.storedEu(), menu.capacityEu()),
+                                "gui.ecera.giant.fe_stored", menu.storedFe(), menu.capacityFe()),
                         mouseX,
                         mouseY);
             }
@@ -163,12 +163,12 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
             }
         }
 
-        // Central EU core column (80, 25, 14x52) filled bottom-up
-        int euH = (int) Math.min(52L, ((long) menu.storedEu() * 52L) / menu.capacityEu());
-        if (euH > 0) {
+        // Central FE core column (80, 25, 14x52) filled bottom-up
+        int feH = (int) Math.min(52L, (double) menu.storedFe() / menu.capacityFe() * 52.0);
+        if (feH > 0) {
             int yBottom = topPos + 25 + 52;
             GuiComponent.fill(
-                    poseStack, leftPos + 80, yBottom - euH, leftPos + 94, yBottom, 0xFF2CE6F5);
+                    poseStack, leftPos + 80, yBottom - feH, leftPos + 94, yBottom, 0xFF2CE6F5);
         }
 
         // Active flow arrow at (100, 44, 24x15)
@@ -250,7 +250,7 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
                 (int) (6 / 0.7f),
                 0x7FFFB0);
 
-        // Active batch LCD (99, 23) & EU draw LCD (99, 64)
+        // Active batch LCD (99, 23) & FE draw LCD (99, 64)
         int maxTotalOps = 9 * Math.max(1, EceraConfig.giantMaxBatchPerLane());
         font.draw(
                 poseStack,
@@ -260,7 +260,7 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
                 0x8DF0FF);
         font.draw(
                 poseStack,
-                menu.euDrawPerTick() + "EU",
+                menu.feDrawPerTick() + "FE",
                 (int) (101 / 0.7f),
                 (int) (68 / 0.7f),
                 0xFFE070);
@@ -270,20 +270,20 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
         font.draw(
                 poseStack,
                 Component.translatable(
-                        "gui.ecera.giant.eu_stored", menu.storedEu(), menu.capacityEu()),
+                        "gui.ecera.giant.fe_stored", menu.storedFe(), menu.capacityFe()),
                 tx,
                 (int) (109 / 0.7f),
                 0x8DF0FF);
         font.draw(
                 poseStack,
                 Component.translatable(
-                        "gui.ecera.giant.tier", menu.tier(), menu.tierMaxPacket()),
+                        "gui.ecera.giant.tier", menu.inputLimit()),
                 tx,
                 (int) (120 / 0.7f),
                 0xD0E4F0);
         font.draw(
                 poseStack,
-                Component.translatable("gui.ecera.giant.eu_draw", menu.euDrawPerTick()),
+                Component.translatable("gui.ecera.giant.fe_draw", menu.feDrawPerTick()),
                 tx,
                 (int) (131 / 0.7f),
                 0x7FFFB0);

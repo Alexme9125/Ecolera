@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 30,
   "title": "有机发酵机",
-  "summary": "厌氧发酵设备，消耗 50 mB 培养液与任意可食用食物（饱食度 H > 0），按 30 × H mB 产出机电纪元沼气并自动退回碗瓶容器。电压等级1，最大电压32 EU/p。",
+  "summary": "厌氧发酵设备，消耗 50 mB 培养液与任意可食用食物（饱食度 H > 0），按 30 × H mB 产出机电纪元沼气并自动退回碗瓶容器。",
   "icon": "ecera:organic_fermenter",
   "tags": [
     "organic_fermenter",
@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:organic_fermenter> 利用 50 mB 培养液催化任意饱食度 `H > 0` 的食物发酵，单次耗时 100 刻、耗电 2 EU/t（共 200 EU），产出 `30 × H` mB 沼气（`mhera:biogas`，单次封顶 16,000 mB）。内置精准物品数据包路线还支持将非食物生物质 §<item;minecraft:phantom_membrane>（240 mB 沼气）与 §<item;minecraft:slime_ball>（150 mB 沼气）配合 50 mB 培养液直接发酵。产出的沼气与机电纪元原生 §<link;mhera:biogas#overview;沼气> 完全通用，可灌入通用流体单元得到 §<item;mhera:biogas_cell>。"
+          "text": "§<item;ecera:organic_fermenter> 利用 50 mB 培养液催化任意饱食度 `H > 0` 的食物发酵，单次耗时 100 刻、耗电 8 FE/t（共 800 FE），产出 `30 × H` mB 沼气（`mhera:biogas`，单次封顶 16,000 mB）。内置精准物品数据包路线还支持将非食物生物质 §<item;minecraft:phantom_membrane>（240 mB 沼气）与 §<item;minecraft:slime_ball>（150 mB 沼气）配合 50 mB 培养液直接发酵。产出的沼气与机电纪元原生 §<link;mhera:biogas#overview;沼气> 完全通用，可灌入通用流体单元得到 §<item;mhera:biogas_cell>。"
         },
         {
           "type": "table",
@@ -44,11 +44,11 @@
             ],
             [
               "基础耗时与功耗",
-              "100 刻（5 秒）· 2 EU/t（共 200 EU）"
+              "100 刻（5 秒）· 8 FE/t（共 800 FE）"
             ],
             [
               "受电等级与缓存",
-              "电压等级1，最大电压32 EU/p，六面受电，4,000 EU 基础缓存"
+              "FE，六面受电，16,000 FE 基础缓存"
             ],
             [
               "流体舱容量",
@@ -76,11 +76,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 2,
+          "energy_per_tick": 8,
           "duration_ticks": 100,
           "fluid_input": "50 mB 培养液",
           "fluid_output": "150 mB 沼气",
-          "progress_style": "arrow"
+          "progress_style": "arrow",
+          "energy_unit": "FE"
         }
       ]
     },

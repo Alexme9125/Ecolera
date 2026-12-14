@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 20,
   "title": "Culture Incubator",
-  "summary": "Bio-cultivation machine converting 1 Bone Meal, Rotten Flesh, or Fertilizer plus 100 mB Water into 100 mB Culture Medium for 200 EU. Voltage tier 1, max voltage 32 EU/p.",
+  "summary": "Bio-cultivation machine converting 1 Bone Meal, Rotten Flesh, or Fertilizer plus 100 mB Water into 100 mB Culture Medium for 800 FE.",
   "icon": "ecera:culture_incubator",
   "tags": [
     "culture_incubator",
@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:culture_incubator> prepares Culture Medium for food fermentation and wet bioleaching. Each standard cycle consumes 1 `#ecera:culture_nutrients` item (§<item;minecraft:bone_meal>, §<item;minecraft:rotten_flesh>, or §<item;mhera:fertilizer>) and 100 mB of water over 100 ticks at 2 EU/t (200 EU) to yield 100 mB of Culture Medium. High-yield exact-item datapack routes also convert 1 §<item;minecraft:phantom_membrane> + 1,000 mB Water into 1,500 mB Culture Medium, or 2 §<item;minecraft:slime_ball> + 1,000 mB Water into 1,250 mB Culture Medium."
+          "text": "The §<item;ecera:culture_incubator> prepares Culture Medium for food fermentation and wet bioleaching. Each standard cycle consumes 1 `#ecera:culture_nutrients` item (§<item;minecraft:bone_meal>, §<item;minecraft:rotten_flesh>, or §<item;mhera:fertilizer>) and 100 mB of water over 100 ticks at 8 FE/t (800 FE) to yield 100 mB of Culture Medium. High-yield exact-item datapack routes also convert 1 §<item;minecraft:phantom_membrane> + 1,000 mB Water into 1,500 mB Culture Medium, or 2 §<item;minecraft:slime_ball> + 1,000 mB Water into 1,250 mB Culture Medium."
         },
         {
           "type": "table",
@@ -35,11 +35,11 @@
             ],
             [
               "Base duration and draw",
-              "100 ticks (5 s) at 2 EU/t (200 EU/op)"
+              "100 ticks (5 s) at 8 FE/t (800 FE/op)"
             ],
             [
               "Input tier and buffer",
-              "Voltage tier 1, max voltage 32 EU/p, all six faces · 4,000 EU base buffer"
+              "FE, all six faces · 16,000 FE base buffer"
             ],
             [
               "Internal tanks",
@@ -67,11 +67,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 2,
+          "energy_per_tick": 8,
           "duration_ticks": 100,
           "fluid_input": "100 mB Water",
           "fluid_output": "100 mB Culture Medium",
-          "progress_style": "arrow"
+          "progress_style": "arrow",
+          "energy_unit": "FE"
         }
       ]
     },
@@ -81,7 +82,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 3 Glass blocks, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, 2 Copper Plates, and 1 Electronic Circuit. Its 4 upgrade slots accept Overclocker, Transformer, Energy Storage, item/fluid Ejector and Pulling, and Redstone Inverter upgrades for direct piping into an §<item;ecera:organic_fermenter> or §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>."
+          "text": "Crafted from 3 Glass blocks, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, 2 Copper Plates, and 1 Electronic Circuit. Its 4 upgrade slots accept Overclocker, I/O, Energy Storage, item/fluid Ejector and Pulling, and Redstone Inverter upgrades for direct piping into an §<item;ecera:organic_fermenter> or §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>."
         },
         {
           "type": "recipe",

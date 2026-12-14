@@ -27,28 +27,21 @@ import org.junit.jupiter.api.Test;
 final class AuditRegressionTest {
 
     @Test
-    void quantumGeneratorCapsPacketsAndNeverExceedsTierVoltage() {
-        var engine = new QuantumGeneratorEngine(Integer.MAX_VALUE, 1);
-        assertEquals(QuantumGeneratorEngine.MAX_PRODUCTION, engine.production());
-        assertEquals(QuantumGeneratorEngine.MAX_PACKETS_PER_TICK, engine.packetCount());
-        assertTrue(
-                engine.offeredPerPacket() <= engine.tierPacketSize() + 1e-9,
-                "Per-packet voltage must never exceed Tier 1 packet limit (32 EU)");
-        assertEquals(32.0, engine.offeredPerPacket(), 1e-9);
-
-        engine.setTier(6);
-        engine.setProduction(QuantumGeneratorEngine.MAX_PRODUCTION);
-        assertEquals(64, engine.packetCount());
-        assertEquals(32_768.0, engine.offeredPerPacket(), 1e-9);
+    void quantumGeneratorCapsCombinedOutput() {
+        var engine = new QuantumGeneratorEngine(Integer.MAX_VALUE);
+        assertEquals(8_388_608, engine.production());
+        assertEquals(8_388_608, engine.totalOfferedEnergy());
+        engine.updateRedstone(true);
+        assertEquals(0, engine.totalOfferedEnergy());
     }
 
     @Test
-    void solarPanelSharesSinglePacketBudgetAcrossSlotsAndGrid() {
+    void solarPanelSharesOutputBudgetAcrossSlotsAndGrid() {
         var panel = new SolarPanelEngine(SolarTier.ADVANCED);
         panel.setStorage(10_000.0);
-        double packet = panel.packetSize(); // 32 EU/t
+        double packet = panel.outputLimit(); // 128 FE/t
 
-        // First slot takes 10 EU, second slot wants 100 EU (must get at most 22 EU), grid gets 0.
+        // First slot takes 10 FE, second slot wants 200 FE (must get at most 118 FE), grid gets 0.
         double[] taken = new double[2];
         ChargeSink slot0 =
                 (offer, tier) -> {
@@ -58,7 +51,7 @@ final class AuditRegressionTest {
                 };
         ChargeSink slot1 =
                 (offer, tier) -> {
-                    double d = Math.min(offer, 100.0);
+                    double d = Math.min(offer, 200.0);
                     taken[1] += d;
                     return d;
                 };
@@ -66,22 +59,22 @@ final class AuditRegressionTest {
         double charged = panel.tick(true, true, true, false, true, List.of(slot0, slot1));
         assertEquals(packet, charged, 1e-9);
         assertEquals(10.0, taken[0], 1e-9);
-        assertEquals(22.0, taken[1], 1e-9);
+        assertEquals(118.0, taken[1], 1e-9);
         assertEquals(0.0, panel.offeredEnergy(), 1e-9);
         assertEquals(0.0, panel.drawEnergy(packet), 1e-9);
 
         // Next tick resets the per-tick discharge budget; partial slot charge leaves remainder for grid.
         ChargeSink partialSlot = (offer, tier) -> Math.min(offer, 12.0);
         panel.tick(true, true, true, false, true, List.of(partialSlot));
-        assertEquals(20.0, panel.offeredEnergy(), 1e-9);
-        assertEquals(20.0, panel.drawEnergy(packet), 1e-9);
+        assertEquals(116.0, panel.offeredEnergy(), 1e-9);
+        assertEquals(116.0, panel.drawEnergy(packet), 1e-9);
         assertEquals(0.0, panel.offeredEnergy(), 1e-9);
     }
 
     @Test
     void giantMachinePreservesProgressWhenOutputFullAndCompletesWhenCleared() {
         var engine = new GiantMachineEngine(GiantMachineKind.MACERATOR);
-        engine.setStoredEu(engine.energyCapacity());
+        engine.setStoredFe(engine.energyCapacity());
 
         AtomicBoolean outputHasRoom = new AtomicBoolean(true);
         AtomicBoolean inputPresent = new AtomicBoolean(true);
@@ -118,16 +111,16 @@ final class AuditRegressionTest {
         assertTrue(savedProgress > 0, "Lane 0 should accumulate progress");
         assertEquals(3, engine.laneBatchSize(0));
 
-        // Output fills up: progress and EU must pause without resetting!
+        // Output fills up: progress and FE must pause without resetting!
         outputHasRoom.set(false);
-        double euBeforePause = engine.storedEu();
+        double feBeforePause = engine.storedFe();
         for (int i = 0; i < 10; i++) {
             var summary = engine.tick(handler);
-            assertEquals(0.0, summary.euConsumed(), 1e-9);
+            assertEquals(0.0, summary.feConsumed(), 1e-9);
             assertEquals(0, summary.completedOps());
         }
         assertEquals(savedProgress, engine.laneProgress(0), "Output-full pause must preserve progress");
-        assertEquals(euBeforePause, engine.storedEu(), 1e-9);
+        assertEquals(feBeforePause, engine.storedFe(), 1e-9);
 
         // Output clears: lane resumes from savedProgress and completes!
         outputHasRoom.set(true);
@@ -155,7 +148,7 @@ final class AuditRegressionTest {
         washer.setWaterTankCapacityMb(128_000);
 
         assertEquals(4, washer.inputTier());
-        assertEquals(2_048.0, washer.maxInputPacket(), 1e-9);
+        assertEquals(442_368.0, washer.inputLimit(), 1e-9);
         assertEquals(12, washer.maxBatchPerLane());
         assertEquals(128_000, washer.waterTankCapacityMb());
         assertEquals(100_000, washer.fillWater(100_000, false));
@@ -170,28 +163,28 @@ final class AuditRegressionTest {
     }
 
     @Test
-    void gasGeneratorRestoreTankStatePreservesPendingEuAndFuel() {
+    void gasGeneratorRestoreTankStatePreservesPendingFeAndFuel() {
         var gen = new GasGeneratorEngine();
-        gen.fillGas(GasFuelSpec.NATURAL_GAS, 1, false); // 1 mB = 10 EU pending, generates 64 EU/t
-        // Suppose we configure Natural Gas to 100 EU/mB @ 32 EU/t so 1 mB takes >3 ticks to drain
+        gen.fillGas(GasFuelSpec.NATURAL_GAS, 1, false); // 1 mB = 40 FE pending, generates 256 FE/t
+        // Suppose we configure Natural Gas to 400 FE/mB @ 128 FE/t so 1 mB takes >3 ticks to drain
         gen.configureFuel(GasFuelSpec.NATURAL_GAS, 100_000, 32);
         double firstTick = gen.tick(null);
         assertEquals(32.0, firstTick, 1e-9);
         assertEquals(0, gen.gasMb());
-        assertTrue(gen.pendingEu() > 60.0);
+        assertTrue(gen.pendingFe() > 60.0);
         assertEquals(GasFuelSpec.NATURAL_GAS, gen.currentFuel());
 
         // Simulating a tank snapshot restore after a failed/rolled-back container interaction:
         gen.restoreTankState(null, 0);
-        assertNotNull(gen.currentFuel(), "Active fuel must be preserved while pendingEu > 0");
+        assertNotNull(gen.currentFuel(), "Active fuel must be preserved while pendingFe > 0");
         assertEquals(GasFuelSpec.NATURAL_GAS, gen.currentFuel());
-        assertTrue(gen.pendingEu() > 60.0);
+        assertTrue(gen.pendingFe() > 60.0);
 
-        // Drain remaining pendingEu to 0, then restoreTankState(null, 0) clears fuel cleanly.
+        // Drain remaining pendingFe to 0, then restoreTankState(null, 0) clears fuel cleanly.
         gen.tick(null);
         gen.tick(null);
         gen.tick(null);
-        assertEquals(0.0, gen.pendingEu(), 1e-9);
+        assertEquals(0.0, gen.pendingFe(), 1e-9);
         gen.restoreTankState(null, 0);
         assertNull(gen.currentFuel());
     }
@@ -199,10 +192,10 @@ final class AuditRegressionTest {
     @Test
     void gasEnginesApplyDynamicConfigOverrides() {
         var wg = new WaterGasEngine();
-        wg.setSolarEuPerTick(10);
-        assertEquals(10, wg.solarEuPerTick());
+        wg.setSolarFePerTick(10);
+        assertEquals(10, wg.solarFePerTick());
         wg.tick(false, true, true, true, false, true);
-        assertEquals(10.0, wg.storedEu(), 1e-9);
+        assertEquals(10.0, wg.storedFe(), 1e-9);
 
         var furnace = new GasFurnaceEngine();
         furnace.configure(25, 20);

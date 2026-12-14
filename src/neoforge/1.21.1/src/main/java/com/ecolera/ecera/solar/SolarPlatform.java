@@ -231,7 +231,7 @@ public final class SolarPlatform {
                 RegisterPayloadHandlersEvent.class,
                 event -> {
                     var registrar =
-                            event.registrar("1").executesOn(HandlerThread.MAIN);
+                            event.registrar("4").executesOn(HandlerThread.MAIN);
                     registrar.playToServer(
                             QuantumGeneratorButtonPayload.TYPE,
                             QuantumGeneratorButtonPayload.STREAM_CODEC,
@@ -243,6 +243,18 @@ public final class SolarPlatform {
         modBus.addListener(
                 RegisterCapabilitiesEvent.class,
                 event -> {
+                    event.registerBlockEntity(
+                            Capabilities.EnergyStorage.BLOCK,
+                            SolarKineticModule.SOLAR_PANEL_BE.get(),
+                            (be, side) -> com.machinera.mhera.access.MachinePorts.energy(be, side));
+                    event.registerBlockEntity(
+                            Capabilities.EnergyStorage.BLOCK,
+                            SolarKineticModule.QUANTUM_GENERATOR_BE.get(),
+                            (be, side) -> com.machinera.mhera.access.MachinePorts.energy(be, side));
+                    event.registerBlockEntity(
+                            Capabilities.EnergyStorage.BLOCK,
+                            SolarKineticModule.MOLECULAR_TRANSFORMER_BE.get(),
+                            (be, side) -> com.machinera.mhera.access.MachinePorts.energy(be, side));
                     event.registerBlockEntity(
                             Capabilities.ItemHandler.BLOCK,
                             SolarKineticModule.SOLAR_PANEL_BE.get(),

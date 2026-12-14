@@ -1,12 +1,12 @@
 package com.ecolera.ecera.giant;
 
+import com.ecolera.ecera.common.giant.GiantMachineEngine;
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
 import com.ecolera.ecera.bridge.ForgeCompat;
 import com.ecolera.ecera.bridge.EceraEnergyHelper;
 import com.ecolera.ecera.common.giant.GiantCornerPort;
 import com.ecolera.ecera.common.giant.GiantPortPermissions;
 import com.ecolera.ecera.common.giant.PortAccessMode;
-import com.ecolera.ecera.common.solar.SolarTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -186,28 +186,28 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
         return pos;
     }
 
-    public int storedEu() {
-        return (data.get(0) & 0xFFFF) | ((data.get(1) & 0xFFFF) << 16);
+    public long storedFe() {
+        return GiantMachineEngine.readEnergy(data::get, 32);
     }
 
-    public int capacityEu() {
-        return Math.max(1, (data.get(2) & 0xFFFF) | ((data.get(3) & 0xFFFF) << 16));
+    public long capacityFe() {
+        return Math.max(1, GiantMachineEngine.readEnergy(data::get, 36));
     }
 
     public int activeTotalBatch() {
         return data.get(4);
     }
 
-    public int euDrawPerTick() {
-        return data.get(5);
+    public long feDrawPerTick() {
+        return GiantMachineEngine.readEnergy(data::get, 40);
     }
 
     public int tier() {
         return Math.max(1, data.get(6));
     }
 
-    public int tierMaxPacket() {
-        return (int) SolarTier.packetSize(tier());
+    public long inputLimit() {
+        return GiantMachineEngine.readEnergy(data::get, 44);
     }
 
     public int waterMb() {

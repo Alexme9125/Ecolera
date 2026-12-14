@@ -15,12 +15,12 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Container menu for all four high-tier solar panel tiers, synchronized with 32-bit safe EU
+ * Container menu for all four high-tier solar panel tiers, synchronized with 64-bit FE
  * telemetry and Machinera side-access permissions.
  */
 public final class SolarPanelMenu extends DeviceAccessMenu {
 
-    private static final int DATA_SLOTS = 8;
+    private static final int DATA_SLOTS = 12;
 
     private static final int[] CHARGE_SLOT_X = {62, 80, 98, 116};
     private static final int CHARGE_SLOT_Y = 63;
@@ -59,7 +59,7 @@ public final class SolarPanelMenu extends DeviceAccessMenu {
         this.container =
                 serverEntity != null
                         ? serverEntity
-                        : new SimpleContainer(SolarPanelBlockEntity.CHARGE_SLOTS);
+                        : new SimpleContainer(SolarPanelBlockEntity.INVENTORY_SIZE);
         this.data =
                 serverEntity != null
                         ? new PanelData(serverEntity)
@@ -70,7 +70,7 @@ public final class SolarPanelMenu extends DeviceAccessMenu {
                     new Slot(this.container, i, CHARGE_SLOT_X[i], CHARGE_SLOT_Y) {
                         @Override
                         public boolean mayPlace(ItemStack stack) {
-                            return filterHint == null || filterHint.acceptsChargeItem(stack);
+                            return com.machinera.mhera.power.FeItems.canCharge(stack) || (filterHint != null && filterHint.acceptsChargeItem(stack));
                         }
 
                         @Override
@@ -79,6 +79,11 @@ public final class SolarPanelMenu extends DeviceAccessMenu {
                         }
                     });
         }
+
+        addSlot(new Slot(this.container, SolarPanelBlockEntity.SLOT_IO, 152, 63) {
+            @Override public boolean mayPlace(ItemStack stack) { return SolarPanelBlockEntity.isIoUpgrade(stack); }
+            @Override public int getMaxStackSize() { return 4; }
+        });
 
         // Player inventory matching assets-gen/gui_coordinates.json: top-left (17, 86), hotbar (17, 144)
         for (int row = 0; row < 3; row++) {
@@ -94,35 +99,43 @@ public final class SolarPanelMenu extends DeviceAccessMenu {
         addAccessData();
     }
 
-    public int storedEu() {
-        return EceraDataSync.combine32(data.get(0), data.get(1));
+    private long readLong(int offset) {
+        long value = 0;
+        for (int word = 0; word < 4; word++) {
+            value |= (long) (data.get(offset + word) & 0xffff) << (word * 16);
+        }
+        return value;
     }
 
-    public int maxStorage() {
-        return Math.max(1, EceraDataSync.combine32(data.get(2), data.get(3)));
+    public long storedFe() {
+        return readLong(0);
     }
 
-    public int generatingEu() {
-        return EceraDataSync.combine32(data.get(4), data.get(5));
+    public long maxStorage() {
+        return Math.max(1L, readLong(4));
+    }
+
+    public int generatingFe() {
+        return (data.get(8) & 0xffff) | ((data.get(9) & 0xffff) << 16);
     }
 
     public int outputTier() {
-        return Math.max(1, data.get(6));
+        return Math.max(1, data.get(10));
     }
 
-    public double maxOutputEu() {
-        return SolarTier.packetSize(outputTier());
+    public double maxOutputFe() {
+        return SolarTier.outputLimit(outputTier()) * (1 << (2 * Math.min(4, slots.get(SolarPanelBlockEntity.SLOT_IO).getItem().getCount())));
     }
 
     public SkyCondition skyCondition() {
-        int ord = data.get(7);
+        int ord = data.get(11);
         var values = SkyCondition.values();
         return ord >= 0 && ord < values.length ? values[ord] : SkyCondition.NONE;
     }
 
     public int scaledEnergy(int barWidth) {
-        int max = maxStorage();
-        int stored = Math.max(0, storedEu());
+        long max = maxStorage();
+        long stored = Math.max(0, storedFe());
         if (barWidth <= 0 || max <= 0 || stored <= 0) {
             return 0;
         }
@@ -142,7 +155,7 @@ public final class SolarPanelMenu extends DeviceAccessMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
-        int machineSlots = SolarPanelBlockEntity.CHARGE_SLOTS;
+        int machineSlots = SolarPanelBlockEntity.INVENTORY_SIZE;
         int invEnd = machineSlots + 27;
         int hotbarEnd = invEnd + 9;
 
@@ -151,8 +164,8 @@ public final class SolarPanelMenu extends DeviceAccessMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            boolean accepts = filterHint == null || filterHint.acceptsChargeItem(stack);
-            if (accepts && moveItemStackTo(stack, 0, machineSlots, false)) {
+            boolean accepts = com.machinera.mhera.power.FeItems.canCharge(stack) || (filterHint != null && filterHint.acceptsChargeItem(stack));
+            if ((accepts || SolarPanelBlockEntity.isIoUpgrade(stack)) && moveItemStackTo(stack, 0, machineSlots, false)) {
                 // moved into charge slot
             } else if (index < invEnd) {
                 if (!moveItemStackTo(stack, invEnd, hotbarEnd, false)) {
@@ -178,18 +191,16 @@ public final class SolarPanelMenu extends DeviceAccessMenu {
     private record PanelData(SolarPanelBlockEntity entity) implements ContainerData {
         @Override
         public int get(int index) {
-            int stored = (int) Math.min(Integer.MAX_VALUE, Math.round(entity.getStoredEu()));
-            int max = entity.getMaxStorage();
+            long stored = (long) entity.getStoredEu();
+            long max = entity.getMaxStorage();
             int gen = entity.getCurrentGenerating();
             return switch (index) {
-                case 0 -> EceraDataSync.lo16(stored);
-                case 1 -> EceraDataSync.hi16(stored);
-                case 2 -> EceraDataSync.lo16(max);
-                case 3 -> EceraDataSync.hi16(max);
-                case 4 -> EceraDataSync.lo16(gen);
-                case 5 -> EceraDataSync.hi16(gen);
-                case 6 -> entity.getOutputTier();
-                case 7 -> entity.getSkyCondition().ordinal();
+                case 0, 1, 2, 3 -> (int) (stored >>> (16 * index)) & 0xffff;
+                case 4, 5, 6, 7 -> (int) (max >>> (16 * (index - 4))) & 0xffff;
+                case 8 -> EceraDataSync.lo16(gen);
+                case 9 -> EceraDataSync.hi16(gen);
+                case 10 -> entity.getOutputTier();
+                case 11 -> entity.getSkyCondition().ordinal();
                 default -> 0;
             };
         }

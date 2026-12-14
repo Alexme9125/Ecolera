@@ -1,6 +1,5 @@
 package com.ecolera.ecera.solar;
 
-import com.ecolera.ecera.common.solar.SkyCondition;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -59,22 +58,20 @@ public final class SolarPanelScreen extends EceraScreenBase<SolarPanelMenu> {
 
         String storageText =
                 canvas.trimWidth(
-                        EceraDataSync.formatCompact(menu.storedEu())
+                        EceraDataSync.formatCompact(menu.storedFe())
                                 + "/"
                                 + EceraDataSync.formatCompact(menu.maxStorage())
-                                + " EU",
+                                + " FE",
                         TEXT_MAX_W);
         String outText =
                 canvas.trimWidth(
                         "Max: "
-                                + EceraDataSync.formatCompact(menu.maxOutputEu())
-                                + " EU/t (T"
-                                + menu.outputTier()
-                                + ")",
+                                + EceraDataSync.formatCompact(menu.maxOutputFe())
+                                + " FE/t",
                         TEXT_MAX_W);
         String genText =
                 canvas.trimWidth(
-                        "Gen: " + EceraDataSync.formatInt(menu.generatingEu()) + " EU/t",
+                        "Gen: " + EceraDataSync.formatInt(menu.generatingFe()) + " FE/t",
                         TEXT_MAX_W);
 
         canvas.text(Component.literal(storageText), TEXT_X, 24, 0xFF7BE8F5, false);
@@ -83,7 +80,7 @@ public final class SolarPanelScreen extends EceraScreenBase<SolarPanelMenu> {
                 Component.literal(genText),
                 TEXT_X,
                 44,
-                menu.generatingEu() > 0 ? 0xFF72F2A8 : 0xFFE87878,
+                menu.generatingFe() > 0 ? 0xFF72F2A8 : 0xFFE87878,
                 false);
     }
 
@@ -104,7 +101,7 @@ public final class SolarPanelScreen extends EceraScreenBase<SolarPanelMenu> {
                     Component.translatable(key),
                     Component.translatable(
                             "gui.ecera.solar.generating",
-                            EceraDataSync.formatInt(menu.generatingEu())));
+                            EceraDataSync.formatInt(menu.generatingFe())));
         }
         if (relMouseX >= BAR_X
                 && relMouseX < BAR_X + BAR_W
@@ -113,15 +110,15 @@ public final class SolarPanelScreen extends EceraScreenBase<SolarPanelMenu> {
             return List.of(
                     Component.translatable(
                             "gui.ecera.solar.storage",
-                            EceraDataSync.formatInt(menu.storedEu()),
+                            EceraDataSync.formatInt(menu.storedFe()),
                             EceraDataSync.formatInt(menu.maxStorage())),
                     Component.translatable(
                             "gui.ecera.solar.max_output",
-                            EceraDataSync.formatInt(Math.round(menu.maxOutputEu())),
+                            EceraDataSync.formatInt(Math.round(menu.maxOutputFe())),
                             menu.outputTier()),
                     Component.translatable(
                             "gui.ecera.solar.generating",
-                            EceraDataSync.formatInt(menu.generatingEu())));
+                            EceraDataSync.formatInt(menu.generatingFe())));
         }
         return List.of();
     }

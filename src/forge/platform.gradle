@@ -6,7 +6,7 @@ base.archivesName = "ecera-forge-${mcVersion}"
 
 sourceSets.main.java.srcDir('../shared/src/main/java')
 
-def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('3.0.0')
+def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('4.0.0')
 def mheraJarName = "mhera-forge-${mcVersion}-${mheraVersion}.jar"
 def mheraCandidateDirs = []
 def explicitMheraDir = providers.gradleProperty('mhera_libs_dir').orNull

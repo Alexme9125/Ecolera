@@ -128,13 +128,14 @@ public final class GasDatapackLoader {
                 json.has("fluid_tag")
                         ? GsonHelper.getAsString(json, "fluid_tag", "")
                         : GsonHelper.getAsString(json, "tag", "");
-        int euPerBucket = GsonHelper.getAsInt(json, "eu_per_bucket", 0);
-        int euPerTick = GsonHelper.getAsInt(json, "eu_per_tick", 0);
+        if (json.has("eu_per_bucket") || json.has("eu_per_tick")) throw new IllegalArgumentException("Legacy gas recipe, convert energy fields to FE");
+        int fePerBucket = GsonHelper.getAsInt(json, "fe_per_bucket", 0);
+        int fePerTick = GsonHelper.getAsInt(json, "fe_per_tick", 0);
         int furnaceMbPerItem = GsonHelper.getAsInt(json, "furnace_mb_per_item", 0);
         String displayNameKey = GsonHelper.getAsString(json, "display_name_key", "");
         String requiredMod = GsonHelper.getAsString(json, "required_mod", "");
         List<String> requiredMods = parseRequiredMods(json);
-        if ((fluidId.isBlank() && fluidTag.isBlank()) || euPerBucket <= 0 || euPerTick <= 0) {
+        if ((fluidId.isBlank() && fluidTag.isBlank()) || fePerBucket <= 0 || fePerTick <= 0) {
             return Optional.empty();
         }
         return Optional.of(
@@ -142,8 +143,8 @@ public final class GasDatapackLoader {
                         id,
                         fluidId,
                         fluidTag,
-                        euPerBucket,
-                        euPerTick,
+                        fePerBucket,
+                        fePerTick,
                         Math.max(0, furnaceMbPerItem),
                         displayNameKey,
                         requiredMod,
@@ -179,7 +180,8 @@ public final class GasDatapackLoader {
         int inputFluidMb = GsonHelper.getAsInt(json, "input_fluid_mb", 0);
         String outputFluid = GsonHelper.getAsString(json, "output_fluid", "");
         int outputFluidMb = GsonHelper.getAsInt(json, "output_fluid_mb", 0);
-        int euCost = GsonHelper.getAsInt(json, "eu_cost", 0);
+        if (json.has("eu_cost") || json.has("eu_per_tick")) throw new IllegalArgumentException("Legacy gas recipe, convert energy fields to FE");
+        int feCost = GsonHelper.getAsInt(json, "fe_cost", 0);
         int ticks = GsonHelper.getAsInt(json, "ticks", 100);
         int nutritionMult = GsonHelper.getAsInt(json, "nutrition_multiplier_mb", 0);
         String requiredMod = GsonHelper.getAsString(json, "required_mod", "");
@@ -197,7 +199,7 @@ public final class GasDatapackLoader {
                         Math.max(0, inputFluidMb),
                         outputFluid,
                         Math.max(0, outputFluidMb),
-                        Math.max(0, euCost),
+                        Math.max(0, feCost),
                         ticks,
                         Math.max(0, nutritionMult),
                         requiredMod,

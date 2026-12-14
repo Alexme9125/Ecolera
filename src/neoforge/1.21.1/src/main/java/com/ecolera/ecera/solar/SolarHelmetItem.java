@@ -98,8 +98,8 @@ public class SolarHelmetItem extends ArmorItem implements EceraSolarHelmet {
     }
 
     @Override
-    public void eceraSetStored(ItemStack stack, double eu) {
-        SolarHelmetLogic.setStored(stack, definition, eu);
+    public void eceraSetStored(ItemStack stack, double fe) {
+        SolarHelmetLogic.setStored(stack, definition, fe);
     }
 
     @Override

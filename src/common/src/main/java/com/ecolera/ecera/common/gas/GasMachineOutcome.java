@@ -10,7 +10,7 @@ public enum GasMachineOutcome {
     WORKING,
     /** Operation completed cleanly; caller should consume input item(s) and emit any item output. */
     COMPLETED,
-    /** Valid inputs present, but paused awaiting EU or gas fuel (progress preserved). */
+    /** Valid inputs present, but paused awaiting FE or gas fuel (progress preserved). */
     NO_POWER,
     /** Valid inputs present, but paused because output tank or output item slot lacks capacity (progress preserved). */
     OUTPUT_FULL

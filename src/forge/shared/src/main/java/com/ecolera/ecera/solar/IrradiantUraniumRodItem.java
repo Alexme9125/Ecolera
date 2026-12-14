@@ -62,11 +62,11 @@ public class IrradiantUraniumRodItem extends Item {
             TooltipFlag flag) {
         int max = EceraConfigDefaults.IRRADIANT_URANIUM_ROD_MAX_CYCLES;
         int remaining = remainingCycles(stack);
-        int soloEu = (int) Math.round(EceraConfigDefaults.IRRADIANT_URANIUM_ROD_EU_PER_PULSE);
+        int soloFe = (int) Math.round(EceraConfigDefaults.IRRADIANT_URANIUM_ROD_FE_PER_PULSE);
         int soloHeat =
                 (int) Math.round(EceraConfigDefaults.IRRADIANT_URANIUM_ROD_HEAT_MULTIPLIER * 2.0);
         tooltip.add(
-                Component.translatable("tooltip.ecera.irradiant_uranium_rod.output", soloEu, soloHeat)
+                Component.translatable("tooltip.ecera.irradiant_uranium_rod.output", soloFe, soloHeat)
                         .withStyle(ChatFormatting.GOLD));
         tooltip.add(
                 Component.translatable("tooltip.ecera.irradiant_uranium_rod.cycles", remaining, max)

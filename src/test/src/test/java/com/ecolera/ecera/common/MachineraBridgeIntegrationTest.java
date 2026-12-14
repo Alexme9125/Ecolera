@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Cross-mod integration tests validating Ecolera's zero-Mixin contracts directly against
- * Machinera 3.0.0's public registries ({@link CellFamily}, {@link ProcessingMachine},
+ * Machinera 4.0.0's public registries ({@link CellFamily}, {@link ProcessingMachine},
  * {@link FluidFuelRegistry}, {@link RotorRegistry}, {@link MheraRecipeViewerApi},
  * {@link UpgradeIds}).
  */
@@ -101,25 +101,25 @@ class MachineraBridgeIntegrationTest {
 
     @Test
     void cleanGasFuelsBridgeIntoMachineraSemifluidAndFluidHeatRegistries() {
-        FluidFuelRegistry.registerSemifluidFuel(EceraIds.WATER_GAS_ID, 10, 1);
-        FluidFuelRegistry.registerSemifluidFuel("#c:water_gas", 10, 1);
-        FluidFuelRegistry.registerSemifluidFuel(EceraIds.NATURAL_GAS_ID, 10, 2);
+        FluidFuelRegistry.registerSemifluidFuel(EceraIds.WATER_GAS_ID, 40, 1);
+        FluidFuelRegistry.registerSemifluidFuel("#c:water_gas", 40, 1);
+        FluidFuelRegistry.registerSemifluidFuel(EceraIds.NATURAL_GAS_ID, 40, 2);
         FluidFuelRegistry.registerFluidHeatFuel(EceraIds.WATER_GAS_ID, 25, 1);
         FluidFuelRegistry.registerFluidHeatFuel(EceraIds.NATURAL_GAS_ID, 40, 1);
 
         var wgSemi = FluidFuelRegistry.findSemifluid(EceraIds.WATER_GAS_ID, null);
         assertNotNull(wgSemi);
-        assertEquals(10, wgSemi.euPerMb());
-        assertEquals(10, wgSemi.euPerTick());
+        assertEquals(40, wgSemi.euPerMb());
+        assertEquals(40, wgSemi.euPerTick());
 
         var ngSemi = FluidFuelRegistry.findSemifluid(EceraIds.NATURAL_GAS_ID, null);
         assertNotNull(ngSemi);
-        assertEquals(20, ngSemi.euPerTick());
+        assertEquals(80, ngSemi.euPerTick());
 
         var thirdPartyWg =
                 FluidFuelRegistry.findSemifluid("other:syngas", "forge:water_gas"::equals);
         assertNotNull(thirdPartyWg);
-        assertEquals(10, thirdPartyWg.euPerMb());
+        assertEquals(40, thirdPartyWg.euPerMb());
 
         var wgHeat = FluidFuelRegistry.findFluidHeat(EceraIds.WATER_GAS_ID, null);
         var ngHeat = FluidFuelRegistry.findFluidHeat(EceraIds.NATURAL_GAS_ID, null);
@@ -324,7 +324,7 @@ class MachineraBridgeIntegrationTest {
                 ReactorComponent.fuelRod(
                         EceraConfigDefaults.IRRADIANT_URANIUM_ROD_CELLS,
                         EceraConfigDefaults.IRRADIANT_URANIUM_ROD_MAX_CYCLES,
-                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_EU_PER_PULSE,
+                        EceraConfigDefaults.IRRADIANT_URANIUM_ROD_FE_PER_PULSE,
                         EceraConfigDefaults.IRRADIANT_URANIUM_ROD_HEAT_MULTIPLIER,
                         0.0,
                         "depleted_uranium_fuel_rod"));
@@ -332,7 +332,7 @@ class MachineraBridgeIntegrationTest {
         assertTrue(ElectricReactor.accepts(EceraIds.IRRADIANT_URANIUM_ROD_ID));
         assertTrue(ReactorComponentRegistry.isDepletedOutput("mhera:depleted_uranium_fuel_rod"));
 
-        // 4 isolated rods -> 40 EU/t and exact 100 heat/cycle (100 HU/t in fluid reactor)
+        // 4 isolated rods -> 160 FE/t and exact 100 heat/cycle (100 HU/t in fluid reactor)
         String[] parts = new String[ElectricReactor.SLOTS];
         int[] wear = new int[ElectricReactor.SLOTS];
         java.util.Arrays.fill(parts, "");
@@ -367,7 +367,7 @@ class MachineraBridgeIntegrationTest {
 
         ElectricReactor reactor = new ElectricReactor();
         reactor.cycle(grid, 6, true, 1.0);
-        assertEquals(40.0, reactor.output(), 1e-9);
+        assertEquals(160.0, reactor.output(), 1e-9);
         assertEquals(100, reactor.heat());
         assertEquals(1, wear[0]);
 

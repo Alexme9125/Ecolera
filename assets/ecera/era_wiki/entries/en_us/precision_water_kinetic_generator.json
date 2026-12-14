@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:precision_water_kinetic_generator> is the top hydro kinetic tier in Ecolera. It outputs 240% of base current KU/t and cuts rotor wear to 50%. In a deep ocean biome with a §<item;mhera:carbon_rotor>, output reaches up to 432 KU/t (108 EU/t through an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator>) with a 336-hour rotor lifespan."
+          "text": "The §<item;ecera:precision_water_kinetic_generator> is the top hydro kinetic tier in Ecolera. It outputs 240% of base current KU/t and cuts rotor wear to 50%. In a deep ocean biome with a §<item;mhera:carbon_rotor>, output reaches up to 432 KU/t (432 FE/t through an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator>) with a 336-hour rotor lifespan."
         },
         {
           "type": "table",
@@ -44,7 +44,7 @@
             ],
             [
               "Peak deep-ocean Carbon Rotor output",
-              "`120 * 1.50 * 2.40 = 432 KU/t` (108 EU/t equivalent)"
+              "`120 * 1.50 * 2.40 = 432 KU/t` (432 FE/t equivalent)"
             ]
           ]
         },

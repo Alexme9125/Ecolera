@@ -3,12 +3,11 @@
   "category": "solar_generators",
   "order": 20,
   "title": "Hybrid Solar Panel",
-  "summary": "Photovoltaic generator producing 64 EU/t in clear daylight and 8 EU/t at night or during rain, with a 100,000 EU buffer and 4 charging slots. Voltage tier 2, max voltage 128 EU/p.",
+  "summary": "Photovoltaic generator producing 256 FE/t in clear daylight and 32 FE/t at night or during rain, with a 400,000 FE buffer and 4 charging slots.",
   "icon": "ecera:hybrid_solar_panel",
   "tags": [
     "hybrid_solar_panel",
     "solar",
-    "Voltage tier 2",
     "generator"
   ],
   "item_bindings": [
@@ -21,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:hybrid_solar_panel> incorporates irradiant iridium plating and lapotron storage to generate 64 EU/t during clear daytime and 8 EU/t at night or during rain. It outputs tier 2 power (max voltage 128 EU/p) on all six faces, backed by a 100,000 EU internal buffer and 4 item charging slots."
+          "text": "The §<item;ecera:hybrid_solar_panel> incorporates irradiant iridium plating and lapotron storage to generate 256 FE/t during clear daytime and 32 FE/t at night or during rain. It outputs up to 512 FE/t on all six faces, backed by a 400,000 FE internal buffer and 4 item charging slots."
         },
         {
           "type": "table",
@@ -32,23 +31,23 @@
           "rows": [
             [
               "Clear daytime output",
-              "64 EU/t"
+              "256 FE/t"
             ],
             [
               "Night and rain output",
-              "8 EU/t"
+              "32 FE/t"
             ],
             [
-              "Internal EU buffer",
-              "100,000 EU"
+              "Internal FE buffer",
+              "400,000 FE"
             ],
             [
-              "Output voltage",
-              "Voltage tier 2, max voltage 128 EU/p, all six faces"
+              "FE connection",
+              "512 FE/t"
             ],
             [
               "Charging slots",
-              "4 slots (Tier 1 to 2 items plus all Ecolera solar helmets)"
+              "4 slots for rechargeable items"
             ],
             [
               "Sky check interval",
@@ -59,8 +58,8 @@
         {
           "type": "callout",
           "style": "warning",
-          "title": "Stepping down to tier 1",
-          "text": "The panel delivers up to 128 EU/p and can feed an §<link;mhera:cesu#overview;MV Storage Unit> directly. Use a §<link;mhera:lv_transformer#overview;Tier 1–2 Transformer> in step-down mode before feeding unupgraded tier 1 machines from either device."
+          "title": "Wiring",
+          "text": "All faces and charging slots share 512 FE/t. Check the remaining capacity on any shared cable."
         }
       ]
     },

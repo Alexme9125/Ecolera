@@ -68,14 +68,14 @@ public final class SolarKineticModule {
 
     // ---- Data Components ----
 
-    /** Stored EU data component on Ecolera electric items such as Solar Helmets. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> HELMET_EU =
+    /** Stored FE data component on Ecolera electric items such as Solar Helmets. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> HELMET_FE =
             DATA_COMPONENTS.register(
-                    "eu",
+                    "fe",
                     () ->
-                            DataComponentType.<Double>builder()
-                                    .persistent(Codec.DOUBLE)
-                                    .networkSynchronized(ByteBufCodecs.DOUBLE)
+                            DataComponentType.<Long>builder()
+                                    .persistent(Codec.LONG)
+                                    .networkSynchronized(ByteBufCodecs.VAR_LONG)
                                     .build());
 
     // ---- Blocks: 4 Solar Panels, Quantum Generator, Molecular Transformer ----

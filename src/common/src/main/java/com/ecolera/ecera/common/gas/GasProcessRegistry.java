@@ -33,7 +33,7 @@ public final class GasProcessRegistry {
             EceraConfigDefaults.WATER_GAS_WATER_PER_OP_MB,
             EceraIds.WATER_GAS_ID,
             EceraConfigDefaults.WATER_GAS_OUTPUT_PER_OP_MB,
-            EceraConfigDefaults.WATER_GAS_EU_PER_OP,
+            EceraConfigDefaults.WATER_GAS_FE_PER_OP,
             EceraConfigDefaults.WATER_GAS_TICKS_PER_OP,
             0,
             ""
@@ -48,7 +48,7 @@ public final class GasProcessRegistry {
             EceraConfigDefaults.CULTURE_INCUBATOR_WATER_PER_OP_MB,
             EceraIds.CULTURE_MEDIUM_ID,
             EceraConfigDefaults.CULTURE_INCUBATOR_OUTPUT_PER_OP_MB,
-            EceraConfigDefaults.CULTURE_INCUBATOR_EU_PER_OP,
+            EceraConfigDefaults.CULTURE_INCUBATOR_FE_PER_OP,
             EceraConfigDefaults.CULTURE_INCUBATOR_TICKS_PER_OP,
             0,
             ""
@@ -63,7 +63,7 @@ public final class GasProcessRegistry {
             EceraConfigDefaults.ORGANIC_FERMENTER_CULTURE_PER_OP_MB,
             EceraIds.MHERA_BIOGAS_ID,
             0,
-            EceraConfigDefaults.ORGANIC_FERMENTER_EU_PER_OP,
+            EceraConfigDefaults.ORGANIC_FERMENTER_FE_PER_OP,
             EceraConfigDefaults.ORGANIC_FERMENTER_TICKS_PER_OP,
             EceraConfigDefaults.ORGANIC_FERMENTER_BIOGAS_PER_NUTRITION_MB,
             ""

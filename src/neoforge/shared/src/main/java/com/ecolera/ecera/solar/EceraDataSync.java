@@ -4,7 +4,7 @@ import java.util.Locale;
 
 /**
  * Utility helpers for lossless 32-bit integer packing over Minecraft's 16-bit {@code ContainerData}
- * channels and compact EU / KU number formatting in GUIs and tooltips.
+ * channels and compact FE / KU number formatting in GUIs and tooltips.
  */
 public final class EceraDataSync {
 
@@ -25,7 +25,7 @@ public final class EceraDataSync {
         return (lo & 0xFFFF) | ((hi & 0xFFFF) << 16);
     }
 
-    /** Formats EU/energy quantities cleanly for compact LCD displays. */
+    /** Formats FE/energy quantities cleanly for compact LCD displays. */
     public static String formatCompact(double value) {
         if (!Double.isFinite(value) || value <= 0.0) {
             return "0";

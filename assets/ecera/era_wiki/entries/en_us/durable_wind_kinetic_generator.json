@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:durable_wind_kinetic_generator> trades a modest portion of peak kinetic output for doubled rotor longevity. Placed horizontally with a rotor on its front face, it delivers KU/t from its rear face into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (`4 KU = 1 EU`). Output scales to 80% of base wind KU while rotor wear drops to 50%."
+          "text": "The §<item;ecera:durable_wind_kinetic_generator> trades a modest portion of peak kinetic output for doubled rotor longevity. Placed horizontally with a rotor on its front face, it delivers KU/t from its rear face into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (`1 KU = 1 FE`). Output scales to 80% of base wind KU while rotor wear drops to 50%."
         },
         {
           "type": "table",

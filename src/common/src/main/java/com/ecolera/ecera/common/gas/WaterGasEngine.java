@@ -11,38 +11,38 @@ import java.util.Objects;
 /**
  * Pure-Java state machine for the Water Gas Machine ({@code ecc2:water_gas_machine}).
  *
- * <p>Process: {@code 100 mB water + 1 coal_dust + 1,000 EU / 200 ticks -> 1,000 mB ecc2:water_gas}.
- * Powered by a built-in top solar panel generating {@value #SOLAR_EU_PER_TICK} EU/t base during
+ * <p>Process: {@code 100 mB water + 1 coal_dust + 4,000 FE / 200 ticks -> 1,000 mB ecc2:water_gas}.
+ * Powered by a built-in top solar panel generating {@value #SOLAR_FE_PER_TICK} FE/t base during
  * clear daytime (upgradable by up to {@value #SOLAR_UPGRADE_MAX_EFFECTIVE} PV Power Upgrades at
- * {@code +1.5 EU/t} each for up to {@code 5.0 EU/t} daytime self-sufficiency) and/or an LV (Tier 1)
+ * {@code +1.5 FE/t} each for up to {@code 5.0 FE/t} daytime self-sufficiency) and/or an LV (Tier 1)
  * grid connection, with 8,000 mB water and water gas tanks and standard IC2 upgrades.
  */
 public class WaterGasEngine {
 
-    public static final int SOLAR_EU_PER_TICK = EceraConfigDefaults.WATER_GAS_SOLAR_EU_PER_TICK;
-    public static final double SOLAR_UPGRADE_BONUS_EU_PER_TICK =
-            EceraConfigDefaults.WATER_GAS_SOLAR_UPGRADE_BONUS_EU_PER_TICK;
+    public static final int SOLAR_FE_PER_TICK = EceraConfigDefaults.WATER_GAS_SOLAR_FE_PER_TICK;
+    public static final double SOLAR_UPGRADE_BONUS_FE_PER_TICK =
+            EceraConfigDefaults.WATER_GAS_SOLAR_UPGRADE_BONUS_FE_PER_TICK;
     public static final int SOLAR_UPGRADE_MAX_EFFECTIVE =
             EceraConfigDefaults.WATER_GAS_SOLAR_UPGRADE_MAX_EFFECTIVE;
-    public static final int BASE_EU_PER_OP = EceraConfigDefaults.WATER_GAS_EU_PER_OP;
+    public static final int BASE_FE_PER_OP = EceraConfigDefaults.WATER_GAS_FE_PER_OP;
     public static final int BASE_TICKS_PER_OP = EceraConfigDefaults.WATER_GAS_TICKS_PER_OP;
-    public static final int BASE_EU_PER_TICK = BASE_EU_PER_OP / BASE_TICKS_PER_OP; // 5 EU/t
+    public static final int BASE_FE_PER_TICK = BASE_FE_PER_OP / BASE_TICKS_PER_OP; // 20 FE/t
     public static final int WATER_PER_OP_MB = EceraConfigDefaults.WATER_GAS_WATER_PER_OP_MB;
     public static final int GAS_OUTPUT_PER_OP_MB = EceraConfigDefaults.WATER_GAS_OUTPUT_PER_OP_MB;
     public static final int WATER_TANK_CAPACITY_MB = EceraConfigDefaults.WATER_GAS_TANK_CAPACITY_MB;
     public static final int GAS_TANK_CAPACITY_MB = EceraConfigDefaults.WATER_GAS_TANK_CAPACITY_MB;
     public static final int BASE_INPUT_TIER = EceraConfigDefaults.WATER_GAS_INPUT_TIER;
-    public static final int BASE_EU_CAPACITY = EceraConfigDefaults.WATER_GAS_BASE_EU_CAPACITY;
+    public static final int BASE_FE_CAPACITY = EceraConfigDefaults.WATER_GAS_BASE_FE_CAPACITY;
     public static final String DEFAULT_INPUT_FLUID_ID = EceraIds.MINECRAFT_WATER_ID;
     public static final String DEFAULT_OUTPUT_FLUID_ID = EceraIds.WATER_GAS_ID;
 
     private GiantUpgradeProfile upgrades = GiantUpgradeProfile.NONE;
-    private double baseSolarEuPerTick = SOLAR_EU_PER_TICK;
+    private double baseSolarFePerTick = SOLAR_FE_PER_TICK;
     private int solarPowerUpgrades;
-    private double customSolarBonusEuPerTick;
+    private double customSolarBonusFePerTick;
     private int currentBaseTicks = BASE_TICKS_PER_OP;
     private int currentOpTicks = BASE_TICKS_PER_OP;
-    private double storedEu;
+    private double storedFe;
     private int waterMb;
     private String inputFluidId = "";
     private int waterGasMb;
@@ -52,27 +52,27 @@ public class WaterGasEngine {
     private boolean solarActive;
     private boolean active;
 
-    /** Returns the configured base built-in top solar EU/t output rounded to an integer. */
-    public int solarEuPerTick() {
-        return (int) Math.round(baseSolarEuPerTick);
+    /** Returns the configured base built-in top solar FE/t output rounded to an integer. */
+    public int solarFePerTick() {
+        return (int) Math.round(baseSolarFePerTick);
     }
 
-    /** Configures the base built-in top solar EU/t output ({@code >= 0}). */
-    public void setSolarEuPerTick(int solarEuPerTick) {
-        this.baseSolarEuPerTick = Math.max(0, solarEuPerTick);
+    /** Configures the base built-in top solar FE/t output ({@code >= 0}). */
+    public void setSolarFePerTick(int solarFePerTick) {
+        this.baseSolarFePerTick = Math.max(0, solarFePerTick);
     }
 
-    /** Returns the base built-in top solar EU/t output before PV Power Upgrades. */
-    public double baseSolarEuPerTick() {
-        return baseSolarEuPerTick;
+    /** Returns the base built-in top solar FE/t output before PV Power Upgrades. */
+    public double baseSolarFePerTick() {
+        return baseSolarFePerTick;
     }
 
-    /** Configures the base built-in top solar EU/t output ({@code >= 0.0}). */
-    public void setBaseSolarEuPerTick(double baseSolarEuPerTick) {
-        if (!Double.isFinite(baseSolarEuPerTick) || baseSolarEuPerTick <= 0.0) {
-            this.baseSolarEuPerTick = 0.0;
+    /** Configures the base built-in top solar FE/t output ({@code >= 0.0}). */
+    public void setBaseSolarFePerTick(double baseSolarFePerTick) {
+        if (!Double.isFinite(baseSolarFePerTick) || baseSolarFePerTick <= 0.0) {
+            this.baseSolarFePerTick = 0.0;
         } else {
-            this.baseSolarEuPerTick = baseSolarEuPerTick;
+            this.baseSolarFePerTick = baseSolarFePerTick;
         }
     }
 
@@ -86,46 +86,46 @@ public class WaterGasEngine {
         this.solarPowerUpgrades = Math.max(0, solarPowerUpgrades);
     }
 
-    /** Returns additive daytime solar EU/t contributed by custom addon PV upgrades. */
-    public double customSolarBonusEuPerTick() {
-        return customSolarBonusEuPerTick;
+    /** Returns additive daytime solar FE/t contributed by custom addon PV upgrades. */
+    public double customSolarBonusFePerTick() {
+        return customSolarBonusFePerTick;
     }
 
-    /** Sets additive daytime solar EU/t contributed by custom addon PV upgrades ({@code >= 0}). */
-    public void setCustomSolarBonusEuPerTick(double bonusEuPerTick) {
-        this.customSolarBonusEuPerTick =
-                (!Double.isFinite(bonusEuPerTick) || bonusEuPerTick <= 0.0) ? 0.0 : bonusEuPerTick;
+    /** Sets additive daytime solar FE/t contributed by custom addon PV upgrades ({@code >= 0}). */
+    public void setCustomSolarBonusFePerTick(double bonusFePerTick) {
+        this.customSolarBonusFePerTick =
+                (!Double.isFinite(bonusFePerTick) || bonusFePerTick <= 0.0) ? 0.0 : bonusFePerTick;
     }
 
     /**
-     * Returns effective daytime top PV output in EU/t:
-     * {@code baseSolarEuPerTick + 1.5 * min(2, solarPowerUpgrades) + customSolarBonusEuPerTick}.
+     * Returns effective daytime top PV output in FE/t:
+     * {@code baseSolarFePerTick + 1.5 * min(2, solarPowerUpgrades) + customSolarBonusFePerTick}.
      */
-    public double effectiveSolarEuPerTick() {
+    public double effectiveSolarFePerTick() {
         int effectiveUpgrades = Math.min(SOLAR_UPGRADE_MAX_EFFECTIVE, solarPowerUpgrades);
-        return baseSolarEuPerTick
-                + SOLAR_UPGRADE_BONUS_EU_PER_TICK * effectiveUpgrades
-                + customSolarBonusEuPerTick;
+        return baseSolarFePerTick
+                + SOLAR_UPGRADE_BONUS_FE_PER_TICK * effectiveUpgrades
+                + customSolarBonusFePerTick;
     }
 
     /**
-     * Formats a deci-EU/t solar rate for display ({@code 20 -> "2"}, {@code 35 -> "3.5"},
+     * Formats a deci-FE/t solar rate for display ({@code 20 -> "2"}, {@code 35 -> "3.5"},
      * {@code 50 -> "5"}).
      */
-    public static String formatSolarRateDeci(int deciEuPerTick) {
-        int clamped = Math.max(0, deciEuPerTick);
+    public static String formatSolarRateDeci(int deciFePerTick) {
+        int clamped = Math.max(0, deciFePerTick);
         if (clamped % 10 == 0) {
             return Integer.toString(clamped / 10);
         }
         return (clamped / 10) + "." + (clamped % 10);
     }
 
-    /** Formats a solar EU/t rate for display ({@code 2.0 -> "2"}, {@code 3.5 -> "3.5"}). */
-    public static String formatSolarRate(double euPerTick) {
-        if (!Double.isFinite(euPerTick) || euPerTick <= 0.0) {
+    /** Formats a solar FE/t rate for display ({@code 2.0 -> "2"}, {@code 3.5 -> "3.5"}). */
+    public static String formatSolarRate(double fePerTick) {
+        if (!Double.isFinite(fePerTick) || fePerTick <= 0.0) {
             return "0";
         }
-        return formatSolarRateDeci((int) Math.round(euPerTick * 10.0));
+        return formatSolarRateDeci((int) Math.round(fePerTick * 10.0));
     }
 
     /**
@@ -152,7 +152,7 @@ public class WaterGasEngine {
                 hasCoalDust,
                 WATER_PER_OP_MB,
                 GAS_OUTPUT_PER_OP_MB,
-                BASE_EU_PER_TICK,
+                BASE_FE_PER_TICK,
                 BASE_TICKS_PER_OP,
                 hasSky,
                 seesSky,
@@ -169,7 +169,7 @@ public class WaterGasEngine {
             boolean hasInput,
             int waterCostMb,
             int gasOutputMb,
-            double baseEuPerTick,
+            double baseFePerTick,
             int baseTicks,
             boolean hasSky,
             boolean seesSky,
@@ -181,7 +181,7 @@ public class WaterGasEngine {
                 hasInput,
                 waterCostMb,
                 gasOutputMb,
-                baseEuPerTick,
+                baseFePerTick,
                 baseTicks,
                 DEFAULT_OUTPUT_FLUID_ID,
                 hasSky,
@@ -199,7 +199,7 @@ public class WaterGasEngine {
             boolean hasInput,
             int waterCostMb,
             int gasOutputMb,
-            double baseEuPerTick,
+            double baseFePerTick,
             int baseTicks,
             String targetOutputFluidId,
             boolean hasSky,
@@ -209,10 +209,10 @@ public class WaterGasEngine {
             boolean canRain
     ) {
         this.skyCondition = SkyCondition.evaluate(hasSky, seesSky, isDay, isRaining, canRain);
-        double solarOutput = effectiveSolarEuPerTick();
+        double solarOutput = effectiveSolarFePerTick();
         this.solarActive = this.skyCondition.isFullSun() && solarOutput > 0.0;
         if (this.solarActive) {
-            this.storedEu = Math.min(energyCapacity(), this.storedEu + solarOutput);
+            this.storedFe = Math.min(energyCapacity(), this.storedFe + solarOutput);
         }
 
         int safeWaterCost = Math.max(0, waterCostMb);
@@ -237,13 +237,13 @@ public class WaterGasEngine {
             return GasMachineOutcome.OUTPUT_FULL;
         }
 
-        double cost = upgrades.euPerTickPerOp(Math.max(0.0, baseEuPerTick));
-        if (storedEu + 1e-12 < cost) {
+        double cost = upgrades.fePerTickPerOp(Math.max(0.0, baseFePerTick));
+        if (storedFe + 1e-12 < cost) {
             active = false;
             return GasMachineOutcome.NO_POWER;
         }
 
-        storedEu = Math.max(0.0, storedEu - cost);
+        storedFe = Math.max(0.0, storedFe - cost);
         progress++;
         active = true;
 
@@ -269,47 +269,47 @@ public class WaterGasEngine {
         return upgrades.effectiveTier(BASE_INPUT_TIER);
     }
 
-    /** Returns maximum single-packet EU input voltage. */
-    public double maxInputPacket() {
-        return SolarTier.packetSize(inputTier());
+    /** Returns maximum single-packet FE input voltage. */
+    public double inputLimit() {
+        return upgrades.inputRate(BASE_FE_PER_TICK);
     }
 
-    /** Returns total internal EU buffer capacity. */
+    /** Returns total internal FE buffer capacity. */
     public double energyCapacity() {
-        return upgrades.energyCapacity(BASE_EU_CAPACITY);
+        return Math.max(storedFe, Math.max(fePerTick(), upgrades.energyCapacity(BASE_FE_CAPACITY)));
     }
 
-    /** Returns current stored EU. */
-    public double storedEu() {
-        return storedEu;
+    /** Returns current stored FE. */
+    public double storedFe() {
+        return storedFe;
     }
 
-    /** Sets stored EU clamped to {@code [0, energyCapacity()]}. */
-    public void setStoredEu(double eu) {
-        if (!Double.isFinite(eu) || eu <= 0.0) {
-            this.storedEu = 0.0;
+    /** Sets stored FE clamped to {@code [0, energyCapacity()]}. */
+    public void setStoredEu(double fe) {
+        if (!Double.isFinite(fe) || fe <= 0.0) {
+            this.storedFe = 0.0;
         } else {
-            this.storedEu = Math.min(energyCapacity(), eu);
+            this.storedFe = Math.min(energyCapacity(), fe);
         }
     }
 
-    /** Returns remaining EU buffer space. */
-    public double demandedEu() {
-        return Math.max(0.0, energyCapacity() - storedEu);
+    /** Returns remaining FE buffer space. */
+    public double demandedFe() {
+        return Math.max(0.0, energyCapacity() - storedFe);
     }
 
     /**
-     * Injects EU from the power grid and returns the exact unaccepted remainder.
+     * Injects FE from the power grid and returns the exact unaccepted remainder.
      *
-     * @param amount offered EU
-     * @return unaccepted remainder EU
+     * @param amount offered FE
+     * @return unaccepted remainder FE
      */
-    public double injectEu(double amount) {
+    public double injectFe(double amount) {
         if (amount <= 0.0 || !Double.isFinite(amount)) {
             return 0.0;
         }
-        double accepted = Math.min(amount, demandedEu());
-        storedEu = Math.min(energyCapacity(), storedEu + accepted);
+        double accepted = Math.min(amount, demandedFe());
+        storedFe = Math.min(energyCapacity(), storedFe + accepted);
         return amount - accepted;
     }
 
@@ -474,7 +474,7 @@ public class WaterGasEngine {
     public void setUpgrades(GiantUpgradeProfile upgrades) {
         this.upgrades = Objects.requireNonNull(upgrades, "upgrades");
         this.currentOpTicks = this.upgrades.operationTicks(currentBaseTicks);
-        this.storedEu = Math.min(this.storedEu, energyCapacity());
+
     }
 
     /** Returns upgraded operation duration in ticks for the active recipe. */
@@ -482,9 +482,9 @@ public class WaterGasEngine {
         return currentOpTicks;
     }
 
-    /** Returns upgraded EU/t cost while processing. */
-    public double euPerTick() {
-        return upgrades.euPerTickPerOp(BASE_EU_PER_TICK);
+    /** Returns upgraded FE/t cost while processing. */
+    public double fePerTick() {
+        return upgrades.fePerTickPerOp(BASE_FE_PER_TICK);
     }
 
     /** Returns current tick progress ({@code 0..operationTicks()}). */
@@ -502,7 +502,7 @@ public class WaterGasEngine {
         return skyCondition;
     }
 
-    /** Returns {@code true} if the integrated top solar panel generated EU on the last tick. */
+    /** Returns {@code true} if the integrated top solar panel generated FE on the last tick. */
     public boolean isSolarActive() {
         return solarActive;
     }

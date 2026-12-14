@@ -105,7 +105,7 @@ public record MultiblockBounds(BlockPos3 min, BlockPos3 max, BlockPos3 core) {
 
     /**
      * Returns {@code true} if {@code face} of {@code worldPos} lies on the outer surface of the 3x3x3 cube.
-     * Used for EU cable attachment across all exterior faces of the giant machine.
+     * Used for FE cable attachment across all exterior faces of the giant machine.
      *
      * @param worldPos block coordinate inside the multiblock
      * @param face     block face to inspect

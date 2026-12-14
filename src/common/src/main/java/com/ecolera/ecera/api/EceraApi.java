@@ -29,7 +29,7 @@ import java.util.Set;
 
 /**
  * Public entry-point facade for extending Ecolera ({@code ecera}) programmatically across all
- * four supported platforms (Forge 1.19.2, NeoForge 1.21.1, 26.1.2, and 26.2).
+ * five supported platforms (Forge 1.19.2 and 1.20.1, NeoForge 1.21.1, 26.1.2, and 26.2).
  *
  * <p>Provides direct access to every open Ecolera registry as well as idempotent
  * {@link ServiceLoader} discovery for {@link EceraExtensionProvider} implementations.
@@ -37,7 +37,7 @@ import java.util.Set;
 public final class EceraApi {
 
     /** Semantic version of the Ecolera extensibility API. */
-    public static final String API_VERSION = "3.0.0";
+    public static final String API_VERSION = "4.0.0";
 
     /** Canonical Ecolera mod ID ({@code "ecera"}). */
     public static final String MOD_ID = EceraIds.MOD_ID;

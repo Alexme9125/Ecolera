@@ -33,11 +33,11 @@ public final class GasGeneratorScreen extends EceraScreenBase<GasGeneratorMenu> 
             c.blit(TEX, 76, 36, 180, 0, 14, 14);
         }
 
-        // EU bar [98, 24, 24, 14]
-        int euCap = Math.max(1, menu.euCapacity());
-        int euW = (int) Math.min(24L, ((long) menu.storedEu() * 24L) / euCap);
-        if (euW > 0) {
-            c.blit(TEX, 98, 24, 180, 18, euW, 14);
+        // FE bar [98, 24, 24, 14]
+        int feCap = Math.max(1, menu.bufferCapacity());
+        int feW = (int) Math.min(24L, ((long) menu.storedFe() * 24L) / feCap);
+        if (feW > 0) {
+            c.blit(TEX, 98, 24, 180, 18, feW, 14);
         }
     }
 
@@ -49,7 +49,7 @@ public final class GasGeneratorScreen extends EceraScreenBase<GasGeneratorMenu> 
         String fuelLabel = menu.storedFluidDisplayName().getString();
         c.drawScaledText(fuelLabel, 75, 57, 0.72F, 0xFF7CEEFF);
         c.drawScaledText(
-                menu.generatingEuPerTick() + " EU/t  (" + tierLabel(menu.outputTier()) + ")",
+                menu.generatingFePerTick() + " FE/t",
                 75,
                 66,
                 0.72F,
@@ -73,24 +73,14 @@ public final class GasGeneratorScreen extends EceraScreenBase<GasGeneratorMenu> 
             c.renderTooltip(
                     List.of(
                             Component.translatable(
-                                    "gui.ecera.giant.eu_stored",
-                                    menu.storedEu(),
-                                    menu.euCapacity()),
+                                    "gui.ecera.giant.fe_stored",
+                                    menu.storedFe(),
+                                    menu.bufferCapacity()),
                             Component.translatable(
-                                    "gui.ecera.gas.output", menu.generatingEuPerTick())),
+                                    "gui.ecera.gas.output", menu.generatingFePerTick())),
                     screenX,
                     screenY);
         }
     }
 
-    private static String tierLabel(int tier) {
-        return switch (tier) {
-            case 1 -> "LV";
-            case 2 -> "MV";
-            case 3 -> "HV";
-            case 4 -> "EV";
-            case 5 -> "IV";
-            default -> "T" + tier;
-        };
-    }
 }

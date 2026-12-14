@@ -14,36 +14,36 @@ import java.util.function.Predicate;
  */
 public enum GasFuelSpec {
 
-    /** Water Gas ({@code ecc2:water_gas}): 10,000 EU per 1,000 mB (10 EU/mB) at 32 EU/t. */
+    /** Water Gas ({@code ecc2:water_gas}): 40,000 FE per 1,000 mB (40 FE/mB) at 128 FE/t. */
     WATER_GAS(
             EceraIds.WATER_GAS_ID,
             EceraIds.COMMON_TAG_WATER_GAS,
-            EceraConfigDefaults.WATER_GAS_EU_PER_BUCKET,
-            EceraConfigDefaults.WATER_GAS_GEN_EU_PER_TICK
+            EceraConfigDefaults.WATER_GAS_FE_PER_BUCKET,
+            EceraConfigDefaults.WATER_GAS_GEN_FE_PER_TICK
     ),
 
-    /** Natural Gas ({@code ecc2:natural_gas}): 10,000 EU per 1,000 mB (10 EU/mB) at 64 EU/t. */
+    /** Natural Gas ({@code ecc2:natural_gas}): 40,000 FE per 1,000 mB (40 FE/mB) at 256 FE/t. */
     NATURAL_GAS(
             EceraIds.NATURAL_GAS_ID,
             EceraIds.COMMON_TAG_NATURAL_GAS,
-            EceraConfigDefaults.NATURAL_GAS_EU_PER_BUCKET,
-            EceraConfigDefaults.NATURAL_GAS_GEN_EU_PER_TICK
+            EceraConfigDefaults.NATURAL_GAS_FE_PER_BUCKET,
+            EceraConfigDefaults.NATURAL_GAS_GEN_FE_PER_TICK
     ),
 
-    /** Machinera Biogas ({@code mhera:biogas}): 16,000 EU per 1,000 mB (16 EU/mB) at 32 EU/t. */
+    /** Machinera Biogas ({@code mhera:biogas}): 64,000 FE per 1,000 mB (64 FE/mB) at 128 FE/t. */
     BIOGAS(
             EceraIds.MHERA_BIOGAS_ID,
             EceraIds.COMMON_TAG_BIOGAS,
-            EceraConfigDefaults.BIOGAS_EU_PER_BUCKET,
-            EceraConfigDefaults.BIOGAS_GEN_EU_PER_TICK
+            EceraConfigDefaults.BIOGAS_FE_PER_BUCKET,
+            EceraConfigDefaults.BIOGAS_GEN_FE_PER_TICK
     ),
 
-    /** Machinera Hydrogen ({@code mhera:hydrogen}): 6,000 EU per 1,000 mB (6 EU/mB) at 64 EU/t. */
+    /** Machinera Hydrogen ({@code mhera:hydrogen}): 24,000 FE per 1,000 mB (24 FE/mB) at 256 FE/t. */
     HYDROGEN(
             EceraIds.MHERA_HYDROGEN_ID,
             EceraIds.COMMON_TAG_HYDROGEN,
-            EceraConfigDefaults.HYDROGEN_EU_PER_BUCKET,
-            EceraConfigDefaults.HYDROGEN_GEN_EU_PER_TICK
+            EceraConfigDefaults.HYDROGEN_FE_PER_BUCKET,
+            EceraConfigDefaults.HYDROGEN_GEN_FE_PER_TICK
     );
 
     private static final Map<String, GasFuelSpec> BY_FLUID_ID;
@@ -58,14 +58,14 @@ public enum GasFuelSpec {
 
     private final String fluidId;
     private final String commonTagPath;
-    private final int euPerBucket;
-    private final int euPerTick;
+    private final int fePerBucket;
+    private final int fePerTick;
 
-    GasFuelSpec(String fluidId, String commonTagPath, int euPerBucket, int euPerTick) {
+    GasFuelSpec(String fluidId, String commonTagPath, int fePerBucket, int fePerTick) {
         this.fluidId = fluidId;
         this.commonTagPath = commonTagPath;
-        this.euPerBucket = euPerBucket;
-        this.euPerTick = euPerTick;
+        this.fePerBucket = fePerBucket;
+        this.fePerTick = fePerTick;
     }
 
     /** Returns the full fluid resource ID (e.g. {@code "ecera:water_gas"} or {@code "mhera:biogas"}). */
@@ -78,24 +78,24 @@ public enum GasFuelSpec {
         return commonTagPath;
     }
 
-    /** Returns total EU generated per 1,000 mB (1 bucket) of this gas. */
-    public int euPerBucket() {
-        return euPerBucket;
+    /** Returns total FE generated per 1,000 mB (1 bucket) of this gas. */
+    public int fePerBucket() {
+        return fePerBucket;
     }
 
-    /** Returns nominal generator output rate in EU/t when burning this gas. */
-    public int euPerTick() {
-        return euPerTick;
+    /** Returns nominal generator output rate in FE/t when burning this gas. */
+    public int fePerTick() {
+        return fePerTick;
     }
 
-    /** Returns exact EU generated per 1 mB of gas ({@code euPerBucket / 1000.0}). */
-    public double euPerMb() {
-        return euPerBucket / 1000.0;
+    /** Returns exact FE generated per 1 mB of gas ({@code fePerBucket / 1000.0}). */
+    public double fePerMb() {
+        return fePerBucket / 1000.0;
     }
 
-    /** Returns nominal mB consumed per tick at full generator output ({@code euPerTick / euPerMb()}). */
+    /** Returns nominal mB consumed per tick at full generator output ({@code fePerTick / fePerMb()}). */
     public double mbPerTick() {
-        return euPerTick / euPerMb();
+        return fePerTick / fePerMb();
     }
 
     /** Returns the localization key for this built-in fuel's display name. */

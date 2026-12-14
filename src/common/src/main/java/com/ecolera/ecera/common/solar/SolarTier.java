@@ -9,7 +9,7 @@ import java.util.Locale;
  */
 public enum SolarTier implements SolarTierSpec {
 
-    /** Advanced Solar Panel: 8/1 EU/t, 32,000 EU, Tier 1 (LV, 32 EU/t). */
+    /** Advanced Solar Panel: 8/4 FE/t, 128,000 FE, Tier 1 (LV, 128 FE/t). */
     ADVANCED(
             EceraIds.ADVANCED_SOLAR_PANEL,
             EceraConfigDefaults.ADV_SOLAR_GEN_DAY,
@@ -18,7 +18,7 @@ public enum SolarTier implements SolarTierSpec {
             EceraConfigDefaults.ADV_SOLAR_TIER
     ),
 
-    /** Hybrid Solar Panel: 64/8 EU/t, 100,000 EU, Tier 2 (MV, 128 EU/t). */
+    /** Hybrid Solar Panel: 64/32 FE/t, 400,000 FE, Tier 2 (MV, 512 FE/t). */
     HYBRID(
             EceraIds.HYBRID_SOLAR_PANEL,
             EceraConfigDefaults.HYBRID_SOLAR_GEN_DAY,
@@ -27,7 +27,7 @@ public enum SolarTier implements SolarTierSpec {
             EceraConfigDefaults.HYBRID_SOLAR_TIER
     ),
 
-    /** Ultimate Hybrid Solar Panel: 512/64 EU/t, 1,000,000 EU, Tier 3 (HV, 512 EU/t). */
+    /** Ultimate Hybrid Solar Panel: 512/256 FE/t, 4,000,000 FE, Tier 3 (HV, 2,048 FE/t). */
     ULTIMATE_HYBRID(
             EceraIds.ULTIMATE_HYBRID_SOLAR_PANEL,
             EceraConfigDefaults.ULTIMATE_SOLAR_GEN_DAY,
@@ -36,7 +36,7 @@ public enum SolarTier implements SolarTierSpec {
             EceraConfigDefaults.ULTIMATE_SOLAR_TIER
     ),
 
-    /** Quantum Solar Panel: 4,096/2,048 EU/t, 10,000,000 EU, Tier 5 (IV, 8,192 EU/t). */
+    /** Quantum Solar Panel: 4,096/8,192 FE/t, 40,000,000 FE, Tier 5 (IV, 32,768 FE/t). */
     QUANTUM(
             EceraIds.QUANTUM_SOLAR_PANEL,
             EceraConfigDefaults.QUANTUM_SOLAR_GEN_DAY,
@@ -71,19 +71,19 @@ public enum SolarTier implements SolarTierSpec {
         return blockPath;
     }
 
-    /** Returns the default daytime generation rate in EU/t. */
+    /** Returns the default daytime generation rate in FE/t. */
     @Override
     public int defaultDayPower() {
         return defaultDayPower;
     }
 
-    /** Returns the default nighttime/rain generation rate in EU/t. */
+    /** Returns the default nighttime/rain generation rate in FE/t. */
     @Override
     public int defaultNightPower() {
         return defaultNightPower;
     }
 
-    /** Returns the default internal EU storage capacity. */
+    /** Returns the default internal FE storage capacity. */
     @Override
     public int defaultMaxStorage() {
         return defaultMaxStorage;
@@ -95,10 +95,10 @@ public enum SolarTier implements SolarTierSpec {
         return defaultTier;
     }
 
-    /** Returns the default maximum single-packet EU output for this solar tier. */
+    /** Returns the default maximum single-packet FE output for this solar tier. */
     @Override
-    public double defaultPacketSize() {
-        return packetSize(defaultTier);
+    public double defaultOutputLimit() {
+        return outputLimit(defaultTier);
     }
 
     @Override
@@ -108,18 +108,18 @@ public enum SolarTier implements SolarTierSpec {
 
     /**
      * Computes the IC2 voltage packet size for a power tier using
-     * {@code Math.scalb(8.0, 2 * Math.min(tier, 30))}.
+     * {@code Math.scalb(32.0, 2 * Math.min(tier, 30))}.
      *
      * <p>Examples: tier 1 = 32, tier 2 = 128, tier 3 = 512, tier 4 = 2048,
      * tier 5 = 8192, tier 6 = 32768.
      *
      * @param tier IC2 voltage tier
-     * @return maximum EU per packet, or {@code 0.0} if {@code tier < 0}
+     * @return maximum FE per packet, or {@code 0.0} if {@code tier < 0}
      */
-    public static double packetSize(int tier) {
+    public static double outputLimit(int tier) {
         if (tier < 0) {
             return 0.0;
         }
-        return Math.scalb(8.0, 2 * Math.min(tier, 30));
+        return Math.scalb(32.0, 2 * Math.min(tier, 30));
     }
 }

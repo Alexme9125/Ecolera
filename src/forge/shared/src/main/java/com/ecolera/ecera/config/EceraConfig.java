@@ -48,7 +48,7 @@ public final class EceraConfig {
         return read(COMMON_SPEC, COMMON.advancedSolarGenNight);
     }
 
-    public static int advancedSolarStorage() {
+    public static long advancedSolarStorage() {
         return read(COMMON_SPEC, COMMON.advancedSolarStorage);
     }
 
@@ -64,7 +64,7 @@ public final class EceraConfig {
         return read(COMMON_SPEC, COMMON.hybridSolarGenNight);
     }
 
-    public static int hybridSolarStorage() {
+    public static long hybridSolarStorage() {
         return read(COMMON_SPEC, COMMON.hybridSolarStorage);
     }
 
@@ -80,7 +80,7 @@ public final class EceraConfig {
         return read(COMMON_SPEC, COMMON.ultimateSolarGenNight);
     }
 
-    public static int ultimateSolarStorage() {
+    public static long ultimateSolarStorage() {
         return read(COMMON_SPEC, COMMON.ultimateSolarStorage);
     }
 
@@ -96,7 +96,7 @@ public final class EceraConfig {
         return read(COMMON_SPEC, COMMON.quantumSolarGenNight);
     }
 
-    public static int quantumSolarStorage() {
+    public static long quantumSolarStorage() {
         return read(COMMON_SPEC, COMMON.quantumSolarStorage);
     }
 
@@ -110,9 +110,6 @@ public final class EceraConfig {
         return read(COMMON_SPEC, COMMON.quantumGeneratorDefaultProduction);
     }
 
-    public static int quantumGeneratorDefaultTier() {
-        return read(COMMON_SPEC, COMMON.quantumGeneratorDefaultTier);
-    }
 
     public static boolean helmetsChargeArmorOnly() {
         return read(COMMON_SPEC, COMMON.helmetsChargeArmorOnly);
@@ -234,32 +231,32 @@ public final class EceraConfig {
 
     // ---- Gas & Biogas accessors ----
 
-    public static int waterGasSolarEuPerTick() {
-        return read(COMMON_SPEC, COMMON.waterGasSolarEuPerTick);
+    public static int waterGasSolarFePerTick() {
+        return read(COMMON_SPEC, COMMON.waterGasSolarFePerTick);
     }
 
     public static int waterGasEnergyPerBucket() {
         return read(COMMON_SPEC, COMMON.waterGasEnergyPerBucket);
     }
 
-    public static int waterGasOutputEuPerTick() {
-        return read(COMMON_SPEC, COMMON.waterGasOutputEuPerTick);
+    public static int waterGasOutputFePerTick() {
+        return read(COMMON_SPEC, COMMON.waterGasOutputFePerTick);
     }
 
     public static int naturalGasEnergyPerBucket() {
         return read(COMMON_SPEC, COMMON.naturalGasEnergyPerBucket);
     }
 
-    public static int naturalGasOutputEuPerTick() {
-        return read(COMMON_SPEC, COMMON.naturalGasOutputEuPerTick);
+    public static int naturalGasOutputFePerTick() {
+        return read(COMMON_SPEC, COMMON.naturalGasOutputFePerTick);
     }
 
     public static int biogasEnergyPerBucket() {
         return read(COMMON_SPEC, COMMON.biogasEnergyPerBucket);
     }
 
-    public static int biogasOutputEuPerTick() {
-        return read(COMMON_SPEC, COMMON.biogasOutputEuPerTick);
+    public static int biogasOutputFePerTick() {
+        return read(COMMON_SPEC, COMMON.biogasOutputFePerTick);
     }
 
     public static int gasFurnaceGasPerItem() {
@@ -292,26 +289,25 @@ public final class EceraConfig {
     public static final class Common {
         public final ForgeConfigSpec.IntValue advancedSolarGenDay;
         public final ForgeConfigSpec.IntValue advancedSolarGenNight;
-        public final ForgeConfigSpec.IntValue advancedSolarStorage;
+        public final ForgeConfigSpec.LongValue advancedSolarStorage;
         public final ForgeConfigSpec.IntValue advancedSolarTier;
 
         public final ForgeConfigSpec.IntValue hybridSolarGenDay;
         public final ForgeConfigSpec.IntValue hybridSolarGenNight;
-        public final ForgeConfigSpec.IntValue hybridSolarStorage;
+        public final ForgeConfigSpec.LongValue hybridSolarStorage;
         public final ForgeConfigSpec.IntValue hybridSolarTier;
 
         public final ForgeConfigSpec.IntValue ultimateSolarGenDay;
         public final ForgeConfigSpec.IntValue ultimateSolarGenNight;
-        public final ForgeConfigSpec.IntValue ultimateSolarStorage;
+        public final ForgeConfigSpec.LongValue ultimateSolarStorage;
         public final ForgeConfigSpec.IntValue ultimateSolarTier;
 
         public final ForgeConfigSpec.IntValue quantumSolarGenDay;
         public final ForgeConfigSpec.IntValue quantumSolarGenNight;
-        public final ForgeConfigSpec.IntValue quantumSolarStorage;
+        public final ForgeConfigSpec.LongValue quantumSolarStorage;
         public final ForgeConfigSpec.IntValue quantumSolarTier;
 
         public final ForgeConfigSpec.IntValue quantumGeneratorDefaultProduction;
-        public final ForgeConfigSpec.IntValue quantumGeneratorDefaultTier;
 
         public final ForgeConfigSpec.BooleanValue helmetsChargeArmorOnly;
         public final ForgeConfigSpec.IntValue advancedHelmetGenDay;
@@ -345,13 +341,13 @@ public final class EceraConfig {
         public final ForgeConfigSpec.IntValue giantMaxBatchPerLane;
         public final ForgeConfigSpec.IntValue giantWasherWaterCapacity;
 
-        public final ForgeConfigSpec.IntValue waterGasSolarEuPerTick;
+        public final ForgeConfigSpec.IntValue waterGasSolarFePerTick;
         public final ForgeConfigSpec.IntValue waterGasEnergyPerBucket;
-        public final ForgeConfigSpec.IntValue waterGasOutputEuPerTick;
+        public final ForgeConfigSpec.IntValue waterGasOutputFePerTick;
         public final ForgeConfigSpec.IntValue naturalGasEnergyPerBucket;
-        public final ForgeConfigSpec.IntValue naturalGasOutputEuPerTick;
+        public final ForgeConfigSpec.IntValue naturalGasOutputFePerTick;
         public final ForgeConfigSpec.IntValue biogasEnergyPerBucket;
-        public final ForgeConfigSpec.IntValue biogasOutputEuPerTick;
+        public final ForgeConfigSpec.IntValue biogasOutputFePerTick;
         public final ForgeConfigSpec.IntValue gasFurnaceGasPerItem;
         public final ForgeConfigSpec.IntValue gasFurnaceBaseTicks;
         public final ForgeConfigSpec.IntValue organicFermenterBiogasPerHunger;
@@ -362,86 +358,83 @@ public final class EceraConfig {
                     .push("solar");
 
             advancedSolarGenDay =
-                    builder.comment("Advanced Solar Panel daytime EU/t")
-                            .defineInRange("advancedSolarGenDay", 8, 0, 1_000_000);
+                    builder.comment("Advanced Solar Panel daytime FE/t")
+                            .defineInRange("advancedSolarGenDay", 32, 0, 1_000_000);
             advancedSolarGenNight =
-                    builder.comment("Advanced Solar Panel nighttime/rain EU/t")
-                            .defineInRange("advancedSolarGenNight", 1, 0, 1_000_000);
+                    builder.comment("Advanced Solar Panel nighttime/rain FE/t")
+                            .defineInRange("advancedSolarGenNight", 4, 0, 1_000_000);
             advancedSolarStorage =
-                    builder.comment("Advanced Solar Panel internal EU capacity")
-                            .defineInRange("advancedSolarStorage", 32_000, 1, 1_000_000_000);
+                    builder.comment("Advanced Solar Panel internal FE capacity")
+                            .defineInRange("advancedSolarStorage", 128_000L, 1L, 4_000_000_000L);
             advancedSolarTier =
                     builder.comment("Advanced Solar Panel output voltage tier (1=LV)")
                             .defineInRange("advancedSolarTier", 1, 1, 14);
 
             hybridSolarGenDay =
-                    builder.comment("Hybrid Solar Panel daytime EU/t")
-                            .defineInRange("hybridSolarGenDay", 64, 0, 1_000_000);
+                    builder.comment("Hybrid Solar Panel daytime FE/t")
+                            .defineInRange("hybridSolarGenDay", 256, 0, 1_000_000);
             hybridSolarGenNight =
-                    builder.comment("Hybrid Solar Panel nighttime/rain EU/t")
-                            .defineInRange("hybridSolarGenNight", 8, 0, 1_000_000);
+                    builder.comment("Hybrid Solar Panel nighttime/rain FE/t")
+                            .defineInRange("hybridSolarGenNight", 32, 0, 1_000_000);
             hybridSolarStorage =
-                    builder.comment("Hybrid Solar Panel internal EU capacity")
-                            .defineInRange("hybridSolarStorage", 100_000, 1, 1_000_000_000);
+                    builder.comment("Hybrid Solar Panel internal FE capacity")
+                            .defineInRange("hybridSolarStorage", 400_000L, 1L, 4_000_000_000L);
             hybridSolarTier =
                     builder.comment("Hybrid Solar Panel output voltage tier (2=MV)")
                             .defineInRange("hybridSolarTier", 2, 1, 14);
 
             ultimateSolarGenDay =
-                    builder.comment("Ultimate Hybrid Solar Panel daytime EU/t")
-                            .defineInRange("ultimateSolarGenDay", 512, 0, 1_000_000);
+                    builder.comment("Ultimate Hybrid Solar Panel daytime FE/t")
+                            .defineInRange("ultimateSolarGenDay", 2_048, 0, 1_000_000);
             ultimateSolarGenNight =
-                    builder.comment("Ultimate Hybrid Solar Panel nighttime/rain EU/t")
-                            .defineInRange("ultimateSolarGenNight", 64, 0, 1_000_000);
+                    builder.comment("Ultimate Hybrid Solar Panel nighttime/rain FE/t")
+                            .defineInRange("ultimateSolarGenNight", 256, 0, 1_000_000);
             ultimateSolarStorage =
-                    builder.comment("Ultimate Hybrid Solar Panel internal EU capacity")
-                            .defineInRange("ultimateSolarStorage", 1_000_000, 1, 1_000_000_000);
+                    builder.comment("Ultimate Hybrid Solar Panel internal FE capacity")
+                            .defineInRange("ultimateSolarStorage", 4_000_000L, 1L, 4_000_000_000L);
             ultimateSolarTier =
                     builder.comment("Ultimate Hybrid Solar Panel output voltage tier (3=HV)")
                             .defineInRange("ultimateSolarTier", 3, 1, 14);
 
             quantumSolarGenDay =
-                    builder.comment("Quantum Solar Panel daytime EU/t")
-                            .defineInRange("quantumSolarGenDay", 4_096, 0, 10_000_000);
+                    builder.comment("Quantum Solar Panel daytime FE/t")
+                            .defineInRange("quantumSolarGenDay", 16_384, 0, 10_000_000);
             quantumSolarGenNight =
-                    builder.comment("Quantum Solar Panel nighttime/rain EU/t")
-                            .defineInRange("quantumSolarGenNight", 2_048, 0, 10_000_000);
+                    builder.comment("Quantum Solar Panel nighttime/rain FE/t")
+                            .defineInRange("quantumSolarGenNight", 8_192, 0, 10_000_000);
             quantumSolarStorage =
-                    builder.comment("Quantum Solar Panel internal EU capacity")
-                            .defineInRange("quantumSolarStorage", 10_000_000, 1, 1_000_000_000);
+                    builder.comment("Quantum Solar Panel internal FE capacity")
+                            .defineInRange("quantumSolarStorage", 40_000_000L, 1L, 4_000_000_000L);
             quantumSolarTier =
                     builder.comment("Quantum Solar Panel output voltage tier (5=IV)")
                             .defineInRange("quantumSolarTier", 5, 1, 14);
 
             quantumGeneratorDefaultProduction =
-                    builder.comment("Default EU/t production for newly placed Quantum Generators")
-                            .defineInRange("quantumGeneratorDefaultProduction", 512, 0, 1_000_000);
-            quantumGeneratorDefaultTier =
-                    builder.comment("Default voltage tier (1..6, 6=MAX 32768) for Quantum Generators")
-                            .defineInRange("quantumGeneratorDefaultTier", 3, 1, 6);
+                    builder.comment("Default FE/t production for newly placed Quantum Generators")
+                            .defineInRange("quantumGeneratorDefaultProduction", 2_048, 0, 8_388_608);
 
             helmetsChargeArmorOnly =
                     builder.comment(
                                     "When true, Solar Helmets only charge worn armor slots (skipping offhand/inventory)")
                             .define("helmetsChargeArmorOnly", false);
             advancedHelmetGenDay =
-                    builder.comment("Advanced Solar Helmet daytime EU/t")
-                            .defineInRange("advancedHelmetGenDay", 8, 0, 1_000_000);
+                    builder.comment("Advanced Solar Helmet daytime FE/t")
+                            .defineInRange("advancedHelmetGenDay", 32, 0, 1_000_000);
             advancedHelmetGenNight =
-                    builder.comment("Advanced Solar Helmet nighttime/rain EU/t")
-                            .defineInRange("advancedHelmetGenNight", 1, 0, 1_000_000);
+                    builder.comment("Advanced Solar Helmet nighttime/rain FE/t")
+                            .defineInRange("advancedHelmetGenNight", 4, 0, 1_000_000);
             hybridHelmetGenDay =
-                    builder.comment("Hybrid Solar Helmet daytime EU/t")
-                            .defineInRange("hybridHelmetGenDay", 64, 0, 1_000_000);
+                    builder.comment("Hybrid Solar Helmet daytime FE/t")
+                            .defineInRange("hybridHelmetGenDay", 256, 0, 1_000_000);
             hybridHelmetGenNight =
-                    builder.comment("Hybrid Solar Helmet nighttime/rain EU/t")
-                            .defineInRange("hybridHelmetGenNight", 8, 0, 1_000_000);
+                    builder.comment("Hybrid Solar Helmet nighttime/rain FE/t")
+                            .defineInRange("hybridHelmetGenNight", 32, 0, 1_000_000);
             ultimateHelmetGenDay =
-                    builder.comment("Ultimate Hybrid Solar Helmet daytime EU/t")
-                            .defineInRange("ultimateHelmetGenDay", 512, 0, 1_000_000);
+                    builder.comment("Ultimate Hybrid Solar Helmet daytime FE/t")
+                            .defineInRange("ultimateHelmetGenDay", 2_048, 0, 1_000_000);
             ultimateHelmetGenNight =
-                    builder.comment("Ultimate Hybrid Solar Helmet nighttime/rain EU/t")
-                            .defineInRange("ultimateHelmetGenNight", 64, 0, 1_000_000);
+                    builder.comment("Ultimate Hybrid Solar Helmet nighttime/rain FE/t")
+                            .defineInRange("ultimateHelmetGenNight", 256, 0, 1_000_000);
             builder.pop();
 
             builder.comment("Recipe difficulty and enable/disable switches").push("recipes");
@@ -485,19 +478,19 @@ public final class EceraConfig {
             builder.pop();
 
             builder.comment("Water Gas, Natural Gas, and Biogas industry settings").push("gas");
-            waterGasSolarEuPerTick = builder.defineInRange("waterGasSolarEuPerTick", 2, 0, 1_000);
+            waterGasSolarFePerTick = builder.defineInRange("waterGasSolarFePerTick", 8, 0, 1_000);
             waterGasEnergyPerBucket =
-                    builder.defineInRange("waterGasEnergyPerBucket", 10_000, 100, 10_000_000);
-            waterGasOutputEuPerTick =
-                    builder.defineInRange("waterGasOutputEuPerTick", 32, 1, 100_000);
+                    builder.defineInRange("waterGasEnergyPerBucket", 40_000, 100, 10_000_000);
+            waterGasOutputFePerTick =
+                    builder.defineInRange("waterGasOutputFePerTick", 128, 1, 100_000);
             naturalGasEnergyPerBucket =
-                    builder.defineInRange("naturalGasEnergyPerBucket", 10_000, 100, 10_000_000);
-            naturalGasOutputEuPerTick =
-                    builder.defineInRange("naturalGasOutputEuPerTick", 64, 1, 100_000);
+                    builder.defineInRange("naturalGasEnergyPerBucket", 40_000, 100, 10_000_000);
+            naturalGasOutputFePerTick =
+                    builder.defineInRange("naturalGasOutputFePerTick", 256, 1, 100_000);
             biogasEnergyPerBucket =
-                    builder.defineInRange("biogasEnergyPerBucket", 16_000, 100, 10_000_000);
-            biogasOutputEuPerTick =
-                    builder.defineInRange("biogasOutputEuPerTick", 32, 1, 100_000);
+                    builder.defineInRange("biogasEnergyPerBucket", 64_000, 100, 10_000_000);
+            biogasOutputFePerTick =
+                    builder.defineInRange("biogasOutputFePerTick", 128, 1, 100_000);
             gasFurnaceGasPerItem = builder.defineInRange("gasFurnaceGasPerItem", 50, 1, 10_000);
             gasFurnaceBaseTicks = builder.defineInRange("gasFurnaceBaseTicks", 100, 1, 10_000);
             organicFermenterBiogasPerHunger =

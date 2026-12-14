@@ -10,10 +10,10 @@ import net.minecraft.world.item.ItemStack;
  */
 public interface EceraElectricItem extends EuItem {
 
-    /** Returns the maximum EU storage capacity of this item stack. */
+    /** Returns the maximum FE storage capacity of this item stack. */
     double eceraCapacity(ItemStack stack);
 
-    /** Returns the per-tick EU transfer limit of this item stack. */
+    /** Returns the per-tick FE transfer limit of this item stack. */
     double eceraTransferLimit(ItemStack stack);
 
     /** Returns the voltage tier (1=LV, 2=MV, 3=HV, 4=EV, 5=IV) of this item stack. */
@@ -22,13 +22,13 @@ public interface EceraElectricItem extends EuItem {
     /** Returns {@code true} if this item can discharge into machines or other items. */
     boolean eceraCanProvide(ItemStack stack);
 
-    /** Returns the currently stored EU of this item stack. */
+    /** Returns the currently stored FE of this item stack. */
     double eceraStored(ItemStack stack);
 
-    /** Sets the stored EU of this item stack, clamped to {@code [0, eceraCapacity(stack)]}. */
-    void eceraSetStored(ItemStack stack, double eu);
+    /** Sets the stored FE of this item stack, clamped to {@code [0, eceraCapacity(stack)]}. */
+    void eceraSetStored(ItemStack stack, double fe);
 
-    /** Charges this item stack by up to {@code offer} EU and returns accepted EU. */
+    /** Charges this item stack by up to {@code offer} FE and returns accepted FE. */
     double eceraCharge(
             ItemStack stack,
             double offer,
@@ -36,7 +36,7 @@ public interface EceraElectricItem extends EuItem {
             boolean ignoreLimit,
             boolean simulate);
 
-    /** Discharges up to {@code requested} EU from this item stack and returns extracted EU. */
+    /** Discharges up to {@code requested} FE from this item stack and returns extracted FE. */
     double eceraDischarge(
             ItemStack stack,
             double requested,
@@ -52,8 +52,8 @@ public interface EceraElectricItem extends EuItem {
     }
 
     @Override
-    default void setStoredEu(ItemStack stack, double eu) {
-        eceraSetStored(stack, eu);
+    default void setStoredEu(ItemStack stack, double fe) {
+        eceraSetStored(stack, fe);
     }
 
     @Override

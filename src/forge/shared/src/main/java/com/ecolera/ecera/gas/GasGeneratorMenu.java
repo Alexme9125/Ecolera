@@ -69,6 +69,7 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
                     }
                 });
         addSlot(new SlotItemHandler(handler, GasGeneratorBlockEntity.SLOT_CHARGE, 135, 23));
+        addSlot(new SlotItemHandler(handler, GasGeneratorBlockEntity.SLOT_IO, 156, 23));
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -80,7 +81,7 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
         }
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return data.get(0);
     }
 
@@ -99,9 +100,9 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
         return cap > 0 ? cap : GasGeneratorEngine.GAS_TANK_CAPACITY_MB;
     }
 
-    public int euCapacity() {
+    public int bufferCapacity() {
         int cap = data.get(7);
-        return cap > 0 ? cap : (int) GasGeneratorEngine.EU_CAPACITY;
+        return cap > 0 ? cap : (int) GasGeneratorEngine.FE_CAPACITY;
     }
 
     public int outputTier() {
@@ -131,7 +132,7 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
         return EceraBridgePlatform.fuelDisplayName(def, fid);
     }
 
-    public int generatingEu() {
+    public int generatingFe() {
         return data.get(3);
     }
 
@@ -153,7 +154,8 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            if (!moveItemStackTo(stack, GasGeneratorBlockEntity.SLOT_CHARGE, GasGeneratorBlockEntity.SLOT_CHARGE + 1, false)
+            if (!moveItemStackTo(stack, GasGeneratorBlockEntity.SLOT_IO, machineSlots, false)
+                    && !moveItemStackTo(stack, GasGeneratorBlockEntity.SLOT_CHARGE, GasGeneratorBlockEntity.SLOT_CHARGE + 1, false)
                     && !moveItemStackTo(stack, GasGeneratorBlockEntity.SLOT_GAS_IN, GasGeneratorBlockEntity.SLOT_GAS_IN + 1, false)) {
                 return ItemStack.EMPTY;
             }
@@ -170,7 +172,7 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
         return new ItemStackHandler(GasGeneratorBlockEntity.TOTAL_SLOTS) {
             @Override
             public int getSlotLimit(int slot) {
-                return slot == GasGeneratorBlockEntity.SLOT_CHARGE ? 1 : super.getSlotLimit(slot);
+                return slot == GasGeneratorBlockEntity.SLOT_IO ? 4 : slot == GasGeneratorBlockEntity.SLOT_CHARGE ? 1 : super.getSlotLimit(slot);
             }
 
             @Override
@@ -179,6 +181,7 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
                     case GasGeneratorBlockEntity.SLOT_GAS_IN ->
                             FluidUtil.getFluidHandler(EceraBridgePlatform.copyWithCount(stack, 1))
                                     .isPresent();
+                    case GasGeneratorBlockEntity.SLOT_IO -> GasGeneratorBlockEntity.isIoUpgrade(stack);
                     case GasGeneratorBlockEntity.SLOT_CHARGE ->
                             EceraEnergyHelper.acceptsCharge(
                                     stack, GasGeneratorEngine.OUTPUT_TIER, false);

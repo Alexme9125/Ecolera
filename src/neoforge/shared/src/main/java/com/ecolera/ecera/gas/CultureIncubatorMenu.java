@@ -8,7 +8,7 @@ import com.ecolera.ecera.giant.EceraSyncData;
 import com.ecolera.ecera.giant.EceraUpgradeHelper;
 import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantGasPlatform;
-import com.machinera.mhera.power.EuItems;
+import com.machinera.mhera.power.FeItems;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 /** Container menu for {@code ecc2:culture_incubator} aligned to {@code culture_incubator.png}. */
 public final class CultureIncubatorMenu extends DeviceAccessMenu {
 
-    // 0: progress (0..1000), 1..2: storedEU, 3..4: maxEU, 5: waterMb, 6: cultureMb,
+    // 0: progress (0..1000), 1..2: storedFE, 3..4: maxFE, 5: waterMb, 6: cultureMb,
     // 7: inputFluidRegistryId, 8: outputFluidRegistryId
     private static final int DATA_COUNT = 9;
 
@@ -53,7 +53,7 @@ public final class CultureIncubatorMenu extends DeviceAccessMenu {
                                     GiantGasPlatform.isFillableProcessOutputContainer(
                                             stack, GasProcessMachine.CULTURE_INCUBATOR, "");
                             case CultureIncubatorBlockEntity.SLOT_BATTERY ->
-                                    EuItems.canDischarge(stack, 14)
+                                    FeItems.canDischarge(stack)
                                             || GiantGasPlatform.isRedstoneDust(stack);
                             case 6, 7, 8, 9 ->
                                     EceraUpgradeHelper.isAcceptedUpgrade(stack, true, true);
@@ -117,12 +117,12 @@ public final class CultureIncubatorMenu extends DeviceAccessMenu {
         return new ContainerData() {
             @Override
             public int get(int index) {
-                int eu = (int) Math.min(Integer.MAX_VALUE, Math.round(be.storedEu()));
+                int fe = (int) Math.min(Integer.MAX_VALUE, Math.round(be.storedFe()));
                 int cap = (int) Math.min(Integer.MAX_VALUE, Math.round(be.energyCapacity()));
                 return switch (index) {
                     case 0 -> be.engine().scaledProgress(1000);
-                    case 1 -> EceraSyncData.low16(eu);
-                    case 2 -> EceraSyncData.high16(eu);
+                    case 1 -> EceraSyncData.low16(fe);
+                    case 2 -> EceraSyncData.high16(fe);
                     case 3 -> EceraSyncData.low16(cap);
                     case 4 -> EceraSyncData.high16(cap);
                     case 5 -> be.waterMb();
@@ -192,7 +192,7 @@ public final class CultureIncubatorMenu extends DeviceAccessMenu {
         return Math.max(0, Math.min(1000, data.get(0)));
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return EceraSyncData.unpack32(data.get(1), data.get(2));
     }
 

@@ -23,7 +23,7 @@ public interface EceraMachineUpgrade {
      */
     default boolean isAcceptedBy(
             ItemStack stack, boolean allowElectrical, boolean allowFluid, boolean allowPvSolar) {
-        if (pvSolarBonusEuPerTick(stack) > 0.0) {
+        if (pvSolarBonusFePerTick(stack) > 0.0) {
             return allowPvSolar;
         }
         if (isFluidEjector(stack) || isFluidPuller(stack)) {
@@ -54,10 +54,10 @@ public interface EceraMachineUpgrade {
     }
 
     /**
-     * Additive daytime photovoltaic bonus in EU/t contributed by this stack to machines supporting
+     * Additive daytime photovoltaic bonus in FE/t contributed by this stack to machines supporting
      * PV solar upgrades (such as the Water Gas Machine).
      */
-    default double pvSolarBonusEuPerTick(ItemStack stack) {
+    default double pvSolarBonusFePerTick(ItemStack stack) {
         return 0.0;
     }
 

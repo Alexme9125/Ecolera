@@ -32,18 +32,18 @@ public final class SolarPanelMenu extends AbstractContainerMenu {
                 id,
                 playerInv,
                 buf.readBlockPos(),
-                new ItemStackHandler(CHARGE_SLOTS) {
+                new ItemStackHandler(SolarPanelBlockEntity.INVENTORY_SIZE) {
                     @Override
                     public int getSlotLimit(int slot) {
-                        return 1;
+                        return slot == SolarPanelBlockEntity.SLOT_IO ? 4 : 1;
                     }
 
                     @Override
                     public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-                        return EceraEnergyHelper.acceptsCharge(stack, 14, true);
+                        return slot == SolarPanelBlockEntity.SLOT_IO ? SolarPanelBlockEntity.isIoUpgrade(stack) : EceraEnergyHelper.acceptsCharge(stack, 14, true);
                     }
                 },
-                new SimpleContainerData(7));
+                new SimpleContainerData(12));
     }
 
     public SolarPanelMenu(
@@ -66,6 +66,8 @@ public final class SolarPanelMenu extends AbstractContainerMenu {
             addSlot(new SlotItemHandler(handler, i, SLOT_X[i], SLOT_Y));
         }
 
+        addSlot(new SlotItemHandler(handler, SolarPanelBlockEntity.SLOT_IO, 152, 63));
+
         // Player inventory (top-left item at 17, 86; hotbar at 17, 144)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
@@ -77,35 +79,43 @@ public final class SolarPanelMenu extends AbstractContainerMenu {
         }
     }
 
-    public int storedEu() {
-        return (data.get(0) & 0xFFFF) | ((data.get(1) & 0xFFFF) << 16);
+    private long readLong(int offset) {
+        long value = 0;
+        for (int word = 0; word < 4; word++) {
+            value |= (long) (data.get(offset + word) & 0xffff) << (word * 16);
+        }
+        return value;
     }
 
-    public int maxStorageEu() {
-        return Math.max(1, (data.get(2) & 0xFFFF) | ((data.get(3) & 0xFFFF) << 16));
+    public long storedFe() {
+        return readLong(0);
     }
 
-    public int generatingEu() {
-        return data.get(4);
+    public long maxStorageFe() {
+        return Math.max(1L, readLong(4));
+    }
+
+    public int generatingFe() {
+        return (data.get(8) & 0xffff) | ((data.get(9) & 0xffff) << 16);
     }
 
     public SkyCondition skyCondition() {
-        int ord = data.get(5);
+        int ord = data.get(11);
         SkyCondition[] values = SkyCondition.values();
         return ord >= 0 && ord < values.length ? values[ord] : SkyCondition.NONE;
     }
 
     public int tier() {
-        return Math.max(1, data.get(6));
+        return Math.max(1, data.get(10));
     }
 
-    public int maxOutputEu() {
-        return (int) SolarTier.packetSize(tier());
+    public int maxOutputFe() {
+        return (int) SolarTier.outputLimit(tier()) * (1 << (2 * Math.min(4, slots.get(SolarPanelBlockEntity.SLOT_IO).getItem().getCount())));
     }
 
     public int scaledEnergy(int barWidth) {
-        long stored = storedEu();
-        long max = maxStorageEu();
+        long stored = storedFe();
+        long max = maxStorageFe();
         return (int) Math.min(barWidth, (stored * barWidth) / max);
     }
 
@@ -117,12 +127,13 @@ public final class SolarPanelMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
-        if (index < CHARGE_SLOTS) {
-            if (!moveItemStackTo(stack, CHARGE_SLOTS, slots.size(), true)) {
+        int machineSlots = SolarPanelBlockEntity.INVENTORY_SIZE;
+        if (index < machineSlots) {
+            if (!moveItemStackTo(stack, machineSlots, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
         } else {
-            if (!moveItemStackTo(stack, 0, CHARGE_SLOTS, false)) {
+            if (!moveItemStackTo(stack, 0, machineSlots, false)) {
                 return ItemStack.EMPTY;
             }
         }

@@ -41,11 +41,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 2,
+          "energy_per_tick": 8,
           "duration_ticks": 300,
           "fluid_input": "",
           "fluid_output": "",
-          "progress_style": "compress"
+          "progress_style": "compress",
+          "energy_unit": "FE"
         },
         {
           "type": "machine_recipe",
@@ -63,11 +64,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 10,
+          "energy_per_tick": 40,
           "duration_ticks": 200,
           "fluid_input": "",
           "fluid_output": "",
-          "progress_style": "arrow"
+          "progress_style": "arrow",
+          "energy_unit": "FE"
         },
         {
           "type": "bullets",

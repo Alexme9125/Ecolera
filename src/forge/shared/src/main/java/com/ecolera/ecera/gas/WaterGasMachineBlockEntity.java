@@ -45,7 +45,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -58,8 +57,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Water Gas Machine BlockEntity: {@code 100 mB water + 1 coal dust + 1000 EU / 200t -> 1000 mB
- * ecc2:water_gas}, with integrated 2 EU/t top solar + LV grid input + 4 IC2 upgrade slots.
+ * Water Gas Machine BlockEntity: {@code 100 mB water + 1 coal dust + 4,000 FE / 200t -> 1000 mB
+ * ecc2:water_gas}, with integrated 8 FE/t top solar + LV grid input + 4 IC2 upgrade slots.
  */
 public class WaterGasMachineBlockEntity extends BlockEntity
         implements GasMachineBlock.TickableMachine,
@@ -238,18 +237,18 @@ public class WaterGasMachineBlockEntity extends BlockEntity
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int eu = (int) Math.floor(engine.storedEu());
+                    int fe = (int) Math.floor(engine.storedFe());
                     int cap = (int) Math.floor(engine.energyCapacity());
                     return switch (index) {
-                        case 0 -> eu & 0xFFFF;
-                        case 1 -> (eu >>> 16) & 0xFFFF;
+                        case 0 -> fe & 0xFFFF;
+                        case 1 -> (fe >>> 16) & 0xFFFF;
                         case 2 -> cap & 0xFFFF;
                         case 3 -> (cap >>> 16) & 0xFFFF;
                         case 4 -> engine.waterMb();
                         case 5 -> engine.waterGasMb();
                         case 6 -> engine.scaledProgress(24);
                         case 7 -> (engine.isSolarActive() ? 1 : 0) | (engine.isActive() ? 2 : 0);
-                        case 8 -> (int) Math.round(engine.effectiveSolarEuPerTick() * 10.0);
+                        case 8 -> (int) Math.round(engine.effectiveSolarFePerTick() * 10.0);
                         case 9 -> EceraBridgePlatform.fluidRegistryId(engine.inputFluidId());
                         case 10 -> EceraBridgePlatform.fluidRegistryId(engine.outputFluidId());
                         default -> 0;
@@ -275,7 +274,7 @@ public class WaterGasMachineBlockEntity extends BlockEntity
     /** Extensible constructor for addon subclasses supplying a custom {@link BlockEntityType}. */
     public WaterGasMachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
-        engine.setSolarEuPerTick(EceraConfig.waterGasSolarEuPerTick());
+        engine.setSolarFePerTick(EceraConfig.waterGasSolarFePerTick());
     }
 
     public static boolean isCoalDust(ItemStack stack) {
@@ -386,24 +385,18 @@ public class WaterGasMachineBlockEntity extends BlockEntity
             return;
         }
         lastTick = serverLevel.getGameTime();
-        engine.setSolarEuPerTick(EceraConfig.waterGasSolarEuPerTick());
+        engine.setSolarFePerTick(EceraConfig.waterGasSolarFePerTick());
         List<ItemStack> upgrades = collectUpgrades();
         engine.setUpgrades(EceraEnergyHelper.readUpgradeProfile(upgrades));
         engine.setSolarPowerUpgrades(countPvPowerUpgrades(upgrades));
-        engine.setCustomSolarBonusEuPerTick(
-                EceraEnergyHelper.customPvSolarBonusEuPerTick(upgrades));
+        engine.setCustomSolarBonusFePerTick(
+                EceraEnergyHelper.customPvSolarBonusFePerTick(upgrades));
 
         // Discharge battery
         ItemStack battery = inventory.getStackInSlot(SLOT_BATTERY);
-        if (!battery.isEmpty() && engine.demandedEu() > 0.0) {
-            double drawn =
-                    EceraEnergyHelper.dischargeStack(
-                            battery,
-                            Math.min(engine.maxInputPacket(), engine.demandedEu()),
-                            engine.energyCapacity(),
-                            engine.inputTier());
-            if (drawn > 0.0) {
-                engine.injectEu(drawn);
+        if (!battery.isEmpty() && engine.demandedFe() > 0.0) {
+            long drawn = com.machinera.mhera.power.FeTransfer.discharge(this, battery, maxReceive());
+            if (drawn > 0) {
                 setChanged();
             }
         }
@@ -453,7 +446,7 @@ public class WaterGasMachineBlockEntity extends BlockEntity
                             runAllowed,
                             matched.inputFluidMb(),
                             matched.outputFluidMb(),
-                            matched.baseEuPerTick(),
+                            matched.baseFePerTick(),
                             matched.ticks(),
                             matched.outputFluidId(),
                             hasSky,
@@ -527,8 +520,8 @@ public class WaterGasMachineBlockEntity extends BlockEntity
         List<ItemStack> upgrades = collectUpgrades();
         engine.setUpgrades(EceraEnergyHelper.readUpgradeProfile(upgrades));
         engine.setSolarPowerUpgrades(countPvPowerUpgrades(upgrades));
-        engine.setCustomSolarBonusEuPerTick(
-                EceraEnergyHelper.customPvSolarBonusEuPerTick(upgrades));
+        engine.setCustomSolarBonusFePerTick(
+                EceraEnergyHelper.customPvSolarBonusFePerTick(upgrades));
     }
 
     @Override
@@ -572,6 +565,7 @@ public class WaterGasMachineBlockEntity extends BlockEntity
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(
             @NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ENERGY) return portCache.energy(side).cast();
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
             if (side != null && !MachineAccess.connects(this, side)) {
                 return LazyOptional.empty();
@@ -602,7 +596,7 @@ public class WaterGasMachineBlockEntity extends BlockEntity
         if (!Double.isFinite(amount) || amount <= 0.0) {
             return 0.0;
         }
-        double rem = engine.injectEu(amount);
+        double rem = engine.injectFe(amount);
         double accepted = Math.max(0.0, amount - rem);
         if (accepted > 0.0) {
             setChanged();
@@ -610,21 +604,17 @@ public class WaterGasMachineBlockEntity extends BlockEntity
         return accepted;
     }
 
-    @Override
-    public double packetLimit() {
-        return engine.maxInputPacket();
-    }
 
     @Override
     public EuBuffer.Reading bufferedEu() {
-        return new EuBuffer.Reading(engine.storedEu(), engine.energyCapacity());
+        return new EuBuffer.Reading(engine.storedFe(), engine.energyCapacity());
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.put("Inventory", inventory.serializeNBT());
-        tag.putDouble("StoredEu", engine.storedEu());
+        tag.putLong("fe", (long) engine.storedFe());
         tag.putInt("WaterMb", engine.waterMb());
         tag.putString("InputFluidId", engine.inputFluidId());
         tag.putInt("WaterGasMb", engine.waterGasMb());
@@ -639,7 +629,7 @@ public class WaterGasMachineBlockEntity extends BlockEntity
             inventory.deserializeNBT(tag.getCompound("Inventory"));
         }
         refreshUpgrades();
-        engine.setStoredEu(tag.getDouble("StoredEu"));
+        engine.setStoredEu(tag.getLong("fe"));
         engine.setInputFluid(tag.getString("InputFluidId"), tag.getInt("WaterMb"));
         engine.setOutputFluid(tag.getString("OutputFluidId"), tag.getInt("WaterGasMb"));
         engine.setProgress(tag.getInt("Progress"));
@@ -659,10 +649,10 @@ public class WaterGasMachineBlockEntity extends BlockEntity
 
     @Override
     public void writeEceraTelemetry(CompoundTag tag, @Nullable Direction hitSide) {
-        tag.putLong("Eu", (long) Math.floor(engine.storedEu()));
-        tag.putLong("EuMax", (long) Math.floor(engine.energyCapacity()));
+        tag.putLong("Fe", (long) Math.floor(engine.storedFe()));
+        tag.putLong("FeMax", (long) Math.floor(engine.energyCapacity()));
         tag.putBoolean("Solar", engine.isSolarActive());
-        tag.putInt("SolarDeci", (int) Math.round(engine.effectiveSolarEuPerTick() * 10.0));
+        tag.putInt("SolarDeci", (int) Math.round(engine.effectiveSolarFePerTick() * 10.0));
         tag.putInt("F1Amt", engine.waterMb());
         tag.putInt("F1Cap", WaterGasEngine.WATER_TANK_CAPACITY_MB);
         tag.putString("F1Id", engine.inputFluidId());
@@ -679,7 +669,7 @@ public class WaterGasMachineBlockEntity extends BlockEntity
             int solarDeci =
                     tag.contains("SolarDeci")
                             ? tag.getInt("SolarDeci")
-                            : WaterGasEngine.SOLAR_EU_PER_TICK * 10;
+                            : WaterGasEngine.SOLAR_FE_PER_TICK * 10;
             out.accept(
                     (solarActive
                                     ? Component.translatable(
@@ -724,7 +714,7 @@ public class WaterGasMachineBlockEntity extends BlockEntity
                                 ? Component.translatable(
                                         "gui.ecera.gas.solar_active",
                                         WaterGasEngine.formatSolarRate(
-                                                engine.effectiveSolarEuPerTick()))
+                                                engine.effectiveSolarFePerTick()))
                                 : Component.translatable("gui.ecera.gas.solar_inactive"))
                         .withStyle(solarActive ? ChatFormatting.YELLOW : ChatFormatting.GRAY));
         Component inLabel =
@@ -748,4 +738,10 @@ public class WaterGasMachineBlockEntity extends BlockEntity
                         engine.waterGasMb(),
                         WaterGasEngine.GAS_TANK_CAPACITY_MB));
     }
+
+    @Override
+    public long maxReceive() { return (long) engine.inputLimit(); }
+
+    @Override
+    public long maxExtract() { return 0; }
 }

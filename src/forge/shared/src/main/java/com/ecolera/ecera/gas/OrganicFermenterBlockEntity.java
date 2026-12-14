@@ -44,7 +44,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -58,7 +57,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Organic Fermenter BlockEntity: {@code 50 mB ecc2:culture_medium + any FoodProperties item (H > 0)
- * + 200 EU / 100t -> 30 * H mB ic2:biogas}, returning food container remainders (bowls, bottles)
+ * + 800 FE / 100t -> 30 * H mB ic2:biogas}, returning food container remainders (bowls, bottles)
  * into the dedicated container return slot.
  */
 public class OrganicFermenterBlockEntity extends BlockEntity
@@ -241,11 +240,11 @@ public class OrganicFermenterBlockEntity extends BlockEntity
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int eu = (int) Math.floor(engine.storedEu());
+                    int fe = (int) Math.floor(engine.storedFe());
                     int cap = (int) Math.floor(engine.energyCapacity());
                     return switch (index) {
-                        case 0 -> eu & 0xFFFF;
-                        case 1 -> (eu >>> 16) & 0xFFFF;
+                        case 0 -> fe & 0xFFFF;
+                        case 1 -> (fe >>> 16) & 0xFFFF;
                         case 2 -> cap & 0xFFFF;
                         case 3 -> (cap >>> 16) & 0xFFFF;
                         case 4 -> engine.cultureMb();
@@ -397,15 +396,9 @@ public class OrganicFermenterBlockEntity extends BlockEntity
         engine.setUpgrades(EceraEnergyHelper.readUpgradeProfile(upgrades));
 
         ItemStack battery = inventory.getStackInSlot(SLOT_BATTERY);
-        if (!battery.isEmpty() && engine.demandedEu() > 0.0) {
-            double drawn =
-                    EceraEnergyHelper.dischargeStack(
-                            battery,
-                            Math.min(engine.maxInputPacket(), engine.demandedEu()),
-                            engine.energyCapacity(),
-                            engine.inputTier());
-            if (drawn > 0.0) {
-                engine.injectEu(drawn);
+        if (!battery.isEmpty() && engine.demandedFe() > 0.0) {
+            long drawn = com.machinera.mhera.power.FeTransfer.discharge(this, battery, maxReceive());
+            if (drawn > 0) {
                 setChanged();
             }
         }
@@ -469,7 +462,7 @@ public class OrganicFermenterBlockEntity extends BlockEntity
                                 fingerprint,
                                 yieldMb,
                                 matchedRecipe.inputFluidMb(),
-                                matchedRecipe.baseEuPerTick(),
+                                matchedRecipe.baseFePerTick(),
                                 matchedRecipe.ticks(),
                                 matchedRecipe.outputFluidId(),
                                 canAcceptReturn);
@@ -587,6 +580,7 @@ public class OrganicFermenterBlockEntity extends BlockEntity
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(
             @NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ENERGY) return portCache.energy(side).cast();
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
             if (side != null && !MachineAccess.connects(this, side)) {
                 return LazyOptional.empty();
@@ -617,7 +611,7 @@ public class OrganicFermenterBlockEntity extends BlockEntity
         if (!Double.isFinite(amount) || amount <= 0.0) {
             return 0.0;
         }
-        double rem = engine.injectEu(amount);
+        double rem = engine.injectFe(amount);
         double accepted = Math.max(0.0, amount - rem);
         if (accepted > 0.0) {
             setChanged();
@@ -625,21 +619,17 @@ public class OrganicFermenterBlockEntity extends BlockEntity
         return accepted;
     }
 
-    @Override
-    public double packetLimit() {
-        return engine.maxInputPacket();
-    }
 
     @Override
     public EuBuffer.Reading bufferedEu() {
-        return new EuBuffer.Reading(engine.storedEu(), engine.energyCapacity());
+        return new EuBuffer.Reading(engine.storedFe(), engine.energyCapacity());
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.put("Inventory", inventory.serializeNBT());
-        tag.putDouble("StoredEu", engine.storedEu());
+        tag.putLong("fe", (long) engine.storedFe());
         tag.putInt("CultureMb", engine.cultureMb());
         tag.putString("InputFluidId", engine.inputFluidId());
         tag.putInt("BiogasMb", engine.biogasMb());
@@ -655,7 +645,7 @@ public class OrganicFermenterBlockEntity extends BlockEntity
             inventory.deserializeNBT(tag.getCompound("Inventory"));
         }
         refreshUpgrades();
-        engine.setStoredEu(tag.getDouble("StoredEu"));
+        engine.setStoredEu(tag.getLong("fe"));
         engine.setInputFluid(tag.getString("InputFluidId"), tag.getInt("CultureMb"));
         engine.setOutputFluid(tag.getString("OutputFluidId"), tag.getInt("BiogasMb"));
         engine.setProgress(tag.getInt("Progress"));
@@ -676,8 +666,8 @@ public class OrganicFermenterBlockEntity extends BlockEntity
 
     @Override
     public void writeEceraTelemetry(CompoundTag tag, @Nullable Direction hitSide) {
-        tag.putLong("Eu", (long) Math.floor(engine.storedEu()));
-        tag.putLong("EuMax", (long) Math.floor(engine.energyCapacity()));
+        tag.putLong("Fe", (long) Math.floor(engine.storedFe()));
+        tag.putLong("FeMax", (long) Math.floor(engine.energyCapacity()));
         tag.putInt("F1Amt", engine.cultureMb());
         tag.putInt("F1Cap", OrganicFermenterEngine.CULTURE_TANK_CAPACITY_MB);
         tag.putString("F1Id", engine.inputFluidId());
@@ -740,4 +730,10 @@ public class OrganicFermenterBlockEntity extends BlockEntity
                         engine.biogasMb(),
                         OrganicFermenterEngine.BIOGAS_TANK_CAPACITY_MB));
     }
+
+    @Override
+    public long maxReceive() { return (long) engine.inputLimit(); }
+
+    @Override
+    public long maxExtract() { return 0; }
 }

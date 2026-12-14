@@ -187,7 +187,7 @@ public final class MolecularTransformerSpec {
                                                     .fieldOf("output")
                                                     .forGetter(MolecularTransformerSpec::output),
                                             Codec.LONG
-                                                    .fieldOf("energy")
+                                                    .fieldOf("fe_cost")
                                                     .forGetter(MolecularTransformerSpec::energy))
                                     .apply(instance, MolecularTransformerSpec::new));
 
@@ -236,7 +236,7 @@ public final class MolecularTransformerSpec {
             inputRefs.add(EntryRef.fromSpecString(entry, def.inputCount()));
         }
         EntryRef outRef = EntryRef.fromSpecString(def.outputItemOrTag(), def.outputCount());
-        return new MolecularTransformerSpec(inputRefs, def.inputCount(), outRef, def.energyEu());
+        return new MolecularTransformerSpec(inputRefs, def.inputCount(), outRef, def.energyFe());
     }
 
     /** Returns the primary (first) input reference for backward compatibility. */

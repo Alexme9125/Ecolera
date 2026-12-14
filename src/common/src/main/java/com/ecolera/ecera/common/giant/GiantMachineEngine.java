@@ -1,7 +1,6 @@
 package com.ecolera.ecera.common.giant;
 
 import com.ecolera.ecera.common.config.EceraConfigDefaults;
-import com.ecolera.ecera.common.solar.SolarTier;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -14,8 +13,8 @@ import java.util.function.IntUnaryOperator;
  * <ul>
  *     <li>Maintains 9 independent lanes ({@code 0..8}), each tracking its own {@code progress} and locked {@code batchSize} ({@code 0..3}).</li>
  *     <li>Partial batches of 1 or 2 operations run normally whenever fewer than 3 inputs or output/water slots are available.</li>
- *     <li>Energy consumed per tick equals {@code sum(activeLaneBatch) * upgradedEuPerTick}.</li>
- *     <li>Base voltage is Tier 3 (HV, 512 EU/t), scaled by IC2 Transformer, Overclocker, and Energy Storage upgrades.</li>
+ *     <li>Energy consumed per tick equals {@code sum(activeLaneBatch) * upgradedFePerTick}.</li>
+ *     <li>The input allowance is shared across all exposed faces. Only advancing lanes spend FE.</li>
  *     <li>Water-consuming machines (Ore Washer) reserve uncommitted water on lane start and deduct exact
  *         {@code batchSize * waterPerOperationMb} on completion with zero water loss on cancellation.</li>
  * </ul>
@@ -43,10 +42,15 @@ public final class GiantMachineEngine {
          */
         int availableBatch(int lane, int maxBatch);
 
+        /** Current input and resolved outputs. A different key starts a new job on this lane. */
+        default String recipeKey(int lane) {
+            return "";
+        }
+
         /**
          * Returns how many operations in {@code [0, maxBatch]} lane {@code lane} still have valid
          * inputs for, ignoring transient output slot fullness so an in-progress lane pauses instead
-         * of resetting progress and wasting EU when the output grid fills up.
+         * of resetting progress and wasting FE when the output grid fills up.
          *
          * @param lane     lane index ({@code 0..8})
          * @param maxBatch upper bound ({@code 1..maxBatchPerLane})
@@ -72,14 +76,14 @@ public final class GiantMachineEngine {
      * @param activeLanes      number of lanes that advanced this tick ({@code 0..9})
      * @param activeTotalBatch sum of batch sizes across advancing lanes ({@code 0..27})
      * @param completedOps     total operations completed across all lanes this tick
-     * @param euConsumed       exact EU deducted this tick
+     * @param feConsumed       exact FE deducted this tick
      * @param waterConsumedMb  exact water in mB deducted this tick
      */
     public record TickSummary(
             int activeLanes,
             int activeTotalBatch,
             int completedOps,
-            double euConsumed,
+            long feConsumed,
             int waterConsumedMb
     ) {
         /** Returns {@code true} if at least one lane advanced or completed on this tick. */
@@ -91,6 +95,7 @@ public final class GiantMachineEngine {
     private final GiantMachineSpec spec;
     private final int[] progress = new int[LANE_COUNT];
     private final int[] batchSize = new int[LANE_COUNT];
+    private final String[] recipeKeys = new String[LANE_COUNT];
     private final boolean[] laneActive = new boolean[LANE_COUNT];
     private final GiantPortPermissions portPermissions = new GiantPortPermissions();
 
@@ -99,10 +104,10 @@ public final class GiantMachineEngine {
     private int maxBatchPerLane = MAX_BATCH_PER_LANE;
     private int waterTankCapacityMb;
     private int outputFluidTankCapacityMb;
-    private double storedEu;
+    private long storedFe;
     private int waterMb;
     private int outputFluidMb;
-    private double lastTickEuConsumed;
+    private long lastTickFeConsumed;
     private int lastActiveTotalBatch;
     private int lastTickOutputFluidMb;
     private boolean active;
@@ -141,7 +146,7 @@ public final class GiantMachineEngine {
         this.maxBatchPerLane = Math.max(1, Math.min(64, maxBatchPerLane));
     }
 
-    /** Configures the base IC2 voltage tier (clamped to {@code [1, 14]}). */
+    /** Configures the legacy display index (clamped to {@code [1, 14]}). */
     public void setBaseTier(int baseTier) {
         this.baseTier = Math.max(1, Math.min(14, baseTier));
     }
@@ -172,20 +177,23 @@ public final class GiantMachineEngine {
         Objects.requireNonNull(handler, "handler");
 
         int opTicks = operationTicks();
-        double euPerOp = upgradedEuPerTick();
+        long fePerOp = upgradedFePerTick();
         boolean usesInputFluid = spec.usesInputFluid();
         int inputFluidPerOp = usesInputFluid ? spec.inputFluid().perOperationMb() : 0;
         boolean usesOutputFluid = spec.usesOutputFluid();
         int outputFluidPerOp = usesOutputFluid ? spec.outputFluid().perOperationMb() : 0;
 
         // Pass 1: validate already-running lanes against input availability and compute already-committed fluid.
-        // Transient output fullness pauses the lane instead of resetting progress and wasting EU.
+        // Transient output fullness pauses the lane instead of resetting progress and wasting FE.
         int committedWater = 0;
         for (int i = 0; i < LANE_COUNT; i++) {
             laneActive[i] = false;
             if (batchSize[i] > 0) {
                 int inputAvail = clampBatch(handler.availableInputBatch(i, batchSize[i]), batchSize[i]);
-                if (inputAvail == 0) {
+                String current = handler.recipeKey(i);
+                boolean replaced = recipeKeys[i] != null && !recipeKeys[i].equals(current);
+                recipeKeys[i] = current;
+                if (inputAvail == 0 || replaced) {
                     batchSize[i] = 0;
                     progress[i] = 0;
                 } else {
@@ -219,6 +227,7 @@ public final class GiantMachineEngine {
                 }
                 if (startBatch > 0) {
                     batchSize[i] = startBatch;
+                    recipeKeys[i] = handler.recipeKey(i);
                     progress[i] = 0;
                     if (usesInputFluid) {
                         committedWater += startBatch * inputFluidPerOp;
@@ -227,12 +236,12 @@ public final class GiantMachineEngine {
             }
         }
 
-        // Pass 3: advance lanes that have output space and can afford their EU cost
+        // Pass 3: advance lanes that have output space and can afford their FE cost
         // (or finalize already-finished lanes waiting on output space or fluids).
         int activeLanesCount = 0;
         int activeBatchSum = 0;
         int completedOpsTotal = 0;
-        double euSpent = 0.0;
+        long feSpent = 0;
         int waterSpent = 0;
         int outputFluidProduced = 0;
 
@@ -243,19 +252,20 @@ public final class GiantMachineEngine {
             }
 
             if (progress[i] < opTicks) {
-                if (clampBatch(handler.availableBatch(i, batch), batch) <= 0) {
-                    // Output full while inputs still exist: pause and preserve progress/EU.
+                if (clampBatch(handler.availableBatch(i, batch), batch) < batch) {
+                    // Output full while inputs still exist: pause and preserve progress/FE.
                     continue;
                 }
                 if (usesOutputFluid && outputFluidMb + outputFluidPerOp > outputFluidTankCapacityMb) {
                     continue;
                 }
-                double laneCost = batch * euPerOp;
-                if (storedEu + 1e-12 < laneCost) {
+                if (fePerOp == Long.MAX_VALUE || fePerOp > Long.MAX_VALUE / batch) continue;
+                long laneCost = batch * fePerOp;
+                if (storedFe < laneCost) {
                     continue;
                 }
-                storedEu = Math.max(0.0, storedEu - laneCost);
-                euSpent += laneCost;
+                storedFe -= laneCost;
+                feSpent += laneCost;
                 progress[i]++;
                 laneActive[i] = true;
                 activeLanesCount++;
@@ -271,7 +281,7 @@ public final class GiantMachineEngine {
                         int outRoom = Math.max(0, outputFluidTankCapacityMb - outputFluidMb);
                         finalOps = Math.min(finalOps, outRoom / outputFluidPerOp);
                     }
-                    if (finalOps > 0) {
+                    if (finalOps == batch) {
                         int actualFluid = usesInputFluid ? finalOps * inputFluidPerOp : 0;
                         if (!usesInputFluid || waterMb >= actualFluid) {
                             waterMb -= actualFluid;
@@ -295,11 +305,11 @@ public final class GiantMachineEngine {
             }
         }
 
-        this.lastTickEuConsumed = euSpent;
+        this.lastTickFeConsumed = feSpent;
         this.lastActiveTotalBatch = activeBatchSum;
         this.lastTickOutputFluidMb = outputFluidProduced;
         this.active = activeLanesCount > 0 || completedOpsTotal > 0;
-        return new TickSummary(activeLanesCount, activeBatchSum, completedOpsTotal, euSpent, waterSpent);
+        return new TickSummary(activeLanesCount, activeBatchSum, completedOpsTotal, feSpent, waterSpent);
     }
 
     /**
@@ -318,53 +328,71 @@ public final class GiantMachineEngine {
 
     // --- Energy API ---
 
-    /** Returns the effective IC2 input tier ({@code baseTier + transformerUpgrades}, capped at 14). */
+    /** Returns the legacy display index ({@code baseTier + transformerUpgrades}, capped at 14). */
     public int inputTier() {
         return upgrades.effectiveTier(baseTier);
     }
 
-    /** Returns the maximum single-packet EU input voltage for the current tier. */
-    public double maxInputPacket() {
-        return SolarTier.packetSize(inputTier());
+    /** Returns the shared FE input allowance for a single tick. */
+    public long inputLimit() {
+        return upgrades.inputRate((long) LANE_COUNT * maxBatchPerLane * spec.baseFePerTick());
     }
 
-    /** Returns total EU storage capacity including Energy Storage Upgrades. */
-    public double energyCapacity() {
-        return upgrades.energyCapacity(spec.baseEnergyCapacity());
+    /** Returns total FE storage capacity including Energy Storage Upgrades. */
+    public long energyCapacity() {
+        long batch = (long) LANE_COUNT * maxBatchPerLane;
+        long nominal = Math.multiplyExact(batch, spec.singleOperationReserveFe());
+        long reserve = Math.addExact(Math.max(nominal, EceraConfigDefaults.GIANT_MIN_BASE_STORAGE),
+                Math.multiplyExact((long) upgrades.storageUpgrades(), EceraConfigDefaults.GIANT_STORAGE_UPGRADE_BONUS));
+        long power = upgradedFePerTick();
+        long oneBatch = power > Long.MAX_VALUE / maxBatchPerLane ? 0 : maxBatchPerLane * power;
+        return Math.max(storedFe, Math.max(reserve, oneBatch));
     }
 
-    /** Returns current stored EU in {@code [0, energyCapacity()]}. */
-    public double storedEu() {
-        return storedEu;
+    /** Returns current stored FE in {@code [0, energyCapacity()]}. */
+    public long storedFe() {
+        return storedFe;
     }
 
-    /** Sets stored EU (clamped to {@code [0, energyCapacity()]}). */
-    public void setStoredEu(double eu) {
-        if (!Double.isFinite(eu) || eu <= 0.0) {
-            this.storedEu = 0.0;
-        } else {
-            this.storedEu = Math.min(energyCapacity(), eu);
-        }
+    /** Restores FE without losing surplus when an upgrade was removed before the save. */
+    public void setStoredFe(long fe) {
+        storedFe = Math.max(0, fe);
     }
 
-    /** Returns remaining EU buffer space ({@code max(0, energyCapacity() - storedEu)}). */
-    public double demandedEu() {
-        return Math.max(0.0, energyCapacity() - storedEu);
+    /** Returns storage space available for external energy. */
+    public long demandedFe() {
+        return energyCapacity() - storedFe;
     }
 
-    /**
-     * Injects EU into the internal buffer and returns the exact unaccepted remainder.
-     *
-     * @param amount offered EU
-     * @return unaccepted remainder EU
-     */
-    public double injectEu(double amount) {
-        if (amount <= 0.0 || !Double.isFinite(amount)) {
-            return 0.0;
-        }
-        double accepted = Math.min(amount, demandedEu());
-        storedEu = Math.min(energyCapacity(), storedEu + accepted);
-        return amount - accepted;
+    /** Inserts whole FE and reports the amount accepted. */
+    public long injectFe(long amount) {
+        return receive(amount, false);
+    }
+
+    /** Simulates or commits an input without mutating an inactive preview. */
+    public long receive(long amount, boolean simulate) {
+        long accepted = Math.min(Math.max(0, amount), demandedFe());
+        if (!simulate) storedFe += accepted;
+        return accepted;
+    }
+
+    /** Returns a 16-bit menu word for the stored amount, capacity, active power or input limit. */
+    public int energyWord(int word) {
+        long value = switch (word >>> 2) {
+            case 0 -> storedFe;
+            case 1 -> energyCapacity();
+            case 2 -> lastTickFeConsumed;
+            case 3 -> inputLimit();
+            default -> throw new IndexOutOfBoundsException(word);
+        };
+        return (int) (value >>> ((word & 3) * 16)) & 0xffff;
+    }
+
+    /** Reads an FE field without sign extension from short menu slots. */
+    public static long readEnergy(IntUnaryOperator data, int first) {
+        long result = 0;
+        for (int i = 0; i < 4; i++) result |= (data.applyAsInt(first + i) & 0xffffL) << (16 * i);
+        return result;
     }
 
     // --- Fluid Tank API (Ore Washer water & generalized addon input/output fluids) ---
@@ -486,13 +514,27 @@ public final class GiantMachineEngine {
     }
 
     /**
-     * Updates the installed upgrade profile and clamps stored EU to the new capacity.
+     * Rescales progress by elapsed time and the work already paid for when changing speed.
      *
      * @param upgrades new upgrade profile
      */
     public void setUpgrades(GiantUpgradeProfile upgrades) {
-        this.upgrades = Objects.requireNonNull(upgrades, "upgrades");
-        this.storedEu = Math.min(this.storedEu, energyCapacity());
+        Objects.requireNonNull(upgrades, "upgrades");
+        if (this.upgrades.overclockers() != upgrades.overclockers()) {
+            int oldDuration = operationTicks();
+            int duration = upgrades.operationTicks(spec.baseOperationTicks());
+            long oldCost = upgradedFePerTick();
+            long cost = upgrades.fePerTickPerOp(spec.baseFePerTick());
+            for (int lane = 0; lane < LANE_COUNT; lane++) {
+                if (progress[lane] == 0) continue;
+                long byTime = (long) progress[lane] * duration / oldDuration;
+                var paid = java.math.BigInteger.valueOf(oldCost)
+                        .multiply(java.math.BigInteger.valueOf(progress[lane]));
+                var byEnergy = paid.divide(java.math.BigInteger.valueOf(Math.max(1, cost)));
+                progress[lane] = byEnergy.min(java.math.BigInteger.valueOf(byTime)).intValueExact();
+            }
+        }
+        this.upgrades = upgrades;
     }
 
     /** Returns upgraded operation duration in ticks per lane cycle. */
@@ -500,9 +542,9 @@ public final class GiantMachineEngine {
         return upgrades.operationTicks(spec.baseOperationTicks());
     }
 
-    /** Returns upgraded EU/t per single active operation. */
-    public double upgradedEuPerTick() {
-        return upgrades.euPerTickPerOp(spec.baseEuPerTick());
+    /** Returns upgraded FE/t per single active operation. */
+    public long upgradedFePerTick() {
+        return upgrades.fePerTickPerOp(spec.baseFePerTick());
     }
 
     // --- Lane & Telemetry Accessors ---
@@ -551,9 +593,9 @@ public final class GiantMachineEngine {
         return Math.min(barLength, (progress[lane] * barLength) / opTicks);
     }
 
-    /** Returns total EU consumed across all advancing lanes during the last tick. */
-    public double lastTickEuConsumed() {
-        return lastTickEuConsumed;
+    /** Returns total FE consumed across all advancing lanes during the last tick. */
+    public long lastTickFeConsumed() {
+        return lastTickFeConsumed;
     }
 
     /** Returns sum of batch sizes across all lanes that advanced during the last tick ({@code 0..27}). */
@@ -600,10 +642,21 @@ public final class GiantMachineEngine {
         int opTicks = operationTicks();
         for (int i = 0; i < LANE_COUNT; i++) {
             int b = Math.max(0, Math.min(maxBatchPerLane, savedBatchSize[i]));
+            recipeKeys[i] = null;
             batchSize[i] = b;
             progress[i] = b > 0 ? Math.max(0, Math.min(opTicks, savedProgress[i])) : 0;
             laneActive[i] = false;
         }
+    }
+
+    /** Returns the original recipe identity for an in-progress lane. */
+    public String recipeKey(int lane) {
+        return batchSize[lane] > 0 && recipeKeys[lane] != null ? recipeKeys[lane] : "";
+    }
+
+    /** Restores the saved recipe identity when present in a 4.x save. */
+    public void restoreRecipeKey(int lane, String key) {
+        recipeKeys[lane] = key == null || key.isEmpty() ? null : key;
     }
 
     /** Returns defensive copies of all 9 lane progress values. */

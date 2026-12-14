@@ -15,15 +15,15 @@ public interface SolarHelmetDefinition {
     /** Canonical item registry path (without namespace). */
     String itemPath();
 
-    /** Backing {@link SolarTierSpec} providing default day/night EU/t generation. */
+    /** Backing {@link SolarTierSpec} providing default day/night FE/t generation. */
     SolarTierSpec solarTierSpec();
 
-    /** Default daytime EU/t generation rate. */
+    /** Default daytime FE/t generation rate. */
     default int defaultDayPower() {
         return solarTierSpec().defaultDayPower();
     }
 
-    /** Default nighttime/rain EU/t generation rate. */
+    /** Default nighttime/rain FE/t generation rate. */
     default int defaultNightPower() {
         return solarTierSpec().defaultNightPower();
     }
@@ -31,14 +31,14 @@ public interface SolarHelmetDefinition {
     /** Electric item voltage tier (e.g. 3 for Nano-class, 4 for Quantum-class). */
     int tier();
 
-    /** Internal EU battery capacity. */
+    /** Internal FE battery capacity. */
     int capacity();
 
-    /** Maximum EU/t charge/discharge transfer limit. */
+    /** Maximum FE/t charge/discharge transfer limit. */
     int transferLimit();
 
-    /** EU consumed per 1.0 point of absorbed damage. */
-    int euPerDamage();
+    /** FE consumed per 1.0 point of absorbed damage. */
+    int fePerDamage();
 
     /** Damage absorption ratio ({@code 0.0..1.0}). */
     double damageAbsorptionRatio();

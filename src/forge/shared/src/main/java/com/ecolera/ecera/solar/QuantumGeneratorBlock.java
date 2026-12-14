@@ -30,7 +30,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
-/** Creative-only configurable multi-packet EU generator block (no survival recipe). */
+/** Creative-only configurable multi-packet FE generator block (no survival recipe). */
 public class QuantumGeneratorBlock extends Block
         implements EntityBlock, EceraPowerConnectable, WrenchTarget {
 

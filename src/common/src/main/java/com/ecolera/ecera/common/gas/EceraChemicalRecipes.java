@@ -136,7 +136,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("ecera:natural_gas", 950), f("mhera:distilled_water", 300)),
                         List.of(),
                         100,
-                        8,
+                        32,
                         "low"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/fischer_tropsch_creosote",
@@ -145,7 +145,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("mhera:creosote", 800), f("mhera:hot_water", 300)),
                         List.of(),
                         100,
-                        8,
+                        32,
                         "low"),
                 // --- Group B: Natural Gas + Steam (same-input branching, carbon-conserving) ---
                 new RecipeSpec(
@@ -155,7 +155,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("ecera:water_gas", 750), f("mhera:hydrogen", 1400)),
                         List.of(),
                         100,
-                        8,
+                        32,
                         "low"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/methane_pyrolysis_carbon",
@@ -164,7 +164,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("mhera:hydrogen", 1000), f("mhera:hot_water", 500)),
                         List.of(out("mhera:coal_dust", 1)),
                         80,
-                        8,
+                        32,
                         "medium"),
                 // --- Group C: Methane Ice + Water (same-input branching) ---
                 new RecipeSpec(
@@ -174,7 +174,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("ecera:natural_gas", 1000)),
                         List.of(out("minecraft:snowball", 2)),
                         80,
-                        8),
+                        32),
                 new RecipeSpec(
                         "ecera:chemical_reaction/methane_ice_cryo_freeze",
                         List.of(f("minecraft:water", 250)),
@@ -182,7 +182,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("ecera:natural_gas", 400)),
                         List.of(out("minecraft:packed_ice", 2)),
                         80,
-                        8),
+                        32),
                 // --- Clean Gas & Bio-Industry Loops ---
                 new RecipeSpec(
                         "ecera:chemical_reaction/water_gas_shift_ccus",
@@ -191,7 +191,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("mhera:hydrogen", 500), f("mhera:distilled_water", 200)),
                         List.of(out("mhera:fertilizer", 1)),
                         120,
-                        8,
+                        32,
                         "low"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/compound_culture_medium",
@@ -203,7 +203,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("ecera:culture_medium", 1000)),
                         List.of(out("mhera:fertilizer", 2)),
                         140,
-                        8),
+                        32),
                 new RecipeSpec(
                         "ecera:chemical_reaction/anaerobic_biomass_digestion",
                         List.of(f("ecera:culture_medium", 250), f("minecraft:water", 250)),
@@ -211,7 +211,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("mhera:biogas", 750), f("ecera:culture_medium", 100)),
                         List.of(out("mhera:fertilizer", 2)),
                         140,
-                        8),
+                        32),
                 new RecipeSpec(
                         "ecera:chemical_reaction/methane_ice_coolant",
                         List.of(f("mhera:distilled_water", 1000)),
@@ -219,7 +219,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("mhera:coolant", 1000), f("ecera:natural_gas", 250)),
                         List.of(),
                         100,
-                        8),
+                        32),
                 // --- Mid/Late Wet-Chemistry Solar & Bioleaching ---
                 new RecipeSpec(
                         "ecera:chemical_reaction/wet_irradiant_uranium",
@@ -231,7 +231,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("mhera:hot_water", 200)),
                         List.of(out("ecera:irradiant_uranium", 1)),
                         160,
-                        16,
+                        64,
                         "medium"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/integrated_syngas_biorefinery",
@@ -246,7 +246,7 @@ public final class EceraChemicalRecipes {
                                 f("mhera:distilled_water", 200)),
                         List.of(out("mhera:fertilizer", 2)),
                         180,
-                        16),
+                        64),
                 new RecipeSpec(
                         "ecera:chemical_reaction/wet_irradiant_glass_coating",
                         List.of(
@@ -260,7 +260,7 @@ public final class EceraChemicalRecipes {
                         List.of(f("mhera:hot_water", 500), f("mhera:steam", 250)),
                         List.of(out("ecera:irradiant_glass_pane", 8)),
                         160,
-                        16,
+                        64,
                         "high"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/wet_irradiant_reinforced_plate",
@@ -275,7 +275,7 @@ public final class EceraChemicalRecipes {
                         List.of(
                                 out("ecera:irradiant_reinforced_plate", 1), out("mhera:slag", 1)),
                         200,
-                        16,
+                        64,
                         "high"),
                 new RecipeSpec(
                         "ecera:chemical_reaction/bioleaching_slag_recovery",
@@ -295,7 +295,7 @@ public final class EceraChemicalRecipes {
                                 out("mhera:small_lithium_dust", 1),
                                 out("mhera:fertilizer", 2)),
                         200,
-                        16));
+                        64));
     }
 
     private static FluidSpec f(String id, int mb) {

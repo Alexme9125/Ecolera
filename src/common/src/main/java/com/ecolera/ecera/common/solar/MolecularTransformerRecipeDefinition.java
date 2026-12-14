@@ -17,7 +17,7 @@ import java.util.Objects;
  * @param inputCount       consumed input stack count ({@code >= 1})
  * @param outputItemOrTag  output item ID ({@code "ns:item"}) or tag ({@code "#ns:tag"})
  * @param outputCount      produced output stack count ({@code >= 1})
- * @param energyEu         total EU required ({@code >= 1})
+ * @param energyFe         total FE required ({@code >= 1})
  * @param requiredMod      optional mod ID required for activation (empty = always active)
  */
 public record MolecularTransformerRecipeDefinition(
@@ -26,7 +26,7 @@ public record MolecularTransformerRecipeDefinition(
         int inputCount,
         String outputItemOrTag,
         int outputCount,
-        long energyEu,
+        long energyFe,
         String requiredMod
 ) {
 
@@ -55,8 +55,8 @@ public record MolecularTransformerRecipeDefinition(
         if (outputCount < 1) {
             throw new IllegalArgumentException("outputCount must be >= 1");
         }
-        if (energyEu < 1L) {
-            throw new IllegalArgumentException("energyEu must be >= 1");
+        if (energyFe < 1L) {
+            throw new IllegalArgumentException("energyFe must be >= 1");
         }
         id = id.trim();
         inputItemsOrTags = Collections.unmodifiableList(cleanedInputs);
@@ -71,9 +71,9 @@ public record MolecularTransformerRecipeDefinition(
             int inputCount,
             String outputItemId,
             int outputCount,
-            long energyEu) {
+            long energyFe) {
         return new MolecularTransformerRecipeDefinition(
-                id, List.of(inputItemId), inputCount, outputItemId, outputCount, energyEu, "");
+                id, List.of(inputItemId), inputCount, outputItemId, outputCount, energyFe, "");
     }
 
     /** Convenience factory for a tag-input Molecular Transformer recipe. */
@@ -83,10 +83,10 @@ public record MolecularTransformerRecipeDefinition(
             int inputCount,
             String outputItemOrTag,
             int outputCount,
-            long energyEu) {
+            long energyFe) {
         String normalizedTag = inputTagId.startsWith("#") ? inputTagId : "#" + inputTagId;
         return new MolecularTransformerRecipeDefinition(
-                id, List.of(normalizedTag), inputCount, outputItemOrTag, outputCount, energyEu, "");
+                id, List.of(normalizedTag), inputCount, outputItemOrTag, outputCount, energyFe, "");
     }
 
     /** Returns {@code true} if {@link #outputItemOrTag()} refers to a tag ({@code #ns:tag}). */

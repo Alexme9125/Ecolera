@@ -20,7 +20,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** Forge 1.19.2 {@link SimpleChannel} networking for Ecolera interactive machine GUIs. */
 public final class EceraNetwork {
 
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "4";
 
     public static final SimpleChannel CHANNEL =
             NetworkRegistry.newSimpleChannel(

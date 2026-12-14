@@ -6,7 +6,7 @@ import com.ecolera.ecera.common.giant.GiantUpgradeProfile;
 /**
  * Pure-Java state machine for the Gas Furnace ({@code ecera:gas_furnace}) and addon gas furnaces.
  *
- * <p>Smelts any furnace recipe without EU, consuming per-fuel {@code furnaceMbPerItem} (defaulting
+ * <p>Smelts any furnace recipe without FE, consuming per-fuel {@code furnaceMbPerItem} (defaulting
  * to {@value #GAS_PER_ITEM_MB} mB) of any {@link GasFuelDefinition} per smelted item while strictly
  * preserving the original stored {@code fluidId}. Overclockers shorten smelting duration using
  * {@code 0.7^n} scaling while preserving exact total fuel consumption per item via integer

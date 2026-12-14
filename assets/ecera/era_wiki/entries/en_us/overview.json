@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Ecolera (`ecera`) is the renewable power, transmutation, and heavy processing expansion for Machinera (`mhera`). It adds four tiers of solar generators, three solar helmets, six wind and water kinetic generators, the Molecular Transformer, five 3x3x3 parallel multiblocks, and a fuel gas chain built around Water Gas, Natural Gas, and Biogas. Every electric block connects directly to the §<link;mhera:getting_started#overview;Machinera EU network> and follows standard packet limits, wrench dismantling, and side-access controls."
+          "text": "Ecolera (`ecera`) is the renewable power, transmutation, and heavy processing expansion for Machinera (`mhera`). It adds four tiers of solar generators, three solar helmets, six wind and water kinetic generators, the Molecular Transformer, five 3x3x3 parallel multiblocks, and a fuel gas chain built around Water Gas, Natural Gas, and Biogas. Every electric block connects directly to the §<link;mhera:getting_started#overview;Machinera FE network> and follows the same wrench and face permission rules."
         },
         {
           "type": "table",
@@ -36,25 +36,25 @@
             [
               "High-tier solar and helmets",
               "Advanced to Quantum Solar Panels",
-              "Voltage tiers 1 to 5, max voltage 32 to 8192 EU/p",
-              "Day and night EU generation plus worn gear charging"
+              "Output limits from 128 to 32,768 FE/t",
+              "Day and night FE generation plus worn gear charging"
             ],
             [
               "Wind and water kinetic",
               "Durable, Overclocked, and Precision units",
-              "KU/t (4 KU = 1 EU via Kinetic Generator)",
+              "KU/t (1 KU = 1 FE via Kinetic Generator)",
               "Scaled wind and river or ocean current harvesting"
             ],
             [
               "Transmutation and giant machines",
               "Molecular Transformer and five 3x3x3 units",
-              "Unlimited input for the Molecular Transformer. Giant machines start at voltage tier 3, max voltage 512 EU/p.",
+              "Transformer inputs share the remaining recipe cost. Giant machines share one core buffer.",
               "Sunnarium and iridium synthesis, 27-batch parallel processing"
             ],
             [
               "Clean gas and wet chemistry",
               "Water Gas Machine, Gas Furnace, Gas Generator",
-              "Tier 1 input (32 EU/p), tier 2 output (128 EU/p), or direct gas heating",
+              "FE power or direct gas heating in the Gas Furnace",
               "Gasified coal, seafloor methane ice, biogas, and 15 pool reactions"
             ]
           ]
@@ -62,8 +62,8 @@
         {
           "type": "callout",
           "style": "warning",
-          "title": "Stepping down solar and gas generator output",
-          "text": "Hybrid Solar Panels and Gas Generators emit tier 2 power (max voltage 128 EU/p), Ultimate Hybrid Solar Panels emit tier 3 power (max voltage 512 EU/p), and Quantum Solar Panels emit tier 5 power (max voltage 8192 EU/p). Step power down through §<link;mhera:lv_transformer#overview;transformers> or install §<item;mhera:transformer_upgrade> modules before feeding lower-tier machines."
+          "title": "Shared throughput",
+          "text": "When generators share a cable, their combined flow is limited by that segment. Glass Fibre Cable accommodates the full output of a Quantum Solar Panel."
         }
       ]
     },
@@ -74,9 +74,9 @@
         {
           "type": "bullets",
           "items": [
-            "Early industry can start with the §<item;ecera:water_gas_machine> to gasify coal dust and water, or pair the §<item;ecera:culture_incubator> with the §<item;ecera:organic_fermenter> to turn bone meal, rotten flesh, and surplus food into biogas. Both fuels run the EU-free §<item;ecera:gas_furnace> and the tier 2 §<item;ecera:gas_generator>, while seafloor §<item;ecera:methane_ice_cluster> deposits supply bottled Natural Gas.",
+            "Early industry can start with the §<item;ecera:water_gas_machine> to gasify coal dust and water, or pair the §<item;ecera:culture_incubator> with the §<item;ecera:organic_fermenter> to turn bone meal, rotten flesh, and surplus food into biogas. Both fuels run the FE-free §<item;ecera:gas_furnace> and the §<item;ecera:gas_generator>, while seafloor §<item;ecera:methane_ice_cluster> deposits supply bottled Natural Gas.",
             "Mid-game factories can deploy §<item;ecera:durable_wind_kinetic_generator> and §<item;ecera:overclocked_water_kinetic_generator> turbines, craft §<item;ecera:megastructure_component> cores to assemble 9-lane by 3-batch 3x3x3 giant machines, and unlock 15 wet-chemistry and syngas recipes in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>.",
-            "Late-game progression centers on the §<item;ecera:molecular_transformer>, which consumes high-voltage EU to transmute glowstone dust, glowstone, and iron ingots into §<item;ecera:sunnarium_part>, §<item;ecera:sunnarium>, and §<item;mhera:iridium_ore>. Those materials unlock §<item;ecera:hybrid_solar_panel>, §<item;ecera:ultimate_hybrid_solar_panel>, §<item;ecera:quantum_solar_panel>, Precision kinetic units, and the three solar helmets."
+            "Late-game progression centers on the §<item;ecera:molecular_transformer>, which consumes FE to transmute glowstone dust, glowstone, and iron ingots into §<item;ecera:sunnarium_part>, §<item;ecera:sunnarium>, and §<item;mhera:iridium_ore>. Those materials unlock §<item;ecera:hybrid_solar_panel>, §<item;ecera:ultimate_hybrid_solar_panel>, §<item;ecera:quantum_solar_panel>, Precision kinetic units, and the three solar helmets."
           ]
         },
         {

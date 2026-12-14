@@ -40,21 +40,25 @@
             ],
             [
               "Base cost per operation",
-              "300 ticks (15 s) at 2 EU/t (600 EU/op)"
+              "300 ticks (15 s) at 8 FE/t (2,400 FE/op)"
             ],
             [
               "Full 27-op base draw",
-              "54 EU/t"
+              "216 FE/t"
             ],
             [
-              "Base input tier and buffer",
-              "Voltage tier 3, max voltage 512 EU/p · 32,000 EU"
+              "Base input and buffer",
+              "FE · 128,000 FE"
             ],
             [
               "Shared inventory",
               "9 inputs, 9 outputs, 1 battery slot, 4 upgrade slots"
             ]
           ]
+        },
+        {
+          "type": "paragraph",
+          "text": "All exposed faces share the controller’s buffer and input limit of 13,824 FE/t by default. Each Energy Storage Upgrade adds 40,000 FE."
         }
       ]
     },
@@ -76,8 +80,8 @@
           "items": [
             "Place 27 identical unit blocks in a solid `3x3x3` cube to form the multiblock. The bottom-center core stores the shared inventory and upgrades; right-clicking any of the 27 blocks opens the panel, and breaking any block dissolves the cube and drops stored items. Units carry the `relocation_not_supported` tag.",
             "Nine independent lanes (`3x3` input grid mapped to a `3x3` output grid) each process up to 3 operations per batch (1 or 2 when fewer inputs or output spaces exist), up to 27 concurrent operations. Enabling Auto-Spread Inputs distributes inserted items evenly across all 9 input slots.",
-            "Any outer face of the `3x3x3` cube accepts EU cables. Hoppers and pipes connect only through the 8 outward horizontal faces on the 4 bottom corner blocks; the Port Access button configures each of the 8 ports as Full, Input Only, Output Only, or Blocked.",
-            "Four upgrade slots accept §<item;mhera:overclocker_upgrade> (`0.7^n` ticks, `1.6^n` EU/t per op), §<item;mhera:transformer_upgrade> (`+1` tier each up to Tier 14), §<item;mhera:energy_storage_upgrade> (`+10,000 EU` each), item Ejector and Pulling upgrades, and the Redstone Inverter Upgrade."
+            "Any outer face of the `3x3x3` cube accepts FE cables. Hoppers and pipes connect only through the 8 outward horizontal faces on the 4 bottom corner blocks; the Port Access button configures each of the 8 ports as Full, Input Only, Output Only, or Blocked.",
+            "Four upgrade slots accept §<item;mhera:overclocker_upgrade> (`0.7^n` ticks, `1.6^n` FE/t per op), §<item;mhera:transformer_upgrade> (four times the input rate per upgrade, up to four upgrades), §<item;mhera:energy_storage_upgrade> (`+40,000 FE` each), item Ejector and Pulling upgrades, and the Redstone Inverter Upgrade."
           ]
         }
       ]

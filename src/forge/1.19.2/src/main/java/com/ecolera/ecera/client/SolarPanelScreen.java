@@ -78,19 +78,19 @@ public final class SolarPanelScreen extends AbstractContainerScreen<SolarPanelMe
         int x = (int) (76 / 0.75f);
         font.draw(
                 poseStack,
-                Component.translatable("gui.ecera.solar.storage", menu.storedEu(), menu.maxStorageEu()),
+                Component.translatable("gui.ecera.solar.storage", menu.storedFe(), menu.maxStorageFe()),
                 x,
                 (int) (24 / 0.75f),
                 0x8DF0FF);
         font.draw(
                 poseStack,
-                Component.translatable("gui.ecera.solar.generating", menu.generatingEu()),
+                Component.translatable("gui.ecera.solar.generating", menu.generatingFe()),
                 x,
                 (int) (35 / 0.75f),
                 0x7FFFB0);
         font.draw(
                 poseStack,
-                Component.translatable("gui.ecera.solar.max_output", menu.maxOutputEu(), menu.tier()),
+                Component.translatable("gui.ecera.solar.max_output", menu.maxOutputFe(), menu.tier()),
                 x,
                 (int) (46 / 0.75f),
                 0xD0E4F0);

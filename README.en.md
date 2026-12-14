@@ -4,9 +4,9 @@
 
 ![Ecolera Project Cover](assets/brand/cover.jpg)
 
-> 3.9.9 is the final 3.x release of the Era mods. Future versions will overhaul the power system.
+> `main` tracks 4.x. The `Legacy` branch preserves 3.9.9. Use Machinera 4.x on the same Minecraft version and loader. Back up older worlds and migrate only a copy.
 
-A clean-energy and megastructure industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `ecera`, requires **Machinera (`mhera`) v3.9.9+**). Building on faithful support for high-tier photovoltaic generation and molecular transmutation, Ecolera introduces original precision wind/water kinetic turbines, 3×3×3 giant multiblock processing machines, and a complete water gas / natural gas / biogas clean-fuel industry.
+A clean-energy and megastructure industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `ecera`, requires **Machinera (`mhera`) 4.x**). Building on faithful support for high-tier photovoltaic generation and molecular transmutation, Ecolera introduces original precision wind/water kinetic turbines, 3×3×3 giant multiblock processing machines, and a complete water gas / natural gas / biogas clean-fuel industry.
 
 ## Gallery
 
@@ -55,7 +55,7 @@ Click an image to view it at full size.
 
 1. **High-Tier Photovoltaics & Molecular Transmutation**
    - Advanced / Hybrid / Ultimate Hybrid / Quantum Solar Panels (clear/night/rain sky indicators and 4 equipment charging slots)
-   - Creative Quantum Generator (configurable EU/t output and Tier 1–5 / MAX, multi-packet emission, redstone inversion)
+   - Creative Quantum Generator (adjustable up to 8,388,608 FE/t across all faces, disabled by redstone)
    - Molecular Transformer (22 built-in datapack JSON recipes with an animated 3D plasma core enabled by default)
    - 13 crafting materials and 3 Solar Helmets (full Machinera Nano/Quantum suit damage-reduction integration, full Quantum Helmet abilities, and leather dyeing)
 2. **Advanced Wind & Water Kinetic Generators**
@@ -65,7 +65,7 @@ Click an image to view it at full size.
    - Five industrial megastructures: Giant Macerator, Giant Compressor, Giant Recycler, Giant Extractor, and Giant Ore Washing Plant
    - Craft machine units from base machines + Megastructure Components; stack 27 units in a 3×3×3 cube to auto-form
    - 3×3 input matrix (9 independent parallel lanes, up to 3 operations per batch per lane = 27 concurrent operations, with a one-click **9-slot auto-spread toggle** for multi-ingredient recipes and automation), 3×3 output matrix, 8 lower-corner access ports with visual per-port permissions, full Machinera upgrade support, and a dedicated widescreen tech GUI
-4. **Water Gas Industry**: Dual solar + LV-grid powered Water Gas Machine (accepts up to 2 PV Power Upgrades for 5 EU/t daytime self-sufficiency), Gas Furnace, and Gas Generator
+4. **Water Gas Industry**: Dual solar + FE grid powered Water Gas Machine (accepts up to 2 PV Power Upgrades for 20 FE/t daytime self-sufficiency), Gas Furnace, and Gas Generator
 5. **Natural Gas**: Naturally generated Methane Ice Clusters on deep ocean and frozen ocean seafloors; can 3 clusters with a Universal Fluid Cell into a 1000 mB Natural Gas Cell
 6. **Biogas**: Culture Incubator (bone meal or rotten flesh + water → Culture Medium, supporting both universal and basic cells) and Organic Fermenter (Culture Medium + any food → 30×H mB reusing Machinera `mhera:biogas`)
 7. **Chemical Reaction Pool Synergy (15 Recipes)**: Same-input branching for water gas / natural gas / methane ice, 40% culture-medium biogas recycling, 3-fluid integrated syngas biorefinery and wet irradiant glass coating (Fluid Tank Expansion), 5-item wet irradiant reinforced plate and bioleaching slag lithium recovery (Item Tray), plus methane-ice cryo coolant synthesis
@@ -80,15 +80,15 @@ Click an image to view it at full size.
 | 1.19.2 | Forge 43.5.0 | 17 | `./gradlew :forge:1.19.2:build :forge:1.19.2:reobfJar` |
 | 1.20.1 | Forge 47.4.28 | 17 | `./gradlew :forge:1.20.1:build :forge:1.20.1:reobfJar` |
 
-## Official Release (v3.9.9)
+## 4.0.0 build artifacts
 
-Download platform JARs from [GitHub Releases (`v3.9.9`)](https://github.com/Alexme9125/Ecolera/releases/tag/v3.9.9) (requires **Machinera (`mhera`) v3.9.9+**):
+Each build requires Machinera 4.x for the corresponding platform.
 
-- `ecera-neoforge-1.21.1-3.9.9.jar`
-- `ecera-neoforge-26.1.2-3.9.9.jar`
-- `ecera-neoforge-26.2-3.9.9.jar`
-- `ecera-forge-1.19.2-3.9.9.jar`
-- `ecera-forge-1.20.1-3.9.9.jar`
+- `ecera-neoforge-1.21.1-4.0.0.jar`
+- `ecera-neoforge-26.1.2-4.0.0.jar`
+- `ecera-neoforge-26.2-4.0.0.jar`
+- `ecera-forge-1.19.2-4.0.0.jar`
+- `ecera-forge-1.20.1-4.0.0.jar`
 
 ## License
 

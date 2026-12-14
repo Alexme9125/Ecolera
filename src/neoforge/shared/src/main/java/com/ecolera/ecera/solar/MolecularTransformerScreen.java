@@ -81,13 +81,13 @@ public final class MolecularTransformerScreen extends EceraScreenBase<MolecularT
                 canvas.trimWidth(
                         Component.translatable(
                                         "gui.ecera.mt.energy",
-                                        EceraDataSync.formatCompact(menu.totalEu()))
+                                        EceraDataSync.formatCompact(menu.totalFe()))
                                 .getString(),
                         LCD_MAX_W);
         String row4 =
                 canvas.trimWidth(
                         Component.translatable(
-                                        "gui.ecera.mt.input_eu",
+                                        "gui.ecera.mt.input_fe",
                                         EceraDataSync.formatInt(menu.lastTickPower()))
                                 .getString(),
                         LCD_MAX_W);
@@ -122,11 +122,13 @@ public final class MolecularTransformerScreen extends EceraScreenBase<MolecularT
                 && relMouseY < PROG_Y + PROG_H) {
             return List.of(
                     Component.translatable("gui.ecera.mt.progress", menu.progressPercent()),
+                    Component.translatable("gui.ecera.mt.input_fe", menu.lastTickPower()),
+                    Component.translatable("gui.ecera.mt.buffered", menu.pendingFe()),
                     Component.literal(
                             EceraDataSync.formatInt(menu.energyUsed())
                                     + " / "
-                                    + EceraDataSync.formatInt(menu.totalEu())
-                                    + " EU"));
+                                    + EceraDataSync.formatInt(menu.totalFe())
+                                    + " FE"));
         }
         return List.of();
     }

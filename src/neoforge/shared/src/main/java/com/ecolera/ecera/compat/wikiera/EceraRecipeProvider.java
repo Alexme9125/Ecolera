@@ -168,35 +168,33 @@ public final class EceraRecipeProvider implements EraRecipeProvider {
                 outId.isEmpty()
                         ? List.of()
                         : List.of(WikiItemStack.of(outId, Math.max(1, mt.output().getCount())));
-        int nominalEuTick = 512;
-        int ticks = (int) Math.max(1L, Math.min(Integer.MAX_VALUE, mt.energyEu() / nominalEuTick));
         return new WikiMachineRecipe(
                 MT_MACHINE_ID,
                 "Molecular Transformer",
                 inputs,
                 outputs,
-                nominalEuTick,
-                ticks,
+                0,
+                0,
                 "",
-                formatEu(mt.energyEu()) + " EU",
-                WikiBlock.ProgressStyle.ARROW);
+                "",
+                WikiBlock.ProgressStyle.ARROW, "FE", mt.energyFe());
     }
 
     private static WikiMachineRecipe toGasGeneratorWikiRecipe(GasFuelDefinition def) {
         String fluidId = def.fluidId().isEmpty() ? "#" + def.fluidTag() : def.fluidId();
-        int euPerBucket = def.euPerBucket();
-        int euPerTick = def.euPerTick();
-        int ticks = Math.max(1, (int) Math.round((double) euPerBucket / Math.max(1, euPerTick)));
+        int fePerBucket = def.fePerBucket();
+        int fePerTick = def.fePerTick();
+        int ticks = Math.max(1, (int) Math.ceil((double) fePerBucket / Math.max(1, fePerTick)));
         return new WikiMachineRecipe(
                 GAS_GEN_ID,
                 "Gas Generator",
                 List.of(),
                 List.of(),
-                euPerTick,
+                fePerTick,
                 ticks,
                 "1,000 mB " + friendlyFluidName(fluidId),
-                formatEu(euPerBucket) + " EU (" + euPerTick + " EU/t)",
-                WikiBlock.ProgressStyle.SMELT);
+                formatFe(fePerBucket) + " FE (" + fePerTick + " FE/t)",
+                WikiBlock.ProgressStyle.SMELT, "FE");
     }
 
     private static WikiMachineRecipe toGasFurnaceWikiRecipe(GasFuelDefinition def) {
@@ -212,7 +210,7 @@ public final class EceraRecipeProvider implements EraRecipeProvider {
                 ticks,
                 mbPerItem + " mB " + friendlyFluidName(fluidId) + " / item",
                 "",
-                WikiBlock.ProgressStyle.SMELT);
+                WikiBlock.ProgressStyle.SMELT, "FE");
     }
 
     private static WikiMachineRecipe toGasProcessWikiRecipe(GasProcessRecipe recipe) {
@@ -235,19 +233,19 @@ public final class EceraRecipeProvider implements EraRecipeProvider {
                         : recipe.nutritionMultiplierMb()
                                 + " mB/H "
                                 + friendlyFluidName(recipe.outputFluidId());
-        int euPerTick = (int) Math.round(recipe.baseEuPerTick());
+        int fePerTick = (int) Math.round(recipe.baseFePerTick());
         return new WikiMachineRecipe(
                 machineBlockId(recipe.machine()),
                 machineName(recipe.machine()),
                 inputs,
                 List.of(),
-                euPerTick,
+                fePerTick,
                 recipe.ticks(),
                 fluidIn,
                 fluidOut,
                 recipe.machine() == GasProcessMachine.WATER_GAS_MACHINE
                         ? WikiBlock.ProgressStyle.SMELT
-                        : WikiBlock.ProgressStyle.EXTRACT);
+                        : WikiBlock.ProgressStyle.EXTRACT, "FE");
     }
 
     private static String machineBlockId(GasProcessMachine machine) {
@@ -303,14 +301,14 @@ public final class EceraRecipeProvider implements EraRecipeProvider {
         return fluidId == null ? "" : fluidId;
     }
 
-    private static String formatEu(long eu) {
-        if (eu >= 1_000_000L && eu % 100_000L == 0L) {
-            double m = eu / 1_000_000.0;
+    private static String formatFe(long fe) {
+        if (fe >= 1_000_000L && fe % 100_000L == 0L) {
+            double m = fe / 1_000_000.0;
             return m == Math.floor(m) ? ((long) m) + "M" : String.format(java.util.Locale.ROOT, "%.1fM", m);
         }
-        if (eu >= 1_000L && eu % 1_000L == 0L) {
-            return (eu / 1_000L) + "k";
+        if (fe >= 1_000L && fe % 1_000L == 0L) {
+            return (fe / 1_000L) + "k";
         }
-        return Long.toString(eu);
+        return Long.toString(fe);
     }
 }

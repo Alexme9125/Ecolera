@@ -31,6 +31,13 @@ public final class MolecularTransformerScreen extends DeviceScreen<MolecularTran
         renderBackground(graphics);
         super.renderPanel(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
+        if (mouseX >= leftPos + 23 && mouseX < leftPos + 33 && mouseY >= topPos + 47 && mouseY < topPos + 62) {
+            java.util.List<Component> lines = java.util.List.of(
+                    Component.translatable("jade.ecera.fe", menu.energyUsed(), menu.totalFe()),
+                    Component.translatable("gui.ecera.mt.input_fe", menu.lastTickPower()),
+                    Component.translatable("gui.ecera.mt.buffered", menu.pendingFe()));
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+        }
     }
 
     @Override
@@ -82,14 +89,14 @@ public final class MolecularTransformerScreen extends DeviceScreen<MolecularTran
                     false);
             graphics.drawString(
                     font,
-                    Component.translatable("gui.ecera.mt.energy", menu.totalEu()),
+                    Component.translatable("gui.ecera.mt.energy", menu.totalFe()),
                     x,
                     (int) (40 / 0.8f),
                     0x8DF0FF,
                     false);
             graphics.drawString(
                     font,
-                    Component.translatable("gui.ecera.mt.input_eu", menu.lastTickPower()),
+                    Component.translatable("gui.ecera.mt.input_fe", menu.lastTickPower()),
                     x,
                     (int) (54 / 0.8f),
                     0x7FFFB0,

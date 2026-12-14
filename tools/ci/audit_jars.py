@@ -241,8 +241,8 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
                 errors.append(f"Missing ecera modId in {meta_path}")
             if "[[mixins]]" in meta_text or "ecera.mixins.json" in meta_text:
                 errors.append(f"Forbidden Mixin declaration in {meta_path} of {jar_path.name}")
-            if not re.search(r'versionRange="\[3\.\d+\.\d+,\)"', meta_text):
-                errors.append(f"Expected Machinera [3.x.y,) dependency range in {meta_path} of {jar_path.name}")
+            if not re.search(r'versionRange="\[4\.0\.0,5\.0\.0\)"', meta_text):
+                errors.append(f"Expected Machinera [4.0.0,5.0.0) dependency range in {meta_path} of {jar_path.name}")
             if "logo.png" not in names:
                 errors.append(f"Missing logo.png in {jar_path.name}")
 
@@ -317,7 +317,7 @@ def read_mod_version() -> str:
         for line in props.read_text(encoding="utf-8").splitlines():
             if line.startswith("mod_version="):
                 return line.split("=", 1)[1].strip()
-    return "3.0.0"
+    return "4.0.0"
 
 
 def default_release_jars() -> list[tuple[str, Path]]:

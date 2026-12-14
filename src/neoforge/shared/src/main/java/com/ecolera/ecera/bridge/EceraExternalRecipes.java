@@ -19,7 +19,7 @@ import java.util.function.Predicate;
 
 /**
  * Thread-safe registration facade that forwards Ecolera compressor, metal former extruding,
- * canner bottling, and named fluid cell registrations directly into Machinera 3.0.0's public
+ * canner bottling, and named fluid cell registrations directly into Machinera 4.0.0's public
  * registries ({@link ProcessingMachine}, {@link WorkshopRecipeRegistry}, {@link CellFamily}) while
  * retaining snapshots for Ecolera's recipe viewer helpers.
  */

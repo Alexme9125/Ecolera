@@ -3,14 +3,13 @@
   "category": "gas_machines",
   "order": 50,
   "title": "Gas Generator",
-  "summary": "Six-sided gas turbine generating 32 EU/t from Water Gas or Biogas and 64 EU/t from Natural Gas or Hydrogen, with a 16,000 mB tank and 16,000 EU buffer. Voltage tier 2, max voltage 128 EU/p.",
+  "summary": "Six-sided gas turbine generating 128 FE/t from Water Gas or Biogas and 256 FE/t from Natural Gas or Hydrogen, with a 16,000 mB tank and 64,000 FE buffer.",
   "icon": "ecera:gas_generator",
   "tags": [
     "gas_generator",
     "water_gas",
     "natural_gas",
     "biogas",
-    "Voltage tier 2",
     "generator"
   ],
   "item_bindings": [
@@ -23,48 +22,48 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:gas_generator> burns `#ecera:gas_fuel` gases into a 16,000 EU buffer and emits tier 2 power (max voltage 128 EU/p) from all six faces. Fractional combustion chamber accounting (`pendingEu`) preserves exact energy across fractional burn rates (such as 3.2 mB/t or 6.4 mB/t), and combustion pauses automatically whenever the EU buffer is full."
+          "text": "The §<item;ecera:gas_generator> burns `#ecera:gas_fuel` gases into a 64,000 FE buffer and supplies up to 512 FE/t from all six faces. Fractional combustion chamber accounting (`pending_fe`) preserves exact energy across fractional burn rates (such as 3.2 mB/t or 6.4 mB/t), and combustion pauses automatically whenever the FE buffer is full."
         },
         {
           "type": "table",
           "headers": [
             "Fuel gas",
             "Output rate",
-            "Total EU per 1,000 mB",
+            "Total FE per 1,000 mB",
             "Energy density and burn rate"
           ],
           "rows": [
             [
               "Water Gas (`ecera:water_gas`)",
-              "32 EU/t",
-              "10,000 EU",
-              "10 EU/mB · 3.2 mB/t"
+              "128 FE/t",
+              "40,000 FE",
+              "40 FE/mB · 3.2 mB/t"
             ],
             [
               "Natural Gas (`ecera:natural_gas`)",
-              "64 EU/t",
-              "10,000 EU",
-              "10 EU/mB · 6.4 mB/t"
+              "256 FE/t",
+              "40,000 FE",
+              "40 FE/mB · 6.4 mB/t"
             ],
             [
               "Biogas (`mhera:biogas`)",
-              "32 EU/t",
-              "16,000 EU",
-              "16 EU/mB · 2.0 mB/t"
+              "128 FE/t",
+              "64,000 FE",
+              "64 FE/mB · 2.0 mB/t"
             ],
             [
               "Hydrogen (`mhera:hydrogen`)",
-              "64 EU/t",
-              "6,000 EU",
-              "6 EU/mB · 10.67 mB/t"
+              "256 FE/t",
+              "24,000 FE",
+              "24 FE/mB · 10.67 mB/t"
             ]
           ]
         },
         {
           "type": "callout",
           "style": "warning",
-          "title": "Connecting tier 1 machines",
-          "text": "Packets up to 128 EU require a §<link;mhera:lv_transformer#overview;Tier 1–2 Transformer> or §<item;mhera:transformer_upgrade> before connecting tier 1 machines such as the Water Gas Machine, Culture Incubator, or Organic Fermenter."
+          "title": "Rated output",
+          "text": "Connect the generator to consumers with FE cables. A bucket of natural gas yields 40,000 FE. The final tick delivers only the remaining energy."
         }
       ]
     },
@@ -74,7 +73,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 2 §<item;mhera:insulated_copper_cable>, 1 §<item;mhera:generator>, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, 2 Electronic Circuits, and 1 §<item;mhera:electric_motor>. Includes gas container drain/output slots, a 16,000 mB single-gas tank, and 1 charging slot for Tier 1 to 2 electric items."
+          "text": "Crafted from 2 §<item;mhera:insulated_copper_cable>, 1 §<item;mhera:generator>, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, 2 Electronic Circuits, and 1 §<item;mhera:electric_motor>. Includes gas container drain/output slots, a 16,000 mB single-gas tank, and 1 charging slot for electric items."
         },
         {
           "type": "recipe",

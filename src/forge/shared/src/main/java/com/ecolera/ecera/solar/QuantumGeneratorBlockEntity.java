@@ -39,9 +39,7 @@ public class QuantumGeneratorBlockEntity extends BlockEntity
                     return switch (index) {
                         case 0 -> prod & 0xFFFF;
                         case 1 -> (prod >>> 16) & 0xFFFF;
-                        case 2 -> engine.tier();
-                        case 3 -> engine.isActive() ? 1 : 0;
-                        case 4 -> engine.packetCount();
+                        case 2 -> engine.isActive() ? 1 : 0;
                         default -> 0;
                     };
                 }
@@ -51,7 +49,7 @@ public class QuantumGeneratorBlockEntity extends BlockEntity
 
                 @Override
                 public int getCount() {
-                    return 5;
+                    return 3;
                 }
             };
 
@@ -64,8 +62,7 @@ public class QuantumGeneratorBlockEntity extends BlockEntity
         super(type, pos, state);
         this.engine =
                 new QuantumGeneratorEngine(
-                        EceraConfig.quantumGeneratorDefaultProduction(),
-                        EceraConfig.quantumGeneratorDefaultTier());
+                        EceraConfig.quantumGeneratorDefaultProduction());
     }
 
     public QuantumGeneratorEngine engine() {
@@ -145,46 +142,46 @@ public class QuantumGeneratorBlockEntity extends BlockEntity
     }
 
     @Override
-    public double offer() {
-        return engine.offeredPerPacket();
-    }
+    public long feStored() { return engine.totalOfferedEnergy(); }
 
     @Override
-    public int packetsPerTick() {
-        return engine.packetCount();
+    public long feCapacity() { return engine.production(); }
+
+    @Override
+    public long maxExtract() { return engine.totalOfferedEnergy(); }
+
+    @Override
+    public long maxReceive() { return 0; }
+
+    @Override
+    public double offer() {
+        return engine.totalOfferedEnergy();
     }
+
 
     @Override
     public double draw(double amount) {
         if (!engine.isActive() || amount <= 0.0 || !Double.isFinite(amount)) {
             return 0.0;
         }
-        return Math.min(amount, engine.offeredPerPacket());
+        return Math.min(Math.floor(amount), engine.totalOfferedEnergy());
     }
 
-    @Override
-    public double packetLimit() {
-        return engine.tierPacketSize();
-    }
 
     // ---- NBT & MenuProvider ----
 
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Production", engine.production());
-        tag.putInt("Tier", engine.tier());
+        tag.putInt("production_fe", engine.production());
         tag.putBoolean("Active", engine.isActive());
     }
 
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        if (tag.contains("Production")) {
-            engine.setProduction(tag.getInt("Production"));
-        }
-        if (tag.contains("Tier")) {
-            engine.setTier(tag.getInt("Tier"));
+        if (tag.contains("production_fe")) {
+            engine.setProduction(tag.getInt("production_fe"));
         }
         if (tag.contains("Active")) {
             engine.updateRedstone(!tag.getBoolean("Active"));
@@ -222,4 +219,22 @@ public class QuantumGeneratorBlockEntity extends BlockEntity
                 Component.translatable(
                         "top.ecera.generating", engine.isActive() ? engine.production() : 0));
     }
+
+    @Override
+    public <T> net.minecraftforge.common.util.LazyOptional<T> getCapability(
+            net.minecraftforge.common.capabilities.Capability<T> cap, net.minecraft.core.Direction side) {
+        if (cap == net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY) {
+            return energyCache.energy(side).cast();
+        }
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        energyCache.invalidate();
+    }
+
+    private final com.machinera.mhera.access.MachinePortCache energyCache =
+            new com.machinera.mhera.access.MachinePortCache(this);
 }

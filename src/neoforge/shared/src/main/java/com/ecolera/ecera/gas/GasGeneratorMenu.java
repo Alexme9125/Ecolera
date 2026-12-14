@@ -6,7 +6,7 @@ import com.ecolera.ecera.common.gas.GasFuelSpec;
 import com.ecolera.ecera.common.gas.GasGeneratorEngine;
 import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantGasPlatform;
-import com.machinera.mhera.power.EuItems;
+import com.machinera.mhera.power.FeItems;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -22,8 +22,8 @@ import net.minecraft.world.item.ItemStack;
 /** Container menu for {@code ecc2:gas_generator} aligned to {@code gas_generator.png}. */
 public final class GasGeneratorMenu extends DeviceAccessMenu {
 
-    // 0: gasMb, 1: storedEu, 2: fuelOrdinal+1 (legacy), 3: generatingEuPerTick, 4: active,
-    // 5: fluidRegistryId, 6: tankCapacityMb, 7: euCapacity, 8: outputTier
+    // 0: gasMb, 1: storedFe, 2: fuelOrdinal+1 (legacy), 3: generatingFePerTick, 4: active,
+    // 5: fluidRegistryId, 6: tankCapacityMb, 7: bufferCapacity, 8: outputTier
     private static final int DATA_COUNT = 9;
 
     private final Container container;
@@ -44,9 +44,9 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
                             case GasGeneratorBlockEntity.SLOT_GAS_CELL_IN ->
                                     GiantGasPlatform.isDrainableContainer(
                                             stack, GiantGasPlatform::isGasFuel);
-                            case GasGeneratorBlockEntity.SLOT_CHARGE ->
-                                    EuItems.acceptsCharge(
-                                            stack, GasGeneratorEngine.OUTPUT_TIER);
+                            case GasGeneratorBlockEntity.SLOT_IO -> GasGeneratorBlockEntity.isIoUpgrade(stack);
+                    case GasGeneratorBlockEntity.SLOT_CHARGE ->
+                                    FeItems.canCharge(stack);
                             default -> false;
                         };
                     }
@@ -94,6 +94,11 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
                     }
                 });
 
+        addSlot(new Slot(container, GasGeneratorBlockEntity.SLOT_IO, 156, 23) {
+            @Override public boolean mayPlace(ItemStack stack) { return GasGeneratorBlockEntity.isIoUpgrade(stack); }
+            @Override public int getMaxStackSize() { return 4; }
+        });
+
         // Player inventory (8, 84) & hotbar (8, 142)
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
@@ -114,13 +119,13 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
             public int get(int index) {
                 return switch (index) {
                     case 0 -> be.gasMb();
-                    case 1 -> (int) Math.round(be.storedEu());
+                    case 1 -> (int) Math.round(be.storedFe());
                     case 2 -> be.currentFuel() == null ? 0 : be.currentFuel().ordinal() + 1;
-                    case 3 -> (int) Math.round(be.generatingEuPerTick());
+                    case 3 -> (int) Math.round(be.generatingFePerTick());
                     case 4 -> be.isMachineActive() ? 1 : 0;
                     case 5 -> GiantGasPlatform.fluidRegistryId(be.storedFluidId());
                     case 6 -> be.tankCapacityMb();
-                    case 7 -> (int) Math.min(Integer.MAX_VALUE, Math.round(be.euCapacity()));
+                    case 7 -> (int) Math.min(Integer.MAX_VALUE, Math.round(be.bufferCapacity()));
                     case 8 -> be.outputTier();
                     default -> 0;
                 };
@@ -155,7 +160,9 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            if (GiantGasPlatform.isDrainableContainer(
+            if (GasGeneratorBlockEntity.isIoUpgrade(stack)) {
+                moveItemStackTo(stack, GasGeneratorBlockEntity.SLOT_IO, machineSlots, false);
+            } else if (GiantGasPlatform.isDrainableContainer(
                     stack, GiantGasPlatform::isGasFuel)) {
                 moveItemStackTo(stack, 0, 1, false);
             } else if (container.canPlaceItem(GasGeneratorBlockEntity.SLOT_CHARGE, stack)) {
@@ -179,9 +186,9 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
         return cap > 0 ? cap : GasGeneratorEngine.GAS_TANK_CAPACITY_MB;
     }
 
-    public int euCapacity() {
+    public int bufferCapacity() {
         int cap = data.get(7);
-        return cap > 0 ? cap : (int) GasGeneratorEngine.EU_CAPACITY;
+        return cap > 0 ? cap : (int) GasGeneratorEngine.FE_CAPACITY;
     }
 
     public int outputTier() {
@@ -193,8 +200,8 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
         return Math.max(0, Math.min(tankCapacityMb(), data.get(0)));
     }
 
-    public int storedEu() {
-        return Math.max(0, Math.min(euCapacity(), data.get(1)));
+    public int storedFe() {
+        return Math.max(0, Math.min(bufferCapacity(), data.get(1)));
     }
 
     public GasFuelSpec currentFuel() {
@@ -230,7 +237,7 @@ public final class GasGeneratorMenu extends DeviceAccessMenu {
         return GiantGasPlatform.fuelDisplayName(def, fid);
     }
 
-    public int generatingEuPerTick() {
+    public int generatingFePerTick() {
         return Math.max(0, data.get(3));
     }
 

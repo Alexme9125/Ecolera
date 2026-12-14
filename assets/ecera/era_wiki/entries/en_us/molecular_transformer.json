@@ -3,7 +3,7 @@
   "category": "processing_machines",
   "order": 10,
   "title": "Molecular Transformer",
-  "summary": "High-energy transmutation machine consuming fixed EU totals to convert glowstone, iron ingots, coal, and wither skeleton skulls into sunnarium, iridium ore, industrial diamonds, and nether stars.",
+  "summary": "High-energy transmutation machine consuming fixed FE totals to convert glowstone, iron ingots, coal, and wither skeleton skulls into sunnarium, iridium ore, industrial diamonds, and nether stars.",
   "icon": "ecera:molecular_transformer",
   "tags": [
     "molecular_transformer",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:molecular_transformer> restructures matter using large EU totals and produces sunnarium and iridium ore directly without §<link;mhera:matter_generator#overview;UU-Matter>. It accepts EU on all six faces without a voltage limit. Higher input power shortens processing time."
+          "text": "The §<item;ecera:molecular_transformer> restructures matter using large FE totals and produces sunnarium and iridium ore directly without §<link;mhera:matter_generator#overview;UU-Matter>. It accepts FE on all six faces. Higher input power shortens processing time."
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "Input voltage",
-              "Unlimited voltage tier and max voltage, input on all six faces"
+              "FE connection",
+              "All six inputs share the remaining recipe cost"
             ],
             [
               "Inventory slots",
@@ -44,8 +44,8 @@
               "Emits light level 12 while active (40-tick idle grace window)"
             ],
             [
-              "Exact EU demand",
-              "Accepts at most remaining recipe EU; pauses without item or progress loss when output is full"
+              "Exact FE demand",
+              "Accepts at most remaining recipe FE; pauses without item or progress loss when output is full"
             ],
             [
               "Relocation tag",
@@ -57,6 +57,10 @@
           "type": "recipe",
           "item": "ecera:molecular_transformer",
           "title": "Molecular Transformer recipe"
+        },
+        {
+          "type": "paragraph",
+          "text": "If the recipe needs 1,000 more FE, the transformer accepts only 1,000 of an offered 1,100 FE. A Nether Star costs 1,000,000,000 FE. Processing time depends on actual delivery."
         }
       ]
     },
@@ -66,12 +70,12 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Ecolera ships 27 datapack recipes: 16 unconditional vanilla, Machinera, and Ecolera transmutations (including adventure drops such as Prismarine Crystals, Echo Shards, and Shulker Shells), 2 optional Advera (`avera`) synergy transmutations, and 9 tag-conditional cross-mod recipes that activate automatically when matching common tags exist. Card durations below assume a reference EU/t feed; actual ticks equal required EU divided by live input EU/t."
+          "text": "Ecolera ships 27 datapack recipes: 16 unconditional vanilla, Machinera, and Ecolera transmutations (including adventure drops such as Prismarine Crystals, Echo Shards, and Shulker Shells), 2 optional Advera (`avera`) synergy transmutations, and 9 tag-conditional cross-mod recipes that activate automatically when matching common tags exist. Card durations below assume a reference FE/t feed; actual ticks equal required FE divided by live input FE/t."
         },
         {
           "type": "machine_recipe",
           "machine": "ecera:molecular_transformer",
-          "machine_name": "Molecular Transformer (1,000,000 EU total)",
+          "machine_name": "Molecular Transformer",
           "inputs": [
             {
               "item": "minecraft:glowstone_dust",
@@ -84,16 +88,18 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 2000,
-          "duration_ticks": 500,
+          "energy_per_tick": 0,
+          "duration_ticks": 0,
           "fluid_input": "",
           "fluid_output": "",
-          "progress_style": "energy"
+          "progress_style": "energy",
+          "energy_unit": "FE",
+          "total_energy": 4000000
         },
         {
           "type": "machine_recipe",
           "machine": "ecera:molecular_transformer",
-          "machine_name": "Molecular Transformer (9,000,000 EU total)",
+          "machine_name": "Molecular Transformer",
           "inputs": [
             {
               "item": "minecraft:glowstone",
@@ -106,16 +112,18 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 9000,
-          "duration_ticks": 1000,
+          "energy_per_tick": 0,
+          "duration_ticks": 0,
           "fluid_input": "",
           "fluid_output": "",
-          "progress_style": "energy"
+          "progress_style": "energy",
+          "energy_unit": "FE",
+          "total_energy": 36000000
         },
         {
           "type": "machine_recipe",
           "machine": "ecera:molecular_transformer",
-          "machine_name": "Molecular Transformer (9,000,000 EU total)",
+          "machine_name": "Molecular Transformer",
           "inputs": [
             {
               "item": "minecraft:iron_ingot",
@@ -128,16 +136,18 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 9000,
-          "duration_ticks": 1000,
+          "energy_per_tick": 0,
+          "duration_ticks": 0,
           "fluid_input": "",
           "fluid_output": "",
-          "progress_style": "energy"
+          "progress_style": "energy",
+          "energy_unit": "FE",
+          "total_energy": 36000000
         },
         {
           "type": "machine_recipe",
           "machine": "ecera:molecular_transformer",
-          "machine_name": "Molecular Transformer (250,000,000 EU total)",
+          "machine_name": "Molecular Transformer",
           "inputs": [
             {
               "item": "minecraft:wither_skeleton_skull",
@@ -150,18 +160,20 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 50000,
-          "duration_ticks": 5000,
+          "energy_per_tick": 0,
+          "duration_ticks": 0,
           "fluid_input": "",
           "fluid_output": "",
-          "progress_style": "energy"
+          "progress_style": "energy",
+          "energy_unit": "FE",
+          "total_energy": 1000000000
         },
         {
           "type": "table",
           "headers": [
             "Input",
             "Output",
-            "Required EU",
+            "Required FE",
             "Condition"
           ],
           "rows": [

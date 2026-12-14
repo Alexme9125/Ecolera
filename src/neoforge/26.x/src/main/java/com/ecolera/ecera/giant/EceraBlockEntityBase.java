@@ -40,8 +40,8 @@ public abstract class EceraBlockEntityBase extends BlockEntity {
                     }
 
                     @Override
-                    public void putDouble(String key, double value) {
-                        output.putDouble(key, value);
+                    public void putLong(String key, long value) {
+                        output.putLong(key, value);
                     }
 
                     @Override
@@ -83,8 +83,8 @@ public abstract class EceraBlockEntityBase extends BlockEntity {
                     }
 
                     @Override
-                    public double getDouble(String key, double defaultValue) {
-                        return input.getDoubleOr(key, defaultValue);
+                    public long getLong(String key, long defaultValue) {
+                        return input.getLongOr(key, defaultValue);
                     }
 
                     @Override

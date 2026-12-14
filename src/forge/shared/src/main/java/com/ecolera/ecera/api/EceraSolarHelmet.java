@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
  * Public Forge 1.19.2 contract for Ecolera and third-party addon Solar Helmets.
  *
  * <p>Implementing this interface automatically enables Solar Panel charge-tier relaxation,
- * Nano/Quantum suit bridge recognition, and EU/dye inheritance across
+ * Nano/Quantum suit bridge recognition, and FE/dye inheritance across
  * {@code ecera:solar_helmet_upgrade} crafting recipes.
  */
 public interface EceraSolarHelmet extends EceraElectricItem, EceraArmorSuitBridge {
@@ -23,7 +23,7 @@ public interface EceraSolarHelmet extends EceraElectricItem, EceraArmorSuitBridg
     }
 
     /**
-     * Returns {@code true} if stored EU (and dye color when both are dyeable) may be inherited from
+     * Returns {@code true} if stored FE (and dye color when both are dyeable) may be inherited from
      * this helmet onto {@code target} during a {@code ecera:solar_helmet_upgrade} crafting recipe.
      */
     default boolean canInheritUpgradeDataTo(ItemStack target) {

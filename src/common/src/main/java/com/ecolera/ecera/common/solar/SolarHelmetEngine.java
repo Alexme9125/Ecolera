@@ -21,25 +21,25 @@ public class SolarHelmetEngine {
     /** Target air supply restored when underwater oxygen refill activates. */
     public static final int OXYGEN_REFILL_TARGET_AIR = 300;
 
-    /** EU cost for a single underwater oxygen refill. */
-    public static final double OXYGEN_REFILL_EU_COST = 1_000.0;
+    /** FE cost for a single underwater oxygen refill. */
+    public static final double OXYGEN_REFILL_FE_COST = 4_000.0;
 
-    /** EU cost to cleanse Poison status effect. */
-    public static final double CURE_POISON_EU_COST = 10_000.0;
+    /** FE cost to cleanse Poison status effect. */
+    public static final double CURE_POISON_FE_COST = 40_000.0;
 
-    /** EU cost to cleanse Wither status effect. */
-    public static final double CURE_WITHER_EU_COST = 25_000.0;
+    /** FE cost to cleanse Wither status effect. */
+    public static final double CURE_WITHER_FE_COST = 100_000.0;
 
-    /** EU cost to cleanse Radiation status effect. */
-    public static final double CURE_RADIATION_EU_COST = 10_000.0;
+    /** FE cost to cleanse Radiation status effect. */
+    public static final double CURE_RADIATION_FE_COST = 40_000.0;
 
     /** Food level threshold at or below which auto-feeding from tin cans activates (out of 20). */
     public static final int AUTO_FEED_TRIGGER_FOOD = 18;
 
-    /** EU cost per auto-feed activation. */
-    public static final double AUTO_FEED_EU_COST = 1_000.0;
+    /** FE cost per auto-feed activation. */
+    public static final double AUTO_FEED_FE_COST = 4_000.0;
 
-    /** Ordered charging targets for solar helmet EU distribution. */
+    /** Ordered charging targets for solar helmet FE distribution. */
     public enum ChargeTargetSlot {
         FEET,
         LEGS,
@@ -68,49 +68,49 @@ public class SolarHelmetEngine {
     );
 
     /**
-     * Callback invoked by {@link SolarHelmetEngine} to route generated EU to a target slot group.
+     * Callback invoked by {@link SolarHelmetEngine} to route generated FE to a target slot group.
      */
     @FunctionalInterface
     public interface HelmetChargeRouter {
 
         /**
-         * Attempts to charge the given slot category with up to {@code offerEu} at {@code helmetTier}.
+         * Attempts to charge the given slot category with up to {@code offerFe} at {@code helmetTier}.
          *
          * @param slot       target slot category
-         * @param offerEu    EU offered
+         * @param offerFe    FE offered
          * @param helmetTier helmet electric tier
-         * @return actual EU accepted (clamped by engine to {@code [0, offerEu]})
+         * @return actual FE accepted (clamped by engine to {@code [0, offerFe]})
          */
-        double chargeSlot(ChargeTargetSlot slot, double offerEu, int helmetTier);
+        double chargeSlot(ChargeTargetSlot slot, double offerFe, int helmetTier);
     }
 
     /**
      * Summary of one solar helmet generation tick.
      *
      * @param skyCondition   current per-instance sky condition
-     * @param generatedEu    total EU produced this tick
-     * @param distributedEu  EU sent to armor/inventory slots (excluding self)
-     * @param selfChargedEu  EU stored into the helmet's own battery
-     * @param unconsumedEu   excess EU that could not be stored anywhere
+     * @param generatedFe    total FE produced this tick
+     * @param distributedFe  FE sent to armor/inventory slots (excluding self)
+     * @param selfChargedFe  FE stored into the helmet's own battery
+     * @param unconsumedFe   excess FE that could not be stored anywhere
      */
     public record GenerationResult(
             SkyCondition skyCondition,
-            double generatedEu,
-            double distributedEu,
-            double selfChargedEu,
-            double unconsumedEu
+            double generatedFe,
+            double distributedFe,
+            double selfChargedFe,
+            double unconsumedFe
     ) {
     }
 
     /**
-     * Plan of Quantum Helmet abilities to execute on the current tick within available EU.
+     * Plan of Quantum Helmet abilities to execute on the current tick within available FE.
      *
      * @param refillOxygen  whether to refill air to {@value #OXYGEN_REFILL_TARGET_AIR}
      * @param cureWither    whether to clear Wither
      * @param curePoison    whether to clear Poison
      * @param cureRadiation whether to clear Radiation
      * @param autoFeed      whether to feed the player from inventory food cans
-     * @param totalEuCost   total EU to deduct from the helmet
+     * @param totalFeCost   total FE to deduct from the helmet
      */
     public record QuantumAbilityPlan(
             boolean refillOxygen,
@@ -118,9 +118,9 @@ public class SolarHelmetEngine {
             boolean curePoison,
             boolean cureRadiation,
             boolean autoFeed,
-            double totalEuCost
+            double totalFeCost
     ) {
-        /** Empty plan with no triggered abilities and zero EU cost. */
+        /** Empty plan with no triggered abilities and zero FE cost. */
         public static final QuantumAbilityPlan NONE = new QuantumAbilityPlan(false, false, false, false, false, 0.0);
 
         /** Returns {@code true} if any quantum ability was triggered. */
@@ -187,7 +187,7 @@ public class SolarHelmetEngine {
     }
 
     /**
-     * Advances solar generation by one tick and routes EU in strict priority order.
+     * Advances solar generation by one tick and routes FE in strict priority order.
      *
      * @param hasSky          whether the player's dimension has sky light
      * @param seesSky         whether the player's head position sees the sky
@@ -242,12 +242,12 @@ public class SolarHelmetEngine {
     }
 
     /**
-     * Evaluates which Quantum Helmet abilities should trigger given current player state and helmet EU.
+     * Evaluates which Quantum Helmet abilities should trigger given current player state and helmet FE.
      *
      * <p>Priority order when energy is limited: oxygen refill -> cure Wither -> cure Poison ->
      * cure Radiation -> auto-feed. Always returns {@link QuantumAbilityPlan#NONE} for non-quantum helmets.
      *
-     * @param storedEu       current EU stored in the helmet
+     * @param storedFe       current FE stored in the helmet
      * @param currentAir     player's current air supply (vanilla range {@code 0..300})
      * @param hasWither      whether player has Wither effect
      * @param hasPoison      whether player has Poison effect
@@ -257,7 +257,7 @@ public class SolarHelmetEngine {
      * @return immutable {@link QuantumAbilityPlan}
      */
     public QuantumAbilityPlan evaluateQuantumAbilities(
-            double storedEu,
+            double storedFe,
             int currentAir,
             boolean hasWither,
             boolean hasPoison,
@@ -265,45 +265,45 @@ public class SolarHelmetEngine {
             int foodLevel,
             boolean hasCanFood
     ) {
-        if (!definition.hasQuantumAbilities() || !Double.isFinite(storedEu) || storedEu <= 0.0) {
+        if (!definition.hasQuantumAbilities() || !Double.isFinite(storedFe) || storedFe <= 0.0) {
             return QuantumAbilityPlan.NONE;
         }
 
-        double available = storedEu;
+        double available = storedFe;
         double cost = 0.0;
 
         boolean refillAir = false;
-        if (currentAir <= OXYGEN_REFILL_TRIGGER_AIR && available >= OXYGEN_REFILL_EU_COST) {
+        if (currentAir <= OXYGEN_REFILL_TRIGGER_AIR && available >= OXYGEN_REFILL_FE_COST) {
             refillAir = true;
-            available -= OXYGEN_REFILL_EU_COST;
-            cost += OXYGEN_REFILL_EU_COST;
+            available -= OXYGEN_REFILL_FE_COST;
+            cost += OXYGEN_REFILL_FE_COST;
         }
 
         boolean cureWither = false;
-        if (hasWither && available >= CURE_WITHER_EU_COST) {
+        if (hasWither && available >= CURE_WITHER_FE_COST) {
             cureWither = true;
-            available -= CURE_WITHER_EU_COST;
-            cost += CURE_WITHER_EU_COST;
+            available -= CURE_WITHER_FE_COST;
+            cost += CURE_WITHER_FE_COST;
         }
 
         boolean curePoison = false;
-        if (hasPoison && available >= CURE_POISON_EU_COST) {
+        if (hasPoison && available >= CURE_POISON_FE_COST) {
             curePoison = true;
-            available -= CURE_POISON_EU_COST;
-            cost += CURE_POISON_EU_COST;
+            available -= CURE_POISON_FE_COST;
+            cost += CURE_POISON_FE_COST;
         }
 
         boolean cureRadiation = false;
-        if (hasRadiation && available >= CURE_RADIATION_EU_COST) {
+        if (hasRadiation && available >= CURE_RADIATION_FE_COST) {
             cureRadiation = true;
-            available -= CURE_RADIATION_EU_COST;
-            cost += CURE_RADIATION_EU_COST;
+            available -= CURE_RADIATION_FE_COST;
+            cost += CURE_RADIATION_FE_COST;
         }
 
         boolean autoFeed = false;
-        if (hasCanFood && foodLevel <= AUTO_FEED_TRIGGER_FOOD && available >= AUTO_FEED_EU_COST) {
+        if (hasCanFood && foodLevel <= AUTO_FEED_TRIGGER_FOOD && available >= AUTO_FEED_FE_COST) {
             autoFeed = true;
-            cost += AUTO_FEED_EU_COST;
+            cost += AUTO_FEED_FE_COST;
         }
 
         if (cost <= 0.0) {
@@ -313,18 +313,18 @@ public class SolarHelmetEngine {
     }
 
     /**
-     * Computes EU cost required to absorb incoming damage with this helmet.
+     * Computes FE cost required to absorb incoming damage with this helmet.
      *
      * @param damageAmount incoming damage points
-     * @param storedEu     currently stored EU
-     * @return EU required (at most {@code storedEu}, or {@code 0.0} if not enough EU for any absorption)
+     * @param storedFe     currently stored FE
+     * @return FE required (at most {@code storedFe}, or {@code 0.0} if not enough FE for any absorption)
      */
-    public double calculateDamageAbsorptionEu(double damageAmount, double storedEu) {
-        if (damageAmount <= 0.0 || !Double.isFinite(damageAmount) || storedEu <= 0.0 || !Double.isFinite(storedEu)) {
+    public double calculateDamageAbsorptionFe(double damageAmount, double storedFe) {
+        if (damageAmount <= 0.0 || !Double.isFinite(damageAmount) || storedFe <= 0.0 || !Double.isFinite(storedFe)) {
             return 0.0;
         }
-        double required = Math.ceil(damageAmount * definition.damageAbsorptionRatio()) * definition.euPerDamage();
-        return storedEu >= required ? required : 0.0;
+        double required = Math.ceil(damageAmount * definition.damageAbsorptionRatio()) * definition.fePerDamage();
+        return storedFe >= required ? required : 0.0;
     }
 
     /** Returns the open {@link SolarHelmetDefinition} backing this engine. */
@@ -337,12 +337,12 @@ public class SolarHelmetEngine {
         return definition.legacySpec();
     }
 
-    /** Returns the configured daytime EU/t. */
+    /** Returns the configured daytime FE/t. */
     public int dayPower() {
         return dayPower;
     }
 
-    /** Returns the configured nighttime/rain EU/t. */
+    /** Returns the configured nighttime/rain FE/t. */
     public int nightPower() {
         return nightPower;
     }
@@ -352,7 +352,7 @@ public class SolarHelmetEngine {
         return skyCondition;
     }
 
-    /** Returns the current EU/t generation rate for this helmet instance. */
+    /** Returns the current FE/t generation rate for this helmet instance. */
     public int currentGenerating() {
         return currentGenerating;
     }

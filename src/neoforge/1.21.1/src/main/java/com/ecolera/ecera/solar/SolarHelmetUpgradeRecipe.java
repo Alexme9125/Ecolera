@@ -16,7 +16,7 @@ import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
 
 /**
- * NeoForge 1.21.1 shapeless crafting recipe wrapper that preserves stored EU and leather dye color
+ * NeoForge 1.21.1 shapeless crafting recipe wrapper that preserves stored FE and leather dye color
  * when upgrading {@code ecc2:hybrid_solar_helmet} to {@code ecc2:ultimate_hybrid_solar_helmet}
  * across normal clicks, Shift-clicks, crafting previews, and Crafter blocks.
  */

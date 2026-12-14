@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class SolarHelmetLogic {
 
-    /** Cyan EU charge bar color matching Machinera powered gear. */
+    /** Cyan FE charge bar color matching Machinera powered gear. */
     public static final int BAR_COLOR = 0x58C7D5;
 
     private SolarHelmetLogic() {}
@@ -22,23 +22,23 @@ public final class SolarHelmetLogic {
         if (stack == null || stack.isEmpty() || def == null) {
             return 0.0;
         }
-        double raw = stack.getOrDefault(SolarKineticModule.HELMET_EU.get(), 0.0);
+        double raw = stack.getOrDefault(SolarKineticModule.HELMET_FE.get(), 0L);
         if (!Double.isFinite(raw) || raw <= 0.0) {
             return 0.0;
         }
         return Math.min(def.capacity(), raw);
     }
 
-    public static void setStored(ItemStack stack, SolarHelmetDefinition def, double eu) {
+    public static void setStored(ItemStack stack, SolarHelmetDefinition def, double fe) {
         if (stack == null || stack.isEmpty() || def == null) {
             return;
         }
         double clamped =
-                Double.isFinite(eu) ? Math.max(0.0, Math.min(def.capacity(), eu)) : 0.0;
+                Double.isFinite(fe) ? Math.max(0.0, Math.min(def.capacity(), fe)) : 0.0;
         if (clamped <= 0.0) {
-            stack.remove(SolarKineticModule.HELMET_EU.get());
+            stack.remove(SolarKineticModule.HELMET_FE.get());
         } else {
-            stack.set(SolarKineticModule.HELMET_EU.get(), clamped);
+            stack.set(SolarKineticModule.HELMET_FE.get(), (long) clamped);
         }
     }
 
@@ -54,8 +54,7 @@ public final class SolarHelmetLogic {
                 || def == null
                 || stack.getCount() != 1
                 || !Double.isFinite(offer)
-                || offer <= 0.0
-                || chargerTier < def.tier()) {
+                || offer <= 0.0) {
             return 0.0;
         }
         double prior = stored(stack, def);

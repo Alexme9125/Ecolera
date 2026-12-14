@@ -78,11 +78,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 1,
+          "energy_per_tick": 8,
           "duration_ticks": 200,
           "fluid_input": "",
           "fluid_output": "1,000 mB Natural Gas",
-          "progress_style": "arrow"
+          "progress_style": "arrow",
+          "energy_unit": "FE"
         },
         {
           "type": "table",
@@ -97,19 +98,19 @@
               "Hydrate dissociation",
               "250 mB Water + 3 Methane Ice",
               "1,000 mB Natural Gas + 2 Snowball",
-              "80t · 8 EU/t"
+              "80t · 32 FE/t"
             ],
             [
               "Cryogenic packed ice",
               "250 mB Water + 3 Methane Ice",
               "400 mB Natural Gas + 2 Packed Ice",
-              "80t · 8 EU/t"
+              "80t · 32 FE/t"
             ],
             [
               "Cryogenic coolant synthesis",
               "1,000 mB Distilled Water + 1 Methane Ice + 4 Lapis Dust",
               "1,000 mB Coolant + 250 mB Natural Gas",
-              "100t · 8 EU/t"
+              "100t · 32 FE/t"
             ]
           ]
         }

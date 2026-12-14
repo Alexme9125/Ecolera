@@ -3,7 +3,7 @@
   "category": "fluids_resources",
   "order": 30,
   "title": "Natural Gas",
-  "summary": "High-output fuel gas generating 64 EU/t in the Gas Generator (10,000 EU per bucket), covering the fluid, Natural Gas Cell, and Natural Gas Bucket.",
+  "summary": "High-output fuel gas generating 256 FE/t in the Gas Generator (40,000 FE per bucket), covering the fluid, Natural Gas Cell, and Natural Gas Bucket.",
   "icon": "ecera:natural_gas_cell",
   "tags": [
     "natural_gas",
@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Natural Gas (`ecera:natural_gas`, `#c:natural_gas`, `#ecera:gas_fuel`) burns at 64 EU/t in the §<item;ecera:gas_generator>, double the power rate of Water Gas or Biogas. Item transport uses the §<item;ecera:natural_gas_cell> (returning a §<item;mhera:fluid_cell>) or the §<item;ecera:natural_gas_bucket>. Natural Gas can also be loaded via a Canning Machine into Machinera's §<item;mhera:high_pressure_flamethrower> as flamethrower fuel."
+          "text": "Natural Gas (`ecera:natural_gas`, `#c:natural_gas`, `#ecera:gas_fuel`) burns at 256 FE/t in the §<item;ecera:gas_generator>, double the power rate of Water Gas or Biogas. Item transport uses the §<item;ecera:natural_gas_cell> (returning a §<item;mhera:fluid_cell>) or the §<item;ecera:natural_gas_bucket>. Natural Gas can also be loaded via a Canning Machine into Machinera's §<item;mhera:high_pressure_flamethrower> as flamethrower fuel."
         },
         {
           "type": "table",
@@ -43,7 +43,7 @@
             ],
             [
               "Gas Generator output",
-              "64 EU/t · 10,000 EU per 1,000 mB (10 EU/mB)"
+              "256 FE/t · 40,000 FE per 1,000 mB (40 FE/mB)"
             ],
             [
               "Gas Furnace cost",
@@ -92,25 +92,25 @@
               "Steam methane reforming",
               "1,000 mB Natural Gas + 1,500 mB Steam",
               "750 mB Water Gas + 1,400 mB Hydrogen",
-              "Low · 100t · 24 EU/t"
+              "Low · 100t · 96 FE/t"
             ],
             [
               "Methane pyrolysis",
               "1,000 mB Natural Gas + 1,500 mB Steam",
               "1,000 mB Hydrogen + 500 mB Hot Water + 1 Coal Dust",
-              "Medium · 80t · 48 EU/t"
+              "Medium · 80t · 192 FE/t"
             ],
             [
               "Wet irradiant glass coating (Fluid Tank Expansion)",
               "500 mB Distilled Water + 250 mB Natural Gas + 250 mB Coolant + 6 Reinforced Glass + 2 Glowstone Dust + 1 Irradiant Uranium",
               "8 Irradiant Glass Pane + 500 mB Hot Water + 250 mB Steam",
-              "High · 160t · 104 EU/t"
+              "High · 160t · 416 FE/t"
             ],
             [
               "Wet irradiant plate annealing (Item Tray Upgrade)",
               "500 mB Coolant + 250 mB Natural Gas + 1 Reinforced Iridium Iron Plate + 1 Sunnarium Part + 2 Redstone + 1 Glowstone Dust + 1 Industrial Diamond",
               "1 Irradiant Reinforced Plate + 1 Slag + 250 mB Hot Water",
-              "High · 200t · 104 EU/t"
+              "High · 200t · 416 FE/t"
             ]
           ]
         }

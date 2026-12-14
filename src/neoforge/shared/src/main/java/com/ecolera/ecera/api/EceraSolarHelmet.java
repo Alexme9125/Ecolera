@@ -9,8 +9,8 @@ import net.minecraft.world.item.ItemStack;
  * Public contract for Ecolera and third-party addon Solar Helmets.
  *
  * <p>Implementing this interface automatically enables Solar Panel charge-tier relaxation,
- * per-player sky EU generation, optional Quantum Helmet abilities, armor defense modifiers,
- * tooltips, and EU/dye inheritance across {@code ecera:solar_helmet_upgrade} recipes.
+ * per-player sky FE generation, optional Quantum Helmet abilities, armor defense modifiers,
+ * tooltips, and FE/dye inheritance across {@code ecera:solar_helmet_upgrade} recipes.
  */
 public interface EceraSolarHelmet extends EceraElectricItem, EceraArmorSuitBridge {
 
@@ -23,7 +23,7 @@ public interface EceraSolarHelmet extends EceraElectricItem, EceraArmorSuitBridg
     }
 
     /**
-     * Returns {@code true} if stored EU (and dye color when both are dyeable) may be inherited from
+     * Returns {@code true} if stored FE (and dye color when both are dyeable) may be inherited from
      * this helmet onto {@code target} in a {@code ecera:solar_helmet_upgrade} crafting recipe.
      */
     default boolean canInheritUpgradeDataTo(ItemStack target) {

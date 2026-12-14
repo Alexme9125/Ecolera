@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:precision_water_kinetic_generator> 是流体动能分支的最高档位。在满足天然河海群系水体连通与叶轮浸水净空的前提下，本机提供 240% 的 KU/t 输出系数与 50% 的低磨损率。在深海群系安装 §<item;mhera:carbon_rotor> 时最高输出 432 KU/t（折合 108 EU/t），单支碳转子寿命达 336 小时。"
+          "text": "§<item;ecera:precision_water_kinetic_generator> 是流体动能分支的最高档位。在满足天然河海群系水体连通与叶轮浸水净空的前提下，本机提供 240% 的 KU/t 输出系数与 50% 的低磨损率。在深海群系安装 §<item;mhera:carbon_rotor> 时最高输出 432 KU/t（折合 432 FE/t），单支碳转子寿命达 336 小时。"
         },
         {
           "type": "table",
@@ -47,7 +47,7 @@
             ],
             [
               "深海碳转子理论峰值",
-              "`120 × 1.50 × 2.40 = 432 KU/t`（折合 108 EU/t）"
+              "`120 × 1.50 × 2.40 = 432 KU/t`（折合 432 FE/t）"
             ]
           ]
         },

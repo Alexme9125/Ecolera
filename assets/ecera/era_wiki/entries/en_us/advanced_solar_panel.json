@@ -3,12 +3,11 @@
   "category": "solar_generators",
   "order": 10,
   "title": "Advanced Solar Panel",
-  "summary": "Photovoltaic generator producing 8 EU/t in clear daylight and 1 EU/t at night or during rain, with a 32,000 EU buffer and 4 charging slots. Voltage tier 1, max voltage 32 EU/p.",
+  "summary": "Photovoltaic generator producing 32 FE/t in clear daylight and 4 FE/t at night or during rain, with a 128,000 FE buffer and 4 charging slots.",
   "icon": "ecera:advanced_solar_panel",
   "tags": [
     "advanced_solar_panel",
     "solar",
-    "Voltage tier 1",
     "generator"
   ],
   "item_bindings": [
@@ -21,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:advanced_solar_panel> is the entry tier of Ecolera's photovoltaic line, emitting tier 1 power (max voltage 32 EU/p) from all six faces. In dimensions with sky light and an unobstructed block above the panel, it generates 8 EU/t during clear daytime and 1 EU/t at night or during rain and thunderstorms in biomes with precipitation. Obstructing the sky above drops generation to 0 EU/t."
+          "text": "The §<item;ecera:advanced_solar_panel> is the entry tier of Ecolera's photovoltaic line, emitting up to 128 FE/t from all six faces. In dimensions with sky light and an unobstructed block above the panel, it generates 32 FE/t during clear daytime and 4 FE/t at night or during rain and thunderstorms in biomes with precipitation. Obstructing the sky above drops generation to 0 FE/t."
         },
         {
           "type": "table",
@@ -32,19 +31,19 @@
           "rows": [
             [
               "Clear daytime output",
-              "8 EU/t"
+              "32 FE/t"
             ],
             [
               "Night and rain output",
-              "1 EU/t"
+              "4 FE/t"
             ],
             [
-              "Internal EU buffer",
-              "32,000 EU"
+              "Internal FE buffer",
+              "128,000 FE"
             ],
             [
-              "Output voltage",
-              "Voltage tier 1, max voltage 32 EU/p, all six faces"
+              "FE connection",
+              "128 FE/t"
             ],
             [
               "Charging slots",
@@ -74,8 +73,8 @@
         {
           "type": "bullets",
           "items": [
-            "The 4 internal slots charge items before remaining EU is offered to external cables. Standard Machinera items must accept Tier 1 charging, while all three Ecolera solar helmets are accepted regardless of their higher electric tier.",
-            "Because its packet limit is 32 EU/p, the panel connects directly to tier 1 machines, an §<link;mhera:batbox#overview;LV Storage Unit>, and §<link;mhera:tin_cable#overview;tin> or §<link;mhera:copper_cable#overview;copper cables>. Break with an iron pickaxe or higher, or dismantle with a §<link;mhera:wrench#overview;wrench>."
+            "Four slots charge compatible items before the remaining output is offered to the grid.",
+            "Use FE cables to connect storage or machines. All output faces share the same transfer allowance."
           ]
         }
       ]

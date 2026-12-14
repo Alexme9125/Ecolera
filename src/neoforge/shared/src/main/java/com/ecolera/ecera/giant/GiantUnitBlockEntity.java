@@ -18,6 +18,7 @@ import com.ecolera.ecera.solar.EceraDataSync;
 import com.machinera.mhera.access.MachineAccessTarget;
 import com.machinera.mhera.access.ProcessingSlots;
 import com.machinera.mhera.energy.graph.EnergyGraph;
+import com.machinera.mhera.power.FeItems;
 import com.machinera.mhera.power.EuItems;
 import com.machinera.mhera.logistics.FluidContents;
 import com.machinera.mhera.logistics.TransportBlock;
@@ -60,7 +61,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p>When formed, the bottom-center {@link GiantBlockRole#CORE} block owns the 25-slot shared
  * inventory, {@link GiantMachineEngine} (9 lanes x 3 operations), 64,000 mB Ore Washer water tank,
- * and {@link GiantPortPermissions}. All 26 proxy blocks forward EU reception to the core, while the
+ * and {@link GiantPortPermissions}. All 26 proxy blocks forward FE reception to the core, while the
  * 4 bottom {@link GiantBlockRole#CORNER} blocks expose item and fluid automation exclusively on
  * their 2 outward horizontal faces (8 {@link GiantCornerPort}s).
  */
@@ -246,7 +247,7 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
             changed = true;
         }
 
-        // 2. Discharge battery slot (18) & redstone dust into core EU buffer.
+        // 2. Discharge battery slot (18) & redstone dust into core FE buffer.
         changed |= dischargeBattery();
 
         // 3. Drain input fluid containers from slot 23 -> 24 (Ore Washer water or addon input fluid).
@@ -269,6 +270,19 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
                     engine.tick(
                             new GiantMachineEngine.LaneHandler() {
                                 @Override
+                                public String recipeKey(int lane) {
+                                    ItemStack input = items.get(INPUT_START + lane);
+                                    var match = machineType.recipeAdapter().resolve(level, input);
+                                    if (match == null) return "";
+                                    StringBuilder key = new StringBuilder(GiantGasPlatform.itemId(input));
+                                    key.append('*').append(match.inputCount()).append('/').append(match.recycler());
+                                    for (var output : match.outputs()) {
+                                        key.append('|').append(GiantGasPlatform.itemId(output)).append('*').append(output.getCount());
+                                    }
+                                    return key.toString();
+                                }
+
+                                @Override
                                 public int availableBatch(int lane, int maxBatch) {
                                     int capped = Math.min(maxBatch, maxBatchCfg);
                                     return computeAvailableBatch(level, lane, capped);
@@ -286,7 +300,7 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
                                 }
                             });
             if (summary.isActive()
-                    || summary.euConsumed() > 0
+                    || summary.feConsumed() > 0
                     || summary.waterConsumedMb() > 0
                     || engine.lastTickOutputFluidMb() > 0) {
                 changed = true;
@@ -457,18 +471,15 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
 
     private boolean dischargeBattery() {
         ItemStack stack = items.get(SLOT_BATTERY);
-        if (stack.isEmpty() || engine.demandedEu() <= 0.0) {
+        if (stack.isEmpty() || engine.demandedFe() <= 0.0) {
             return false;
         }
-        double extracted =
-                EuItems.discharge(
-                        stack, engine.demandedEu(), engine.energyCapacity(), engine.inputTier());
-        if (extracted > 0.0) {
-            engine.injectEu(extracted);
+        long extracted = com.machinera.mhera.power.FeTransfer.discharge(this, stack, maxReceive());
+        if (extracted > 0) {
             return true;
         }
-        if (GiantGasPlatform.isRedstoneDust(stack) && engine.demandedEu() >= 800.0) {
-            engine.injectEu(800.0);
+        if (GiantGasPlatform.isRedstoneDust(stack) && engine.demandedFe() >= 3_200.0) {
+            engine.injectFe(3_200L);
             stack.shrink(1);
             return true;
         }
@@ -1029,25 +1040,30 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
         return false;
     }
 
-    @Override
-    public double packetLimit() {
-        GiantUnitBlockEntity core = coreEntity();
-        // Never return 0.0 for an orphaned or cross-chunk unloaded core (which would trigger
-        // spurious overvoltage explosions on adjacent cables before orphan recovery runs).
-        return core == null ? Double.POSITIVE_INFINITY : core.engine.maxInputPacket();
-    }
 
     @Override
     public double receive(double amount) {
-        GiantUnitBlockEntity core = coreEntity();
-        if (core == null || amount <= 0.0 || !Double.isFinite(amount)) {
-            return 0.0;
-        }
-        double remainder = core.engine.injectEu(amount);
-        double accepted = Math.max(0.0, amount - remainder);
-        if (accepted > 0.0) {
-            core.setChanged();
-        }
+        return Double.isFinite(amount) ? receiveFe((long) amount, false) : 0;
+    }
+
+    @Override
+    public long feStored() {
+        var core = coreEntity();
+        return core == null ? 0 : core.engine.storedFe();
+    }
+
+    @Override
+    public long feCapacity() {
+        var core = coreEntity();
+        return core == null ? 0 : core.engine.energyCapacity();
+    }
+
+    @Override
+    public long receiveFe(long amount, boolean simulate) {
+        var core = coreEntity();
+        if (core == null) return 0;
+        long accepted = core.engine.receive(amount, simulate);
+        if (accepted > 0 && !simulate) core.setChanged();
         return accepted;
     }
 
@@ -1057,7 +1073,7 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
         if (core == null) {
             return new EuBuffer.Reading(0.0, 0.0);
         }
-        return new EuBuffer.Reading(core.engine.storedEu(), core.engine.energyCapacity());
+        return new EuBuffer.Reading(core.engine.storedFe(), core.engine.energyCapacity());
     }
 
     // ---- MachineAccessTarget & EceraCapabilityProvider (8 Lower-Corner Ports) ----
@@ -1281,7 +1297,7 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
                     || machineType.recipeAdapter().acceptsInput(server, stack);
         }
         if (slot == SLOT_BATTERY) {
-            return EuItems.canDischarge(stack, engine.inputTier())
+            return FeItems.canDischarge(stack)
                     || GiantGasPlatform.isRedstoneDust(stack);
         }
         if (slot >= UPGRADE_START && slot < UPGRADE_START + UPGRADE_COUNT) {
@@ -1337,7 +1353,7 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
                 return false;
             }
             if (slot == SLOT_BATTERY) {
-                return EuItems.canSupplyCharge(stack, engine.inputTier())
+                return FeItems.canSupply(stack)
                         || GiantGasPlatform.isRedstoneDust(stack);
             }
             return GiantUnitBlockEntity.this.canPlaceItem(slot, stack);
@@ -1464,7 +1480,7 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
         }
         if (role == GiantBlockRole.CORE) {
             out.putItems("ecera_items", items);
-            out.putDouble("ecera_eu", engine.storedEu());
+            out.putLong("fe", engine.storedFe());
             out.putInt("ecera_water", engine.inputFluidMb());
             if (usesOutputFluid()) {
                 out.putInt("ecera_out_fluid", engine.outputFluidMb());
@@ -1473,6 +1489,10 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
             out.putBoolean("ecera_auto_spread", engine.isAutoSpreadInputs());
             out.putIntArray("ecera_lane_prog", engine.copyLaneProgress());
             out.putIntArray("ecera_lane_batch", engine.copyLaneBatchSizes());
+            for (int lane = 0; lane < GiantMachineEngine.LANE_COUNT; lane++) {
+                String key = engine.recipeKey(lane);
+                if (!key.isEmpty()) out.putString("recipe_key_" + lane, key);
+            }
         }
     }
 
@@ -1505,7 +1525,7 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
             engine = new GiantMachineEngine(machineType.effectiveSpec());
             engine.setMaxBatchPerLane(EceraConfig.giantMaxBatchPerLane());
             engine.setUpgrades(EceraUpgradeHelper.readProfile(upgradeStacks()));
-            engine.setStoredEu(in.getDouble("ecera_eu", 0.0));
+            engine.setStoredFe(in.getLong("fe", 0L));
             engine.setInputFluidMb(in.getInt("ecera_water", 0));
             if (usesOutputFluid()) {
                 engine.setOutputFluidMb(in.getInt("ecera_out_fluid", 0));
@@ -1516,6 +1536,9 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
             int[] savedProg = in.getIntArray("ecera_lane_prog", GiantMachineEngine.LANE_COUNT);
             int[] savedBatch = in.getIntArray("ecera_lane_batch", GiantMachineEngine.LANE_COUNT);
             engine.restoreLanes(savedProg, savedBatch);
+            for (int lane = 0; lane < GiantMachineEngine.LANE_COUNT; lane++) {
+                engine.restoreRecipeKey(lane, in.getString("recipe_key_" + lane, ""));
+            }
             pendingPortVisualSync = true;
         }
     }
@@ -1604,11 +1627,11 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
                 .matchesFluid(fluidId, "c", tag -> GiantGasPlatform.hasFluidTag(fluidId, tag));
     }
 
-    public double storedEu() {
-        return engine().storedEu();
+    public long storedFe() {
+        return engine().storedFe();
     }
 
-    public double energyCapacity() {
+    public long energyCapacity() {
         return engine().energyCapacity();
     }
 
@@ -1620,8 +1643,8 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
         return engine().lastActiveTotalBatch();
     }
 
-    public double lastTickEuConsumed() {
-        return engine().lastTickEuConsumed();
+    public long lastTickFeConsumed() {
+        return engine().lastTickFeConsumed();
     }
 
     public int waterMb() {
@@ -1690,10 +1713,10 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
         GiantUnitBlockEntity core = formed ? coreEntity() : null;
         tag.putBoolean("Formed", core != null);
         if (core != null) {
-            tag.putLong("Eu", Math.round(core.storedEu()));
-            tag.putLong("EuMax", Math.round(core.energyCapacity()));
+            tag.putLong("Fe", core.storedFe());
+            tag.putLong("FeMax", core.energyCapacity());
             tag.putInt("GiantOps", core.activeTotalBatch());
-            tag.putLong("GiantDraw", Math.round(core.lastTickEuConsumed()));
+            tag.putLong("GiantDraw", core.lastTickFeConsumed());
             if (core.usesInputFluid()) {
                 tag.putBoolean("UsesInFluid", true);
                 tag.putString("InFluidId", core.inputFluidId());
@@ -1729,8 +1752,8 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
                 out,
                 true,
                 tag.getBoolean("Formed", false),
-                tag.getLong("Eu", 0L),
-                tag.getLong("EuMax", 0L),
+                tag.getLong("Fe", 0L),
+                tag.getLong("FeMax", 0L),
                 tag.getInt("GiantOps", 0),
                 tag.getLong("GiantDraw", 0L),
                 tag.getBoolean("UsesInFluid", false),
@@ -1766,10 +1789,10 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
                 out,
                 false,
                 core != null,
-                core != null ? Math.round(core.storedEu()) : 0L,
-                core != null ? Math.round(core.energyCapacity()) : 0L,
+                core != null ? core.storedFe() : 0L,
+                core != null ? core.energyCapacity() : 0L,
                 core != null ? core.activeTotalBatch() : 0,
-                core != null ? Math.round(core.lastTickEuConsumed()) : 0L,
+                core != null ? core.lastTickFeConsumed() : 0L,
                 core != null && core.usesInputFluid(),
                 core != null ? core.inputFluidId() : "",
                 core != null ? core.engine.inputFluidMb() : 0,
@@ -1786,10 +1809,10 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
             Consumer<Component> out,
             boolean jade,
             boolean formed,
-            long eu,
-            long euMax,
+            long fe,
+            long feMax,
             int activeOps,
-            long euDraw,
+            long feDraw,
             boolean usesInFluid,
             String inFluidId,
             int inFluidMb,
@@ -1810,12 +1833,12 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
         if (jade) {
             out.accept(
                     Component.translatable(
-                            "jade.ecera.giant_lanes", activeOps, EceraDataSync.formatInt(euDraw)));
+                            "jade.ecera.giant_lanes", activeOps, EceraDataSync.formatInt(feDraw)));
         } else {
             out.accept(Component.translatable("top.ecera.giant_lanes", activeOps));
             out.accept(
                     Component.translatable(
-                                    "gui.ecera.giant.eu_draw", EceraDataSync.formatInt(euDraw))
+                                    "gui.ecera.giant.fe_draw", EceraDataSync.formatInt(feDraw))
                             .withStyle(ChatFormatting.GRAY));
         }
         if (usesInFluid) {
@@ -1843,4 +1866,19 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
                             .withStyle(EceraTelemetryFormat.portModeColor(cornerMode)));
         }
     }
+
+    @Override
+    public WorldPowerPort energyOwner() {
+        var core = coreEntity();
+        return core == null ? this : core;
+    }
+
+    @Override
+    public long maxReceive() {
+        var core = coreEntity();
+        return core == null ? 0 : core.engine.inputLimit();
+    }
+
+    @Override
+    public long maxExtract() { return 0; }
 }

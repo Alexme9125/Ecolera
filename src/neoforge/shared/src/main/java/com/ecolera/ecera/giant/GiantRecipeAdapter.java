@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Extensible recipe adapter bridging a {@link GiantMachineType} to live Machinera 3.0.0 public
+ * Extensible recipe adapter bridging a {@link GiantMachineType} to live Machinera 4.0.0 public
  * recipe registries ({@link ProcessingMachine}, {@link WorkshopRecipeRegistry}) or custom recipes.
  */
 public interface GiantRecipeAdapter {
@@ -73,6 +73,7 @@ public interface GiantRecipeAdapter {
                     return null;
                 }
                 out = CellProcessing.result(machineId, input, out);
+                if (out.isEmpty()) return null;
                 return new Result(recipe.inputCount(), List.of(out), false);
             }
         };
@@ -138,7 +139,7 @@ public interface GiantRecipeAdapter {
             }
             for (WorkshopRecipe recipe :
                     WorkshopRecipeRegistry.recipesFor(WorkshopRecipeRegistry.ORE_WASHER)) {
-                if (recipe.inputs().isEmpty() || recipe.outputs().isEmpty()) {
+                if (recipe.inputs().size() != 1 || recipe.outputs().isEmpty()) {
                     continue;
                 }
                 WorkshopIngredient req = recipe.inputs().get(0);
@@ -153,7 +154,8 @@ public interface GiantRecipeAdapter {
                         outputs.add(stack);
                     }
                 }
-                if (!outputs.isEmpty()) {
+                // Reject incomplete results even when the missing item is only a byproduct.
+                if (outputs.size() == recipe.outputs().size()) {
                     return new Result(req.count(), List.copyOf(outputs), false);
                 }
             }

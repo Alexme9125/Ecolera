@@ -6,7 +6,7 @@ import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.giant.GiantUpgradeProfile;
 import com.machinera.mhera.content.UpgradeIds;
 import com.machinera.mhera.energy.graph.EnergyGraph;
-import com.machinera.mhera.power.EuItems;
+import com.machinera.mhera.power.FeItems;
 import com.machinera.mhera.platform.CapabilityFacade;
 import com.machinera.mhera.world.MachineAutomation;
 import java.util.EnumSet;
@@ -47,7 +47,7 @@ public final class EceraEnergyHelper {
         };
     }
 
-    /** Returns whether {@code stack} accepts charging from a charger of voltage tier {@code tier}. */
+    /** Returns whether {@code stack} accepts FE from an item charging slot. */
     public static boolean acceptsCharge(ItemStack stack, int tier, boolean relaxOwnHelmetTier) {
         if (stack == null || stack.isEmpty()) {
             return false;
@@ -57,11 +57,11 @@ public final class EceraEnergyHelper {
                 && helmet.relaxesSolarPanelChargeTier()) {
             return true;
         }
-        return EuItems.acceptsCharge(stack, tier);
+        return FeItems.canCharge(stack);
     }
 
     /**
-     * Charges an Machinera or Ecolera electric item stack up to {@code offer} EU.
+     * Charges an Machinera or Ecolera electric item stack up to {@code offer} FE.
      *
      * @param relaxOwnHelmetTier when {@code true}, Ecolera solar panels can charge any Ecolera
      *     solar helmet regardless of tier difference
@@ -77,16 +77,16 @@ public final class EceraEnergyHelper {
             int effectiveTier = Math.max(chargerTier, helmet.eceraTier(stack));
             return helmet.eceraCharge(stack, offer, effectiveTier, false, false);
         }
-        return EuItems.charge(stack, offer, chargerTier);
+        return FeItems.charge(stack, (long) offer);
     }
 
-    /** Discharges up to {@code requested} EU from an Machinera battery or electric provider item. */
+    /** Discharges up to {@code requested} FE from an Machinera battery or electric provider item. */
     public static double dischargeStack(
             ItemStack stack, double requested, double bufferCapacity, int machineTier) {
         if (stack == null || stack.isEmpty() || requested <= 0.0) {
             return 0.0;
         }
-        return EuItems.discharge(stack, requested, bufferCapacity, machineTier);
+        return FeItems.discharge(stack, (long) requested);
     }
 
     /** Returns whether {@code stack} can supply discharge power into a machine of {@code tier}. */
@@ -94,7 +94,7 @@ public final class EceraEnergyHelper {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        return EuItems.canDischarge(stack, tier);
+        return FeItems.canDischarge(stack);
     }
 
     /** Returns whether {@code stack} is any supported machine upgrade item (electrical + fluid). */
@@ -149,12 +149,12 @@ public final class EceraEnergyHelper {
         return new GiantUpgradeProfile(oc, tf, es);
     }
 
-    /** Sums additive daytime PV EU/t bonuses from custom {@link EceraMachineUpgrade} stacks. */
-    public static double customPvSolarBonusEuPerTick(List<ItemStack> upgradeStacks) {
+    /** Sums additive daytime PV FE/t bonuses from custom {@link EceraMachineUpgrade} stacks. */
+    public static double customPvSolarBonusFePerTick(List<ItemStack> upgradeStacks) {
         double bonus = 0.0;
         for (var stack : upgradeStacks) {
             if (!stack.isEmpty() && stack.getItem() instanceof EceraMachineUpgrade custom) {
-                double val = custom.pvSolarBonusEuPerTick(stack);
+                double val = custom.pvSolarBonusFePerTick(stack);
                 if (Double.isFinite(val) && val > 0.0) {
                     bonus += val;
                 }

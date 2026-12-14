@@ -16,6 +16,7 @@ import com.ecolera.ecera.giant.GiantGasPlatform;
 import com.ecolera.ecera.solar.EceraDataSync;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.energy.graph.EnergyGraph;
+import com.machinera.mhera.power.FeItems;
 import com.machinera.mhera.power.EuItems;
 import com.machinera.mhera.logistics.FluidContents;
 import com.machinera.mhera.platform.CapabilityFacade;
@@ -37,17 +38,25 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Gas Generator ({@code ecera:gas_generator}): MV Tier 2 (128 EU/t) 6-side EU generator with
- * 16,000 EU buffer, 16,000 mB gas tank, internal charging slot, and lossless combustion chamber
+ * Gas Generator ({@code ecera:gas_generator}): MV Tier 2 (512 FE/t) 6-side FE generator with
+ * 64,000 FE buffer, 16,000 mB gas tank, internal charging slot, and lossless combustion chamber
  * accounting. Open for addon subclassing with custom {@link GasGeneratorEngine} capacities/tiers.
  */
 public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
         implements WorldPowerPort, EuBuffer, EceraTelemetryProvider {
 
+    /** Appended after the existing slots so pre-upgrade inventories retain their ordering. */
+    public static final int SLOT_IO = 3;
+
+    static boolean isIoUpgrade(ItemStack stack) {
+        return !stack.isEmpty() && com.machinera.mhera.content.UpgradeIds.TRANSFORMER
+                .equals(com.ecolera.ecera.giant.GiantGasPlatform.itemId(stack));
+    }
+
     public static final int SLOT_GAS_CELL_IN = 0;
     public static final int SLOT_GAS_CELL_OUT = 1;
     public static final int SLOT_CHARGE = 2;
-    public static final int INVENTORY_SIZE = 3;
+    public static final int INVENTORY_SIZE = 4;
 
     private static final int[] ALL_AUTOMATED_SLOTS = {0, 1, 2};
     private static final int[] EMPTY_SLOTS = new int[0];
@@ -87,12 +96,11 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
 
         // Burn gas & charge internal electric item slot prior to grid draw
         ItemStack chargeItem = items.get(SLOT_CHARGE);
-        double generated =
-                engine.tick(
-                        chargeItem.isEmpty()
-                                ? null
-                                : (offer, tier) -> EuItems.charge(chargeItem, offer, tier));
-        if (generated > 0.0) {
+        var io = items.get(SLOT_IO);
+        engine.setIoUpgrades(isIoUpgrade(io) ? io.getCount() : 0);
+        double generated = engine.tick();
+        long charged = com.machinera.mhera.power.FeTransfer.charge(this, chargeItem, maxExtract());
+        if (charged > 0 || generated > 0.0) {
             changed = true;
         }
 
@@ -108,11 +116,11 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
             return false;
         }
         String currentFluidId = engine.storedFluidId();
-        boolean hasFuel = engine.gasMb() > 0 || engine.pendingEu() > 1e-12;
+        boolean hasFuel = engine.gasMb() > 0 || engine.pendingFe() > 1e-12;
         return !hasFuel || currentFluidId.isEmpty() || currentFluidId.equals(fluidId);
     }
 
-    // ---- WorldPowerPort & EuBuffer (MV Tier 2 6-side EU SOURCE) ----
+    // ---- WorldPowerPort & EuBuffer (MV Tier 2 6-side FE SOURCE) ----
 
     @Override
     public EnergyGraph.Ports energyPorts() {
@@ -134,10 +142,6 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
         return engine.offeredEnergy();
     }
 
-    @Override
-    public double packetLimit() {
-        return engine.packetSize();
-    }
 
     @Override
     public double draw(double requested) {
@@ -150,7 +154,7 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
 
     @Override
     public EuBuffer.Reading bufferedEu() {
-        return new EuBuffer.Reading(engine.storedEu(), engine.euCapacity());
+        return new EuBuffer.Reading(engine.storedFe(), engine.bufferCapacity());
     }
 
     // ---- Fluid & Item Capabilities ----
@@ -242,7 +246,8 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
         return switch (slot) {
             case SLOT_GAS_CELL_IN ->
                     GiantGasPlatform.isDrainableContainer(stack, this::acceptsGasFluid);
-            case SLOT_CHARGE -> EuItems.acceptsCharge(stack, engine.outputTier());
+            case SLOT_IO -> isIoUpgrade(stack);
+                        case SLOT_CHARGE -> FeItems.canCharge(stack);
             default -> false;
         };
     }
@@ -254,7 +259,7 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
         }
         if (slot == SLOT_CHARGE) {
             return canPlaceItem(slot, stack)
-                    && !EuItems.chargeComplete(stack, engine.outputTier());
+                    && !FeItems.full(stack);
         }
         return slot == SLOT_GAS_CELL_IN && canPlaceItem(slot, stack);
     }
@@ -265,7 +270,7 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
             return false;
         }
         if (slot == SLOT_CHARGE) {
-            return EuItems.chargeComplete(stack, engine.outputTier());
+            return FeItems.full(stack);
         }
         return slot == SLOT_GAS_CELL_OUT;
     }
@@ -292,8 +297,8 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
         GasFuelDefinition def = engine.currentFuelDefinition();
         out.putString("ecera_fuel_def", def == null ? "" : def.id());
         out.putInt("ecera_gas", engine.gasMb());
-        out.putDouble("ecera_pending_eu", engine.pendingEu());
-        out.putDouble("ecera_eu", engine.storedEu());
+        out.putLong("pending_fe", (long) engine.pendingFe());
+        out.putLong("fe", (long) engine.storedFe());
     }
 
     @Override
@@ -315,23 +320,23 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
                 def,
                 savedFluid,
                 in.getInt("ecera_gas", 0),
-                in.getDouble("ecera_pending_eu", 0.0),
-                in.getDouble("ecera_eu", 0.0));
+                in.getLong("pending_fe", 0L),
+                in.getLong("fe", 0L));
     }
 
     private void applyFuelConfig() {
         engine.configureFuel(
                 GasFuelSpec.WATER_GAS,
                 EceraConfig.waterGasEnergyPerBucket(),
-                EceraConfig.waterGasOutputEuPerTick());
+                EceraConfig.waterGasOutputFePerTick());
         engine.configureFuel(
                 GasFuelSpec.NATURAL_GAS,
                 EceraConfig.naturalGasEnergyPerBucket(),
-                EceraConfig.naturalGasOutputEuPerTick());
+                EceraConfig.naturalGasOutputFePerTick());
         engine.configureFuel(
                 GasFuelSpec.BIOGAS,
                 EceraConfig.biogasEnergyPerBucket(),
-                EceraConfig.biogasOutputEuPerTick());
+                EceraConfig.biogasOutputFePerTick());
     }
 
     // ---- Public Getters ----
@@ -356,8 +361,8 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
         return engine.tankCapacityMb();
     }
 
-    public double euCapacity() {
-        return engine.euCapacity();
+    public double bufferCapacity() {
+        return engine.bufferCapacity();
     }
 
     public int outputTier() {
@@ -368,12 +373,12 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
         return engine.gasMb();
     }
 
-    public double storedEu() {
-        return engine.storedEu();
+    public double storedFe() {
+        return engine.storedFe();
     }
 
-    public double generatingEuPerTick() {
-        return engine.lastTickGeneratedEu();
+    public double generatingFePerTick() {
+        return engine.lastTickGeneratedFe();
     }
 
     public boolean isMachineActive() {
@@ -398,9 +403,9 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
     @Override
     public void writeEceraTelemetry(CompoundTag tag, Direction hitSide) {
         GasFuelDefinition def = currentFuelDefinition();
-        tag.putLong("Eu", Math.round(storedEu()));
-        tag.putLong("EuMax", Math.round(euCapacity()));
-        tag.putLong("Gen", Math.round(generatingEuPerTick()));
+        tag.putLong("Fe", Math.round(storedFe()));
+        tag.putLong("FeMax", Math.round(bufferCapacity()));
+        tag.putLong("Gen", Math.round(generatingFePerTick()));
         tag.putString("FuelKey", EceraTelemetryFormat.legacyFuelKey(currentFuel()));
         tag.putString("FuelFluidId", gasMb() > 0 ? storedFluidId() : "");
         tag.putString("FuelDefId", def == null ? "" : def.id());
@@ -419,8 +424,8 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
         emitTelemetry(
                 out,
                 true,
-                tag.getLong("Eu", 0L),
-                tag.getLong("EuMax", Math.round(GasGeneratorEngine.EU_CAPACITY)),
+                tag.getLong("Fe", 0L),
+                tag.getLong("FeMax", Math.round(GasGeneratorEngine.FE_CAPACITY)),
                 tag.getLong("Gen", 0L),
                 label,
                 tag.getInt("F1Amt", 0),
@@ -441,9 +446,9 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
         emitTelemetry(
                 out,
                 false,
-                Math.round(storedEu()),
-                Math.round(euCapacity()),
-                Math.round(generatingEuPerTick()),
+                Math.round(storedFe()),
+                Math.round(bufferCapacity()),
+                Math.round(generatingFePerTick()),
                 label,
                 gasMb(),
                 tankCapacityMb());
@@ -452,16 +457,16 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
     private static void emitTelemetry(
             Consumer<Component> out,
             boolean jade,
-            long eu,
-            long euMax,
-            long genEuTick,
+            long fe,
+            long feMax,
+            long genFeTick,
             Component fuelLabel,
             int gasMb,
             int gasCap) {
         out.accept(
                 Component.translatable(
                         jade ? "jade.ecera.generating" : "top.ecera.generating",
-                        EceraDataSync.formatInt(genEuTick)));
+                        EceraDataSync.formatInt(genFeTick)));
         out.accept(
                 Component.translatable(
                         jade ? "jade.ecera.fluid" : "top.ecera.fluid",
@@ -469,4 +474,10 @@ public class GasGeneratorBlockEntity extends GasMachineBlockEntityBase
                         EceraDataSync.formatInt(gasMb),
                         EceraDataSync.formatInt(gasCap)));
     }
+
+    @Override
+    public long maxReceive() { return 0; }
+
+    @Override
+    public long maxExtract() { return (long) engine.outputLimit(); }
 }

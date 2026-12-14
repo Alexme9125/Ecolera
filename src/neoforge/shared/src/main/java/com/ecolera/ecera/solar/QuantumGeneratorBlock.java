@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Creative-only configurable multi-packet EU generator ({@code ecc2:quantum_generator}).
+ * Creative-only configurable multi-packet FE generator ({@code ecc2:quantum_generator}).
  *
  * <p>Uses redstone-inverted active logic: defaults to {@code active = true} when unpowered,
  * including non-player placement via {@code /setblock} or structure blocks.

@@ -123,7 +123,7 @@ public final class GasScreens {
                                 ? Component.translatable(
                                         "gui.ecera.gas.solar_active",
                                         WaterGasEngine.formatSolarRateDeci(
-                                                menu.effectiveSolarDeciEuPerTick()))
+                                                menu.effectiveSolarDeciFePerTick()))
                                 : Component.translatable("gui.ecera.gas.solar_inactive");
                 renderTooltip(poseStack, solarTip, mouseX, mouseY);
             }
@@ -163,7 +163,7 @@ public final class GasScreens {
             if (prog > 0) {
                 blit(poseStack, leftPos + 60, topPos + 46, 180, 0, prog, 15);
             }
-            int boltH = (int) Math.min(14L, ((long) menu.storedEu() * 14L) / menu.capacityEu());
+            int boltH = (int) Math.min(14L, ((long) menu.storedFe() * 14L) / menu.capacityFe());
             if (boltH > 0) {
                 blit(
                         poseStack,
@@ -304,14 +304,14 @@ public final class GasScreens {
             if (menu.isActive()) {
                 blit(poseStack, leftPos + 76, topPos + 36, 180, 0, 14, 14);
             }
-            int euW =
+            int feW =
                     (int)
                             Math.min(
                                     24L,
-                                    ((long) menu.storedEu() * 24L)
-                                            / Math.max(1L, menu.euCapacity()));
-            if (euW > 0) {
-                blit(poseStack, leftPos + 98, topPos + 24, 180, 18, euW, 14);
+                                    ((long) menu.storedFe() * 24L)
+                                            / Math.max(1L, menu.bufferCapacity()));
+            if (feW > 0) {
+                blit(poseStack, leftPos + 98, topPos + 24, 180, 18, feW, 14);
             }
         }
 
@@ -329,7 +329,7 @@ public final class GasScreens {
                     0x8DF0FF);
             font.draw(
                     poseStack,
-                    Component.translatable("gui.ecera.gas.output", menu.generatingEu()),
+                    Component.translatable("gui.ecera.gas.output", menu.generatingFe()),
                     x,
                     (int) (66 / 0.7f),
                     0x7FFFB0);
@@ -414,7 +414,7 @@ public final class GasScreens {
             if (prog > 0) {
                 blit(poseStack, leftPos + 64, topPos + 46, 180, 0, prog, 15);
             }
-            int boltH = (int) Math.min(14L, ((long) menu.storedEu() * 14L) / menu.capacityEu());
+            int boltH = (int) Math.min(14L, ((long) menu.storedFe() * 14L) / menu.capacityFe());
             if (boltH > 0) {
                 blit(
                         poseStack,
@@ -505,7 +505,7 @@ public final class GasScreens {
             if (prog > 0) {
                 blit(poseStack, leftPos + 64, topPos + 44, 180, 0, prog, 15);
             }
-            int boltH = (int) Math.min(14L, ((long) menu.storedEu() * 14L) / menu.capacityEu());
+            int boltH = (int) Math.min(14L, ((long) menu.storedFe() * 14L) / menu.capacityFe());
             if (boltH > 0) {
                 blit(
                         poseStack,

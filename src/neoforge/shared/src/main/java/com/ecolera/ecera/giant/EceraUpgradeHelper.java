@@ -125,12 +125,12 @@ public final class EceraUpgradeHelper {
         return total;
     }
 
-    /** Sums additive daytime PV EU/t bonuses from custom {@link EceraMachineUpgrade} stacks. */
-    public static double customPvSolarBonusEuPerTick(List<ItemStack> upgradeSlots) {
+    /** Sums additive daytime PV FE/t bonuses from custom {@link EceraMachineUpgrade} stacks. */
+    public static double customPvSolarBonusFePerTick(List<ItemStack> upgradeSlots) {
         double bonus = 0.0;
         for (ItemStack stack : upgradeSlots) {
             if (!stack.isEmpty() && stack.getItem() instanceof EceraMachineUpgrade custom) {
-                double val = custom.pvSolarBonusEuPerTick(stack);
+                double val = custom.pvSolarBonusFePerTick(stack);
                 if (Double.isFinite(val) && val > 0.0) {
                     bonus += val;
                 }

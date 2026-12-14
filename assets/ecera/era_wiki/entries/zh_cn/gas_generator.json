@@ -3,14 +3,13 @@
   "category": "gas_machines",
   "order": 50,
   "title": "燃气发电机",
-  "summary": "六面燃气发电设备，燃烧水煤气或沼气输出 32 EU/t，燃烧天然气或氢气输出 64 EU/t，内置 16,000 mB 气舱与 16,000 EU 缓存。电压等级2，最大电压128 EU/p。",
+  "summary": "六面燃气发电设备，燃烧水煤气或沼气输出 128 FE/t，燃烧天然气或氢气输出 256 FE/t，内置 16,000 mB 气舱与 64,000 FE 缓存。",
   "icon": "ecera:gas_generator",
   "tags": [
     "gas_generator",
     "water_gas",
     "natural_gas",
     "biogas",
-    "电压等级2",
     "燃气发电机",
     "发电"
   ],
@@ -24,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:gas_generator> 可向六面供电，电压等级2，最大电压128 EU/p。内部采用小数燃烧室余量记账（`pendingEu`），即使在 3.2 mB/t 或 6.4 mB/t 等非整数耗气速率下也不会损失任何热值，且在 16,000 EU 缓存充满时自动停止耗气。"
+          "text": "§<item;ecera:gas_generator> 六个面共用 512 FE/t 输出上限。内部采用小数燃烧室余量记账（`pending_fe`），即使在 3.2 mB/t 或 6.4 mB/t 等非整数耗气速率下也不会损失任何热值，且在 64,000 FE 缓存充满时自动停止耗气。"
         },
         {
           "type": "table",
@@ -37,35 +36,35 @@
           "rows": [
             [
               "水煤气（`ecera:water_gas`）",
-              "32 EU/t",
-              "10,000 EU",
-              "10 EU/mB · 3.2 mB/t"
+              "128 FE/t",
+              "40,000 FE",
+              "40 FE/mB · 3.2 mB/t"
             ],
             [
               "天然气（`ecera:natural_gas`）",
-              "64 EU/t",
-              "10,000 EU",
-              "10 EU/mB · 6.4 mB/t"
+              "256 FE/t",
+              "40,000 FE",
+              "40 FE/mB · 6.4 mB/t"
             ],
             [
               "沼气（`mhera:biogas`）",
-              "32 EU/t",
-              "16,000 EU",
-              "16 EU/mB · 2.0 mB/t"
+              "128 FE/t",
+              "64,000 FE",
+              "64 FE/mB · 2.0 mB/t"
             ],
             [
               "氢气（`mhera:hydrogen`）",
-              "64 EU/t",
-              "6,000 EU",
-              "6 EU/mB · 10.67 mB/t"
+              "256 FE/t",
+              "24,000 FE",
+              "24 FE/mB · 10.67 mB/t"
             ]
           ]
         },
         {
           "type": "callout",
           "style": "warning",
-          "title": "为电压等级1的机器供电",
-          "text": "燃气发电机的电压等级2，最大电压128 EU/p。连接电压等级1的设备（如未装变压升级的水煤气机、菌种培育机与有机发酵机）前，请串联 §<link;mhera:lv_transformer#overview;低压变压器> 降压。"
+          "title": "额定输出",
+          "text": "燃气发电机可用 FE 导线连接用电设备。每桶天然气可发 40,000 FE，最后一刻只发剩余电量。"
         }
       ]
     },

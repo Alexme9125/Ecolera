@@ -4,7 +4,6 @@ import com.ecolera.ecera.api.EceraSolarHelmet;
 import com.ecolera.ecera.api.EceraTelemetryFormat;
 import com.ecolera.ecera.api.EceraTelemetryProvider;
 import com.ecolera.ecera.api.EceraTelemetryReader;
-import com.ecolera.ecera.common.solar.ChargeSink;
 import com.ecolera.ecera.common.solar.SkyCondition;
 import com.ecolera.ecera.common.solar.SolarPanelEngine;
 import com.ecolera.ecera.common.solar.SolarTier;
@@ -13,12 +12,11 @@ import com.ecolera.ecera.config.EceraConfig;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachineAccessTarget;
 import com.machinera.mhera.energy.graph.EnergyGraph;
-import com.machinera.mhera.power.EuItems;
+import com.machinera.mhera.power.FeItems;
 import com.machinera.mhera.platform.CapabilityFacade.Face;
 import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldEnergy;
 import com.machinera.mhera.power.WorldPowerPort;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -43,7 +41,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Block entity backing the four high-tier solar panel generators.
  *
- * <p>Charges up to four electric items BEFORE offering remaining EU to the Machinera energy network.
+ * <p>Charges up to four electric items BEFORE offering remaining FE to the Machinera energy network.
  * Explicitly relaxes the charger tier check for Ecolera's own {@link SolarHelmetItem}s while
  * preserving standard IC2 voltage tier validation for all other electric items.
  */
@@ -56,7 +54,16 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
                 EceraTelemetryProvider {
 
     /** Number of item charging slots in every solar panel. */
+    /** Appended after the existing slots so pre-upgrade inventories retain their ordering. */
+    public static final int SLOT_IO = 4;
+
+    static boolean isIoUpgrade(ItemStack stack) {
+        return !stack.isEmpty() && com.machinera.mhera.content.UpgradeIds.TRANSFORMER
+                .equals(com.ecolera.ecera.giant.GiantGasPlatform.itemId(stack));
+    }
+
     public static final int CHARGE_SLOTS = 4;
+    public static final int INVENTORY_SIZE = 5;
 
     private static final int[] ALL_SLOTS = {0, 1, 2, 3};
     private static final int[] EMPTY_SLOTS = new int[0];
@@ -67,7 +74,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
     private final SolarTierSpec solarTierSpec;
     private final SolarPanelEngine engine;
     private final NonNullList<ItemStack> items =
-            NonNullList.withSize(CHARGE_SLOTS, ItemStack.EMPTY);
+            NonNullList.withSize(INVENTORY_SIZE, ItemStack.EMPTY);
     private long lastTickedGameTime = Long.MIN_VALUE;
 
     /** Constructs a solar panel block entity inferring its tier from {@code state}. */
@@ -131,7 +138,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
         return spec.defaultNightPower();
     }
 
-    public static int configuredStorage(SolarTierSpec spec) {
+    public static long configuredStorage(SolarTierSpec spec) {
         SolarTier legacy = spec.legacyTier();
         if (legacy == SolarTier.ADVANCED) {
             return EceraConfig.advancedSolarStorage();
@@ -173,7 +180,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
                 configuredTier(spec));
     }
 
-    /** Runs one server tick: sky evaluation, EU generation, and slot charging before grid draw. */
+    /** Runs one server tick: sky evaluation, FE generation, and slot charging before grid draw. */
     public void serverTick(ServerLevel level) {
         lastTickedGameTime = level.getGameTime();
         double beforeStorage = engine.storage();
@@ -185,26 +192,16 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
         boolean isRaining = level.isRaining() || level.isThundering();
         boolean canRain = level.getBiome(worldPosition).value().hasPrecipitation();
 
-        List<ChargeSink> sinks = null;
+        var io = items.get(SLOT_IO);
+        engine.setIoUpgrades(isIoUpgrade(io) ? io.getCount() : 0);
+        engine.tick(hasSky, seesSky, isDay, isRaining, canRain);
+        long charged = 0;
         for (int slot = 0; slot < CHARGE_SLOTS; slot++) {
             ItemStack stack = items.get(slot);
-            if (!stack.isEmpty() && acceptsChargeItem(stack)) {
-                if (sinks == null) {
-                    sinks = new ArrayList<>(CHARGE_SLOTS);
-                }
-                final int index = slot;
-                sinks.add((availableEu, panelTier) -> chargeSlotStack(index, availableEu, panelTier));
+            if (!stack.isEmpty()) {
+                charged += com.machinera.mhera.power.FeTransfer.charge(this, stack, maxExtract());
             }
         }
-
-        double charged =
-                engine.tick(
-                        hasSky,
-                        seesSky,
-                        isDay,
-                        isRaining,
-                        canRain,
-                        sinks == null ? List.of() : sinks);
 
         if (charged > 0.0
                 || engine.storage() != beforeStorage
@@ -213,19 +210,6 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
         }
     }
 
-    private double chargeSlotStack(int slot, double availableEu, int panelTier) {
-        ItemStack stack = items.get(slot);
-        if (stack.isEmpty() || stack.getCount() != 1 || availableEu <= 0.0) {
-            return 0.0;
-        }
-        // Relax tier restriction for Ecolera & addon Solar Helmets that opt into relaxation.
-        if (stack.getItem() instanceof EceraSolarHelmet helmet
-                && helmet.relaxesSolarPanelChargeTier()) {
-            int effectiveTier = Math.max(panelTier, helmet.eceraTier(stack));
-            return helmet.eceraCharge(stack, availableEu, effectiveTier, false, false);
-        }
-        return EuItems.charge(stack, availableEu, panelTier);
-    }
 
     /**
      * Returns {@code true} if {@code stack} may be placed into a charging slot of this panel.
@@ -239,7 +223,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
                 && helmet.relaxesSolarPanelChargeTier()) {
             return true;
         }
-        return EuItems.acceptsCharge(stack, engine.tier());
+        return FeItems.canCharge(stack);
     }
 
     /** Returns {@code true} if the electric item in a charge slot has reached full charge. */
@@ -250,7 +234,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
         if (stack.getItem() instanceof EceraSolarHelmet helmet) {
             return helmet.eceraStored(stack) >= helmet.eceraCapacity(stack);
         }
-        return EuItems.chargeComplete(stack, engine.tier());
+        return FeItems.full(stack);
     }
 
     // ---- Public getters for Menus, Jade, and TOP ----
@@ -272,7 +256,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
         return engine.storage();
     }
 
-    public int getMaxStorage() {
+    public long getMaxStorage() {
         return engine.maxStorage();
     }
 
@@ -289,7 +273,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
     }
 
     public double getMaxOutput() {
-        return engine.packetSize();
+        return engine.outputLimit();
     }
 
     // ---- WorldPowerPort / EuBuffer / EnergyNetwork lifecycle ----
@@ -332,10 +316,6 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
         return engine.offeredEnergy();
     }
 
-    @Override
-    public int packetsPerTick() {
-        return 1;
-    }
 
     @Override
     public double draw(double amount) {
@@ -356,7 +336,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
     @Override
     protected void saveEcera(EceraTagIO.Writer out) {
         out.putItems("items", items);
-        out.putDouble("eu", engine.storage());
+        out.putLong("fe", (long) engine.storage());
         out.putInt("sky", engine.skyCondition().ordinal());
         out.putInt("sky_tick", engine.tickCounter());
     }
@@ -364,7 +344,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
     @Override
     protected void loadEcera(EceraTagIO.Reader in) {
         in.loadItems("items", items);
-        engine.setStorage(in.getDouble("eu", 0.0));
+        engine.setStorage(in.getLong("fe", 0L));
         int skyOrd = in.getInt("sky", SkyCondition.NONE.ordinal());
         var values = SkyCondition.values();
         engine.setSkyCondition(
@@ -386,17 +366,17 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
 
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack stack, Direction direction) {
-        return MachineAccess.allowsInput(this, direction) && canPlaceItem(index, stack);
+        return index >= 0 && index < CHARGE_SLOTS && MachineAccess.allowsInput(this, direction) && canPlaceItem(index, stack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-        return MachineAccess.allowsOutput(this, direction) && isChargeComplete(stack);
+        return index >= 0 && index < CHARGE_SLOTS && MachineAccess.allowsOutput(this, direction) && isChargeComplete(stack);
     }
 
     @Override
     public int getContainerSize() {
-        return CHARGE_SLOTS;
+        return INVENTORY_SIZE;
     }
 
     @Override
@@ -411,7 +391,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
 
     @Override
     public ItemStack getItem(int slot) {
-        return slot >= 0 && slot < CHARGE_SLOTS ? items.get(slot) : ItemStack.EMPTY;
+        return slot >= 0 && slot < INVENTORY_SIZE ? items.get(slot) : ItemStack.EMPTY;
     }
 
     @Override
@@ -430,24 +410,22 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
 
     @Override
     public void setItem(int slot, ItemStack stack) {
-        if (slot < 0 || slot >= CHARGE_SLOTS) {
+        if (slot < 0 || slot >= INVENTORY_SIZE) {
             return;
         }
         items.set(slot, stack);
-        if (stack.getCount() > getMaxStackSize()) {
-            stack.setCount(getMaxStackSize());
-        }
+        if (slot != SLOT_IO && stack.getCount() > 1) stack.setCount(1);
         setChanged();
     }
 
     @Override
     public int getMaxStackSize() {
-        return 1;
+        return 4;
     }
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot >= 0 && slot < CHARGE_SLOTS && acceptsChargeItem(stack);
+        return slot == SLOT_IO ? isIoUpgrade(stack) : slot >= 0 && slot < CHARGE_SLOTS && acceptsChargeItem(stack);
     }
 
     @Override
@@ -457,7 +435,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
 
     @Override
     public void clearContent() {
-        for (int i = 0; i < CHARGE_SLOTS; i++) {
+        for (int i = 0; i < INVENTORY_SIZE; i++) {
             items.set(i, ItemStack.EMPTY);
         }
         setChanged();
@@ -482,8 +460,8 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
 
     @Override
     public void writeEceraTelemetry(CompoundTag tag, Direction hitSide) {
-        tag.putLong("Eu", Math.round(getStoredEu()));
-        tag.putLong("EuMax", getMaxStorage());
+        tag.putLong("Fe", Math.round(getStoredEu()));
+        tag.putLong("FeMax", getMaxStorage());
         tag.putInt("Sky", getSkyCondition().ordinal());
         tag.putInt("Gen", getCurrentGenerating());
         tag.putLong("MaxOut", Math.round(getMaxOutput()));
@@ -496,8 +474,8 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
         emitTelemetry(
                 out,
                 true,
-                tag.getLong("Eu", 0L),
-                tag.getLong("EuMax", 0L),
+                tag.getLong("Fe", 0L),
+                tag.getLong("FeMax", 0L),
                 EceraTelemetryFormat.skyByOrdinal(tag.getInt("Sky", 0)),
                 tag.getInt("Gen", 0),
                 tag.getLong("MaxOut", 0L),
@@ -525,8 +503,8 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
     private static void emitTelemetry(
             Consumer<Component> out,
             boolean jade,
-            long eu,
-            long euMax,
+            long fe,
+            long feMax,
             SkyCondition sky,
             int generating,
             long maxOut,
@@ -541,4 +519,10 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
                                 "gui.ecera.solar.max_output", EceraDataSync.formatInt(maxOut), tier)
                         .withStyle(ChatFormatting.GRAY));
     }
+
+    @Override
+    public long maxReceive() { return 0; }
+
+    @Override
+    public long maxExtract() { return (long) engine.outputLimit(); }
 }

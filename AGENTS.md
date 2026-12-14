@@ -4,6 +4,8 @@
 
 ## 1. 项目与生态定位
 
+`main` 仅维护 4.x，3.9.9 保存在 `Legacy`。4.x 的能量与功率均使用 FE 和 FE/t，机电纪元的依赖范围为 `[4.0.0,5.0.0)`。I/O升级仅提升吞吐量，每片乘 4，最多生效 4 片。HU、KU、流体量与加工时长各自计量。
+
 - **环保纪元 / Ecolera（`ecera`）**（注：统一使用 **“环保纪元”**，不再使用旧称“绿能纪元”或 `EcoCraft 2`）是 **纪元（Era）科技模组生态** 的新能源与巨型工业扩展模组（硬前置 **机电纪元 `Machinera` / `mhera`**）。
 - 玩法定位：**在部分经典高阶光伏与分子转化玩法基本还原之上，自创并拓展精密风力/水力动能机组、3×3×3 巨型多方块工业机器与水煤气/天然气/沼气清洁燃气工业体系**。
 - **严禁事项**：
@@ -18,7 +20,7 @@
 | 正式中文名 | 正式英文名 | Mod ID | Maven Group / 目标 Java 根包名 | 主入口类 (`@Mod`) | 与本仓关系 |
 |---|---|---|---|---|---|
 | **机电纪元** | **Machinera** | `mhera` | `com.machinera.mhera` | `Machinera` | 硬前置依赖（JAR 置于 `.mhera-libs/` 或 `../.mhera-libs/`，不入仓） |
-| **环保纪元** | **Ecolera** | `ecera` | `com.ecolera.ecera`（待由 `com.ecocraft2` 迁移） | `Ecolera` | **本仓** |
+| **环保纪元** | **Ecolera** | `ecera` | `com.ecolera.ecera` | `Ecolera` | **本仓** |
 | **物流纪元** | **Transitera** | `trera` | `com.transitera.trera` | `TransiteraMod` / `TransiteraForgeMod` | 同生态物流扩展 |
 | **经贸纪元** | **Monetera** | `mnera` | `com.monetera.mnera` | `MoneteraMod` / `MoneteraForgeMod` | 同生态经贸模组（消费铱锭等标签） |
 | **计算纪元** | **Computera** | `cpera` | `com.computera.cpera` | `Computera` | 同生态计算与自动化模组 |

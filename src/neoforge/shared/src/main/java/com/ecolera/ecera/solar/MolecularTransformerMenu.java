@@ -1,5 +1,6 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.common.solar.MolecularTransformerEngine;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -15,12 +16,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Container menu for {@code ecc2:molecular_transformer} with 32-bit safe EU telemetry, resolved
+ * Container menu for {@code ecc2:molecular_transformer} with 32-bit safe FE telemetry, resolved
  * output preview sync, and Machinera side-access permissions.
  */
 public final class MolecularTransformerMenu extends DeviceAccessMenu {
 
-    private static final int DATA_SLOTS = 11;
+    private static final int DATA_SLOTS = 21;
 
     private final Container container;
     private final MolecularTransformerBlockEntity blockEntity;
@@ -78,32 +79,37 @@ public final class MolecularTransformerMenu extends DeviceAccessMenu {
         addAccessData();
     }
 
-    public int totalEu() {
-        return Math.max(0, EceraDataSync.combine32(data.get(0), data.get(1)));
+    /** Intake buffered for the next work tick, excluded from the progress readout. */
+    public long pendingFe() {
+        return MolecularTransformerEngine.readEnergy(data::get, 12);
     }
 
-    public int energyUsed() {
-        return Math.max(0, EceraDataSync.combine32(data.get(2), data.get(3)));
+    public long totalFe() {
+        return MolecularTransformerEngine.readEnergy(data::get, 0);
     }
 
-    public int lastTickPower() {
-        return Math.max(0, EceraDataSync.combine32(data.get(4), data.get(5)));
+    public long energyUsed() {
+        return MolecularTransformerEngine.readEnergy(data::get, 4);
+    }
+
+    public long lastTickPower() {
+        return MolecularTransformerEngine.readEnergy(data::get, 8);
     }
 
     public int progressPercent() {
-        return Math.max(0, Math.min(100, data.get(6)));
+        return Math.max(0, Math.min(100, data.get(16)));
     }
 
     public boolean isWorking() {
-        return (data.get(7) & 1) != 0;
+        return (data.get(17) & 1) != 0;
     }
 
     public boolean isActive() {
-        return (data.get(7) & 2) != 0;
+        return (data.get(17) & 2) != 0;
     }
 
     public boolean isOutputBlocked() {
-        return (data.get(7) & 4) != 0;
+        return (data.get(17) & 4) != 0;
     }
 
     public ItemStack inputStack() {
@@ -111,8 +117,8 @@ public final class MolecularTransformerMenu extends DeviceAccessMenu {
     }
 
     public ItemStack resolvedOutputPreview() {
-        int rawId = EceraDataSync.combine32(data.get(8), data.get(9));
-        int count = data.get(10);
+        int rawId = EceraDataSync.combine32(data.get(18), data.get(19));
+        int count = data.get(20);
         if (rawId < 0 || count <= 0) {
             return ItemStack.EMPTY;
         }
@@ -121,12 +127,12 @@ public final class MolecularTransformerMenu extends DeviceAccessMenu {
     }
 
     public int scaledProgress(int barHeight) {
-        int total = totalEu();
-        int used = energyUsed();
+        long total = totalFe();
+        long used = energyUsed();
         if (barHeight <= 0 || total <= 0 || used <= 0) {
             return 0;
         }
-        return (int) Math.min(barHeight, ((long) used * barHeight) / total);
+        return (int) Math.min(barHeight, ((double) used / total) * barHeight);
     }
 
     @Override
@@ -181,26 +187,18 @@ public final class MolecularTransformerMenu extends DeviceAccessMenu {
     private record MtData(MolecularTransformerBlockEntity entity) implements ContainerData {
         @Override
         public int get(int index) {
-            int total = (int) Math.min(Integer.MAX_VALUE, Math.round(entity.getTotalEu()));
-            int used = (int) Math.min(Integer.MAX_VALUE, Math.round(entity.getEnergyUsed()));
-            int power = (int) Math.min(Integer.MAX_VALUE, Math.round(entity.getLastTickPower()));
+            if (index >= 0 && index < 16) return entity.energyWord(index);
             int flags =
                     (entity.isWorking() ? 1 : 0)
                             | (entity.isActive() ? 2 : 0)
                             | (entity.isOutputBlocked() ? 4 : 0);
             int outId = entity.getPendingOutputItemId();
             return switch (index) {
-                case 0 -> EceraDataSync.lo16(total);
-                case 1 -> EceraDataSync.hi16(total);
-                case 2 -> EceraDataSync.lo16(used);
-                case 3 -> EceraDataSync.hi16(used);
-                case 4 -> EceraDataSync.lo16(power);
-                case 5 -> EceraDataSync.hi16(power);
-                case 6 -> entity.getProgressPercent();
-                case 7 -> flags;
-                case 8 -> outId < 0 ? 0xFFFF : EceraDataSync.lo16(outId);
-                case 9 -> outId < 0 ? 0xFFFF : EceraDataSync.hi16(outId);
-                case 10 -> entity.getPendingOutputCount();
+                case 16 -> entity.getProgressPercent();
+                case 17 -> flags;
+                case 18 -> outId < 0 ? 0xFFFF : EceraDataSync.lo16(outId);
+                case 19 -> outId < 0 ? 0xFFFF : EceraDataSync.hi16(outId);
+                case 20 -> entity.getPendingOutputCount();
                 default -> 0;
             };
         }

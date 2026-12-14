@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 30,
   "title": "Organic Fermenter",
-  "summary": "Anaerobic fermenter consuming 50 mB Culture Medium and any edible item (nutrition H > 0) to produce 30 x H mB of Machinera Biogas while returning empty bowls and bottles. Voltage tier 1, max voltage 32 EU/p.",
+  "summary": "Anaerobic fermenter consuming 50 mB Culture Medium and any edible item (nutrition H > 0) to produce 30 x H mB of Machinera Biogas while returning empty bowls and bottles.",
   "icon": "ecera:organic_fermenter",
   "tags": [
     "organic_fermenter",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:organic_fermenter> digests any edible food item (`H > 0` hunger points) with 50 mB of Culture Medium over 100 ticks at 2 EU/t (200 EU), producing `30 * H` mB of native Machinera §<link;mhera:biogas#overview;Biogas> (`mhera:biogas`, capped at 16,000 mB). Built-in exact-item datapack routes also ferment §<item;minecraft:phantom_membrane> (240 mB Biogas) and §<item;minecraft:slime_ball> (150 mB Biogas) with 50 mB Culture Medium. Filled cells output as §<item;mhera:biogas_cell>."
+          "text": "The §<item;ecera:organic_fermenter> digests any edible food item (`H > 0` hunger points) with 50 mB of Culture Medium over 100 ticks at 8 FE/t (800 FE), producing `30 * H` mB of native Machinera §<link;mhera:biogas#overview;Biogas> (`mhera:biogas`, capped at 16,000 mB). Built-in exact-item datapack routes also ferment §<item;minecraft:phantom_membrane> (240 mB Biogas) and §<item;minecraft:slime_ball> (150 mB Biogas) with 50 mB Culture Medium. Filled cells output as §<item;mhera:biogas_cell>."
         },
         {
           "type": "table",
@@ -40,11 +40,11 @@
             ],
             [
               "Base duration and draw",
-              "100 ticks (5 s) at 2 EU/t (200 EU/op)"
+              "100 ticks (5 s) at 8 FE/t (800 FE/op)"
             ],
             [
               "Input tier and buffer",
-              "Voltage tier 1, max voltage 32 EU/p, all six faces · 4,000 EU base buffer"
+              "FE, all six faces · 16,000 FE base buffer"
             ],
             [
               "Internal tanks",
@@ -72,11 +72,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 2,
+          "energy_per_tick": 8,
           "duration_ticks": 100,
           "fluid_input": "50 mB Culture Medium",
           "fluid_output": "150 mB Biogas",
-          "progress_style": "arrow"
+          "progress_style": "arrow",
+          "energy_unit": "FE"
         }
       ]
     },
@@ -86,7 +87,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 2 §<item;mhera:reinforced_glass>, 1 §<item;mhera:fermenter>, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, 2 Electronic Circuits, and 1 Copper Plate. Supports Overclocker, Transformer, Energy Storage, item/fluid Ejector and Pulling, and Redstone Inverter upgrades; swapping the active food for one with a different nutrition value mid-cycle resets progress."
+          "text": "Crafted from 2 §<item;mhera:reinforced_glass>, 1 §<item;mhera:fermenter>, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, 2 Electronic Circuits, and 1 Copper Plate. Supports Overclocker, I/O, Energy Storage, item/fluid Ejector and Pulling, and Redstone Inverter upgrades; swapping the active food for one with a different nutrition value mid-cycle resets progress."
         },
         {
           "type": "recipe",

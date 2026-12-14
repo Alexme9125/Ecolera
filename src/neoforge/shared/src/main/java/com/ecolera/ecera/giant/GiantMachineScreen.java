@@ -156,12 +156,12 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
             }
         }
 
-        // 4. Central EU core vertical bar [80, 25, 14, 52] using tiled eu_segment_fill [52, 238, 14, 16]
-        int euCap = menu.energyCapacity();
-        int euStored = menu.storedEu();
-        int euFillPx = euCap > 0 ? Math.min(52, (int) (((long) euStored * 52L) / euCap)) : 0;
-        if (euFillPx > 0) {
-            int remaining = euFillPx;
+        // 4. Central FE core vertical bar [80, 25, 14, 52] using tiled eu_segment_fill [52, 238, 14, 16]
+        long feCap = menu.energyCapacity();
+        long feStored = menu.storedFe();
+        int feFillPx = feCap > 0 ? Math.min(52, (int) ((double) feStored / feCap * 52.0)) : 0;
+        if (feFillPx > 0) {
+            int remaining = feFillPx;
             int drawBottom = 25 + 52;
             while (remaining > 0) {
                 int segH = Math.min(16, remaining);
@@ -257,7 +257,7 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
         c.drawText(title, 8, 6, 0xFFDCE7F2, false);
 
         // Header LCD text [152, 4, 96, 11]
-        String tierStr = "T" + menu.inputTier() + " " + menu.maxInputVoltage() + " EU/t";
+        String tierStr = menu.inputLimit() + " FE/t";
         c.drawScaledText(tierStr, 166, 7, 0.72F, 0xFF7BE8FF);
 
         // Per-lane batch badges (x1 / x2 / x3) drawn over active input slots
@@ -273,18 +273,15 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
         }
 
         // Active batch LCD [99, 23, 26, 16]
-        c.drawScaledText(menu.activeTotalBatch() + "/27", 102, 28, 0.72F, 0xFF7DF9FF);
+        c.drawScaledText(menu.activeTotalBatch() + "/" + menu.maxTotalBatch(), 102, 28, 0.72F, 0xFF7DF9FF);
 
-        // Live EU draw LCD [99, 64, 26, 15]
-        String drawTxt =
-                menu.euDrawPerTick() >= 100
-                        ? String.valueOf(Math.round(menu.euDrawPerTick()))
-                        : String.format(java.util.Locale.ROOT, "%.0f", menu.euDrawPerTick());
+        // Live FE draw LCD [99, 64, 26, 15]
+        String drawTxt = formatCompact(menu.feDrawPerTick());
         c.drawScaledText(drawTxt, 102, 69, 0.72F, 0xFFFFD166);
 
         // Telemetry LCD [10, 105, 114, 40]
         c.drawScaledText(
-                "EU: " + formatCompact(menu.storedEu()) + " / " + formatCompact(menu.energyCapacity()),
+                "FE: " + formatCompact(menu.storedFe()) + " / " + formatCompact(menu.energyCapacity()),
                 13,
                 109,
                 0.72F,
@@ -292,9 +289,9 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
         c.drawScaledText(
                 "OPS: "
                         + menu.activeTotalBatch()
-                        + "/27  DRAW: "
-                        + String.format(java.util.Locale.ROOT, "%.1f", menu.euDrawPerTick())
-                        + " EU/t",
+                        + "/" + menu.maxTotalBatch() + "  DRAW: "
+                        + formatNumber(menu.feDrawPerTick())
+                        + " FE/t",
                 13,
                 120,
                 0.68F,
@@ -313,7 +310,7 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
                     0xFF62C8FF);
         } else {
             c.drawScaledText(
-                    "TIER " + menu.inputTier() + " (" + menu.maxInputVoltage() + " EU/t)",
+                    menu.inputLimit() + " FE/t",
                     13,
                     131,
                     0.70F,
@@ -449,22 +446,20 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
             return;
         }
 
-        // EU core bar tooltip [80, 25, 14, 52]
+        // FE core bar tooltip [80, 25, 14, 52]
         if (inside(relMouseX, relMouseY, 80, 25, 14, 52)) {
             c.renderTooltip(
                     List.of(
                             Component.translatable(
-                                    "gui.ecera.giant.eu_stored",
-                                    formatNumber(menu.storedEu()),
+                                    "gui.ecera.giant.fe_stored",
+                                    formatNumber(menu.storedFe()),
                                     formatNumber(menu.energyCapacity())),
                             Component.translatable(
                                     "gui.ecera.giant.tier",
-                                    menu.inputTier(),
-                                    formatNumber(menu.maxInputVoltage())),
+                                    formatNumber(menu.inputLimit())),
                             Component.translatable(
-                                    "gui.ecera.giant.eu_draw",
-                                    String.format(
-                                            java.util.Locale.ROOT, "%.1f", menu.euDrawPerTick()))),
+                                    "gui.ecera.giant.fe_draw",
+                                    formatNumber(menu.feDrawPerTick()))),
                     screenX,
                     screenY);
             return;
@@ -565,11 +560,11 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
         };
     }
 
-    private static String formatNumber(int n) {
+    private static String formatNumber(long n) {
         return String.format(java.util.Locale.ROOT, "%,d", n);
     }
 
-    private static String formatCompact(int n) {
+    private static String formatCompact(long n) {
         if (n >= 1_000_000) {
             return String.format(java.util.Locale.ROOT, "%.1fM", n / 1_000_000.0);
         }

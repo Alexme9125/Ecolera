@@ -268,10 +268,10 @@ public final class EceraJeiPlugin implements IModPlugin {
             if (recipe.output().getCount() > 1) {
                 outName = recipe.output().getCount() + "× " + outName;
             }
-            String euLine =
+            String feLine =
                     Component.translatable(
                                     "jei.ecera.energy_cost",
-                                    EceraDataSync.formatInt(recipe.energyEu()))
+                                    EceraDataSync.formatInt(recipe.energyFe()))
                             .getString();
 
             graphics.drawString(
@@ -300,7 +300,7 @@ public final class EceraJeiPlugin implements IModPlugin {
                             font,
                             Component.translatable(
                                             "gui.ecera.mt.energy",
-                                            EceraDataSync.formatInt(recipe.energyEu()))
+                                            EceraDataSync.formatInt(recipe.energyFe()))
                                     .getString(),
                             maxW),
                     38,
@@ -311,7 +311,7 @@ public final class EceraJeiPlugin implements IModPlugin {
                     font,
                     trim(
                             font,
-                            Component.translatable("jei.ecera.mt.tier_unlimited", euLine)
+                            Component.translatable("jei.ecera.mt.tier_unlimited", feLine)
                                     .getString(),
                             maxW),
                     38,
@@ -410,15 +410,15 @@ public final class EceraJeiPlugin implements IModPlugin {
             arrowFill.draw(graphics, 60, 9);
 
             Font font = Minecraft.getInstance().font;
-            String euTicks =
+            String feTicks =
                     Component.translatable(
                                             "jei.ecera.energy_cost",
-                                            EceraDataSync.formatInt(recipe.euCost()))
+                                            EceraDataSync.formatInt(recipe.feCost()))
                                     .getString()
                             + " / "
                             + recipe.ticks()
                             + "t";
-            graphics.drawString(font, euTicks, 120, 12, 0xFF283240, false);
+            graphics.drawString(font, feTicks, 120, 12, 0xFF283240, false);
             graphics.drawString(
                     font,
                     trim(font, recipe.note().getString(), WIDTH - 16),
@@ -594,8 +594,8 @@ public final class EceraJeiPlugin implements IModPlugin {
             Component stats =
                     Component.translatable(
                             "jei.ecera.fuel_output",
-                            EceraDataSync.formatInt(recipe.euPerBucket()),
-                            EceraDataSync.formatInt(recipe.euPerTick()));
+                            EceraDataSync.formatInt(recipe.fePerBucket()),
+                            EceraDataSync.formatInt(recipe.fePerTick()));
             graphics.drawString(font, fuelName, 54, 10, 0xFF1E3A52, false);
             graphics.drawString(
                     font, trim(font, stats.getString(), WIDTH - 58), 54, 24, 0xFF2C4A2C, false);
@@ -698,7 +698,7 @@ public final class EceraJeiPlugin implements IModPlugin {
                     Component.translatable(
                                     "jei.ecera.fermenter.cost",
                                     recipe.cultureMb(),
-                                    recipe.euCost(),
+                                    recipe.feCost(),
                                     recipe.ticks())
                             .getString();
             graphics.drawString(font, trim(font, formula, WIDTH - 16), 8, 31, 0xFF1A5A6E, false);

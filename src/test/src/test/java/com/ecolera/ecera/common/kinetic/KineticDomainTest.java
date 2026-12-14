@@ -63,7 +63,7 @@ class KineticDomainTest {
         assertEquals(220, KineticCalculation.scaleOutput(100, KineticMachineTier.OVERCLOCKED));
         assertEquals(240, KineticCalculation.scaleOutput(100, KineticMachineTier.PRECISION));
         assertEquals(0, KineticCalculation.scaleOutput(-10, KineticMachineTier.PRECISION));
-        assertEquals(25.0, KineticCalculation.kuToEu(100.0), 1e-9);
+        assertEquals(100.0, KineticCalculation.kuToFe(100.0), 1e-9);
 
         // Over-wind is strictly > maxSafeWind
         assertFalse(KineticCalculation.isOverWind(60.0, RotorSpec.WOOD));

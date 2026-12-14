@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 
-/** Appends standardized electrical parameter tooltips to all Ecolera EU-powered machine blocks. */
+/** Appends standardized electrical parameter tooltips to all Ecolera FE-powered machine blocks. */
 public final class EceraElectricalTooltips {
     private EceraElectricalTooltips() {}
 
@@ -26,30 +26,28 @@ public final class EceraElectricalTooltips {
         Block block = blockItem.getBlock();
         if (block instanceof SolarPanelBlock solarBlock) {
             int outTier = SolarPanelBlockEntity.configuredTier(solarBlock.solarTierSpec());
-            appendElectricalLine(tooltip, outTier);
+            appendElectricalLine(tooltip, (long) SolarTier.outputLimit(outTier));
         } else if (block instanceof QuantumGeneratorBlock) {
             tooltip.add(
-                    Component.translatable("tooltip.ecera.electrical.machine", "1-6", "32-32768")
+                    Component.translatable("tooltip.ecera.electrical.machine", "0–8,388,608")
                             .withStyle(ChatFormatting.GRAY));
         } else if (block instanceof MolecularTransformerBlock) {
             tooltip.add(
                     Component.translatable("tooltip.ecera.electrical.unlimited")
                             .withStyle(ChatFormatting.GRAY));
-        } else if (block instanceof GiantMachineBlock) {
-            appendElectricalLine(tooltip, Math.max(1, EceraConfig.giantBaseTier()));
+        } else if (block instanceof GiantMachineBlock giant) {
+            appendElectricalLine(tooltip, giant.machineType().spec().baseInputLimit(EceraConfig.giantMaxBatchPerLane()));
         } else if (block instanceof GasMachineBlock.Powered) {
             int tier = block == GasRegistry.GAS_GENERATOR.get() ? 2 : 1;
-            appendElectricalLine(tooltip, tier);
+            appendElectricalLine(tooltip, tier == 2 ? 512L : 4096L);
         }
     }
 
-    private static void appendElectricalLine(List<Component> tooltip, int tier) {
-        long maxVoltage = Math.round(SolarTier.packetSize(tier));
+    private static void appendElectricalLine(List<Component> tooltip, long rate) {
         tooltip.add(
                 Component.translatable(
                                 "tooltip.ecera.electrical.machine",
-                                Integer.toString(tier),
-                                Long.toString(maxVoltage))
+                                Long.toString(rate))
                         .withStyle(ChatFormatting.GRAY));
     }
 }

@@ -44,12 +44,12 @@ public final class CultureIncubatorScreen extends EceraScreenBase<CultureIncubat
         }
 
         // Energy bolt [62, 65, 14, 14]
-        int euH =
+        int feH =
                 Math.min(
                         14,
-                        (int) (((long) menu.storedEu() * 14L) / Math.max(1, menu.energyCapacity())));
-        if (euH > 0) {
-            c.blit(TEX, 62, 65 + (14 - euH), 180, 18 + (14 - euH), 14, euH);
+                        (int) (((long) menu.storedFe() * 14L) / Math.max(1, menu.energyCapacity())));
+        if (feH > 0) {
+            c.blit(TEX, 62, 65 + (14 - feH), 180, 18 + (14 - feH), 14, feH);
         }
     }
 
@@ -85,8 +85,8 @@ public final class CultureIncubatorScreen extends EceraScreenBase<CultureIncubat
             c.renderTooltip(
                     List.of(
                             Component.translatable(
-                                    "gui.ecera.giant.eu_stored",
-                                    menu.storedEu(),
+                                    "gui.ecera.giant.fe_stored",
+                                    menu.storedFe(),
                                     menu.energyCapacity())),
                     screenX,
                     screenY);

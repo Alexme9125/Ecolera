@@ -1,6 +1,6 @@
 package com.ecolera.ecera.solar;
 
-import com.ecolera.ecera.common.solar.SolarTier;
+import com.ecolera.ecera.common.solar.QuantumGeneratorEngine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,7 +18,7 @@ public final class QuantumGeneratorMenu extends AbstractContainerMenu {
     private final ContainerData data;
 
     public QuantumGeneratorMenu(int id, Inventory playerInv, FriendlyByteBuf buf) {
-        this(id, playerInv, buf.readBlockPos(), new SimpleContainerData(5));
+        this(id, playerInv, buf.readBlockPos(), new SimpleContainerData(3));
     }
 
     public QuantumGeneratorMenu(
@@ -47,20 +47,15 @@ public final class QuantumGeneratorMenu extends AbstractContainerMenu {
         return (data.get(0) & 0xFFFF) | ((data.get(1) & 0xFFFF) << 16);
     }
 
-    public int tier() {
-        return Math.max(1, Math.min(6, data.get(2)));
+    public int selectedPreset() {
+        for (int i = 0; i < 6; i++) {
+            if (production() == QuantumGeneratorEngine.preset(i)) return i + 1;
+        }
+        return 0;
     }
 
     public boolean isActive() {
-        return data.get(3) != 0;
-    }
-
-    public int packetCount() {
-        return Math.max(1, data.get(4));
-    }
-
-    public int tierPacketSize() {
-        return (int) SolarTier.packetSize(tier());
+        return data.get(2) != 0;
     }
 
     @Override

@@ -4,9 +4,7 @@ import com.ecolera.ecera.common.giant.GiantCornerPort;
 import com.ecolera.ecera.common.giant.GiantMachineEngine;
 import com.ecolera.ecera.common.giant.GiantPortPermissions;
 import com.ecolera.ecera.common.giant.PortAccessMode;
-import com.ecolera.ecera.common.solar.SolarTier;
-import com.ecolera.ecera.config.EceraConfig;
-import com.machinera.mhera.power.EuItems;
+import com.machinera.mhera.power.FeItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -27,17 +25,17 @@ public final class GiantMachineMenu extends EceraMenuBase {
     // Data slot layout (32 synced 16-bit slots):
     // 0..8   : lane progress scaled 0..1000
     // 9..17  : lane batch size 0..3
-    // 18..19 : stored EU (low16, high16)
+    // 18..19 : stored FE (low16, high16)
     // 20..21 : energy capacity (low16, high16)
     // 22     : active total batch M (0..27)
-    // 23..24 : last tick EU draw * 10 (low16, high16)
+    // 23..24 : last tick FE draw * 10 (low16, high16)
     // 25     : input tier (1..14)
     // 26..27 : water mB (low16, high16)
     // 28..29 : water capacity mB (low16, high16)
     // 30     : packed 16-bit GiantPortPermissions
     // 31     : flags bit0=usesInputFluid, bit1=active, bit2=autoSpreadInputs
     // 32     : input fluid registry ID (0 when none)
-    private static final int DATA_COUNT = 33;
+    private static final int DATA_COUNT = 50;
 
     private static final int[][] INPUT_COORDS = {
         {13, 25}, {33, 25}, {53, 25},
@@ -77,18 +75,18 @@ public final class GiantMachineMenu extends EceraMenuBase {
         BlockPos pos = buf.readBlockPos();
         boolean usesInputFluid = false;
         boolean usesAnyFluid = false;
-        int tierHint = EceraConfig.giantBaseTier();
+
         GiantUnitBlockEntity clientBe = null;
         if (playerInventory.player.level().getBlockEntity(pos)
                 instanceof GiantUnitBlockEntity be) {
             clientBe = be;
             usesInputFluid = be.usesInputFluid();
             usesAnyFluid = be.usesAnyFluid();
-            tierHint = be.inputTier();
+
         }
         final boolean fluidInFlag = usesInputFluid;
         final boolean anyFluidFlag = usesAnyFluid;
-        final int initialTier = tierHint;
+
         final GiantUnitBlockEntity resolvedClientBe = clientBe;
         SimpleContainer clientContainer =
                 new SimpleContainer(GiantUnitBlockEntity.INVENTORY_SIZE) {
@@ -104,7 +102,7 @@ public final class GiantMachineMenu extends EceraMenuBase {
                             return true;
                         }
                         if (slot == GiantUnitBlockEntity.SLOT_BATTERY) {
-                            return EuItems.canDischarge(stack, Math.max(initialTier, 14))
+                            return FeItems.canDischarge(stack)
                                     || GiantGasPlatform.isRedstoneDust(stack);
                         }
                         if (slot >= GiantUnitBlockEntity.UPGRADE_START
@@ -246,18 +244,10 @@ public final class GiantMachineMenu extends EceraMenuBase {
                 if (index >= 9 && index < 18) {
                     return eng.laneBatchSize(index - 9);
                 }
-                int storedEu = (int) Math.min(Integer.MAX_VALUE, Math.round(eng.storedEu()));
-                int capEu = (int) Math.min(Integer.MAX_VALUE, Math.round(eng.energyCapacity()));
-                int drawTenths =
-                        (int) Math.min(Integer.MAX_VALUE, Math.round(eng.lastTickEuConsumed() * 10.0));
+                if (index >= 33 && index < 49) return eng.energyWord(index - 33);
+                if (index == 49) return eng.maxBatchPerLane() * GiantMachineEngine.LANE_COUNT;
                 return switch (index) {
-                    case 18 -> EceraSyncData.low16(storedEu);
-                    case 19 -> EceraSyncData.high16(storedEu);
-                    case 20 -> EceraSyncData.low16(capEu);
-                    case 21 -> EceraSyncData.high16(capEu);
                     case 22 -> eng.lastActiveTotalBatch();
-                    case 23 -> EceraSyncData.low16(drawTenths);
-                    case 24 -> EceraSyncData.high16(drawTenths);
                     case 25 -> eng.inputTier();
                     case 26 -> EceraSyncData.low16(eng.waterMb());
                     case 27 -> EceraSyncData.high16(eng.waterMb());
@@ -395,28 +385,32 @@ public final class GiantMachineMenu extends EceraMenuBase {
         return Math.max(0, Math.min(64, data.get(9 + lane)));
     }
 
-    public int storedEu() {
-        return EceraSyncData.unpack32(data.get(18), data.get(19));
+    public long storedFe() {
+        return GiantMachineEngine.readEnergy(data::get, 33);
     }
 
-    public int energyCapacity() {
-        return Math.max(1, EceraSyncData.unpack32(data.get(20), data.get(21)));
+    public long energyCapacity() {
+        return Math.max(1, GiantMachineEngine.readEnergy(data::get, 37));
+    }
+
+    public int maxTotalBatch() {
+        return data.get(49);
     }
 
     public int activeTotalBatch() {
         return Math.max(0, Math.min(GiantMachineEngine.LANE_COUNT * 64, data.get(22)));
     }
 
-    public double euDrawPerTick() {
-        return EceraSyncData.unpack32(data.get(23), data.get(24)) / 10.0;
+    public long feDrawPerTick() {
+        return GiantMachineEngine.readEnergy(data::get, 41);
     }
 
     public int inputTier() {
         return Math.max(1, data.get(25));
     }
 
-    public int maxInputVoltage() {
-        return (int) SolarTier.packetSize(inputTier());
+    public long inputLimit() {
+        return GiantMachineEngine.readEnergy(data::get, 45);
     }
 
     public int waterMb() {

@@ -156,7 +156,7 @@ public class SolarPanelBlock extends Block
             TooltipFlag flag) {
         int day = SolarPanelBlockEntity.configuredDayPower(solarTierSpec);
         int night = SolarPanelBlockEntity.configuredNightPower(solarTierSpec);
-        int storage = SolarPanelBlockEntity.configuredStorage(solarTierSpec);
+        long storage = SolarPanelBlockEntity.configuredStorage(solarTierSpec);
         int tier = SolarPanelBlockEntity.configuredTier(solarTierSpec);
         tooltip.add(
                 Component.translatable("tooltip.ecera.solar.generation", day, night)
@@ -166,7 +166,7 @@ public class SolarPanelBlock extends Block
                                 "tooltip.ecera.solar.storage",
                                 storage,
                                 tier,
-                                (long) SolarTier.packetSize(tier))
+                                (long) SolarTier.outputLimit(tier))
                         .withStyle(ChatFormatting.AQUA));
     }
 }

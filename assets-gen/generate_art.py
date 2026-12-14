@@ -2073,6 +2073,7 @@ def gen_guis() -> Dict[str, dict]:
         sx, sy = 61 + i * 18, 62
         draw_slot(g, sx, sy)
         charge_slots.append({"frame": [sx, sy, 18, 18], "item": [sx + 1, sy + 1]})
+    draw_slot(g, 151, 62, rim_accent=PAL["teal_mid"])
     draw_bolt_14x14(g, 43, 64, lit=True)
     draw_player_inventory(g, 16, 85)
     # Sprites at x >= 196
@@ -2090,6 +2091,7 @@ def gen_guis() -> Dict[str, dict]:
         "energy_bar_pos": [46, 25, 24, 14],
         "text_area": [76, 24, 94, 30],
         "charge_slots": charge_slots,
+        "io_upgrade": {"frame": [151, 62, 18, 18], "item": [152, 63]},
         "player_inventory": {"top_left_item": [17, 86], "hotbar_item": [17, 144]},
         "sprites": {
             "energy_bar_fill": [196, 0, 24, 14],
@@ -2483,6 +2485,7 @@ def gen_guis() -> Dict[str, dict]:
     draw_flame_14x14(g, 76, 36, lit=False, blue=True)
     draw_energy_bar_24x14(g, 98, 24, filled=False)
     draw_slot(g, 134, 22, rim_accent=PAL["cyan_dark"])
+    draw_slot(g, 155, 22, rim_accent=PAL["teal_mid"])
     draw_lcd(g, 72, 54, 86, 22, accent=PAL["teal_mid"])
     draw_player_inventory(g, 7, 83)
     draw_flame_14x14(g, 180, 0, lit=True, blue=True)
@@ -2498,6 +2501,7 @@ def gen_guis() -> Dict[str, dict]:
         "flame_pos": [76, 36, 14, 14],
         "eu_bar_pos": [98, 24, 24, 14],
         "charge_slot": {"frame": [134, 22, 18, 18], "item": [135, 23]},
+        "io_upgrade": {"frame": [155, 22, 18, 18], "item": [156, 23]},
         "lcd": [72, 54, 86, 22],
         "player_inventory": {"top_left_item": [8, 84], "hotbar_item": [8, 142]},
         "sprites": {

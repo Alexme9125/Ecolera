@@ -11,16 +11,13 @@ import com.machinera.mhera.logistics.CellPlatform;
 import com.machinera.mhera.logistics.CellProcessing;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Extensible Forge 1.19.2 strategy adapter bridging any {@link GiantMachineType} to live Machinera
- * 3.0.0 public recipe registries ({@link ProcessingMachine}, {@link WorkshopRecipeRegistry}) or
+ * 4.0.0 public recipe registries ({@link ProcessingMachine}, {@link WorkshopRecipeRegistry}) or
  * custom third-party processing rules.
  */
 public interface GiantRecipeAdapter {
@@ -106,13 +103,8 @@ public interface GiantRecipeAdapter {
             if (id.isEmpty()) {
                 return null;
             }
-            Predicate<String> tagMatcher =
-                    tagName -> {
-                        String clean = tagName.startsWith("#") ? tagName.substring(1) : tagName;
-                        ResourceLocation rl = ResourceLocation.tryParse(clean);
-                        return rl != null && input.is(ItemTags.create(rl));
-                    };
-            ProcessingMachine.Recipe recipe = ProcessingMachine.recipe(machineName, id, tagMatcher);
+            ProcessingMachine.Recipe recipe = ProcessingMachine.recipe(
+                    machineName, id, tag -> EceraBridgePlatform.hasItemTag(input, tag));
             if (recipe == null
                     || recipe.inputCount() <= 0
                     || input.getCount() < recipe.inputCount()) {
@@ -154,7 +146,7 @@ public interface GiantRecipeAdapter {
             }
             for (WorkshopRecipe recipe :
                     WorkshopRecipeRegistry.recipesFor(WorkshopRecipeRegistry.ORE_WASHER)) {
-                if (recipe.inputs().isEmpty() || recipe.outputs().isEmpty()) {
+                if (recipe.inputs().size() != 1 || recipe.outputs().isEmpty()) {
                     continue;
                 }
                 WorkshopIngredient req = recipe.inputs().get(0);
@@ -171,7 +163,9 @@ public interface GiantRecipeAdapter {
                         resolvedOuts.add(new ItemStack(outItem, outEntry.count()));
                     }
                 }
-                if (!resolvedOuts.isEmpty()) {
+                // Losing even one byproduct changes the material balance. Reject the entire match.
+                if (resolvedOuts.size() == recipe.outputs().size()
+                        && resolvedOuts.stream().noneMatch(ItemStack::isEmpty)) {
                     return new ResolvedRecipe(req.count(), List.copyOf(resolvedOuts), false);
                 }
             }
@@ -184,11 +178,7 @@ public interface GiantRecipeAdapter {
             }
             if (spec.startsWith("#")) {
                 return ProcessingMachine.matchesTagAlias(
-                        spec.substring(1),
-                        tag -> {
-                            ResourceLocation rl = ResourceLocation.tryParse(tag);
-                            return rl != null && stack.is(ItemTags.create(rl));
-                        });
+                        spec.substring(1), tag -> EceraBridgePlatform.hasItemTag(stack, tag));
             }
             return spec.equals(itemId);
         }

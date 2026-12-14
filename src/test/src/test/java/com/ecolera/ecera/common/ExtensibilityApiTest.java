@@ -87,7 +87,7 @@ class ExtensibilityApiTest {
         assertEquals(0, gen.fillGas(waterGas, 500, false));
         assertEquals(foreignFluidId, gen.storedFluidId());
 
-        // Partial drain preserves original fluidId; burning produces EU
+        // Partial drain preserves original fluidId; burning produces FE
         assertEquals(200, gen.drainGas(200, false));
         assertEquals(800, gen.gasMb());
         assertEquals(foreignFluidId, gen.storedFluidId());
@@ -121,15 +121,15 @@ class ExtensibilityApiTest {
         ResolvedGasFuel resolved =
                 registry.resolve("addon:hydrogen_fluid", "c", tag -> false).orElseThrow();
         assertEquals("addon:hydrogen_fluid", resolved.fluidId());
-        assertEquals(256, resolved.definition().euPerTick());
+        assertEquals(256, resolved.definition().fePerTick());
         assertEquals(20, resolved.definition().furnaceMbPerItem());
 
-        // High-tier addon gas turbine: 64,000 mB tank, 100,000 EU buffer, EV Tier 4 (2048 EU/t)
+        // High-tier addon gas turbine: 64,000 mB tank, 400,000 FE buffer, EV Tier 4 (8,192 FE/t)
         GasGeneratorEngine evTurbine = new GasGeneratorEngine(64_000, 100_000.0, 4);
         assertEquals(64_000, evTurbine.tankCapacityMb());
-        assertEquals(100_000.0, evTurbine.euCapacity(), 1e-9);
+        assertEquals(100_000.0, evTurbine.bufferCapacity(), 1e-9);
         assertEquals(4, evTurbine.outputTier());
-        assertEquals(2_048.0, SolarTier.packetSize(evTurbine.outputTier()), 1e-9);
+        assertEquals(8_192.0, SolarTier.outputLimit(evTurbine.outputTier()), 1e-9);
 
         assertEquals(64_000, evTurbine.fillGas(resolved, 100_000, false));
         double generated = evTurbine.tick(null);
@@ -231,8 +231,8 @@ class ExtensibilityApiTest {
 
         // WaterGasEngine custom PV bonus + custom recipe tick
         WaterGasEngine wg = new WaterGasEngine();
-        wg.setCustomSolarBonusEuPerTick(8.0);
-        assertEquals(10.0, wg.effectiveSolarEuPerTick(), 1e-9);
+        wg.setCustomSolarBonusFePerTick(8.0);
+        assertEquals(16.0, wg.effectiveSolarFePerTick(), 1e-9);
         wg.fillWater(1_000, false);
         GasMachineOutcome wgOut = GasMachineOutcome.IDLE;
         for (int t = 0; t < customWaterGas.ticks(); t++) {
@@ -240,7 +240,7 @@ class ExtensibilityApiTest {
                     true,
                     customWaterGas.inputFluidMb(),
                     customWaterGas.outputFluidMb(),
-                    customWaterGas.baseEuPerTick(),
+                    customWaterGas.baseFePerTick(),
                     customWaterGas.ticks(),
                     true, true, true, false, true);
         }
@@ -251,14 +251,14 @@ class ExtensibilityApiTest {
         // CultureIncubatorEngine custom recipe tick
         CultureIncubatorEngine ci = new CultureIncubatorEngine();
         ci.fillWater(500, false);
-        ci.injectEu(1_000.0);
+        ci.injectFe(1_000.0);
         GasMachineOutcome ciOut = GasMachineOutcome.IDLE;
         for (int t = 0; t < customCulture.ticks(); t++) {
             ciOut = ci.tickCustom(
                     true,
                     customCulture.inputFluidMb(),
                     customCulture.outputFluidMb(),
-                    customCulture.baseEuPerTick(),
+                    customCulture.baseFePerTick(),
                     customCulture.ticks());
         }
         assertEquals(GasMachineOutcome.COMPLETED, ciOut);
@@ -267,7 +267,7 @@ class ExtensibilityApiTest {
         // OrganicFermenterEngine explicit custom recipe tick
         OrganicFermenterEngine of = new OrganicFermenterEngine();
         of.fillCulture(500, false);
-        of.injectEu(1_000.0);
+        of.injectFe(1_000.0);
         GasMachineOutcome ofOut = GasMachineOutcome.IDLE;
         for (int t = 0; t < customFerment.ticks(); t++) {
             ofOut = of.tickCustom(
@@ -275,7 +275,7 @@ class ExtensibilityApiTest {
                     1,
                     customFerment.outputFluidMb(),
                     customFerment.inputFluidMb(),
-                    customFerment.baseEuPerTick(),
+                    customFerment.baseFePerTick(),
                     customFerment.ticks(),
                     true);
         }
@@ -363,7 +363,7 @@ class ExtensibilityApiTest {
 
         // Verify GiantMachineEngine consumes custom input fluid AND produces custom output fluid
         GiantMachineEngine engine = new GiantMachineEngine(customSpec);
-        engine.injectEu(engine.energyCapacity());
+        engine.injectFe(engine.energyCapacity());
         assertEquals(2_000, engine.fillInputFluid(2_000, false));
         AtomicInteger completedOps = new AtomicInteger();
 
@@ -503,8 +503,8 @@ class ExtensibilityApiTest {
                     }
                     return 0.0;
                 });
-        assertEquals(32_768.0, genResult.generatedEu(), 1e-9);
-        assertEquals(10_000.0, genResult.distributedEu(), 1e-9);
+        assertEquals(32_768.0, genResult.generatedFe(), 1e-9);
+        assertEquals(10_000.0, genResult.distributedFe(), 1e-9);
         assertEquals(10_000.0, charged[0], 1e-9);
 
         // Molecular Transformer programmatic addon registry
@@ -691,7 +691,7 @@ class ExtensibilityApiTest {
         assertEquals(500, inc.fillInputFluid("avera:organic_mana", 500, false));
         assertEquals("avera:organic_mana", inc.inputFluidId());
         assertEquals(0, inc.fillInputFluid(EceraIds.MINECRAFT_WATER_ID, 500, false), "No mixing input fluids");
-        inc.injectEu(1_000.0);
+        inc.injectFe(1_000.0);
 
         GasMachineOutcome out = GasMachineOutcome.IDLE;
         for (int t = 1; t <= 40; t++) {
@@ -713,7 +713,7 @@ class ExtensibilityApiTest {
         // WaterGasEngine custom operationTicks and dynamic output fluid
         WaterGasEngine wg = new WaterGasEngine();
         wg.fillInputFluid("avera:inorganic_mana", 400, false);
-        wg.injectEu(1_000.0);
+        wg.injectFe(1_000.0);
         for (int t = 1; t <= 50; t++) {
             out = wg.tickCustom(true, 100, 250, 5.0, 50, "avera:vapor_mana", false, false, false, false, false);
             if (t == 1) {
@@ -727,7 +727,7 @@ class ExtensibilityApiTest {
         // OrganicFermenterEngine dynamic output fluid + operationTicks
         OrganicFermenterEngine ferm = new OrganicFermenterEngine();
         ferm.fillInputFluid(EceraIds.CULTURE_MEDIUM_ID, 500, false);
-        ferm.injectEu(1_000.0);
+        ferm.injectFe(1_000.0);
         for (int t = 1; t <= 60; t++) {
             out = ferm.tickCustom(true, 1, 200, 50, 2.0, 60, "avera:organic_mana", true);
             if (t == 1) {

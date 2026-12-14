@@ -2,19 +2,15 @@ package com.ecolera.ecera.compat;
 
 import com.ecolera.ecera.bridge.EceraExternalRecipes;
 import com.ecolera.ecera.common.config.EceraIds;
-import com.ecolera.ecera.common.gas.CultureIncubatorEngine;
 import com.ecolera.ecera.common.gas.GasFuelDefinition;
 import com.ecolera.ecera.common.gas.GasFuelRegistry;
 import com.ecolera.ecera.common.gas.GasFuelSpec;
-import com.ecolera.ecera.common.gas.GasFurnaceEngine;
 import com.ecolera.ecera.common.gas.GasProcessMachine;
 import com.ecolera.ecera.common.gas.GasProcessRecipe;
 import com.ecolera.ecera.common.gas.GasProcessRegistry;
 import com.ecolera.ecera.common.gas.OrganicFermenterEngine;
-import com.ecolera.ecera.common.gas.WaterGasEngine;
 import com.ecolera.ecera.common.giant.GiantMachineEngine;
 import com.ecolera.ecera.common.giant.GiantMachineSpec;
-import com.ecolera.ecera.common.solar.SolarTier;
 import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.gas.EceraFluids;
 import com.ecolera.ecera.giant.GiantGasModule;
@@ -49,7 +45,7 @@ public final class CompatRecipes {
     private CompatRecipes() {}
 
     /** Display entry for a single active {@code ecc2:molecular_transformer} recipe. */
-    public record MtEntry(String id, List<ItemStack> inputs, ItemStack output, long energyEu) {}
+    public record MtEntry(String id, List<ItemStack> inputs, ItemStack output, long energyFe) {}
 
     /** Display entry for Water Gas Machine or Culture Incubator fluid synthesis. */
     public record FluidProcessEntry(
@@ -59,7 +55,7 @@ public final class CompatRecipes {
             int inputFluidMb,
             Fluid outputFluid,
             int outputFluidMb,
-            int euCost,
+            int feCost,
             int ticks,
             Component note) {}
 
@@ -76,15 +72,15 @@ public final class CompatRecipes {
         }
     }
 
-    /** Display entry for a combustible Gas Generator fuel (EU / 1,000 mB @ EU/t). */
+    /** Display entry for a combustible Gas Generator fuel (FE / 1,000 mB @ FE/t). */
     public record GasGenFuelEntry(
             String id,
             GasFuelDefinition definition,
             Component displayName,
             Fluid fluid,
             int amountMb,
-            int euPerBucket,
-            int euPerTick) {
+            int fePerBucket,
+            int fePerTick) {
         public GasFuelSpec spec() {
             return definition == null ? null : definition.legacySpec();
         }
@@ -100,7 +96,7 @@ public final class CompatRecipes {
             int cultureMb,
             Fluid biogasFluid,
             int biogasMb,
-            int euCost,
+            int feCost,
             int ticks) {}
 
     /**
@@ -123,8 +119,8 @@ public final class CompatRecipes {
             int lanes,
             int batchPerLane,
             int baseTier,
-            int maxPacketEu,
-            int baseEuPerTick,
+            int maxPacketFe,
+            int baseFePerTick,
             int baseTicks,
             int waterPerOpMb,
             int waterCapacityMb,
@@ -157,7 +153,7 @@ public final class CompatRecipes {
         Component note =
                 Component.translatable(
                         "jei.ecera.water_gas.note",
-                        EceraDataSync.formatInt(EceraConfig.waterGasSolarEuPerTick()));
+                        EceraDataSync.formatInt(EceraConfig.waterGasSolarFePerTick()));
         for (GasProcessRecipe recipe :
                 GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.WATER_GAS_MACHINE)) {
             List<ItemStack> inputs =
@@ -176,7 +172,7 @@ public final class CompatRecipes {
                                 recipe.inputFluidMb(),
                                 outFluid,
                                 recipe.outputFluidMb(),
-                                recipe.euCost(),
+                                recipe.feCost(),
                                 recipe.ticks(),
                                 note));
             }
@@ -219,8 +215,8 @@ public final class CompatRecipes {
             }
             String actualId = GiantGasPlatform.fluidId(fluid);
             Component name = GiantGasPlatform.fuelDisplayName(def, actualId);
-            int euPerBucket = effectiveEuPerBucket(def);
-            int euPerTick = effectiveEuPerTick(def);
+            int fePerBucket = effectiveFePerBucket(def);
+            int fePerTick = effectiveFePerTick(def);
             list.add(
                     new GasGenFuelEntry(
                             "ecera:gas_generator/" + sanitizePath(def.id()),
@@ -228,8 +224,8 @@ public final class CompatRecipes {
                             name,
                             fluid,
                             1000,
-                            euPerBucket,
-                            euPerTick));
+                            fePerBucket,
+                            fePerTick));
         }
         return list;
     }
@@ -257,7 +253,7 @@ public final class CompatRecipes {
                                 recipe.inputFluidMb(),
                                 outFluid,
                                 recipe.outputFluidMb(),
-                                recipe.euCost(),
+                                recipe.feCost(),
                                 recipe.ticks(),
                                 note));
             }
@@ -305,7 +301,7 @@ public final class CompatRecipes {
                                 culturePerOp,
                                 biogas,
                                 yieldMb,
-                                OrganicFermenterEngine.BASE_EU_PER_OP,
+                                OrganicFermenterEngine.BASE_FE_PER_OP,
                                 OrganicFermenterEngine.BASE_TICKS_PER_OP));
             }
         }
@@ -340,7 +336,7 @@ public final class CompatRecipes {
                                 recipe.inputFluidMb(),
                                 outFluid,
                                 yieldMb,
-                                recipe.euCost(),
+                                recipe.feCost(),
                                 recipe.ticks()));
             }
         }
@@ -385,32 +381,32 @@ public final class CompatRecipes {
         return exact != Fluids.EMPTY ? exact : fallback;
     }
 
-    private static int effectiveEuPerBucket(GasFuelDefinition def) {
+    private static int effectiveFePerBucket(GasFuelDefinition def) {
         GasFuelSpec legacy = def.legacySpec();
-        if (legacy == GasFuelSpec.WATER_GAS && def.euPerBucket() == GasFuelRegistry.WATER_GAS.euPerBucket()) {
+        if (legacy == GasFuelSpec.WATER_GAS && def.fePerBucket() == GasFuelRegistry.WATER_GAS.fePerBucket()) {
             return EceraConfig.waterGasEnergyPerBucket();
         }
-        if (legacy == GasFuelSpec.NATURAL_GAS && def.euPerBucket() == GasFuelRegistry.NATURAL_GAS.euPerBucket()) {
+        if (legacy == GasFuelSpec.NATURAL_GAS && def.fePerBucket() == GasFuelRegistry.NATURAL_GAS.fePerBucket()) {
             return EceraConfig.naturalGasEnergyPerBucket();
         }
-        if (legacy == GasFuelSpec.BIOGAS && def.euPerBucket() == GasFuelRegistry.BIOGAS.euPerBucket()) {
+        if (legacy == GasFuelSpec.BIOGAS && def.fePerBucket() == GasFuelRegistry.BIOGAS.fePerBucket()) {
             return EceraConfig.biogasEnergyPerBucket();
         }
-        return def.euPerBucket();
+        return def.fePerBucket();
     }
 
-    private static int effectiveEuPerTick(GasFuelDefinition def) {
+    private static int effectiveFePerTick(GasFuelDefinition def) {
         GasFuelSpec legacy = def.legacySpec();
-        if (legacy == GasFuelSpec.WATER_GAS && def.euPerTick() == GasFuelRegistry.WATER_GAS.euPerTick()) {
-            return EceraConfig.waterGasOutputEuPerTick();
+        if (legacy == GasFuelSpec.WATER_GAS && def.fePerTick() == GasFuelRegistry.WATER_GAS.fePerTick()) {
+            return EceraConfig.waterGasOutputFePerTick();
         }
-        if (legacy == GasFuelSpec.NATURAL_GAS && def.euPerTick() == GasFuelRegistry.NATURAL_GAS.euPerTick()) {
-            return EceraConfig.naturalGasOutputEuPerTick();
+        if (legacy == GasFuelSpec.NATURAL_GAS && def.fePerTick() == GasFuelRegistry.NATURAL_GAS.fePerTick()) {
+            return EceraConfig.naturalGasOutputFePerTick();
         }
-        if (legacy == GasFuelSpec.BIOGAS && def.euPerTick() == GasFuelRegistry.BIOGAS.euPerTick()) {
-            return EceraConfig.biogasOutputEuPerTick();
+        if (legacy == GasFuelSpec.BIOGAS && def.fePerTick() == GasFuelRegistry.BIOGAS.fePerTick()) {
+            return EceraConfig.biogasOutputFePerTick();
         }
-        return def.euPerTick();
+        return def.fePerTick();
     }
 
     private static String sanitizePath(String raw) {
@@ -516,8 +512,8 @@ public final class CompatRecipes {
                             GiantMachineEngine.LANE_COUNT,
                             EceraConfig.giantMaxBatchPerLane(),
                             spec.baseTier(),
-                            (int) Math.round(SolarTier.packetSize(spec.baseTier())),
-                            spec.baseEuPerTick(),
+                            Math.toIntExact(spec.baseInputLimit(com.ecolera.ecera.config.EceraConfig.giantMaxBatchPerLane())),
+                            spec.baseFePerTick(),
                             spec.baseOperationTicks(),
                             spec.waterPerOperationMb(),
                             spec.waterTankCapacityMb(),
@@ -556,7 +552,7 @@ public final class CompatRecipes {
                                         EceraDataSync.formatInt(
                                                 EceraConfig.naturalGasEnergyPerBucket()),
                                         EceraDataSync.formatInt(
-                                                EceraConfig.naturalGasOutputEuPerTick())))));
+                                                EceraConfig.naturalGasOutputFePerTick())))));
         pages.add(
                 new InfoPage(
                         "ecera:info/giant_machines",
@@ -600,7 +596,7 @@ public final class CompatRecipes {
                     "jei.ecera.giant.spec_water",
                     entry.lanes(),
                     entry.batchPerLane(),
-                    entry.baseEuPerTick(),
+                    entry.baseFePerTick(),
                     entry.baseTicks(),
                     EceraDataSync.formatInt(entry.waterPerOpMb()));
         }
@@ -609,7 +605,7 @@ public final class CompatRecipes {
                     "jei.ecera.giant.spec_scrap",
                     entry.lanes(),
                     entry.batchPerLane(),
-                    entry.baseEuPerTick(),
+                    entry.baseFePerTick(),
                     entry.baseTicks(),
                     entry.scrapChanceDenom());
         }
@@ -617,7 +613,7 @@ public final class CompatRecipes {
                 "jei.ecera.giant.spec",
                 entry.lanes(),
                 entry.batchPerLane(),
-                entry.baseEuPerTick(),
+                entry.baseFePerTick(),
                 entry.baseTicks());
     }
 
@@ -626,7 +622,7 @@ public final class CompatRecipes {
         return Component.translatable(
                 "jei.ecera.giant.power",
                 entry.baseTier(),
-                EceraDataSync.formatInt(entry.maxPacketEu()));
+                EceraDataSync.formatInt(entry.maxPacketFe()));
     }
 
     private static List<ItemStack> collectCoalDustInputs() {

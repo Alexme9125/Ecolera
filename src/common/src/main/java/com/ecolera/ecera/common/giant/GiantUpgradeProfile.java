@@ -3,7 +3,7 @@ package com.ecolera.ecera.common.giant;
 import com.ecolera.ecera.common.config.EceraConfigDefaults;
 
 /**
- * IC2 machine upgrade counts and scaling math (Overclockers, Transformers, Energy Storage).
+ * Upgrade counts and scaling for speed, shared FE throughput and storage.
  *
  * @param overclockers    number of Overclocker Upgrades ({@code >= 0})
  * @param transformers    number of Transformer Upgrades ({@code >= 0})
@@ -53,40 +53,47 @@ public record GiantUpgradeProfile(int overclockers, int transformers, int storag
     }
 
     /**
-     * Computes scaled EU/t per single active operation: {@code baseEuPerTick * 1.6^overclockers}.
+     * Computes scaled FE/t per single active operation: {@code baseFePerTick * 1.6^overclockers}.
      *
-     * @param baseEuPerTick base EU/t ({@code > 0})
-     * @return upgraded EU/t per operation
+     * @param baseFePerTick base FE/t ({@code > 0})
+     * @return upgraded FE/t per operation
      */
-    public double euPerTickPerOp(int baseEuPerTick) {
-        if (baseEuPerTick <= 0) {
-            throw new IllegalArgumentException("baseEuPerTick must be > 0");
+    public long fePerTickPerOp(int baseFePerTick) {
+        if (baseFePerTick <= 0) {
+            throw new IllegalArgumentException("baseFePerTick must be > 0");
         }
-        return euPerTickPerOp((double) baseEuPerTick);
+        // 1.6^94 already exceeds a signed 64-bit amount. Keep the slot removable and pause
+        // unaffordable work instead of allowing an overflow to fabricate a free operation.
+        if (overclockers >= 94) return Long.MAX_VALUE;
+        return Math.round(baseFePerTick * Math.pow(OVERCLOCKER_ENERGY_FACTOR, overclockers));
     }
 
     /**
-     * Computes scaled EU/t per single active operation for fractional/custom recipe EU/t values.
+     * Computes scaled FE/t per single active operation for fractional/custom recipe FE/t values.
      *
-     * @param baseEuPerTick base EU/t ({@code >= 0.0})
-     * @return upgraded EU/t per operation
+     * @param baseFePerTick base FE/t ({@code >= 0.0})
+     * @return upgraded FE/t per operation
      */
-    public double euPerTickPerOp(double baseEuPerTick) {
-        if (!Double.isFinite(baseEuPerTick) || baseEuPerTick < 0.0) {
-            throw new IllegalArgumentException("baseEuPerTick must be finite and >= 0");
+    public double fePerTickPerOp(double baseFePerTick) {
+        if (!Double.isFinite(baseFePerTick) || baseFePerTick < 0.0) {
+            throw new IllegalArgumentException("baseFePerTick must be finite and >= 0");
         }
-        if (baseEuPerTick == 0.0 || overclockers == 0) {
-            return baseEuPerTick;
+        if (baseFePerTick == 0.0 || overclockers == 0) {
+            return baseFePerTick;
         }
-        return baseEuPerTick * Math.pow(OVERCLOCKER_ENERGY_FACTOR, overclockers);
+        double cost = baseFePerTick * Math.pow(OVERCLOCKER_ENERGY_FACTOR, overclockers);
+        if (!Double.isFinite(cost) || cost >= Long.MAX_VALUE) {
+            return Long.MAX_VALUE;
+        }
+        return Math.round(cost);
     }
 
-    /**
-     * Computes effective IC2 input tier: {@code min(MAX_EFFECTIVE_TIER, baseTier + transformers)}.
-     *
-     * @param baseTier base tier ({@code >= 1})
-     * @return effective voltage tier
-     */
+    /** Multiplies shared FE input by four for each of the first four I/O upgrades. */
+    public long inputRate(long basePower) {
+        long rate = Math.max(4_096L, Math.multiplyExact(64L, basePower));
+        return Math.multiplyExact(rate, 1L << (2 * Math.min(4, transformers)));
+    }
+
     public int effectiveTier(int baseTier) {
         if (baseTier < 1) {
             throw new IllegalArgumentException("baseTier must be >= 1");
@@ -95,10 +102,10 @@ public record GiantUpgradeProfile(int overclockers, int transformers, int storag
     }
 
     /**
-     * Computes total EU storage capacity: {@code baseCapacity + 10_000 * storageUpgrades}.
+     * Computes total FE storage capacity: {@code baseCapacity + 40_000 * storageUpgrades}.
      *
-     * @param baseCapacity base machine EU capacity ({@code >= 0})
-     * @return upgraded EU capacity
+     * @param baseCapacity base machine FE capacity ({@code >= 0})
+     * @return upgraded FE capacity
      */
     public double energyCapacity(int baseCapacity) {
         if (baseCapacity < 0) {

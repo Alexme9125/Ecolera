@@ -1,0 +1,55 @@
+name: Build Era dependencies
+description: Build the pinned Wikiera API and the matching Machinera release JAR
+inputs:
+  loader:
+    description: forge or neoforge
+    required: true
+  target:
+    description: Minecraft version
+    required: true
+  machinera-ref:
+    description: Exact Machinera commit selected by the workflow
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: spectrum527/Wikiera
+        ref: ec27a0ce8c6478d05b3c933f73e5becc0df903be
+        path: build/dependencies/Wikiera
+        persist-credentials: false
+    - uses: actions/checkout@v4
+      with:
+        repository: spectrum527/Machinera
+        ref: ${{ inputs.machinera-ref }}
+        path: build/dependencies/Machinera
+        persist-credentials: false
+    - name: Build Wikiera SPI and target-specific Machinera
+      shell: bash
+      env:
+        LOADER: ${{ inputs.loader }}
+        TARGET: ${{ inputs.target }}
+      run: |
+        set -euo pipefail
+        version="$(sed -n 's/^mhera_version=//p' gradle.properties)"
+        test -n "$version"
+        libs="$PWD/../.mhera-libs"
+        mkdir -p "$libs"
+        cd build/dependencies/Wikiera
+        sha256sum -c gradle/wrapper/gradle-wrapper.jar.sha256
+        ./gradlew :common:jar --console=plain
+        export MHERA_WIKIERA_COMMON_JAR="$PWD/src/common/build/libs/common-$version.jar"
+        cp "$MHERA_WIKIERA_COMMON_JAR" "$libs/wikiera-common-$version.jar"
+        cd ../Machinera
+        sha256sum -c gradle/wrapper/gradle-wrapper.jar.sha256
+        task=jar
+        if [[ "$LOADER" == forge ]]; then task=reobfJar; fi
+        # Common integration tests run against the 1.21.1 platform artifact.
+        if [[ "$LOADER" == neoforge && "$TARGET" != 1.21.1 ]]; then
+          ./gradlew :neoforge:1.21.1:jar --console=plain
+          cp "src/neoforge/1.21.1/build/libs/mhera-neoforge-1.21.1-$version.jar" "$libs/"
+        fi
+        ./gradlew ":${LOADER}:${TARGET}:$task" --console=plain
+        cp "src/$LOADER/$TARGET/build/libs/mhera-$LOADER-$TARGET-$version.jar" "$libs/"
+        sha256sum "$libs/"*.jar

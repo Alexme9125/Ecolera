@@ -1,5 +1,6 @@
 package com.ecolera.ecera.solar;
 
+import com.ecolera.ecera.common.solar.MolecularTransformerEngine;
 import com.machinera.mhera.gui.DeviceAccessMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -29,7 +30,7 @@ public final class MolecularTransformerMenu extends DeviceAccessMenu {
                 buf.readBlockPos(),
                 null,
                 createClientHandler(),
-                new SimpleContainerData(8));
+                new SimpleContainerData(18));
     }
 
     public MolecularTransformerMenu(
@@ -74,24 +75,29 @@ public final class MolecularTransformerMenu extends DeviceAccessMenu {
         }
     }
 
-    public long totalEu() {
-        return (((long) (data.get(0) & 0xFFFF)) | (((long) (data.get(1) & 0xFFFF)) << 16));
+    /** Intake buffered for the next work tick, excluded from the progress readout. */
+    public long pendingFe() {
+        return MolecularTransformerEngine.readEnergy(data::get, 12);
+    }
+
+    public long totalFe() {
+        return MolecularTransformerEngine.readEnergy(data::get, 0);
     }
 
     public long energyUsed() {
-        return (((long) (data.get(2) & 0xFFFF)) | (((long) (data.get(3) & 0xFFFF)) << 16));
+        return MolecularTransformerEngine.readEnergy(data::get, 4);
     }
 
     public long lastTickPower() {
-        return (((long) (data.get(4) & 0xFFFF)) | (((long) (data.get(5) & 0xFFFF)) << 16));
+        return MolecularTransformerEngine.readEnergy(data::get, 8);
     }
 
     public int progressPercent() {
-        return Math.max(0, Math.min(100, data.get(6)));
+        return Math.max(0, Math.min(100, data.get(16)));
     }
 
     public int flags() {
-        return data.get(7);
+        return data.get(17);
     }
 
     public boolean isWorking() {

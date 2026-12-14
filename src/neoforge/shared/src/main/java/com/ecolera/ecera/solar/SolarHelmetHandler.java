@@ -11,7 +11,7 @@ import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantUnitBlock;
 import com.ecolera.ecera.kinetic.AdvancedKineticBlock;
 import com.ecolera.ecera.kinetic.IridiumRotorItem;
-import com.machinera.mhera.power.EuItems;
+import com.machinera.mhera.power.FeItems;
 import com.machinera.mhera.industrial.Radiation;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -49,7 +49,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  *       ({@code feet -> legs -> chest -> offhand -> main -> self}).
  *   <li>Full Quantum Helmet abilities on Hybrid &amp; Ultimate helmets (underwater oxygen refill,
  *       Poison/Wither/IC2 Radiation clearing, auto-feeding {@code mhera:filled_tin_can}).
- *   <li>Shapeless Hybrid → Ultimate upgrade dye color &amp; EU preservation.
+ *   <li>Shapeless Hybrid → Ultimate upgrade dye color &amp; FE preservation.
  *   <li>Armor defense attributes &amp; rich tooltips across 1.21.1 and 26.x.
  * </ul>
  */
@@ -109,8 +109,8 @@ public final class SolarHelmetHandler {
                 isRaining,
                 canRain,
                 EceraConfig.helmetsChargeArmorOnly(),
-                (slot, offerEu, helmetTier) ->
-                        routeCharge(player, head, helmet, slot, offerEu, helmetTier));
+                (slot, offerFe, helmetTier) ->
+                        routeCharge(player, head, helmet, slot, offerFe, helmetTier));
 
         if (def.hasQuantumAbilities()) {
             applyQuantumAbilities(player, head, helmet, engine);
@@ -148,28 +148,28 @@ public final class SolarHelmetHandler {
             ItemStack headStack,
             EceraSolarHelmet helmet,
             SolarHelmetEngine.ChargeTargetSlot target,
-            double offerEu,
+            double offerFe,
             int helmetTier) {
         return switch (target) {
-            case FEET -> chargeStack(player.getItemBySlot(EquipmentSlot.FEET), offerEu, helmetTier);
-            case LEGS -> chargeStack(player.getItemBySlot(EquipmentSlot.LEGS), offerEu, helmetTier);
+            case FEET -> chargeStack(player.getItemBySlot(EquipmentSlot.FEET), offerFe, helmetTier);
+            case LEGS -> chargeStack(player.getItemBySlot(EquipmentSlot.LEGS), offerFe, helmetTier);
             case CHEST ->
-                    chargeStack(player.getItemBySlot(EquipmentSlot.CHEST), offerEu, helmetTier);
-            case OFFHAND -> chargeStack(player.getOffhandItem(), offerEu, helmetTier);
-            case MAIN -> chargeMainInventory(player, offerEu, helmetTier);
-            case SELF -> helmet.eceraCharge(headStack, offerEu, helmetTier, false, false);
+                    chargeStack(player.getItemBySlot(EquipmentSlot.CHEST), offerFe, helmetTier);
+            case OFFHAND -> chargeStack(player.getOffhandItem(), offerFe, helmetTier);
+            case MAIN -> chargeMainInventory(player, offerFe, helmetTier);
+            case SELF -> helmet.eceraCharge(headStack, offerFe, helmetTier, false, false);
         };
     }
 
-    private static double chargeStack(ItemStack stack, double offerEu, int tier) {
-        if (stack.isEmpty() || offerEu <= 0.0) {
+    private static double chargeStack(ItemStack stack, double offerFe, int tier) {
+        if (stack.isEmpty() || offerFe <= 0.0) {
             return 0.0;
         }
-        return EuItems.charge(stack, offerEu, tier);
+        return FeItems.charge(stack, (long) offerFe);
     }
 
-    private static double chargeMainInventory(ServerPlayer player, double offerEu, int tier) {
-        double remaining = offerEu;
+    private static double chargeMainInventory(ServerPlayer player, double offerFe, int tier) {
+        double remaining = offerFe;
         if (remaining > 0.0) {
             remaining -= chargeOptionalCurios(player, remaining, tier);
         }
@@ -178,18 +178,18 @@ public final class SolarHelmetHandler {
         for (int i = 0; i < mainSize && remaining > 0.0; i++) {
             ItemStack stack = inv.getItem(i);
             if (!stack.isEmpty()) {
-                double accepted = EuItems.charge(stack, remaining, tier);
+                double accepted = FeItems.charge(stack, (long) remaining);
                 if (accepted > 0.0) {
                     remaining -= accepted;
                 }
             }
         }
-        return offerEu - remaining;
+        return offerFe - remaining;
     }
 
     /** Optionally charges electric items equipped in Curios slots when Curios is installed. */
-    private static double chargeOptionalCurios(ServerPlayer player, double offerEu, int tier) {
-        if (offerEu <= 0.0 || !ModList.get().isLoaded("curios")) {
+    private static double chargeOptionalCurios(ServerPlayer player, double offerFe, int tier) {
+        if (offerFe <= 0.0 || !ModList.get().isLoaded("curios")) {
             return 0.0;
         }
         if (!curiosProbeAttempted) {
@@ -223,17 +223,17 @@ public final class SolarHelmetHandler {
             Method getSlots = equipped.getClass().getMethod("getSlots");
             Method getStack = equipped.getClass().getMethod("getStackInSlot", int.class);
             int slots = (int) getSlots.invoke(equipped);
-            double remaining = offerEu;
+            double remaining = offerFe;
             for (int i = 0; i < slots && remaining > 0.0; i++) {
                 Object rawStack = getStack.invoke(equipped, i);
                 if (rawStack instanceof ItemStack stack && !stack.isEmpty()) {
-                    double accepted = EuItems.charge(stack, remaining, tier);
+                    double accepted = FeItems.charge(stack, (long) remaining);
                     if (accepted > 0.0) {
                         remaining -= accepted;
                     }
                 }
             }
-            return offerEu - remaining;
+            return offerFe - remaining;
         } catch (Throwable ignored) {
             curiosGetInventory = null;
             return 0.0;
@@ -245,8 +245,8 @@ public final class SolarHelmetHandler {
             ItemStack headStack,
             EceraSolarHelmet helmet,
             SolarHelmetEngine engine) {
-        double storedEu = helmet.eceraStored(headStack);
-        if (storedEu <= 0.0) {
+        double storedFe = helmet.eceraStored(headStack);
+        if (storedFe <= 0.0) {
             return;
         }
 
@@ -259,7 +259,7 @@ public final class SolarHelmetHandler {
 
         var plan =
                 engine.evaluateQuantumAbilities(
-                        storedEu,
+                        storedFe,
                         air,
                         hasWither,
                         hasPoison,
@@ -273,19 +273,19 @@ public final class SolarHelmetHandler {
         double spent = 0.0;
         if (plan.refillOxygen()) {
             player.setAirSupply(SolarHelmetEngine.OXYGEN_REFILL_TARGET_AIR);
-            spent += SolarHelmetEngine.OXYGEN_REFILL_EU_COST;
+            spent += SolarHelmetEngine.OXYGEN_REFILL_FE_COST;
         }
         if (plan.cureWither()) {
             player.removeEffect(MobEffects.WITHER);
-            spent += SolarHelmetEngine.CURE_WITHER_EU_COST;
+            spent += SolarHelmetEngine.CURE_WITHER_FE_COST;
         }
         if (plan.curePoison()) {
             player.removeEffect(MobEffects.POISON);
-            spent += SolarHelmetEngine.CURE_POISON_EU_COST;
+            spent += SolarHelmetEngine.CURE_POISON_FE_COST;
         }
         if (plan.cureRadiation()) {
             Radiation.clear(player);
-            spent += SolarHelmetEngine.CURE_RADIATION_EU_COST;
+            spent += SolarHelmetEngine.CURE_RADIATION_FE_COST;
         }
         if (plan.autoFeed() && !filledCan.isEmpty()) {
             filledCan.shrink(1);
@@ -297,11 +297,11 @@ public final class SolarHelmetHandler {
                     player.drop(tin, false);
                 }
             }
-            spent += SolarHelmetEngine.AUTO_FEED_EU_COST;
+            spent += SolarHelmetEngine.AUTO_FEED_FE_COST;
         }
 
         if (spent > 0.0) {
-            helmet.eceraSetStored(headStack, storedEu - spent);
+            helmet.eceraSetStored(headStack, storedFe - spent);
         }
     }
 
@@ -326,7 +326,7 @@ public final class SolarHelmetHandler {
     }
 
     /**
-     * Copies stored EU (and leather dye color when both helmets are dyeable) from any source
+     * Copies stored FE (and leather dye color when both helmets are dyeable) from any source
      * {@link EceraSolarHelmet} onto any compatible target {@link EceraSolarHelmet} inside
      * {@link SolarHelmetUpgradeRecipe}.
      */
@@ -347,9 +347,9 @@ public final class SolarHelmetHandler {
                 outputHelmet.set(DataComponents.DYED_COLOR, dyed);
             }
         }
-        double priorEu = inHelmet.eceraStored(inputHelmet);
-        if (priorEu > 0.0) {
-            outHelmet.eceraSetStored(outputHelmet, priorEu);
+        double priorFe = inHelmet.eceraStored(inputHelmet);
+        if (priorFe > 0.0) {
+            outHelmet.eceraSetStored(outputHelmet, priorFe);
         }
     }
 
@@ -415,7 +415,7 @@ public final class SolarHelmetHandler {
         if (stack.getItem() instanceof IrradiantUraniumRodItem) {
             int max = EceraConfigDefaults.IRRADIANT_URANIUM_ROD_MAX_CYCLES;
             int remaining = IrradiantUraniumRodItem.remainingCycles(stack);
-            int soloEu = (int) Math.round(EceraConfigDefaults.IRRADIANT_URANIUM_ROD_EU_PER_PULSE);
+            int soloFe = (int) Math.round(EceraConfigDefaults.IRRADIANT_URANIUM_ROD_FE_PER_PULSE);
             int soloHeat =
                     (int)
                             Math.round(
@@ -423,7 +423,7 @@ public final class SolarHelmetHandler {
                                             * 2.0);
             tooltip.add(
                     Component.translatable(
-                                    "tooltip.ecera.irradiant_uranium_rod.output", soloEu, soloHeat)
+                                    "tooltip.ecera.irradiant_uranium_rod.output", soloFe, soloHeat)
                             .withStyle(ChatFormatting.GOLD));
             tooltip.add(
                     Component.translatable(
@@ -442,7 +442,7 @@ public final class SolarHelmetHandler {
                 var tierSpec = solarBlock.getSolarTierSpec();
                 int day = SolarPanelBlockEntity.configuredDayPower(tierSpec);
                 int night = SolarPanelBlockEntity.configuredNightPower(tierSpec);
-                int cap = SolarPanelBlockEntity.configuredStorage(tierSpec);
+                long cap = SolarPanelBlockEntity.configuredStorage(tierSpec);
                 int outTier = SolarPanelBlockEntity.configuredTier(tierSpec);
                 tooltip.add(
                         Component.translatable(
@@ -456,22 +456,22 @@ public final class SolarHelmetHandler {
                                         EceraDataSync.formatInt(cap),
                                         outTier,
                                         EceraDataSync.formatInt(
-                                                Math.round(SolarTier.packetSize(outTier))))
+                                                Math.round(SolarTier.outputLimit(outTier))))
                                 .withStyle(ChatFormatting.AQUA));
-                appendElectricalLine(tooltip, outTier);
+
             } else if (block instanceof QuantumGeneratorBlock) {
                 tooltip.add(
-                        Component.translatable("tooltip.ecera.electrical.machine", "1-6", "32-32768")
+                        Component.translatable("tooltip.ecera.electrical.machine", "0–8,388,608")
                                 .withStyle(ChatFormatting.GRAY));
             } else if (block instanceof MolecularTransformerBlock) {
                 tooltip.add(
                         Component.translatable("tooltip.ecera.electrical.unlimited")
                                 .withStyle(ChatFormatting.GRAY));
-            } else if (block instanceof GiantUnitBlock) {
-                appendElectricalLine(tooltip, Math.max(1, EceraConfig.giantBaseTier()));
+            } else if (block instanceof GiantUnitBlock giant) {
+                appendElectricalLine(tooltip, giant.machineType().spec().baseInputLimit(EceraConfig.giantMaxBatchPerLane()));
             } else if (block instanceof GasMachineBlock.Electric) {
                 int tier = block == GiantGasModule.GAS_GENERATOR.get() ? 2 : 1;
-                appendElectricalLine(tooltip, tier);
+                appendElectricalLine(tooltip, tier == 2 ? 512L : 4096L);
             } else if (block instanceof AdvancedKineticBlock kineticBlock) {
                 tooltip.add(
                         Component.translatable(kineticBlock.getKineticTierSpec().tooltipKey())
@@ -480,13 +480,11 @@ public final class SolarHelmetHandler {
         }
     }
 
-    private static void appendElectricalLine(List<Component> tooltip, int tier) {
-        long maxVoltage = Math.round(SolarTier.packetSize(tier));
+    private static void appendElectricalLine(List<Component> tooltip, long rate) {
         tooltip.add(
                 Component.translatable(
                                 "tooltip.ecera.electrical.machine",
-                                Integer.toString(tier),
-                                Long.toString(maxVoltage))
+                                Long.toString(rate))
                         .withStyle(ChatFormatting.GRAY));
     }
 }

@@ -18,7 +18,7 @@ public final class QuantumGeneratorScreen extends EceraScreenBase<QuantumGenerat
 
     private static final int[] BTN_X = {12, 38, 64, 90, 116, 142};
     private static final int PROD_Y = 68;
-    private static final int TIER_Y = 87;
+    private static final int PRESET_Y = 87;
     private static final int BTN_W = 24;
     private static final int BTN_H = 16;
 
@@ -27,7 +27,7 @@ public final class QuantumGeneratorScreen extends EceraScreenBase<QuantumGenerat
 
     private static final String[] NORMAL_LABELS = {"-100", "-10", "-1", "+1", "+10", "+100"};
     private static final String[] SHIFT_LABELS = {"-500", "-50", "-5", "+5", "+50", "+500"};
-    private static final String[] TIER_LABELS = {"T1", "T2", "T3", "T4", "T5", "MAX"};
+    private static final String[] PRESET_LABELS = {"128", "512", "2k", "8k", "32k", "MAX"};
 
     public QuantumGeneratorScreen(
             QuantumGeneratorMenu menu, Inventory inventory, Component title) {
@@ -48,13 +48,13 @@ public final class QuantumGeneratorScreen extends EceraScreenBase<QuantumGenerat
             canvas.blit(TEX, BTN_X[i], PROD_Y, 180, hovered ? 44 : 26, BTN_W, BTN_H);
         }
 
-        // Tier buttons row (T1..T5 + MAX)
-        int activeTier = menu.tier();
+        // Output presets
+        int activePreset = menu.selectedPreset();
         for (int i = 0; i < 6; i++) {
-            boolean selected = (i + 1) == activeTier;
-            boolean hovered = hit(relMouseX, relMouseY, BTN_X[i], TIER_Y, BTN_W, BTN_H);
+            boolean selected = (i + 1) == activePreset;
+            boolean hovered = hit(relMouseX, relMouseY, BTN_X[i], PRESET_Y, BTN_W, BTN_H);
             int spriteV = selected ? 62 : (hovered ? 44 : 26);
-            canvas.blit(TEX, BTN_X[i], TIER_Y, 180, spriteV, BTN_W, BTN_H);
+            canvas.blit(TEX, BTN_X[i], PRESET_Y, 180, spriteV, BTN_W, BTN_H);
         }
     }
 
@@ -71,32 +71,9 @@ public final class QuantumGeneratorScreen extends EceraScreenBase<QuantumGenerat
                 22,
                 0xFF7BE8F5,
                 false);
-        String tierLabel =
-                menu.tier() == QuantumGeneratorEngine.MAX_TIER
-                        ? Component.translatable("gui.ecera.quantum_generator.tier_max").getString()
-                        : Integer.toString(menu.tier());
-        canvas.text(
-                Component.translatable(
-                        "gui.ecera.quantum_generator.tier",
-                        tierLabel,
-                        EceraDataSync.formatInt(Math.round(menu.tierPacketSize()))),
-                15,
-                34,
-                0xFFB8D4E4,
-                false);
-        String perPacket =
-                menu.isActive()
-                        ? String.format(Locale.ROOT, "%.1f", menu.offeredPerPacket())
-                        : "0";
-        canvas.text(
-                Component.translatable(
-                        "gui.ecera.quantum_generator.packets", menu.packetCount(), perPacket),
-                15,
-                46,
-                menu.isActive() ? 0xFF72F2A8 : 0xFFE87878,
-                false);
+        canvas.text(Component.translatable(menu.isActive() ? "gui.ecera.quantum_generator.active" : "gui.ecera.quantum_generator.stopped"), 15, 34, menu.isActive() ? 0xFF72F2A8 : 0xFFE87878, false);
+        canvas.text(Component.translatable("gui.ecera.quantum_generator.shift_hint"), 15, 46, 0xFFB8D4E4, false);
 
-        // Button captions
         String[] prodLabels = SolarClientPlatform.hasShiftDown() ? SHIFT_LABELS : NORMAL_LABELS;
         for (int i = 0; i < 6; i++) {
             canvas.centeredText(
@@ -106,13 +83,13 @@ public final class QuantumGeneratorScreen extends EceraScreenBase<QuantumGenerat
                     0xFFEAF6FF,
                     false);
         }
-        int activeTier = menu.tier();
+        int activePreset = menu.selectedPreset();
         for (int i = 0; i < 6; i++) {
-            boolean selected = (i + 1) == activeTier;
+            boolean selected = (i + 1) == activePreset;
             canvas.centeredText(
-                    Component.literal(TIER_LABELS[i]),
+                    Component.literal(PRESET_LABELS[i]),
                     BTN_X[i] + BTN_W / 2,
-                    TIER_Y + 4,
+                    PRESET_Y + 4,
                     selected ? 0xFF10202C : 0xFFEAF6FF,
                     false);
         }
@@ -131,8 +108,8 @@ public final class QuantumGeneratorScreen extends EceraScreenBase<QuantumGenerat
                         new QuantumGeneratorButtonPayload(menu.blockPos(), eventId));
                 return true;
             }
-            if (hit(relMouseX, relMouseY, BTN_X[i], TIER_Y, BTN_W, BTN_H)) {
-                int eventId = QuantumGeneratorEngine.EVENT_TIER_1 + i;
+            if (hit(relMouseX, relMouseY, BTN_X[i], PRESET_Y, BTN_W, BTN_H)) {
+                int eventId = QuantumGeneratorEngine.EVENT_PRESET_1 + i;
                 SolarClientPlatform.sendToServer(
                         new QuantumGeneratorButtonPayload(menu.blockPos(), eventId));
                 return true;

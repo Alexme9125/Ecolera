@@ -96,11 +96,11 @@ public final class CultureIncubatorMenu extends DeviceAccessMenu {
         }
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return (data.get(0) & 0xFFFF) | ((data.get(1) & 0xFFFF) << 16);
     }
 
-    public int capacityEu() {
+    public int capacityFe() {
         return Math.max(1, (data.get(2) & 0xFFFF) | ((data.get(3) & 0xFFFF) << 16));
     }
 

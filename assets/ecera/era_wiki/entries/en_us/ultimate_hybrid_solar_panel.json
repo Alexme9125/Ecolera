@@ -3,12 +3,11 @@
   "category": "solar_generators",
   "order": 30,
   "title": "Ultimate Hybrid Solar Panel",
-  "summary": "Photovoltaic generator producing 512 EU/t in clear daylight and 64 EU/t at night or during rain, with a 1,000,000 EU buffer and 4 charging slots. Voltage tier 3, max voltage 512 EU/p.",
+  "summary": "Photovoltaic generator producing 2,048 FE/t in clear daylight and 256 FE/t at night or during rain, with a 4,000,000 FE buffer and 4 charging slots.",
   "icon": "ecera:ultimate_hybrid_solar_panel",
   "tags": [
     "ultimate_hybrid_solar_panel",
     "solar",
-    "Voltage tier 3",
     "generator"
   ],
   "item_bindings": [
@@ -21,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:ultimate_hybrid_solar_panel> uses enriched sunnarium alloy cells to deliver 512 EU/t during clear daytime and 64 EU/t at night or during rain. Its tier 3 power (max voltage 512 EU/p) connects directly to an §<link;mhera:mfe#overview;HV Storage Unit>, all five 3x3x3 giant machines, and the §<item;ecera:molecular_transformer> without step-down transformers."
+          "text": "The §<item;ecera:ultimate_hybrid_solar_panel> uses enriched sunnarium alloy cells to deliver 2,048 FE/t during clear daytime and 256 FE/t at night or during rain. Its output of up to 2,048 FE/t connects directly to an §<link;mhera:mfe#overview;HV Storage Unit>, all five 3x3x3 giant machines, and the §<item;ecera:molecular_transformer> without step-down transformers."
         },
         {
           "type": "table",
@@ -32,23 +31,23 @@
           "rows": [
             [
               "Clear daytime output",
-              "512 EU/t"
+              "2,048 FE/t"
             ],
             [
               "Night and rain output",
-              "64 EU/t"
+              "256 FE/t"
             ],
             [
-              "Internal EU buffer",
-              "1,000,000 EU"
+              "Internal FE buffer",
+              "4,000,000 FE"
             ],
             [
-              "Output voltage",
-              "Voltage tier 3, max voltage 512 EU/p, all six faces"
+              "FE connection",
+              "2,048 FE/t"
             ],
             [
               "Charging slots",
-              "4 slots (Tier 1 to 3 items plus all Ecolera solar helmets)"
+              "4 slots for rechargeable items"
             ],
             [
               "Sky check interval",

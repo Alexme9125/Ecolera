@@ -17,7 +17,7 @@ public final class GiantMachineSpec {
     private final String unitBlockPath;
     private final String sourceMachineId;
     private final int baseOperationTicks;
-    private final int baseEuPerTick;
+    private final int baseFePerTick;
     private final int baseTier;
     private final int waterTankCapacityMb;
     private final int waterPerOperationMb;
@@ -34,7 +34,7 @@ public final class GiantMachineSpec {
             String unitBlockPath,
             String sourceMachineId,
             int baseOperationTicks,
-            int baseEuPerTick,
+            int baseFePerTick,
             int baseTier,
             int waterTankCapacityMb,
             int waterPerOperationMb,
@@ -45,7 +45,7 @@ public final class GiantMachineSpec {
                 unitBlockPath,
                 sourceMachineId,
                 baseOperationTicks,
-                baseEuPerTick,
+                baseFePerTick,
                 baseTier,
                 waterTankCapacityMb,
                 waterPerOperationMb,
@@ -65,7 +65,7 @@ public final class GiantMachineSpec {
             String unitBlockPath,
             String sourceMachineId,
             int baseOperationTicks,
-            int baseEuPerTick,
+            int baseFePerTick,
             int baseTier,
             int scrapChanceDenominator,
             GiantFluidSpec inputFluid,
@@ -76,7 +76,7 @@ public final class GiantMachineSpec {
                 unitBlockPath,
                 sourceMachineId,
                 baseOperationTicks,
-                baseEuPerTick,
+                baseFePerTick,
                 baseTier,
                 (inputFluid != null && inputFluid.isPresent()) ? inputFluid.tankCapacityMb() : 0,
                 (inputFluid != null && inputFluid.isPresent()) ? inputFluid.perOperationMb() : 0,
@@ -91,7 +91,7 @@ public final class GiantMachineSpec {
             String unitBlockPath,
             String sourceMachineId,
             int baseOperationTicks,
-            int baseEuPerTick,
+            int baseFePerTick,
             int baseTier,
             int waterTankCapacityMb,
             int waterPerOperationMb,
@@ -114,8 +114,8 @@ public final class GiantMachineSpec {
         if (baseOperationTicks <= 0) {
             throw new IllegalArgumentException("baseOperationTicks must be > 0");
         }
-        if (baseEuPerTick <= 0) {
-            throw new IllegalArgumentException("baseEuPerTick must be > 0");
+        if (baseFePerTick <= 0) {
+            throw new IllegalArgumentException("baseFePerTick must be > 0");
         }
         if (baseTier < 1) {
             throw new IllegalArgumentException("baseTier must be >= 1");
@@ -136,7 +136,7 @@ public final class GiantMachineSpec {
         this.unitBlockPath = unitBlockPath;
         this.sourceMachineId = sourceMachineId;
         this.baseOperationTicks = baseOperationTicks;
-        this.baseEuPerTick = baseEuPerTick;
+        this.baseFePerTick = baseFePerTick;
         this.baseTier = baseTier;
         this.inputFluid = inputFluid == null ? GiantFluidSpec.NONE : inputFluid;
         this.outputFluid = outputFluid == null ? GiantFluidSpec.NONE : outputFluid;
@@ -161,8 +161,13 @@ public final class GiantMachineSpec {
         return baseOperationTicks;
     }
 
-    public int baseEuPerTick() {
-        return baseEuPerTick;
+    /** Shared base input limit in FE per tick for all exposed faces of the structure. */
+    public long baseInputLimit(int maxBatchPerLane) {
+        return Math.max(4096L, Math.multiplyExact(64L * EceraConfigDefaults.GIANT_LANE_COUNT * maxBatchPerLane, baseFePerTick));
+    }
+
+    public int baseFePerTick() {
+        return baseFePerTick;
     }
 
     public int baseTier() {
@@ -224,7 +229,7 @@ public final class GiantMachineSpec {
                 unitBlockPath,
                 sourceMachineId,
                 baseOperationTicks,
-                baseEuPerTick,
+                baseFePerTick,
                 baseTier,
                 scrapChanceDenominator,
                 newInputFluid,
@@ -243,27 +248,27 @@ public final class GiantMachineSpec {
                 unitBlockPath,
                 sourceMachineId,
                 baseOperationTicks,
-                baseEuPerTick,
+                baseFePerTick,
                 Math.max(1, configuredBaseTier),
                 scrapChanceDenominator,
                 effectiveIn,
                 outputFluid);
     }
 
-    /** Returns total EU required for a single un-upgraded operation ({@code baseOperationTicks * baseEuPerTick}). */
-    public int singleOperationReserveEu() {
-        return Math.multiplyExact(baseOperationTicks, baseEuPerTick);
+    /** Returns total FE required for a single un-upgraded operation ({@code baseOperationTicks * baseFePerTick}). */
+    public int singleOperationReserveFe() {
+        return Math.multiplyExact(baseOperationTicks, baseFePerTick);
     }
 
     /**
-     * Returns base internal EU storage capacity before Energy Storage Upgrades:
-     * {@code max(32_000, 27 * singleOperationReserveEu())}.
+     * Returns base internal FE storage capacity before Energy Storage Upgrades:
+     * {@code max(128_000, 27 * singleOperationReserveFe())}.
      */
     public int baseEnergyCapacity() {
         long fullParallelReserve = (long) EceraConfigDefaults.GIANT_LANE_COUNT
                 * EceraConfigDefaults.GIANT_MAX_BATCH_PER_LANE
-                * singleOperationReserveEu();
-        return (int) Math.max(EceraConfigDefaults.GIANT_MIN_BASE_STORAGE, fullParallelReserve);
+                * singleOperationReserveFe();
+        return Math.toIntExact(Math.max(EceraConfigDefaults.GIANT_MIN_BASE_STORAGE, fullParallelReserve));
     }
 
     @Override
@@ -275,7 +280,7 @@ public final class GiantMachineSpec {
             return false;
         }
         return baseOperationTicks == other.baseOperationTicks
-                && baseEuPerTick == other.baseEuPerTick
+                && baseFePerTick == other.baseFePerTick
                 && baseTier == other.baseTier
                 && waterTankCapacityMb == other.waterTankCapacityMb
                 && waterPerOperationMb == other.waterPerOperationMb
@@ -294,7 +299,7 @@ public final class GiantMachineSpec {
                 unitBlockPath,
                 sourceMachineId,
                 baseOperationTicks,
-                baseEuPerTick,
+                baseFePerTick,
                 baseTier,
                 waterTankCapacityMb,
                 waterPerOperationMb,
@@ -309,7 +314,7 @@ public final class GiantMachineSpec {
                 + ", unitBlockPath=" + unitBlockPath
                 + ", sourceMachineId=" + sourceMachineId
                 + ", baseOperationTicks=" + baseOperationTicks
-                + ", baseEuPerTick=" + baseEuPerTick
+                + ", baseFePerTick=" + baseFePerTick
                 + ", baseTier=" + baseTier
                 + ", inputFluid=" + inputFluid
                 + ", outputFluid=" + outputFluid

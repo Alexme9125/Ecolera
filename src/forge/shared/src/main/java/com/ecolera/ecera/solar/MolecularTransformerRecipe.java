@@ -31,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
  * Datapack JSON recipe for the Molecular Transformer ({@code ecera:molecular_transformer}).
  *
  * <p>Supports direct item or tag inputs, direct item or tag-resolved outputs (for conditional
- * cross-mod recipes), custom input stack counts, and strictly positive EU costs.
+ * cross-mod recipes), custom input stack counts, and strictly positive FE costs.
  */
 public final class MolecularTransformerRecipe implements ForgeRecipeCompat<Container> {
 
@@ -135,7 +135,7 @@ public final class MolecularTransformerRecipe implements ForgeRecipeCompat<Conta
                     ItemStack.EMPTY,
                     ItemTags.create(outTagRl),
                     def.outputCount(),
-                    def.energyEu());
+                    def.energyFe());
         }
         Item outItem = EceraBridgePlatform.findItem(def.outputItemOrTag());
         if (outItem == null) {
@@ -148,7 +148,7 @@ public final class MolecularTransformerRecipe implements ForgeRecipeCompat<Conta
                 new ItemStack(outItem, def.outputCount()),
                 null,
                 def.outputCount(),
-                def.energyEu());
+                def.energyFe());
     }
 
     /** Resolves the output {@link ItemStack}, querying the output tag lazily when tag-based. */
@@ -242,7 +242,8 @@ public final class MolecularTransformerRecipe implements ForgeRecipeCompat<Conta
             if (inputCount <= 0) {
                 throw new JsonSyntaxException("Molecular Transformer input_count must be > 0");
             }
-            long energy = GsonHelper.getAsLong(json, "energy");
+            if (json.has("energy")) throw new JsonSyntaxException("Legacy energy field in " + id + ", convert to fe_cost");
+            long energy = GsonHelper.getAsLong(json, "fe_cost");
             if (energy <= 0L) {
                 throw new JsonSyntaxException("Molecular Transformer energy must be > 0");
             }

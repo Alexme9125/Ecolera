@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:durable_wind_kinetic_generator> 是面向长时间连续运行的低磨损风力动能设备。机器沿水平四个方向放置，正面安装动能转子，背面紧贴 §<link;mhera:kinetic_generator#overview;动能发电机> 即可按 `4 KU = 1 EU` 转化为电能。与机电纪元标准风力动能发生机相比，本机输出系数为 80%，转子磨损倍率降至 50%。"
+          "text": "§<item;ecera:durable_wind_kinetic_generator> 是面向长时间连续运行的低磨损风力动能设备。机器沿水平四个方向放置，正面安装动能转子，背面紧贴 §<link;mhera:kinetic_generator#overview;动能发电机> 即可按 `1 KU = 1 FE` 转化为电能。与机电纪元标准风力动能发生机相比，本机输出系数为 80%，转子磨损倍率降至 50%。"
         },
         {
           "type": "table",

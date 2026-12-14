@@ -23,7 +23,7 @@ import java.util.function.Predicate;
  * @param outputFluidId         produced fluid registry ID (e.g. {@code "ecera:water_gas"})
  * @param outputFluidMb         fixed output fluid produced per operation in mB ({@code 0} when
  *                              {@code nutritionMultiplierMb > 0})
- * @param euCost                total EU required for one operation ({@code >= 0})
+ * @param feCost                total FE required for one operation ({@code >= 0})
  * @param ticks                 base operation duration in ticks ({@code >= 1})
  * @param nutritionMultiplierMb optional multiplier for Organic Fermenter food nutrition
  *                              ({@code yield = nutrition * nutritionMultiplierMb})
@@ -39,7 +39,7 @@ public record GasProcessRecipe(
         int inputFluidMb,
         String outputFluidId,
         int outputFluidMb,
-        int euCost,
+        int feCost,
         int ticks,
         int nutritionMultiplierMb,
         String requiredMod,
@@ -68,8 +68,8 @@ public record GasProcessRecipe(
         if (outputFluidMb < 0) {
             throw new IllegalArgumentException("outputFluidMb must be >= 0");
         }
-        if (euCost < 0) {
-            throw new IllegalArgumentException("euCost must be >= 0");
+        if (feCost < 0) {
+            throw new IllegalArgumentException("feCost must be >= 0");
         }
         if (ticks < 1) {
             throw new IllegalArgumentException("ticks must be >= 1");
@@ -94,7 +94,7 @@ public record GasProcessRecipe(
             int inputFluidMb,
             String outputFluidId,
             int outputFluidMb,
-            int euCost,
+            int feCost,
             int ticks,
             int nutritionMultiplierMb,
             String requiredMod) {
@@ -107,7 +107,7 @@ public record GasProcessRecipe(
                 inputFluidMb,
                 outputFluidId,
                 outputFluidMb,
-                euCost,
+                feCost,
                 ticks,
                 nutritionMultiplierMb,
                 requiredMod,
@@ -162,9 +162,9 @@ public record GasProcessRecipe(
         return !inputItemOrTag.isEmpty() && !isInputItemTag();
     }
 
-    /** Returns nominal base EU/t ({@code (double) euCost / ticks}). */
-    public double baseEuPerTick() {
-        return ticks > 0 ? (double) euCost / ticks : 0.0;
+    /** Returns nominal base FE/t ({@code (double) feCost / ticks}). */
+    public double baseFePerTick() {
+        return ticks > 0 ? (double) feCost / ticks : 0.0;
     }
 
     /** Computes output mB for the given food nutrition (or returns fixed {@link #outputFluidMb()}). */
