@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:precision_wind_kinetic_generator> 采用铱强化轴承与阳光合金磁浮结构，兼顾高功率与低损耗，将风力动能输出放大至基准机型的 240%，并将转子磨损压低至 50%。搭配 §<item;mhera:carbon_rotor> 时，单支转子可在安全风速下连续运转 14 天（336 小时）。"
+          "text": "§<item;ecera:precision_wind_kinetic_generator> 使用铱强化轴承与阳光合金磁浮结构，兼顾高功率与低磨损。它的风力动能输出达到基准机型的 240%，同时把转子磨损压低至 50%，背面紧贴 §<link;mhera:kinetic_generator#overview;动能发电机> 即可发电。安全风速下搭配 §<item;mhera:carbon_rotor> 时，单支转子可连续运转 336 小时（14 天）。"
         },
         {
           "type": "table",
@@ -35,15 +35,15 @@
           "rows": [
             [
               "动能输出倍率",
-              "240%（`round(基准 KU × 2.40)`）"
+              "240%（基准风力动能乘以 2.40 后四舍五入）"
             ],
             [
               "转子磨损倍率",
-              "50%（安全风速下每 20 刻累计 0.5 点耐久消耗）"
+              "50%（安全风速下每 20 刻消耗 0.5 点耐久）"
             ],
             [
               "超风速磨损",
-              "超过转子安全 MCW 时为 2.0 点/秒（`4.0 × 0.50`）"
+              "超过转子安全风速上限时为 2.0 点/秒（4.0 × 0.50）"
             ],
             [
               "动能输出面",
@@ -106,7 +106,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "支持从 §<item;ecera:durable_wind_kinetic_generator> 或 §<item;ecera:overclocked_wind_kinetic_generator> 任一机型升级合成：上层放 2 块 §<item;mhera:iridium> 与 1 块 §<item;ecera:sunnarium_alloy>，中层两侧放 2 块 §<item;mhera:carbon_plate>，下层依次放 §<item;mhera:lapotron_crystal>、§<item;mhera:advanced_machine> 与 §<item;mhera:advanced_circuit>。"
+          "text": "升级时将 §<item;ecera:durable_wind_kinetic_generator> 或 §<item;ecera:overclocked_wind_kinetic_generator> 放在中心。上层放 2 块 §<item;mhera:iridium> 与 1 块 §<item;ecera:sunnarium_alloy>，中层两侧放 2 块 §<item;mhera:carbon_plate>，下层放 §<item;mhera:lapotron_crystal>、§<item;mhera:advanced_machine> 和 §<item;mhera:advanced_circuit> 各 1 个。"
         },
         {
           "type": "recipe",

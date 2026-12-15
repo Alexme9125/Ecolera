@@ -27,7 +27,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "天然气（`ecera:natural_gas`）是环保纪元单机发电功率最高的气体燃料（`#c:natural_gas`、`#ecera:gas_fuel`）。装入 §<item;ecera:natural_gas_cell>（排空返还 §<item;mhera:fluid_cell>）或 §<item;ecera:natural_gas_bucket> 后可投入燃气发电机与气炉使用；在 §<item;ecera:gas_generator> 中输出功率达 256 FE/t，是水煤气与沼气的两倍。天然气也可通过装罐机灌入机电纪元的 §<item;mhera:high_pressure_flamethrower> 作为火焰喷射燃料。"
+          "text": "天然气（ecera:natural_gas，标签 #c:natural_gas 与 #ecera:gas_fuel）在 §<item;ecera:gas_generator> 中以 256 FE/t 发电，输出功率是水煤气与沼气的两倍。除流体管道输送外，也可装入 §<item;ecera:natural_gas_cell>（排空返还 §<item;mhera:fluid_cell>）或 §<item;ecera:natural_gas_bucket> 投入燃气发电机与气炉，或经装罐机灌入机电纪元的 §<item;mhera:high_pressure_flamethrower> 用作燃料。"
         },
         {
           "type": "table",

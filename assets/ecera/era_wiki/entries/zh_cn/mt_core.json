@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:mt_core> 是组装 §<item;ecera:molecular_transformer> 的等离子体约束核心。合成时左右两列各排 3 片 §<item;ecera:irradiant_glass_pane>，上下中格各放 1 个 §<item;mhera:advanced_heat_vent>，中心格留空。"
+          "text": "§<item;ecera:mt_core> 是组装 §<item;ecera:molecular_transformer> 的等离子体约束核心。合成时左右两列各排 3 片 §<item;ecera:irradiant_glass_pane>，顶部中格与底部中格各放 1 个 §<item;mhera:advanced_heat_vent>，中心格留空。"
         },
         {
           "type": "recipe",

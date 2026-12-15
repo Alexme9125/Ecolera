@@ -157,26 +157,14 @@ public final class EceraJeiRecipes {
         Fluid biogas = EceraBridgePlatform.findFluid(EceraIds.MHERA_BIOGAS_ID);
         List<SimpleProcessEntry> fermenterEntries = new ArrayList<>();
         if (biogas != Fluids.EMPTY) {
-            int cultureCost = EceraConfig.organicFermenterCulturePerOp();
-            int perHunger = EceraConfig.organicFermenterBiogasPerHunger();
-            fermenterEntries.add(
-                    new SimpleProcessEntry(
-                            List.of(new ItemStack(Items.APPLE)),
-                            new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
-                            new FluidStack(biogas, 4 * perHunger),
-                            200));
-            fermenterEntries.add(
-                    new SimpleProcessEntry(
-                            List.of(new ItemStack(Items.BREAD)),
-                            new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
-                            new FluidStack(biogas, 5 * perHunger),
-                            200));
-            fermenterEntries.add(
-                    new SimpleProcessEntry(
-                            List.of(new ItemStack(Items.COOKED_BEEF)),
-                            new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
-                            new FluidStack(biogas, 8 * perHunger),
-                            200));
+            for (var food : FermenterFood.entries()) {
+                fermenterEntries.add(
+                        new SimpleProcessEntry(
+                                List.of(food.input()),
+                                new FluidStack(GasRegistry.CULTURE_MEDIUM.get(), food.cultureMb()),
+                                new FluidStack(biogas, food.biogasMb()),
+                                food.feCost()));
+            }
         }
         for (GasProcessRecipe recipe :
                 GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.ORGANIC_FERMENTER)) {

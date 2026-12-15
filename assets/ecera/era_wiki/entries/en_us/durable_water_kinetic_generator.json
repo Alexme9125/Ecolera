@@ -32,7 +32,7 @@
           "rows": [
             [
               "KU output multiplier",
-              "80% (`round(baseKu * 0.80)`)"
+              "80% (base current KU multiplied by 0.80, rounded)"
             ],
             [
               "Rotor wear multiplier",
@@ -44,7 +44,7 @@
             ],
             [
               "Natural water requirement",
-              "Hub in water, >= 50% of swept disk submerged with no solid blocks, connected to >= 24 water blocks in river, ocean, or deep ocean biomes"
+              "Machine submerged in water, at least 50% of the swept disk in unobstructed water, connected to at least 24 water blocks in river, ocean, or deep ocean biomes"
             ],
             [
               "Biome current flow",

@@ -5,6 +5,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 base.archivesName = "ecera-forge-${mcVersion}"
 
 sourceSets.main.java.srcDir('../shared/src/main/java')
+sourceSets.main.java.srcDir('../../minecraft/shared/src/main/java')
 
 def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('4.0.0')
 def mheraJarName = "mhera-forge-${mcVersion}-${mheraVersion}.jar"

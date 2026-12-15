@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:sunnarium_part> is the entry material of Ecolera's Sunnarium crafting chain, produced by transmuting 1 §<item;minecraft:glowstone_dust> for 4,000,000 FE (or 1 §<item;minecraft:prismarine_crystals> for 2,400,000 FE) inside the §<link;ecera:molecular_transformer#overview;Molecular Transformer>."
+          "text": "§<item;ecera:sunnarium_part> is the starting material of Ecolera's Sunnarium chain and cannot be crafted directly on a workbench. Transmute 1 §<item;minecraft:glowstone_dust> for 4,000,000 FE, or 1 §<item;minecraft:prismarine_crystals> for 2,400,000 FE, in the §<link;ecera:molecular_transformer#overview;Molecular Transformer>."
         },
         {
           "type": "machine_recipe",
@@ -50,8 +50,8 @@
           "type": "bullets",
           "items": [
             "Nine Sunnarium Parts combine in a 3x3 crafting grid to form 1 §<item;ecera:sunnarium>.",
-            "Combines with §<item;ecera:irradiant_uranium> and §<item;mhera:fuel_rod> to craft §<item;ecera:irradiant_uranium_rod>.",
-            "Used to craft §<item;ecera:irradiant_reinforced_plate>."
+            "Combines with §<item;ecera:irradiant_uranium> and §<item;mhera:fuel_rod> to craft §<item;ecera:irradiant_uranium_rod> for high-flux nuclear power.",
+            "Combines with §<item;ecera:reinforced_iridium_iron_plate> and other materials to craft §<item;ecera:irradiant_reinforced_plate>."
           ]
         }
       ]

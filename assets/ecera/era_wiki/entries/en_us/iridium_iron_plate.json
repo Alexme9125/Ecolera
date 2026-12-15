@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:iridium_iron_plate> (`#c:plates/iridium_iron`) is crafted from 1 §<item;ecera:iridium_ingot> (`#c:ingots/iridium`) surrounded by 8 Iron Plates (`#c:plates/iron`), forming the substrate for §<item;ecera:reinforced_iridium_iron_plate>."
+          "text": "§<item;ecera:iridium_iron_plate> (#c:plates/iridium_iron) is crafted from 1 §<item;ecera:iridium_ingot> (#c:ingots/iridium) surrounded by 8 Iron Plates (#c:plates/iron), and is used to craft §<item;ecera:reinforced_iridium_iron_plate>."
         },
         {
           "type": "recipe",

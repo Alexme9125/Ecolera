@@ -52,7 +52,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The top row adjusts the output by 1, 10 or 100 FE/t. Hold Shift for five times the step. The lower presets select 128, 512, 2,048, 8,192, 32,768 or 8,388,608 FE/t."
+          "text": "The top row adjusts the output by 1, 10, or 100 FE/t. Hold Shift for five times the step. The lower presets select 128, 512, 2,048, 8,192, 32,768, or 8,388,608 FE/t."
         }
       ]
     }

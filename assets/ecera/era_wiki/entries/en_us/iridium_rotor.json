@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:iridium_rotor> upgrades a §<item;mhera:carbon_rotor> with iridium ingots and sunnarium alloy reinforcement. It works in both wind and water kinetic generators across Ecolera and Machinera, delivering a 180% rating and safe operation up to 145 MCW wind strength without over-wind penalties."
+          "text": "The §<item;ecera:iridium_rotor> upgrades a §<item;mhera:carbon_rotor> with iridium ingots and sunnarium alloy reinforcement. It fits every wind and water kinetic generator in Ecolera and Machinera, has a 180% efficiency rating, and runs safely up to 145 MCW without taking over-wind wear."
         },
         {
           "type": "table",

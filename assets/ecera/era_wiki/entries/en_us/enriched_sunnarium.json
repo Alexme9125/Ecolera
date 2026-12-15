@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:enriched_sunnarium> combines 1 §<item;ecera:sunnarium> at the center with 8 §<item;ecera:irradiant_uranium> around the perimeter, feeding directly into §<item;ecera:enriched_sunnarium_alloy>."
+          "text": "§<item;ecera:enriched_sunnarium> combines 1 §<item;ecera:sunnarium> at the center with 8 §<item;ecera:irradiant_uranium> around the outside, and is used to craft §<item;ecera:enriched_sunnarium_alloy>."
         },
         {
           "type": "recipe",

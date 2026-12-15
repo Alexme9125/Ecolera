@@ -53,6 +53,9 @@ GIANT_KINDS = [
 
 GIANT_UNIT_BLOCKS = [f"giant_{k}_unit" for k in GIANT_KINDS]
 
+TANK_SOURCES = ["tank", "bronze_tank", "iron_tank", "steel_tank", "iridium_tank"]
+STORAGE_BLOCKS = ["item_compression_frame"] + [f"giant_{name}" for name in TANK_SOURCES]
+
 GAS_BIO_MACHINES = [
     "water_gas_machine",
     "gas_furnace",
@@ -67,6 +70,7 @@ ALL_PLACEABLE_BLOCKS = (
     + WIND_KINETIC_GENERATORS
     + WATER_KINETIC_GENERATORS
     + GIANT_UNIT_BLOCKS
+    + STORAGE_BLOCKS
     + GAS_BIO_MACHINES
     + ["methane_ice_cluster"]
 )
@@ -112,6 +116,16 @@ BUCKETS = [
     "natural_gas_bucket",
     "culture_medium_bucket",
 ]
+
+# Rotate the pail and its contents together. Keep the generated item grip and scale.
+INVERTED_BUCKET_DISPLAY = {
+    "gui": {"rotation": [0, 0, 180]},
+    "ground": {"rotation": [0, 0, 180], "translation": [0, 2, 0], "scale": [0.5] * 3},
+    "fixed": {"rotation": [0, 180, 180]},
+    "head": {"rotation": [0, 180, 180], "translation": [0, 13, 7]},
+    "thirdperson_righthand": {"rotation": [0, 0, 180], "translation": [0, 3, 1], "scale": [0.55] * 3},
+    "firstperson_righthand": {"rotation": [0, -90, -155], "translation": [1.13, 3.2, 1.13], "scale": [0.68] * 3},
+}
 
 STANDALONE_ITEMS = (
     SOLAR_CRAFTING_ITEMS
@@ -501,6 +515,37 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
         )
         emit(f"models/item/{bid}.json", {"parent": f"{MOD_ID}:block/{bid}"})
 
+    # One continuous outer skin, including top and bottom. No internal glass planes.
+    for name in STORAGE_BLOCKS:
+        tank = name != "item_compression_frame"
+        layer = {"render_type": "minecraft:translucent"} if tank and not cfg.is_26x else {}
+        texture = f"{MOD_ID}:block/{name}"
+        emit(f"models/block/{name}.json", {
+            "parent": "minecraft:block/cube_all", "textures": {"all": texture}, **layer,
+        })
+        emit(f"models/item/{name}.json", {"parent": texture})
+        variants = {"part=0": {"model": texture}}
+        for i in range(27):
+            x, y, z = i % 3, i // 9, i // 3 % 3
+            faces = {}
+            for side, outer, u, v in [
+                ("north", z == 0, 2 - x, 2 - y), ("south", z == 2, x, 2 - y),
+                ("west", x == 0, z, 2 - y), ("east", x == 2, 2 - z, 2 - y),
+                ("up", y == 2, x, z), ("down", y == 0, x, 2 - z),
+            ]:
+                if outer:
+                    faces[side] = {
+                        "uv": [round(n * 16 / 3, 6) for n in (u, v, u + 1, v + 1)],
+                        "texture": "#skin", "cullface": side,
+                    }
+            emit(f"models/block/{name}_{i+1}.json", {
+                "textures": {"particle": texture, "skin": texture + "_formed"},
+                "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}] if faces else [],
+                **layer,
+            })
+            variants[f"part={i+1}"] = {"model": f"{texture}_{i+1}"}
+        emit(f"blockstates/{name}.json", {"variants": variants})
+
     # --- 1.7 Methane Ice Cluster ---
     emit("blockstates/methane_ice_cluster.json", {"variants": {"": {"model": f"{MOD_ID}:block/methane_ice_cluster"}}})
     methane_ice_model: Dict[str, Any] = {
@@ -529,7 +574,10 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
             layers = {"layer0": "minecraft:item/bucket", "layer1": sprite}
         elif item_id in DYEABLE_HELMETS:
             layers["layer1"] = f"{sprite}_overlay"
-        emit(f"models/item/{item_id}.json", {"parent": "minecraft:item/generated", "textures": layers})
+        item_model = {"parent": "minecraft:item/generated", "textures": layers}
+        if item_id in ("water_gas_bucket", "natural_gas_bucket"):
+            item_model["display"] = INVERTED_BUCKET_DISPLAY
+        emit(f"models/item/{item_id}.json", item_model)
 
     # --- 1.10 Armor Equipment JSONs (1.21.1+ & 26.x) ---
     if not cfg.is_forge:
@@ -863,6 +911,17 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
         },
         "ecera:megastructure_component", 2,
     ))
+    emit("item_compression_frame", shaped(
+        cfg, [" C ", "UMU", " E "],
+        {"C": "mhera:carbon_plate", "U": "ecera:irradiant_uranium",
+         "M": "ecera:megastructure_component", "E": cfg.tag("circuits/basic")},
+        "ecera:item_compression_frame",
+    ))
+    for source in TANK_SOURCES:
+        emit(f"giant_{source}", shapeless(
+            cfg, [f"mhera:{source}", "ecera:megastructure_component"], f"ecera:giant_{source}",
+        ))
+
     giant_sources = [
         ("macerator", "mhera:macerator"),
         ("compressor", "mhera:compressor"),
@@ -1359,6 +1418,7 @@ def generate_tags(out_root: Path, cfg: TargetConfig) -> int:
         + WIND_KINETIC_GENERATORS
         + WATER_KINETIC_GENERATORS
         + GIANT_UNIT_BLOCKS
+        + STORAGE_BLOCKS
     )
     emit_tag("minecraft", cfg.tag_block_dir, "needs_iron_tool", [f"{MOD_ID}:{b}" for b in iron_tier_blocks])
 
@@ -1403,7 +1463,7 @@ def generate_tags(out_root: Path, cfg: TargetConfig) -> int:
         cfg.common_ns,
         cfg.tag_block_dir,
         "relocation_not_supported",
-        [f"{MOD_ID}:{b}" for b in GIANT_UNIT_BLOCKS + ["molecular_transformer"]],
+        [f"{MOD_ID}:{b}" for b in GIANT_UNIT_BLOCKS + STORAGE_BLOCKS + ["molecular_transformer"]],
     )
 
     # Specific methane_ice ore tag (intentionally NOT registered in parent ores to keep no-fortune/no-doubling rules)
@@ -1517,6 +1577,73 @@ def generate_worldgen(out_root: Path, cfg: TargetConfig) -> int:
     return 3
 
 
+def generate_advancements(target: str, write) -> int:
+    """Emit the native energy tree. Separate criteria retain progress between visits."""
+    forge = target.startswith("forge-")
+    directory = "advancements" if forge else "advancement"
+    background = ("minecraft:gui/advancements/backgrounds/husbandry" if target.startswith("neoforge-26.")
+                  else "minecraft:textures/gui/advancements/backgrounds/husbandry.png")
+    emitted = set()
+
+    def inventory(*items):
+        predicate = {"items": [f"{MOD_ID}:{item}" for item in items]}
+        return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [predicate]}}
+
+    def placed(block):
+        block_id = f"{MOD_ID}:{block}"
+        conditions = ({"block": block_id} if target == "forge-1.19.2" else
+                      {"location": [{"condition": "minecraft:block_state_property", "block": block_id}]})
+        return {"trigger": "minecraft:placed_block", "conditions": conditions}
+
+    def add(name, parent, icon, frame="task", **criteria):
+        if name in emitted or (parent is not None and parent not in emitted):
+            raise ValueError(f"Invalid advancement or parent: {name} -> {parent}")
+        emitted.add(name)
+        key = f"advancements.{MOD_ID}.energy.{name}"
+        display = {
+            "icon": {"item" if forge else "id": f"{MOD_ID}:{icon}"},
+            "title": {"translate": key + ".title"},
+            "description": {"translate": key + ".description"},
+            "frame": frame, "show_toast": parent is not None,
+            "announce_to_chat": frame == "challenge", "hidden": False,
+        }
+        if not criteria:
+            criteria = {"acquired": inventory(icon)}
+        data = {"display": display, "criteria": criteria, "requirements": [[c] for c in criteria]}
+        if parent:
+            data["parent"] = f"{MOD_ID}:energy/{parent}"
+            data["rewards"] = {"experience": {"task": 5, "goal": 15, "challenge": 35}[frame]}
+        else:
+            display["background"] = background
+        write(f"{directory}/energy/{name}", data)
+
+    # The creative-only Quantum Generator is deliberately outside the survival tree.
+    equipment = [item for item in ALL_PLACEABLE_BLOCKS + STANDALONE_ITEMS if item != "quantum_generator"]
+    add("root", None, "advanced_solar_panel", equipment=inventory(*equipment))
+    add("solar", "root", "advanced_solar_panel", panel=placed("advanced_solar_panel"))
+    add("hybrid", "solar", "hybrid_solar_panel", "goal",
+        panel=inventory("hybrid_solar_panel", "ultimate_hybrid_solar_panel"))
+    add("quantum", "hybrid", "quantum_solar_panel", "challenge", panel=placed("quantum_solar_panel"))
+    add("helmet", "solar", "advanced_solar_helmet", helmet=inventory(*SOLAR_HELMETS))
+    add("transformer", "root", "molecular_transformer", "goal", machine=placed("molecular_transformer"))
+    add("sunnarium", "transformer", "sunnarium")
+    add("kinetic", "root", "durable_wind_kinetic_generator",
+        wind=inventory(*WIND_KINETIC_GENERATORS), water=inventory(*WATER_KINETIC_GENERATORS))
+    add("precision", "kinetic", "iridium_rotor", "goal",
+        wind=placed("precision_wind_kinetic_generator"), water=placed("precision_water_kinetic_generator"))
+    add("gas", "root", "water_gas_machine", machine=placed("water_gas_machine"))
+    add("generator", "gas", "gas_generator", "goal", furnace=placed("gas_furnace"), generator=placed("gas_generator"))
+    add("methane", "gas", "methane_ice_cluster")
+    add("natural_gas", "methane", "natural_gas_cell", gas=inventory("natural_gas_cell", "natural_gas_bucket"))
+    add("fermentation", "gas", "organic_fermenter", "goal",
+        incubator=placed("culture_incubator"), fermenter=placed("organic_fermenter"))
+    add("component", "root", "megastructure_component")
+    opened = {"trigger": "minecraft:impossible"}
+    add("factory", "component", "giant_macerator_unit", "goal", opened=opened)
+    add("storage", "component", "giant_tank", "challenge", compressor=opened, tank=opened)
+    return len(emitted)
+
+
 def generate_target(target: str, output_dir: Path) -> Dict[str, int]:
     cfg = TargetConfig(target)
     for sub in ("assets", "data"):
@@ -1526,6 +1653,9 @@ def generate_target(target: str, output_dir: Path) -> Dict[str, int]:
     output_dir.mkdir(parents=True, exist_ok=True)
     return {
         "assets_json": generate_assets(output_dir, cfg),
+        "advancements": generate_advancements(
+            target, lambda path, value: write_json(output_dir / "data" / MOD_ID / (path + ".json"), value)
+        ),
         "crafting_recipes": generate_crafting_recipes(output_dir, cfg),
         "mt_recipes": generate_mt_recipes(output_dir, cfg),
         "gas_process_recipes": generate_gas_process_recipes(output_dir, cfg),

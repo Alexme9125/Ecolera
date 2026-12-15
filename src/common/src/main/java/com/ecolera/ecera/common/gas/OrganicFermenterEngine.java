@@ -43,6 +43,16 @@ public class OrganicFermenterEngine {
     private int lastCompletedBiogasMb;
     private boolean active;
 
+    /**
+     * Computes the total stack size of the returned containers. A negative result means that
+     * the entire operation must wait for space. Item identity is checked by the platform.
+     */
+    public static int containerReturnCount(int inputs, int perItem, int availableSpace) {
+        if (inputs < 0 || perItem < 0) return -1;
+        long returned = (long) inputs * perItem;
+        return returned <= availableSpace ? (int) returned : -1;
+    }
+
     /** Configures runtime biogas yield per hunger point and culture medium cost per operation. */
     public void configure(int biogasPerNutritionMb, int culturePerOpMb) {
         this.biogasPerNutritionMb = Math.max(1, biogasPerNutritionMb);

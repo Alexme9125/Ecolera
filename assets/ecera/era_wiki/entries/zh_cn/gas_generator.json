@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:gas_generator> 六个面共用 512 FE/t 输出上限。内部采用小数燃烧室余量记账（`pending_fe`），即使在 3.2 mB/t 或 6.4 mB/t 等非整数耗气速率下也不会损失任何热值，且在 64,000 FE 缓存充满时自动停止耗气。"
+          "text": "§<item;ecera:gas_generator> 燃烧 #ecera:gas_fuel 标签内的可燃气体向内置 64,000 FE 缓存发电，六个面合计输出上限为 512 FE/t。内部会精确累计小数耗气量，即使在 3.2 mB/t 或 6.4 mB/t 等非整数速率下也不会损失热值；内置 64,000 FE 缓存充满后，发电机会自动停止耗气。"
         },
         {
           "type": "table",
@@ -35,25 +35,25 @@
           ],
           "rows": [
             [
-              "水煤气（`ecera:water_gas`）",
+              "水煤气（ecera:water_gas）",
               "128 FE/t",
               "40,000 FE",
               "40 FE/mB · 3.2 mB/t"
             ],
             [
-              "天然气（`ecera:natural_gas`）",
+              "天然气（ecera:natural_gas）",
               "256 FE/t",
               "40,000 FE",
               "40 FE/mB · 6.4 mB/t"
             ],
             [
-              "沼气（`mhera:biogas`）",
+              "沼气（mhera:biogas）",
               "128 FE/t",
               "64,000 FE",
               "64 FE/mB · 2.0 mB/t"
             ],
             [
-              "氢气（`mhera:hydrogen`）",
+              "氢气（mhera:hydrogen）",
               "256 FE/t",
               "24,000 FE",
               "24 FE/mB · 10.67 mB/t"
@@ -64,7 +64,7 @@
           "type": "callout",
           "style": "warning",
           "title": "额定输出",
-          "text": "燃气发电机可用 FE 导线连接用电设备。每桶天然气可发 40,000 FE，最后一刻只发剩余电量。"
+          "text": "用 FE 导线连接用电设备即可供电。每桶（1,000 mB）天然气可发 40,000 FE，燃尽前的最后一刻只输出剩余电量。"
         }
       ]
     },
@@ -74,7 +74,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "上层放 2 根 §<item;mhera:insulated_copper_cable> 与 1 台 §<item;mhera:generator>，中层放 2 个 §<item;mhera:fluid_cell> 与 1 个 §<item;mhera:machine>，下层放 2 块基础电子电路与 1 个 §<item;mhera:electric_motor> 合成。界面包含燃气单元/桶输入与空容器输出槽、16,000 mB 燃气舱（清空前不混装异种燃气）以及 1 个可充 1 至 2 级电动装备的充电槽。"
+          "text": "上层放 2 根 §<item;mhera:insulated_copper_cable> 与 1 台 §<item;mhera:generator>，中层放 2 个 §<item;mhera:fluid_cell> 与 1 个 §<item;mhera:machine>，下层放 2 块基础电子电路与 1 个 §<item;mhera:electric_motor> 合成。界面包含燃气单元或铁桶的输入槽与空容器输出槽、16,000 mB 单燃气舱（清空前不混装其他燃气），以及 1 个可为电动装备充电的充电槽。"
         },
         {
           "type": "recipe",

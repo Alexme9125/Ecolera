@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:precision_wind_kinetic_generator> combines iridium bearings and sunnarium alloy stabilization to deliver 240% of standard wind KU/t while holding rotor wear at 50%. Paired with a §<item;mhera:carbon_rotor> within safe wind limits, a single rotor runs continuously for 336 hours (14 real-time days) while feeding an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator>."
+          "text": "The §<item;ecera:precision_wind_kinetic_generator> uses iridium bearings and sunnarium alloy stabilization to output 240% of standard wind KU/t while holding rotor wear to 50%. Paired with a §<item;mhera:carbon_rotor> within safe wind limits, a single rotor runs continuously for 336 hours (14 real-time days) while feeding an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator>."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "KU output multiplier",
-              "240% (`round(baseKu * 2.40)`)"
+              "240% (base wind KU multiplied by 2.40, rounded)"
             ],
             [
               "Rotor wear multiplier",
@@ -40,7 +40,7 @@
             ],
             [
               "Over-wind wear rate",
-              "2.0 durability/s (`4.0 * 0.50`) above rotor safe MCW"
+              "2.0 durability/s (4.0 x 0.50) above the rotor's safe MCW limit"
             ],
             [
               "Kinetic output face",
@@ -103,7 +103,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Accepts either a §<item;ecera:durable_wind_kinetic_generator> or an §<item;ecera:overclocked_wind_kinetic_generator> at the center, combined with 2 §<item;mhera:iridium>, 1 §<item;ecera:sunnarium_alloy>, 2 §<item;mhera:carbon_plate>, 1 §<item;mhera:lapotron_crystal>, 1 §<item;mhera:advanced_machine>, and 1 §<item;mhera:advanced_circuit>."
+          "text": "Place either a §<item;ecera:durable_wind_kinetic_generator> or an §<item;ecera:overclocked_wind_kinetic_generator> at the center, surrounded by 2 §<item;mhera:iridium>, 1 §<item;ecera:sunnarium_alloy>, 2 §<item;mhera:carbon_plate>, 1 §<item;mhera:lapotron_crystal>, 1 §<item;mhera:advanced_machine>, and 1 §<item;mhera:advanced_circuit>."
         },
         {
           "type": "recipe",

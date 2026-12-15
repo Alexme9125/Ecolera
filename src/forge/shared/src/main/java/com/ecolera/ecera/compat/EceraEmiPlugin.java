@@ -108,7 +108,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
                         new GiantEmiRecipe(
                                 giantCategory,
                                 EceraBridgePlatform.rl(
-                                        "emi/giant_machine/" + sanitizePath(spec.id())),
+                                        "/emi/giant_machine/" + sanitizePath(spec.id())),
                                 EmiStack.of(new ItemStack(blockSupplier.get(), 27)),
                                 EmiStack.of(sourceIcon),
                                 spec));
@@ -145,7 +145,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
                 registry.addRecipe(
                         new ProcessEmiRecipe(
                                 waterGasCategory,
-                                EceraBridgePlatform.rl("emi/water_gas/" + sanitizePath(recipe.id())),
+                                EceraBridgePlatform.rl("/emi/water_gas/" + sanitizePath(recipe.id())),
                                 itemChoices(inputs),
                                 EmiStack.of(inFluid, recipe.inputFluidMb()),
                                 EmiStack.of(outFluid, recipe.outputFluidMb()),
@@ -167,7 +167,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
                         new ProcessEmiRecipe(
                                 cultureCategory,
                                 EceraBridgePlatform.rl(
-                                        "emi/culture_incubator/" + sanitizePath(recipe.id())),
+                                        "/emi/culture_incubator/" + sanitizePath(recipe.id())),
                                 itemChoices(inputs),
                                 EmiStack.of(inFluid, recipe.inputFluidMb()),
                                 EmiStack.of(outFluid, recipe.outputFluidMb()),
@@ -177,32 +177,17 @@ public final class EceraEmiPlugin implements EmiPlugin {
 
         Fluid biogas = EceraBridgePlatform.findFluid(EceraIds.MHERA_BIOGAS_ID);
         if (biogas != Fluids.EMPTY) {
-            int cultureCost = EceraConfig.organicFermenterCulturePerOp();
-            int perHunger = EceraConfig.organicFermenterBiogasPerHunger();
-            registry.addRecipe(
-                    new ProcessEmiRecipe(
-                            fermenterCategory,
-                            EceraBridgePlatform.rl("emi/organic_fermenter/apple"),
-                            EmiStack.of(Items.APPLE),
-                            EmiStack.of(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
-                            EmiStack.of(biogas, 4 * perHunger),
-                            200));
-            registry.addRecipe(
-                    new ProcessEmiRecipe(
-                            fermenterCategory,
-                            EceraBridgePlatform.rl("emi/organic_fermenter/bread"),
-                            EmiStack.of(Items.BREAD),
-                            EmiStack.of(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
-                            EmiStack.of(biogas, 5 * perHunger),
-                            200));
-            registry.addRecipe(
-                    new ProcessEmiRecipe(
-                            fermenterCategory,
-                            EceraBridgePlatform.rl("emi/organic_fermenter/cooked_beef"),
-                            EmiStack.of(Items.COOKED_BEEF),
-                            EmiStack.of(GasRegistry.CULTURE_MEDIUM.get(), cultureCost),
-                            EmiStack.of(biogas, 8 * perHunger),
-                            200));
+            for (var food : FermenterFood.entries()) {
+                String itemPath = EceraBridgePlatform.itemId(food.input()).replace(':', '/');
+                registry.addRecipe(
+                        new ProcessEmiRecipe(
+                                fermenterCategory,
+                                EceraBridgePlatform.rl("/emi/organic_fermenter/food/" + itemPath),
+                                EmiStack.of(food.input()),
+                                EmiStack.of(GasRegistry.CULTURE_MEDIUM.get(), food.cultureMb()),
+                                EmiStack.of(biogas, food.biogasMb()),
+                                food.feCost()));
+            }
         }
         for (GasProcessRecipe recipe :
                 GasProcessRegistry.DEFAULT.byMachine(GasProcessMachine.ORGANIC_FERMENTER)) {
@@ -222,7 +207,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
                         new ProcessEmiRecipe(
                                 fermenterCategory,
                                 EceraBridgePlatform.rl(
-                                        "emi/organic_fermenter/" + sanitizePath(recipe.id())),
+                                        "/emi/organic_fermenter/" + sanitizePath(recipe.id())),
                                 itemChoices(inputs),
                                 EmiStack.of(inFluid, recipe.inputFluidMb()),
                                 EmiStack.of(outFluid, recipe.outputFluidMb()),
@@ -237,7 +222,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
                         new GasGenEmiRecipe(
                                 gasGenCategory,
                                 EceraBridgePlatform.rl(
-                                        "emi/gas_generator/" + sanitizePath(def.id())),
+                                        "/emi/gas_generator/" + sanitizePath(def.id())),
                                 EmiStack.of(fluid, 1000),
                                 effectiveFePerBucket(def),
                                 effectiveFePerTick(def)));

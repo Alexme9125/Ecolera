@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:ultimate_hybrid_solar_panel> 采用富集阳光合金阵列，在晴朗白昼输出 2,048 FE/t，夜晚与降雨时段输出 256 FE/t。可以直接连接 §<link;mhera:mfe#overview;高压储电箱>、五种 3×3×3 巨型机器或 §<item;ecera:molecular_transformer>。"
+          "text": "§<item;ecera:ultimate_hybrid_solar_panel> 使用富集阳光合金阵列，晴朗白昼发电 2,048 FE/t，夜晚与雨天输出 256 FE/t。六个面最高合计输出 2,048 FE/t，内置 4,000,000 FE 缓存，可直接连接 §<link;mhera:mfe#overview;高压储电箱>、五种 3×3×3 巨型机器或 §<item;ecera:molecular_transformer>。"
         },
         {
           "type": "table",
@@ -48,10 +48,10 @@
             ],
             [
               "内置物品充电槽",
-              "4 格（兼容 1 至 3 级电动装备及全部太阳能头盔）"
+              "4 格（可为各类可充电物品供电）"
             ],
             [
-              "天空光照重检周期",
+              "露天状态检测间隔",
               "每 128 刻（6.4 秒）"
             ]
           ]
@@ -64,7 +64,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "本机支持两条工作台合成路线：一是以 1 台 §<item;ecera:hybrid_solar_panel> 为核心，上层配 2 块 §<item;minecraft:lapis_block> 与 1 个 §<item;mhera:coal_chunk>，中层两侧放 2 块 §<item;ecera:enriched_sunnarium_alloy>（关闭 `hardRecipes` 时改为 §<item;ecera:sunnarium_alloy>），下层放 2 块 §<item;mhera:advanced_circuit> 与 1 个煤块；二是用 8 台 §<item;ecera:hybrid_solar_panel> 围绕 1 块高级电子电路合并。成型的终极混合太阳能既可无序拆回 8 台混合太阳能，也是合成 §<item;ecera:quantum_solar_panel> 与 §<item;ecera:ultimate_hybrid_solar_helmet> 的原料。"
+          "text": "工作台合成有两条路线。第一条以 1 台 §<item;ecera:hybrid_solar_panel> 为核心，上下搭配 2 块 §<item;minecraft:lapis_block>、2 个 §<item;mhera:coal_chunk> 和 2 块 §<item;mhera:advanced_circuit>，两侧放置 2 块 §<item;ecera:enriched_sunnarium_alloy>（关闭 hardRecipes 时改为 §<item;ecera:sunnarium_alloy>）。第二条是用 8 台 §<item;ecera:hybrid_solar_panel> 环绕 1 块高级电子电路直接合并。成型后的终极混合太阳能发电机既可无序拆回 8 台混合太阳能发电机，也是合成 §<item;ecera:quantum_solar_panel> 与 §<item;ecera:ultimate_hybrid_solar_helmet> 的原料。"
         },
         {
           "type": "recipe",

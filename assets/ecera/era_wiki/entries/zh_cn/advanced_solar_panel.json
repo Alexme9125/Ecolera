@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:advanced_solar_panel> 是环保纪元的入门光伏发电设备，可直接接入 FE 电网。方块顶面直接看到天空且所在维度存在天空光照时，晴朗白昼持续发电 32 FE/t，夜晚或可降雨群系的雨雪雷暴天气维持 4 FE/t 低功率运行；顶面被不透明方块遮挡时发电量为 0 FE/t。"
+          "text": "§<item;ecera:advanced_solar_panel> 是环保纪元的入门光伏发电设备，六个面最高合计输出 128 FE/t。只要所在维度有自然天光且顶面露天无遮挡，它在晴朗白昼就会持续发电 32 FE/t；到了夜晚，或在有降水的群系遇上雨雪、雷暴天气时，输出会降至 4 FE/t。顶面若被不透明方块挡住，发电量会降为 0 FE/t。"
         },
         {
           "type": "table",
@@ -51,7 +51,7 @@
               "4 格（优先于电网输出）"
             ],
             [
-              "天空光照重检周期",
+              "露天状态检测间隔",
               "每 128 刻（6.4 秒）"
             ]
           ]
@@ -64,7 +64,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "标准配置下需以 1 台 §<item;mhera:solar_generator> 与 1 个 §<item;mhera:advanced_machine> 为主体，搭配 3 片 §<item;ecera:irradiant_glass_pane>、2 块 §<item;mhera:alloy> 与 2 块 §<item;mhera:advanced_circuit> 合成。若服务端开启简易太阳能配方项（`easySolarRecipe`），材料会改为强化玻璃、基础电子电路与基础机械外壳。"
+          "text": "默认配置下用 1 台 §<item;mhera:solar_generator> 和 1 个 §<item;mhera:advanced_machine> 为主体，搭配 3 片 §<item;ecera:irradiant_glass_pane>、2 块 §<item;mhera:alloy> 与 2 块 §<item;mhera:advanced_circuit> 合成。若在配置中开启简易太阳能配方（easySolarRecipe），所需材料会替换为强化玻璃、基础电子电路与基础机械外壳。"
         },
         {
           "type": "recipe",
@@ -74,8 +74,8 @@
         {
           "type": "bullets",
           "items": [
-            "四个充电槽优先给可充电物品供电，剩余额度可通过外部导线送出。",
-            "可用 FE 导线连接储电箱或机器。多个面同时供电时共用整机输出额度。"
+            "4 个充电槽会优先给放入的可充电物品供电，剩余输出再通过外部导线送入电网。",
+            "用 FE 导线连到储电箱或机器即可供电，六个面共用整机的 128 FE/t 输出上限。"
           ]
         }
       ]

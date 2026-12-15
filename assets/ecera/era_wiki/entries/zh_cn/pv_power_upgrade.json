@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:pv_power_upgrade> 是专为 §<item;ecera:water_gas_machine> 设计的插件，物品最大堆叠数为 2。将其放入水煤气机的升级槽后，可在晴朗白昼无遮挡时提升机器顶面内置光伏板的发电速率。"
+          "text": "§<item;ecera:pv_power_upgrade> 是 §<item;ecera:water_gas_machine> 专用的升级模块，每组最多堆叠 2 个。放入水煤气机的升级槽后，能在晴朗白昼露天条件下提高顶面内置光伏板的发电速率。"
         },
         {
           "type": "table",
@@ -37,7 +37,7 @@
             [
               "0 张（未安装）",
               "8 FE/t",
-              "40%（需间歇蓄电或接入 1 级电网）"
+              "40%（需间歇蓄电或外接电网）"
             ],
             [
               "1 张",
@@ -59,7 +59,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "四角放 4 张锡板，顶中放 1 台 §<item;mhera:solar_generator>，中格放 1 块基础电子电路，左右与底中放 3 根 §<item;mhera:insulated_copper_cable> 合成。超出 2 张的部分不会继续增加光伏功率；若水煤气机同时安装了 §<item;mhera:overclocker_upgrade>，超出 20 FE/t 的功耗差额仍可通过 1 级导线或电池槽补充。"
+          "text": "四角放 4 张锡板，顶中放 1 台 §<item;mhera:solar_generator>，中格放 1 块基础电子电路，左右与底中放 3 根 §<item;mhera:insulated_copper_cable> 合成。超过 2 张不会继续提升光伏功率；若水煤气机同时装有 §<item;mhera:overclocker_upgrade>，超出 20 FE/t 的功耗差额仍可通过外部导线或电池槽补充。"
         },
         {
           "type": "recipe",

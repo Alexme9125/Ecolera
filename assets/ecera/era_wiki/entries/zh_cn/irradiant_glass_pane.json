@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:irradiant_glass_pane> 是制造 §<item;ecera:advanced_solar_panel>（需 3 片）与 §<item;ecera:mt_core>（需 6 片）的专用透光组件。为避免在自动化合成中被当作普通装饰玻璃板误耗，该物品刻意不加入通用标签 `#c:glass_panes`。"
+          "text": "§<item;ecera:irradiant_glass_pane> 是制造 §<item;ecera:advanced_solar_panel>（需 3 片）与 §<item;ecera:mt_core>（需 6 片）的专用透光组件。为避免在自动化合成中被当作普通装饰玻璃板误耗，它未加入通用标签 #c:glass_panes。"
         },
         {
           "type": "recipe",

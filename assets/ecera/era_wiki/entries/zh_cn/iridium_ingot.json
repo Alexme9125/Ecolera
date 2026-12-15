@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:iridium_ingot> 发布在通用物品标签 `#c:ingots/iridium`（Forge 1.19.2 为 `#forge:ingots/iridium`）下，不仅用于合成 §<item;ecera:iridium_iron_plate>，也可供经贸纪元等识别铱锭标签的模组直接消费。环保纪元向机电纪元机器桥接了两条铱锭加工途径。"
+          "text": "§<item;ecera:iridium_ingot> 归入通用物品标签 #c:ingots/iridium（Forge 端为 #forge:ingots/iridium），用于合成 §<item;ecera:iridium_iron_plate>，也能供经贸纪元及其他识别铱锭标签的模组使用。在机电纪元的压缩机或金属成型机中均可制取铱锭。"
         },
         {
           "type": "machine_recipe",
@@ -74,7 +74,7 @@
         {
           "type": "bullets",
           "items": [
-            "在 §<link;mhera:compressor#overview;压缩机> 或 §<link;ecera:giant_compressor_unit#overview;巨型压缩机> 中，可将 1 个 `#c:ores/iridium`（如分子重组仪转化的 §<item;mhera:iridium_ore>）或 `#c:raw_materials/iridium` 压制成 1 枚铱锭。",
+            "在 §<link;mhera:compressor#overview;压缩机> 或 §<link;ecera:giant_compressor_unit#overview;巨型压缩机> 中，可将 1 个 #c:ores/iridium（如分子重组仪转化的 §<item;mhera:iridium_ore>）或 #c:raw_materials/iridium 压制成 1 枚铱锭。",
             "在 §<link;mhera:metal_former#overview;金属成型机>（挤压模式）中，可将 1 块 §<item;mhera:iridium>（铱强化板）加工为 1 枚铱锭。"
           ]
         }

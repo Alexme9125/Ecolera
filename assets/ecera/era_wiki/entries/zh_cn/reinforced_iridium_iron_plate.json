@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:reinforced_iridium_iron_plate>（标签 `#c:plates/reinforced_iridium_iron`）以 1 张 §<item;ecera:iridium_iron_plate> 为中心，四角放置 4 块 §<item;mhera:alloy>，四边放置 4 块 §<item;mhera:carbon_plate> 合成。用于工作台干法合成或化学反应池湿法退火制取 §<item;ecera:irradiant_reinforced_plate>。"
+          "text": "§<item;ecera:reinforced_iridium_iron_plate>（标签 #c:plates/reinforced_iridium_iron）以 1 张 §<item;ecera:iridium_iron_plate> 为中心，四角放置 4 块 §<item;mhera:alloy>，四边放置 4 块 §<item;mhera:carbon_plate> 合成。它既可在工作台直接合成 §<item;ecera:irradiant_reinforced_plate>，也可在化学反应池中经湿法退火制取。"
         },
         {
           "type": "recipe",

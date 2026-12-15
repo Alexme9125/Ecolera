@@ -28,7 +28,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "培养液（`ecera:culture_medium`，标签 `#c:culture_medium`）是驱动食物厌氧发酵与矿渣生物浸出的活性营养液。除管道直连外，同时兼容通用流体单元体系（§<item;ecera:culture_medium_cell>，排空返还 §<item;mhera:fluid_cell>）、经典锡制单元体系（§<item;ecera:basic_culture_medium_cell>，排空返还 §<item;mhera:empty_cell>）以及 §<item;ecera:culture_medium_bucket>。"
+          "text": "培养液（ecera:culture_medium，标签 #c:culture_medium）是用于食物厌氧发酵与矿渣生物浸出的活性营养液。除通过管道输送外，它还可以装入三种 1,000 mB 容器，包括 §<item;ecera:culture_medium_cell>（排空返还 §<item;mhera:fluid_cell>）、§<item;ecera:basic_culture_medium_cell>（排空返还 §<item;mhera:empty_cell>）和 §<item;ecera:culture_medium_bucket>。"
         },
         {
           "type": "table",
@@ -51,7 +51,7 @@
             ],
             [
               "有机发酵消耗",
-              "§<link;ecera:organic_fermenter#overview;有机发酵机> 每次消耗 50 mB，产出 `30 × H` mB 沼气"
+              "§<link;ecera:organic_fermenter#overview;有机发酵机> 每次消耗 50 mB，产出 30 × H mB 沼气"
             ]
           ]
         },
@@ -81,7 +81,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中，培养液支持生物糠母液回流产沼气、合成气生物联合精炼以及矿渣生物浸出多种金属粉。"
+          "text": "在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中，培养液可用于回收 40% 培养液的生物糠产沼气路线、合成气生物联合精炼，以及从矿渣中生物浸出多种金属小撮粉。"
         },
         {
           "type": "table",
@@ -93,7 +93,7 @@
           ],
           "rows": [
             [
-              "厌氧生物质消化（40% 母液回流）",
+              "厌氧生物质消化（回收 40% 培养液）",
               "250 mB 培养液 + 250 mB 水 + 2 生物糠 + 1 植物球",
               "750 mB 沼气 + 100 mB 培养液 + 2 肥料",
               "140 刻 · 32 FE/t"

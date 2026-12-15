@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:organic_fermenter> digests any edible food item (`H > 0` hunger points) with 50 mB of Culture Medium over 100 ticks at 8 FE/t (800 FE), producing `30 * H` mB of native Machinera §<link;mhera:biogas#overview;Biogas> (`mhera:biogas`, capped at 16,000 mB). Built-in exact-item datapack routes also ferment §<item;minecraft:phantom_membrane> (240 mB Biogas) and §<item;minecraft:slime_ball> (150 mB Biogas) with 50 mB Culture Medium. Filled cells output as §<item;mhera:biogas_cell>."
+          "text": "The §<item;ecera:organic_fermenter> ferments any edible food item (H > 0 hunger points) with 50 mB of Culture Medium over 100 ticks at 8 FE/t (800 FE), producing 30 * H mB of native Machinera §<link;mhera:biogas#overview;Biogas> (mhera:biogas, capped at 16,000 mB). It can also ferment §<item;minecraft:phantom_membrane> (240 mB Biogas) and §<item;minecraft:slime_ball> (150 mB Biogas) with 50 mB of Culture Medium. Filled cells output as §<item;mhera:biogas_cell>."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "Fermentation formula",
-              "50 mB Culture Medium + 1 Food (nutrition H) = `30 * H` mB Biogas"
+              "50 mB Culture Medium + 1 Food (nutrition H) = 30 * H mB Biogas"
             ],
             [
               "Sample food yields",
@@ -43,8 +43,8 @@
               "100 ticks (5 s) at 8 FE/t (800 FE/op)"
             ],
             [
-              "Input tier and buffer",
-              "FE, all six faces · 16,000 FE base buffer"
+              "Power input and buffer",
+              "FE on all six faces · 16,000 FE base buffer"
             ],
             [
               "Internal tanks",

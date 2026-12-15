@@ -362,10 +362,6 @@ public class OrganicFermenterBlockEntity extends BlockEntity
         return props == null ? 0 : Math.max(0, props.getNutrition());
     }
 
-    private static Fluid biogasFluid() {
-        return EceraBridgePlatform.findFluid(EceraIds.MHERA_BIOGAS_ID);
-    }
-
     public OrganicFermenterEngine engine() {
         return engine;
     }
@@ -436,17 +432,26 @@ public class OrganicFermenterBlockEntity extends BlockEntity
                 runAllowed
                         ? matchProcessRecipe(foodStack, nutrition, engine.inputFluidId())
                         : null;
-        ItemStack containerRemainder =
-                matchedRecipe != null ? resolveFoodContainerRemainder(foodStack) : ItemStack.EMPTY;
-        boolean canAcceptReturn =
-                containerRemainder.isEmpty()
-                        || GasContainerHelper.canFitSlot(
-                                inventory, SLOT_CONTAINER_RETURN, containerRemainder);
+        int consumeCount = matchedRecipe == null ? 0 : matchedRecipe.inputCount();
+        ItemStack containerRemainder = matchedRecipe == null ? ItemStack.EMPTY
+                : resolveFoodContainerRemainder(EceraBridgePlatform.copyWithCount(foodStack, 1));
+        boolean canAcceptReturn = true;
+        if (!containerRemainder.isEmpty()) {
+            ItemStack present = inventory.getStackInSlot(SLOT_CONTAINER_RETURN);
+            int space = Math.min(containerRemainder.getMaxStackSize(),
+                    inventory.getSlotLimit(SLOT_CONTAINER_RETURN)) - present.getCount();
+            int count = OrganicFermenterEngine.containerReturnCount(
+                    consumeCount, containerRemainder.getCount(), space);
+            canAcceptReturn = count > 0;
+            if (canAcceptReturn) {
+                containerRemainder = EceraBridgePlatform.copyWithCount(containerRemainder, count);
+                canAcceptReturn = GasContainerHelper.canFitSlot(
+                        inventory, SLOT_CONTAINER_RETURN, containerRemainder);
+            }
+        }
 
         GasMachineOutcome outcome;
-        int consumeCount = 1;
         if (matchedRecipe != null) {
-            consumeCount = matchedRecipe.inputCount();
             if (matchedRecipe.isFoodNutritionRecipe()
                     && GasProcessRegistry.DEFAULT_ORGANIC_FERMENTER.id().equals(matchedRecipe.id())) {
                 outcome = engine.tick(nutrition, canAcceptReturn);

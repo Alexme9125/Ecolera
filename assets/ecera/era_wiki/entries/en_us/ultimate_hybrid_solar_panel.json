@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:ultimate_hybrid_solar_panel> uses enriched sunnarium alloy cells to deliver 2,048 FE/t during clear daytime and 256 FE/t at night or during rain. Its output of up to 2,048 FE/t connects directly to an §<link;mhera:mfe#overview;HV Storage Unit>, all five 3x3x3 giant machines, and the §<item;ecera:molecular_transformer> without step-down transformers."
+          "text": "The §<item;ecera:ultimate_hybrid_solar_panel> uses enriched sunnarium alloy cells to generate 2,048 FE/t in clear daylight and 256 FE/t at night or during rain. It stores up to 4,000,000 FE and outputs up to 2,048 FE/t across all six faces, connecting directly to an §<link;mhera:mfe#overview;HV Storage Unit>, all five 3x3x3 giant machines, or the §<item;ecera:molecular_transformer>."
         },
         {
           "type": "table",
@@ -42,7 +42,7 @@
               "4,000,000 FE"
             ],
             [
-              "FE connection",
+              "Output limit",
               "2,048 FE/t"
             ],
             [
@@ -63,7 +63,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Two shaped recipes produce this generator: upgrading 1 §<item;ecera:hybrid_solar_panel> with 2 §<item;minecraft:lapis_block>, 2 §<item;mhera:coal_chunk>, 2 §<item;ecera:enriched_sunnarium_alloy> (or §<item;ecera:sunnarium_alloy> when `hardRecipes` is `false`), and 2 §<item;mhera:advanced_circuit>, or compressing 8 §<item;ecera:hybrid_solar_panel> around 1 Advanced Circuit. One unit can also be split back into 8 Hybrid Solar Panels, or used to craft the §<item;ecera:quantum_solar_panel> and §<item;ecera:ultimate_hybrid_solar_helmet>."
+          "text": "You can craft this panel in two ways. The first upgrades 1 §<item;ecera:hybrid_solar_panel> with 2 §<item;minecraft:lapis_block>, 2 §<item;mhera:coal_chunk>, 2 §<item;ecera:enriched_sunnarium_alloy> (or §<item;ecera:sunnarium_alloy> when hardRecipes is false), and 2 §<item;mhera:advanced_circuit>. The second combines 8 §<item;ecera:hybrid_solar_panel> around 1 Advanced Circuit. One unit can also be split back into 8 Hybrid Solar Panels, or used to craft the §<item;ecera:quantum_solar_panel> and §<item;ecera:ultimate_hybrid_solar_helmet>."
         },
         {
           "type": "recipe",

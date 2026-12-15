@@ -3,7 +3,7 @@
   "category": "armor_upgrades",
   "order": 30,
   "title": "终极混合太阳能头盔",
-  "summary": "高功率可染色 4 级量子级太阳能头盔，白昼充能 2,048 FE/t、夜晚与雨天 256 FE/t，兼具完整量子头盔生命维持能力与 40,000,000 FE 电池。",
+  "summary": "兼容量子护甲套装的高功率可染色太阳能头盔，白昼充能 2,048 FE/t、夜晚与雨天 256 FE/t，具备完整量子头盔生命维持能力与 40,000,000 FE 电池。",
   "icon": "ecera:ultimate_hybrid_solar_helmet",
   "tags": [
     "ultimate_hybrid_solar_helmet",
@@ -53,7 +53,7 @@
             ],
             [
               "供电顺序与染色",
-              "靴、腿、胸，再到副手、主背包与自身；支持工作台染色"
+              "先按靴子、护腿和胸甲的顺序供电，再给副手、主背包与头盔自身充电；支持工作台染色"
             ]
           ]
         }
@@ -65,7 +65,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "支持两种制作途径：一是在工作台用 1 台 §<item;ecera:ultimate_hybrid_solar_panel> 与 1 顶 §<item;mhera:quantum_helmet>，配合 2 块 §<item;mhera:advanced_circuit> 与 3 根 §<item;mhera:glass_fibre_cable> 直接合成；二是用已有的 §<item;ecera:hybrid_solar_helmet> 与 1 台 §<item;ecera:ultimate_hybrid_solar_panel> 无序升级（专用序列化器 `ecera:solar_helmet_upgrade` 会完整继承原头盔的电量、附魔与染色）。"
+          "text": "制作方式有两种。可以直接在工作台用 1 台 §<item;ecera:ultimate_hybrid_solar_panel> 与 1 顶 §<item;mhera:quantum_helmet>，再搭配 2 块 §<item;mhera:advanced_circuit> 和 3 根 §<item;mhera:glass_fibre_cable> 合成；也可以将已有的 §<item;ecera:hybrid_solar_helmet> 与 1 台 §<item;ecera:ultimate_hybrid_solar_panel> 无序升级，原头盔的已存 FE、附魔与自定义染色都会完整保留。"
         },
         {
           "type": "recipe",

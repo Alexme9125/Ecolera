@@ -3,7 +3,7 @@
   "category": "overview",
   "order": 10,
   "title": "Ecolera overview",
-  "summary": "Ecolera expands Machinera with four high-tier solar panels, six wind and water kinetic generators, five 3x3x3 giant multiblock machines, and a clean gas industrial chain.",
+  "summary": "Ecolera expands Machinera with four high-tier solar panels, six wind and water kinetic generators, five giant processing machines, an item compressor/decompressor, giant fluid tanks, and a clean gas industrial chain.",
   "icon": "ecera:ultimate_hybrid_solar_panel",
   "tags": [
     "overview",
@@ -18,11 +18,11 @@
   "sections": [
     {
       "id": "overview",
-      "title": "System architecture and grid rules",
+      "title": "Content overview and grid rules",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Ecolera (`ecera`) is the renewable power, transmutation, and heavy processing expansion for Machinera (`mhera`). It adds four tiers of solar generators, three solar helmets, six wind and water kinetic generators, the Molecular Transformer, five 3x3x3 parallel multiblocks, and a fuel gas chain built around Water Gas, Natural Gas, and Biogas. Every electric block connects directly to the §<link;mhera:getting_started#overview;Machinera FE network> and follows the same wrench and face permission rules."
+          "text": "Ecolera (ecera) is the renewable power, transmutation, and heavy processing expansion for Machinera (mhera). It adds four tiers of solar generators, three solar helmets, six wind and water kinetic generators, the Molecular Transformer, five 3x3x3 parallel multiblocks, and a clean gas line built around Water Gas, Natural Gas, and Biogas. Every electric block connects directly to the §<link;mhera:getting_started#overview;Machinera FE network> and follows the same wrench and face permission rules."
         },
         {
           "type": "table",
@@ -43,40 +43,40 @@
               "Wind and water kinetic",
               "Durable, Overclocked, and Precision units",
               "KU/t (1 KU = 1 FE via Kinetic Generator)",
-              "Scaled wind and river or ocean current harvesting"
+              "Scaled wind and river or ocean current power"
             ],
             [
               "Transmutation and giant machines",
               "Molecular Transformer and five 3x3x3 units",
-              "Transformer inputs share the remaining recipe cost. Giant machines share one core buffer.",
-              "Sunnarium and iridium synthesis, 27-batch parallel processing"
+              "Transformer draws only remaining recipe FE; giant machines share one core buffer and input limit",
+              "Sunnarium and iridium synthesis, up to 27-batch parallel processing"
             ],
             [
               "Clean gas and wet chemistry",
-              "Water Gas Machine, Gas Furnace, Gas Generator",
-              "FE power or direct gas heating in the Gas Furnace",
-              "Gasified coal, seafloor methane ice, biogas, and 15 pool reactions"
+              "Water Gas Machine, Gas Furnace, and Gas Generator",
+              "FE power, or direct gas heating in the Gas Furnace",
+              "Water Gas, Natural Gas, Biogas, and 15 Chemical Reaction Pool recipes"
             ]
           ]
         },
         {
           "type": "callout",
           "style": "warning",
-          "title": "Shared throughput",
-          "text": "When generators share a cable, their combined flow is limited by that segment. Glass Fibre Cable accommodates the full output of a Quantum Solar Panel."
+          "title": "Shared cable limit",
+          "text": "When several generators feed into the same main cable, total power flowing through that shared line cannot exceed the cable's capacity. Glass Fibre Cable carries the full output of a Quantum Solar Panel."
         }
       ]
     },
     {
       "id": "progression",
-      "title": "Progression pathways",
+      "title": "Progression guide",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "Early industry can start with the §<item;ecera:water_gas_machine> to gasify coal dust and water, or pair the §<item;ecera:culture_incubator> with the §<item;ecera:organic_fermenter> to turn bone meal, rotten flesh, and surplus food into biogas. Both fuels run the FE-free §<item;ecera:gas_furnace> and the §<item;ecera:gas_generator>, while seafloor §<item;ecera:methane_ice_cluster> deposits supply bottled Natural Gas.",
-            "Mid-game factories can deploy §<item;ecera:durable_wind_kinetic_generator> and §<item;ecera:overclocked_water_kinetic_generator> turbines, craft §<item;ecera:megastructure_component> cores to assemble 9-lane by 3-batch 3x3x3 giant machines, and unlock 15 wet-chemistry and syngas recipes in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>.",
-            "Late-game progression centers on the §<item;ecera:molecular_transformer>, which consumes FE to transmute glowstone dust, glowstone, and iron ingots into §<item;ecera:sunnarium_part>, §<item;ecera:sunnarium>, and §<item;mhera:iridium_ore>. Those materials unlock §<item;ecera:hybrid_solar_panel>, §<item;ecera:ultimate_hybrid_solar_panel>, §<item;ecera:quantum_solar_panel>, Precision kinetic units, and the three solar helmets."
+            "Early on, build a §<item;ecera:water_gas_machine> to gasify coal dust and water into Water Gas, or pair a §<item;ecera:culture_incubator> with an §<item;ecera:organic_fermenter> to turn bone meal, rotten flesh, and extra food into Biogas. Both fuels run the FE-free §<item;ecera:gas_furnace> and feed the §<item;ecera:gas_generator> for a steady 128 to 256 FE/t, while seafloor §<item;ecera:methane_ice_cluster> deposits supply bottled Natural Gas.",
+            "In the mid-game, install §<item;ecera:durable_wind_kinetic_generator> and §<item;ecera:overclocked_water_kinetic_generator> units to raise kinetic output, craft §<item;ecera:megastructure_component> parts to upgrade single-block processors into 9-lane by 3-batch 3x3x3 giant machines, and run 15 syngas, coolant, and wet-coating recipes in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>.",
+            "Later on, build the §<item;ecera:molecular_transformer> to spend large amounts of FE turning glowstone dust, glowstone, and iron ingots into §<item;ecera:sunnarium_part>, §<item;ecera:sunnarium>, and §<item;mhera:iridium_ore>. Those materials unlock §<item;ecera:hybrid_solar_panel>, §<item;ecera:ultimate_hybrid_solar_panel>, and §<item;ecera:quantum_solar_panel>, along with Precision kinetic generators and all three solar helmets."
           ]
         },
         {
@@ -102,6 +102,16 @@
               "item": "ecera:giant_macerator_unit",
               "label": "Giant Macerator Unit",
               "target": "ecera:giant_macerator_unit#overview"
+            },
+            {
+              "item": "ecera:item_compression_frame",
+              "label": "Item Compressor/Decompressor",
+              "target": "ecera:item_compression_frame#overview"
+            },
+            {
+              "item": "ecera:giant_tank",
+              "label": "Giant Fluid Tank",
+              "target": "ecera:giant_tank#overview"
             },
             {
               "item": "ecera:water_gas_machine",

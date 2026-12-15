@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:culture_incubator> 是沼气发酵链与生物浸矿链的前置设备。常规路线投入 1 份符合 `#ecera:culture_nutrients` 标签的营养物（§<item;minecraft:bone_meal>、§<item;minecraft:rotten_flesh> 或 §<item;mhera:fertilizer>）与 100 mB 水，消耗 800 FE（100 刻 × 8 FE/t）即可产出 100 mB 培养液。内置精准物品数据包路线还支持以 1 份 §<item;minecraft:phantom_membrane> + 1,000 mB 水产出 1,500 mB 培养液，或以 2 份 §<item;minecraft:slime_ball> + 1,000 mB 水产出 1,250 mB 培养液。"
+          "text": "§<item;ecera:culture_incubator> 是沼气发酵与生物浸矿的前置设备。常规路线投入 1 份符合 #ecera:culture_nutrients 标签的营养物（§<item;minecraft:bone_meal>、§<item;minecraft:rotten_flesh> 或 §<item;mhera:fertilizer>）与 100 mB 水，消耗 800 FE（100 刻 × 8 FE/t）即可产出 100 mB 培养液。也可以用高产原料批量培育，1 份 §<item;minecraft:phantom_membrane> 加 1,000 mB 水可产出 1,500 mB 培养液，2 份 §<item;minecraft:slime_ball> 加 1,000 mB 水可产出 1,250 mB 培养液。"
         },
         {
           "type": "table",
@@ -41,8 +41,8 @@
               "100 刻（5 秒）· 8 FE/t（共 800 FE）"
             ],
             [
-              "受电等级与缓存",
-              "FE，六面受电，16,000 FE 基础缓存"
+              "供电方式与缓存",
+              "六面均可接入 FE，基础缓存 16,000 FE"
             ],
             [
               "流体舱容量",
@@ -85,7 +85,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "上层放 3 块玻璃，中层放 2 个 §<item;mhera:fluid_cell> 与 1 个 §<item;mhera:machine>，下层放 2 张铜板与 1 块基础电子电路合成。内置 4 个升级槽，支持超频、I/O升级与储能升级，以及物品抽排、流体抽排和红石反转升级，可通过流体管直接将培养液泵入相邻的 §<item;ecera:organic_fermenter> 或 §<link;mhera:chemical_reaction_pool#overview;化学反应池>。"
+          "text": "上层放 3 块玻璃，中层放 2 个 §<item;mhera:fluid_cell> 与 1 个 §<item;mhera:machine>，下层放 2 张铜板与 1 块基础电子电路合成。内置 4 个升级槽，支持超频、I/O升级与储能升级，以及物品弹出与抽入、流体弹出与抽入和红石反转升级，可通过流体管直接把培养液泵入相邻的 §<item;ecera:organic_fermenter> 或 §<link;mhera:chemical_reaction_pool#overview;化学反应池>。"
         },
         {
           "type": "recipe",

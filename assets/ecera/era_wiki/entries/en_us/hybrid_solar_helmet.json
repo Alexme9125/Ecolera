@@ -46,7 +46,7 @@
             ],
             [
               "Underwater oxygen refill",
-              "At air `<= 100` (of 300), spends 4,000 FE to restore air to 300"
+              "When air drops to 100 or below (out of 300), spends 4,000 FE to restore air to 300"
             ],
             [
               "Status effect cleansing",
@@ -54,7 +54,7 @@
             ],
             [
               "Auto-feeding",
-              "At hunger `<= 18` (of 20) with §<item;mhera:filled_tin_can> in inventory, spends 4,000 FE"
+              "When hunger drops to 18 or below (out of 20) with §<item;mhera:filled_tin_can> in inventory, spends 4,000 FE"
             ]
           ]
         }

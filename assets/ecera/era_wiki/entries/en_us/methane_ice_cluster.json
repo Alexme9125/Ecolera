@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:methane_ice_cluster> is a translucent gas-hydrate deposit (light level 4) generated along benthic sediments in deep and frozen ocean biomes. Mining with an iron pickaxe or higher drops the block itself without Fortune multiplication; it carries `#c:ores/methane_ice` and is excluded from parent `#c:ores` tags."
+          "text": "§<item;ecera:methane_ice_cluster> is a translucent gas-hydrate deposit (light level 4) found along the seafloor in deep and frozen ocean biomes. Mining it with an iron pickaxe or higher drops the block itself without Fortune multiplication; it carries #c:ores/methane_ice and is excluded from parent #c:ores tags so standard ore maceration recipes do not apply."
         },
         {
           "type": "table",
@@ -36,7 +36,7 @@
             ],
             [
               "Placement",
-              "`OCEAN_FLOOR_WG` heightmap, count 7 per chunk, vein size 6"
+              "Along the ocean floor, 7 attempts per chunk, vein size 6"
             ],
             [
               "Mining and drops",
@@ -98,19 +98,19 @@
               "Hydrate dissociation",
               "250 mB Water + 3 Methane Ice",
               "1,000 mB Natural Gas + 2 Snowball",
-              "80t · 32 FE/t"
+              "80 ticks · 32 FE/t"
             ],
             [
               "Cryogenic packed ice",
               "250 mB Water + 3 Methane Ice",
               "400 mB Natural Gas + 2 Packed Ice",
-              "80t · 32 FE/t"
+              "80 ticks · 32 FE/t"
             ],
             [
               "Cryogenic coolant synthesis",
               "1,000 mB Distilled Water + 1 Methane Ice + 4 Lapis Dust",
               "1,000 mB Coolant + 250 mB Natural Gas",
-              "100t · 32 FE/t"
+              "100 ticks · 32 FE/t"
             ]
           ]
         }

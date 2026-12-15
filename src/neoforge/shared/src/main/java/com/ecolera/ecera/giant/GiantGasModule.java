@@ -300,6 +300,7 @@ public final class GiantGasModule {
         }
         installed = true;
 
+        com.ecolera.ecera.storage.StorageRegistry.install(modBus);
         EceraFluids.register(modBus, dist);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);

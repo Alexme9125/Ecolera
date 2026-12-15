@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:gas_furnace> smelts standard furnace recipes using `#ecera:gas_fuel` gases (Water Gas, Natural Gas, Biogas, or Hydrogen) with zero FE input. Every smelted item consumes 50 mB of Water Gas, Natural Gas, or Biogas (20 items per 1,000 mB) or 80 mB of Hydrogen (12.5 items per 1,000 mB) over a 100-tick (5 s) base cycle, twice as fast as a vanilla furnace."
+          "text": "The §<item;ecera:gas_furnace> smelts standard furnace recipes using #ecera:gas_fuel gases (Water Gas, Natural Gas, Biogas, or Hydrogen) with zero FE input. Every smelted item consumes 50 mB of Water Gas, Natural Gas, or Biogas (20 items per 1,000 mB) or 80 mB of Hydrogen (12.5 items per 1,000 mB) over a 100-tick (5 s) base cycle, twice as fast as a vanilla furnace."
         },
         {
           "type": "table",
@@ -49,11 +49,11 @@
             ],
             [
               "Gas tank capacity",
-              "8,000 mB (160 items per full tank)"
+              "8,000 mB (160 items per full tank, or 100 with Hydrogen)"
             ],
             [
               "Overclocker scaling",
-              "Duration scales by `round(100 * 0.7^n)` while cumulative metering keeps total fuel at 50 mB/item"
+              "Each Overclocker Upgrade multiplies smelting time by 0.7 (rounded) while keeping fuel use at 50 mB/item (80 mB/item for Hydrogen)"
             ]
           ]
         }

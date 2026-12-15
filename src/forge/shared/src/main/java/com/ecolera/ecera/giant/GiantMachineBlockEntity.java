@@ -108,6 +108,7 @@ public class GiantMachineBlockEntity extends BlockEntity
 
     private final GiantMachineType machineType;
     private final GiantMachineEngine engine;
+    private CompoundTag inputTag;
 
     private boolean formed;
     private boolean isCore;
@@ -264,7 +265,7 @@ public class GiantMachineBlockEntity extends BlockEntity
         if (!inSpec.isPresent()) {
             return "";
         }
-        return !inSpec.fluidId().isEmpty() ? inSpec.fluidId() : EceraIds.MINECRAFT_WATER_ID;
+        return engine.inputFluidMb() > 0 ? engine.inputFluidId() : inSpec.fluidId();
     }
 
     public String outputFluidId() {
@@ -277,6 +278,10 @@ public class GiantMachineBlockEntity extends BlockEntity
             return false;
         }
         Fluid fluid = stack.getFluid();
+        if (!engine.acceptsInputIdentity(EceraBridgePlatform.fluidId(fluid))
+                || (engine.inputFluidMb() > 0 && !java.util.Objects.equals(inputTag, stack.getTag()))) {
+            return false;
+        }
         return machineType
                 .spec()
                 .inputFluid()
@@ -284,6 +289,37 @@ public class GiantMachineBlockEntity extends BlockEntity
                         EceraBridgePlatform.fluidId(fluid),
                         "forge",
                         tag -> EceraBridgePlatform.hasFluidTag(fluid, tag));
+    }
+
+    private int fillInput(FluidStack stack, boolean simulate) {
+        if (!matchesInputFluid(stack)) return 0;
+        boolean first = engine.inputFluidMb() == 0;
+        int accepted = engine.fillInputFluid(
+                EceraBridgePlatform.fluidId(stack), stack.getAmount(), simulate);
+        if (first && accepted > 0 && !simulate) {
+            inputTag = stack.hasTag() ? stack.getTag().copy() : null;
+        }
+        return accepted;
+    }
+
+    private FluidStack storedInput() {
+        var stack = EceraBridgePlatform.fluidStack(engine.inputFluidId(), engine.inputFluidMb());
+        if (!stack.isEmpty() && inputTag != null) stack.setTag(inputTag.copy());
+        return stack;
+    }
+
+    private FluidStack drainTank(boolean output, int maxDrain, IFluidHandler.FluidAction action) {
+        var result = output
+                ? EceraBridgePlatform.fluidStack(outputFluidId(), engine.outputFluidMb())
+                : storedInput();
+        if (result.isEmpty()) return FluidStack.EMPTY;
+        int amount = output
+                ? engine.drainOutputFluid(maxDrain, action.simulate())
+                : engine.drainInputFluid(maxDrain, action.simulate());
+        if (amount <= 0) return FluidStack.EMPTY;
+        result.setAmount(amount);
+        if (action.execute()) setChanged();
+        return result;
     }
 
     public GiantMachineEngine engine() {
@@ -864,7 +900,9 @@ public class GiantMachineBlockEntity extends BlockEntity
 
         // Optional redstone inverter upgrade pause check
         List<ItemStack> upgrades = upgradeList();
-        boolean runAllowed = GasUpgradeAutomation.isRunAllowed(serverLevel, worldPosition, upgrades);
+        boolean runAllowed = GasUpgradeAutomation.isRunAllowed(serverLevel, worldPosition, upgrades)
+                && (engine.inputFluidMb() == 0 || matchesInputFluid(storedInput()))
+                && (!usesOutputFluid() || EceraBridgePlatform.fluidExists(outputFluidId()));
 
         boolean nowActive = false;
         if (runAllowed) {
@@ -1189,7 +1227,8 @@ public class GiantMachineBlockEntity extends BlockEntity
                             if (!canFitReturnSlot(emptyContainer)) {
                                 return;
                             }
-                            engine.fillInputFluid(drained.getAmount(), false);
+                            if (fillInput(drained, true) != drained.getAmount()) return;
+                            fillInput(drained, false);
                             inventory.extractItem(WASHER_IN_SLOT, 1, false);
                             placeInReturnSlot(emptyContainer);
                             setChanged();
@@ -1330,8 +1369,12 @@ public class GiantMachineBlockEntity extends BlockEntity
                                         fluidCap.get()
                                                 .drain(sim, IFluidHandler.FluidAction.EXECUTE);
                                 if (!drained.isEmpty()) {
-                                    engine.fillInputFluid(drained.getAmount(), false);
-                                    setChanged();
+                                    int accepted = fillInput(drained, false);
+                                    if (accepted < drained.getAmount()) {
+                                        drained.shrink(accepted);
+                                        fluidCap.get().fill(drained, IFluidHandler.FluidAction.EXECUTE);
+                                    }
+                                    if (accepted > 0) setChanged();
                                     break;
                                 }
                             }
@@ -1536,11 +1579,7 @@ public class GiantMachineBlockEntity extends BlockEntity
             @Override
             public @NotNull FluidStack getFluidInTank(int tank) {
                 if (tank == inIdx && engine.inputFluidMb() > 0) {
-                    Fluid f = EceraBridgePlatform.findFluid(inputFluidId());
-                    if (f == Fluids.EMPTY) {
-                        f = Fluids.WATER;
-                    }
-                    return new FluidStack(f, engine.inputFluidMb());
+                    return storedInput();
                 }
                 if (tank == outIdx && engine.outputFluidMb() > 0) {
                     return EceraBridgePlatform.fluidStack(outputFluidId(), engine.outputFluidMb());
@@ -1566,73 +1605,29 @@ public class GiantMachineBlockEntity extends BlockEntity
 
             @Override
             public int fill(FluidStack resource, FluidAction action) {
-                if (!allowIn || !hasIn || !matchesInputFluid(resource)) {
-                    return 0;
-                }
-                int room = Math.max(0, configuredWaterCapacity() - engine.inputFluidMb());
-                int amount = Math.min(room, resource.getAmount());
-                if (amount > 0 && action.execute()) {
-                    engine.fillInputFluid(amount, false);
-                    setChanged();
-                }
-                return amount;
+                if (!allowIn || !hasIn) return 0;
+                int accepted = fillInput(resource, action.simulate());
+                if (accepted > 0 && action.execute()) setChanged();
+                return accepted;
             }
 
             @Override
             public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
-                if (!allowOut || resource.isEmpty()) {
-                    return FluidStack.EMPTY;
+                if (!allowOut || resource.isEmpty()) return FluidStack.EMPTY;
+                if (hasOut && engine.outputFluidMb() > 0 && resource.isFluidEqual(getFluidInTank(outIdx))) {
+                    return drainTank(true, resource.getAmount(), action);
                 }
-                String reqId = EceraBridgePlatform.fluidId(resource);
-                if (hasOut && outputFluidId().equals(reqId) && engine.outputFluidMb() > 0) {
-                    int drained = engine.drainOutputFluid(resource.getAmount(), action.simulate());
-                    if (drained > 0 && action.execute()) {
-                        setChanged();
-                    }
-                    return drained > 0
-                            ? EceraBridgePlatform.fluidStack(outputFluidId(), drained)
-                            : FluidStack.EMPTY;
-                }
-                if (hasIn && inputFluidId().equals(reqId) && engine.inputFluidMb() > 0) {
-                    int drained = engine.drainInputFluid(resource.getAmount(), action.simulate());
-                    if (drained > 0 && action.execute()) {
-                        setChanged();
-                    }
-                    Fluid f = EceraBridgePlatform.findFluid(inputFluidId());
-                    if (f == Fluids.EMPTY) {
-                        f = Fluids.WATER;
-                    }
-                    return drained > 0 ? new FluidStack(f, drained) : FluidStack.EMPTY;
+                if (hasIn && engine.inputFluidMb() > 0 && resource.isFluidEqual(storedInput())) {
+                    return drainTank(false, resource.getAmount(), action);
                 }
                 return FluidStack.EMPTY;
             }
 
             @Override
             public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
-                if (!allowOut || maxDrain <= 0) {
-                    return FluidStack.EMPTY;
-                }
-                if (hasOut && engine.outputFluidMb() > 0) {
-                    int drained = engine.drainOutputFluid(maxDrain, action.simulate());
-                    if (drained > 0 && action.execute()) {
-                        setChanged();
-                    }
-                    return drained > 0
-                            ? EceraBridgePlatform.fluidStack(outputFluidId(), drained)
-                            : FluidStack.EMPTY;
-                }
-                if (hasIn && engine.inputFluidMb() > 0) {
-                    int drained = engine.drainInputFluid(maxDrain, action.simulate());
-                    if (drained > 0 && action.execute()) {
-                        setChanged();
-                    }
-                    Fluid f = EceraBridgePlatform.findFluid(inputFluidId());
-                    if (f == Fluids.EMPTY) {
-                        f = Fluids.WATER;
-                    }
-                    return drained > 0 ? new FluidStack(f, drained) : FluidStack.EMPTY;
-                }
-                return FluidStack.EMPTY;
+                if (!allowOut || maxDrain <= 0) return FluidStack.EMPTY;
+                if (hasOut && engine.outputFluidMb() > 0) return drainTank(true, maxDrain, action);
+                return hasIn ? drainTank(false, maxDrain, action) : FluidStack.EMPTY;
             }
         };
     }
@@ -1775,6 +1770,10 @@ public class GiantMachineBlockEntity extends BlockEntity
             tag.put("Inventory", inventory.serializeNBT());
             tag.putLong("fe", engine.storedFe());
             tag.putInt("WaterMb", engine.inputFluidMb());
+            if (engine.inputFluidMb() > 0) {
+                tag.putString("InputFluidId", engine.inputFluidId());
+                if (inputTag != null) tag.put("InputFluidTag", inputTag.copy());
+            }
             if (usesOutputFluid()) {
                 tag.putInt("OutputFluidMb", engine.outputFluidMb());
             }
@@ -1802,7 +1801,9 @@ public class GiantMachineBlockEntity extends BlockEntity
             }
             refreshUpgrades();
             engine.setStoredFe(tag.getLong("fe"));
-            engine.setInputFluidMb(tag.getInt("WaterMb"));
+            engine.restoreInputFluid(tag.contains("InputFluidId") ? tag.getString("InputFluidId") : null,
+                    tag.getInt("WaterMb"));
+            inputTag = tag.contains("InputFluidTag") ? tag.getCompound("InputFluidTag").copy() : null;
             if (usesOutputFluid()) {
                 engine.setOutputFluidMb(tag.getInt("OutputFluidMb"));
             }

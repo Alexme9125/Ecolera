@@ -1,7 +1,5 @@
 package com.ecolera.ecera.common.solar;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,9 +17,10 @@ public final class SolarTierRegistry {
 
     private final Map<String, SolarTierSpec> byId = new LinkedHashMap<>();
     private final Map<String, SolarTierSpec> byBlockPath = new LinkedHashMap<>();
-    private volatile List<SolarTierSpec> snapshot = List.of();
-    private volatile Map<String, SolarTierSpec> idView = Map.of();
-    private volatile Map<String, SolarTierSpec> pathView = Map.of();
+    private record Snapshot(List<SolarTierSpec> all, Map<String, SolarTierSpec> ids,
+                            Map<String, SolarTierSpec> paths) {}
+
+    private volatile Snapshot snapshot;
 
     public SolarTierRegistry() {
         for (SolarTier tier : SolarTier.values()) {
@@ -34,7 +33,12 @@ public final class SolarTierRegistry {
     /** Registers or updates a solar panel tier specification. */
     public synchronized SolarTierSpec register(SolarTierSpec spec) {
         Objects.requireNonNull(spec, "spec");
-        byId.put(spec.id(), spec);
+        var owner = byBlockPath.get(spec.blockPath());
+        if (owner != null && !owner.id().equals(spec.id())) {
+            throw new IllegalArgumentException("Path " + spec.blockPath() + " already belongs to " + owner.id());
+        }
+        var previous = byId.put(spec.id(), spec);
+        if (previous != null) byBlockPath.remove(previous.blockPath(), previous);
         byBlockPath.put(spec.blockPath(), spec);
         rebuildLocked();
         return spec;
@@ -45,7 +49,7 @@ public final class SolarTierRegistry {
         if (id == null || id.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(idView.get(id));
+        return Optional.ofNullable(snapshot.ids().get(id));
     }
 
     /** Looks up a solar tier by block registry path. */
@@ -53,17 +57,15 @@ public final class SolarTierRegistry {
         if (blockPath == null || blockPath.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(pathView.get(blockPath));
+        return Optional.ofNullable(snapshot.paths().get(blockPath));
     }
 
     /** Returns an unmodifiable snapshot of all registered solar tiers in registration order. */
     public List<SolarTierSpec> all() {
-        return snapshot;
+        return snapshot.all();
     }
 
     private void rebuildLocked() {
-        this.snapshot = Collections.unmodifiableList(new ArrayList<>(byId.values()));
-        this.idView = Collections.unmodifiableMap(new LinkedHashMap<>(byId));
-        this.pathView = Collections.unmodifiableMap(new LinkedHashMap<>(byBlockPath));
+        snapshot = new Snapshot(List.copyOf(byId.values()), Map.copyOf(byId), Map.copyOf(byBlockPath));
     }
 }

@@ -1,7 +1,5 @@
 package com.ecolera.ecera.common.solar;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,9 +17,10 @@ public final class SolarHelmetRegistry {
 
     private final Map<String, SolarHelmetDefinition> byId = new LinkedHashMap<>();
     private final Map<String, SolarHelmetDefinition> byItemPath = new LinkedHashMap<>();
-    private volatile List<SolarHelmetDefinition> snapshot = List.of();
-    private volatile Map<String, SolarHelmetDefinition> idView = Map.of();
-    private volatile Map<String, SolarHelmetDefinition> pathView = Map.of();
+    private record Snapshot(List<SolarHelmetDefinition> all, Map<String, SolarHelmetDefinition> ids,
+                            Map<String, SolarHelmetDefinition> paths) {}
+
+    private volatile Snapshot snapshot;
 
     public SolarHelmetRegistry() {
         for (SolarHelmetSpec spec : SolarHelmetSpec.values()) {
@@ -34,7 +33,12 @@ public final class SolarHelmetRegistry {
     /** Registers or updates a solar helmet definition. */
     public synchronized SolarHelmetDefinition register(SolarHelmetDefinition definition) {
         Objects.requireNonNull(definition, "definition");
-        byId.put(definition.id(), definition);
+        var owner = byItemPath.get(definition.itemPath());
+        if (owner != null && !owner.id().equals(definition.id())) {
+            throw new IllegalArgumentException("Path " + definition.itemPath() + " already belongs to " + owner.id());
+        }
+        var previous = byId.put(definition.id(), definition);
+        if (previous != null) byItemPath.remove(previous.itemPath(), previous);
         byItemPath.put(definition.itemPath(), definition);
         rebuildLocked();
         return definition;
@@ -45,7 +49,7 @@ public final class SolarHelmetRegistry {
         if (id == null || id.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(idView.get(id));
+        return Optional.ofNullable(snapshot.ids().get(id));
     }
 
     /** Looks up a helmet definition by item registry path. */
@@ -53,17 +57,15 @@ public final class SolarHelmetRegistry {
         if (itemPath == null || itemPath.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(pathView.get(itemPath));
+        return Optional.ofNullable(snapshot.paths().get(itemPath));
     }
 
     /** Returns an unmodifiable snapshot of all registered solar helmet definitions. */
     public List<SolarHelmetDefinition> all() {
-        return snapshot;
+        return snapshot.all();
     }
 
     private void rebuildLocked() {
-        this.snapshot = Collections.unmodifiableList(new ArrayList<>(byId.values()));
-        this.idView = Collections.unmodifiableMap(new LinkedHashMap<>(byId));
-        this.pathView = Collections.unmodifiableMap(new LinkedHashMap<>(byItemPath));
+        snapshot = new Snapshot(List.copyOf(byId.values()), Map.copyOf(byId), Map.copyOf(byItemPath));
     }
 }

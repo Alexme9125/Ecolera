@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:overclocked_wind_kinetic_generator> uses dual motors and overclocker circuitry to raise kinetic output to 220% of a standard wind unit, doubling rotor wear to 200% in exchange. Its rear face feeds KU/t directly into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (`1 KU = 1 FE`)."
+          "text": "The §<item;ecera:overclocked_wind_kinetic_generator> uses two motors and overclocker circuitry to boost wind kinetic output to 220% of a standard unit, doubling rotor wear to 200% in return. Its rear face feeds KU/t directly into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (1 KU = 1 FE), making it best paired with Steel or Carbon Rotors or automated rotor replacement on mid- to high-altitude towers."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "KU output multiplier",
-              "220% (`round(baseKu * 2.20)`)"
+              "220% (base wind KU multiplied by 2.20, rounded)"
             ],
             [
               "Rotor wear multiplier",
@@ -40,7 +40,7 @@
             ],
             [
               "Over-wind wear rate",
-              "8.0 durability/s (`4.0 * 2.00`) above rotor safe MCW"
+              "8.0 durability/s (4.0 x 2.00) above the rotor's safe MCW limit"
             ],
             [
               "Kinetic output face",

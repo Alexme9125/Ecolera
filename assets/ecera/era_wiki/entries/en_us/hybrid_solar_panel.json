@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:hybrid_solar_panel> incorporates irradiant iridium plating and lapotron storage to generate 256 FE/t during clear daytime and 32 FE/t at night or during rain. It outputs up to 512 FE/t on all six faces, backed by a 400,000 FE internal buffer and 4 item charging slots."
+          "text": "The §<item;ecera:hybrid_solar_panel> uses irradiant iridium plating and lapotron storage to generate 256 FE/t in clear daylight and 32 FE/t at night or during rain. It outputs up to 512 FE/t across all six faces, with a 400,000 FE internal buffer and 4 item charging slots."
         },
         {
           "type": "table",
@@ -42,7 +42,7 @@
               "400,000 FE"
             ],
             [
-              "FE connection",
+              "Output limit",
               "512 FE/t"
             ],
             [
@@ -59,7 +59,7 @@
           "type": "callout",
           "style": "warning",
           "title": "Wiring",
-          "text": "All faces and charging slots share 512 FE/t. Check the remaining capacity on any shared cable."
+          "text": "All six faces and charging slots share the 512 FE/t output limit. When several panels share one cable, make sure the cable can carry their combined output."
         }
       ]
     },
@@ -69,7 +69,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Under the default `hardRecipes` setting, crafting combines 1 §<item;ecera:advanced_solar_panel> with 2 §<item;mhera:carbon_plate>, 1 §<item;minecraft:lapis_block>, 2 §<item;ecera:irradiant_reinforced_plate>, 2 §<item;mhera:advanced_circuit>, and 1 §<item;mhera:lapotron_crystal> (setting `hardRecipes` to `false` replaces the irradiant plates and crystal with §<item;ecera:sunnarium> and §<item;mhera:iridium>). Placing 1 §<item;ecera:ultimate_hybrid_solar_panel> alone in a crafting grid also splits it back into 8 Hybrid Solar Panels."
+          "text": "Under the default hardRecipes setting, crafting combines 1 §<item;ecera:advanced_solar_panel> with 2 §<item;mhera:carbon_plate>, 1 §<item;minecraft:lapis_block>, 2 §<item;ecera:irradiant_reinforced_plate>, 2 §<item;mhera:advanced_circuit>, and 1 §<item;mhera:lapotron_crystal> (setting hardRecipes to false replaces the irradiant plates and crystal with §<item;ecera:sunnarium> and §<item;mhera:iridium>). Placing 1 §<item;ecera:ultimate_hybrid_solar_panel> alone in a crafting grid also splits it back into 8 Hybrid Solar Panels."
         },
         {
           "type": "recipe",

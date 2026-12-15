@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:precision_water_kinetic_generator> 是流体动能分支的最高档位。在满足天然河海群系水体连通与叶轮浸水净空的前提下，本机提供 240% 的 KU/t 输出系数与 50% 的低磨损率。在深海群系安装 §<item;mhera:carbon_rotor> 时最高输出 432 KU/t（折合 432 FE/t），单支碳转子寿命达 336 小时。"
+          "text": "§<item;ecera:precision_water_kinetic_generator> 是流体动能分支的最高档位。按要求浸入连通的天然河海水体并留出叶轮净空后，它的动能输出倍率可达 240%，转子磨损则降到 50%。在深海群系安装 §<item;mhera:carbon_rotor> 时，最高可输出 432 KU/t（折合 432 FE/t），单支碳转子寿命达 336 小时。"
         },
         {
           "type": "table",
@@ -35,11 +35,11 @@
           "rows": [
             [
               "动能输出倍率",
-              "240%（`round(基准 KU × 2.40)`）"
+              "240%（基准水流动能乘以 2.40 后四舍五入）"
             ],
             [
               "转子磨损倍率",
-              "50%（每 20 刻累计 0.5 点耐久消耗）"
+              "50%（每 20 刻消耗 0.5 点耐久）"
             ],
             [
               "放置朝向",
@@ -47,7 +47,7 @@
             ],
             [
               "深海碳转子理论峰值",
-              "`120 × 1.50 × 2.40 = 432 KU/t`（折合 432 FE/t）"
+              "120 × 1.50 × 2.40 = 432 KU/t（折合 432 FE/t）"
             ]
           ]
         },
@@ -88,7 +88,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "可由 §<item;ecera:durable_water_kinetic_generator> 或 §<item;ecera:overclocked_water_kinetic_generator> 任一机型升级制成：上层放 2 块 §<item;mhera:iridium> 与 1 块 §<item;ecera:sunnarium_alloy>，中层两侧放 2 块 §<item;mhera:carbon_plate>，下层放 §<item;mhera:lapotron_crystal>、§<item;mhera:advanced_machine> 与 §<item;mhera:advanced_circuit>。"
+          "text": "升级时将 §<item;ecera:durable_water_kinetic_generator> 或 §<item;ecera:overclocked_water_kinetic_generator> 放在中心。上层放 2 块 §<item;mhera:iridium> 与 1 块 §<item;ecera:sunnarium_alloy>，中层两侧放 2 块 §<item;mhera:carbon_plate>，下层放 §<item;mhera:lapotron_crystal>、§<item;mhera:advanced_machine> 和 §<item;mhera:advanced_circuit> 各 1 个。"
         },
         {
           "type": "recipe",

@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:overclocked_water_kinetic_generator> 将天然河流与海洋洋流的 KU/t 产出放大至 220%，转子磨损倍率为 200%。由于水力机组不存在超风速 4 倍磨损机制，将其部署在深海群系（洋流基准 100 至 120）可获得稳定可预期的电力输出与固定的转子更换周期。"
+          "text": "§<item;ecera:overclocked_water_kinetic_generator> 将天然河流与海洋水流的 KU/t 产出放大至 220%，转子磨损倍率为 200%。水力机组不会触发超风速 4 倍磨损，部署在深海群系（洋流基准 100 至 120）时输出稳定，转子更换周期也固定。"
         },
         {
           "type": "table",
@@ -35,7 +35,7 @@
           "rows": [
             [
               "动能输出倍率",
-              "220%（`round(基准 KU × 2.20)`）"
+              "220%（基准水流动能乘以 2.20 后四舍五入）"
             ],
             [
               "转子磨损倍率",
@@ -47,7 +47,7 @@
             ],
             [
               "深海碳转子理论峰值",
-              "`120 × 1.50 × 2.20 = 396 KU/t`（折合 396 FE/t）"
+              "120 × 1.50 × 2.20 = 396 KU/t（折合 396 FE/t）"
             ]
           ]
         },
@@ -88,7 +88,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "以 1 台 §<item;mhera:water_kinetic_generator> 为中心，四角配 2 个 §<item;mhera:overclocker_upgrade> 与 2 个 §<item;mhera:coil>，上下配 2 个 §<item;mhera:electric_motor>，左右配 2 块 §<item;mhera:advanced_circuit> 合成；后续可进一步升级为 §<item;ecera:precision_water_kinetic_generator>。"
+          "text": "以 1 台 §<item;mhera:water_kinetic_generator> 为中心，四角放 2 个 §<item;mhera:overclocker_upgrade> 与 2 个 §<item;mhera:coil>，上下放 2 个 §<item;mhera:electric_motor>，左右放 2 块 §<item;mhera:advanced_circuit> 合成。后续可进一步升级为 §<item;ecera:precision_water_kinetic_generator>。"
         },
         {
           "type": "recipe",
