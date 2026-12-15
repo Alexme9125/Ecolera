@@ -104,7 +104,7 @@ jobs:
 
       - name: Build common, run JUnit 5 suite, and package NeoForge ${{ matrix.target }} JAR
         run: |
-          ./gradlew :common:build :test:test :neoforge:${{ matrix.target }}:jar \
+          python3 build/dependencies/Machinera/tools/qa/retry_gradle.py -- ./gradlew :common:build :test:test :neoforge:${{ matrix.target }}:jar \
             --no-daemon --console=plain \
             -Pwikiera_common_jar="../.mhera-libs/wikiera-common-4.0.0.jar" \
             -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }},${{ steps.java25.outputs.path }}"
@@ -163,7 +163,7 @@ jobs:
 
       - name: Build and SRG-reobfuscate Forge ${{ matrix.target }} JAR
         run: |
-          ./gradlew :common:build :forge:${{ matrix.target }}:build :forge:${{ matrix.target }}:reobfJar \
+          python3 build/dependencies/Machinera/tools/qa/retry_gradle.py -- ./gradlew :common:build :forge:${{ matrix.target }}:build :forge:${{ matrix.target }}:reobfJar \
             --no-daemon --console=plain \
             -Dorg.gradle.internal.http.connectionTimeout=120000 \
             -Dorg.gradle.internal.http.socketTimeout=120000 \
