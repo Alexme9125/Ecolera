@@ -70,11 +70,22 @@ Click an image to view it at full size.
 6. **Biogas**: Culture Incubator (bone meal or rotten flesh + water → Culture Medium, supporting both universal and basic cells) and Organic Fermenter (Culture Medium + any food → 30×H mB reusing Machinera `mhera:biogas`)
 7. **Chemical Reaction Pool Synergy (15 Recipes)**: Same-input branching for water gas / natural gas / methane ice, 40% culture-medium biogas recycling, 3-fluid integrated syngas biorefinery and wet irradiant glass coating (Fluid Tank Expansion), 5-item wet irradiant reinforced plate and bioleaching slag lithium recovery (Item Tray), plus methane-ice cryo coolant synthesis
 
+## Multiblock storage
+
+Build a solid 3×3×3 cube of 27 matching frames. Right-click any exterior face to open the menu. Empty the machine before dismantling it. Replace broken frames with matching blocks to resume operation.
+
+- The Item Compressor/Decompressor draws 4 FE/t. Install containers on the Boxes tab. Each slot adds room for 64 pieces, so one chest adds 1,728. Each tool counts as one. On the Items tab, Shift-click your inventory to deposit, left-click to take a stack or right-click for one. Withdrawals remain available during outages.
+- Craft each Giant Fluid Tank block with the matching Machinera tank and a Megastructure Component. The assembly holds 30 times the original volume. Check the level through the glass and transfer fluid with pipes, buckets or cells.
+
+## Advancements
+
+Collect an Ecolera material or machine to reveal 17 advancements covering solar power, kinetic generators, gas and multiblocks. Assemble 27 matching units and open the giant machine to earn “All 27 in Place”. For “Solids and Liquids”, open both an assembled Item Compressor/Decompressor and a Giant Fluid Tank.
+
 ## Power and saves in 4.x
 
-Solar panels and gas generators share their output allowance between item charging and cables. Their dedicated slot accepts four I/O upgrades. Each multiplies throughput by four while generation remains unchanged. All 27 blocks of a giant machine share the core buffer. Only lanes that advance consume power.
+Solar panels and gas generators share their output allowance between item charging and cables. Their dedicated slot accepts four I/O upgrades. Each multiplies throughput by four while generation remains unchanged. All 27 blocks of a giant processing machine share the core buffer. Only lanes that advance consume power.
 
-Use Machinera’s offline migration tool on a copy of the old world. It scales electrical energy and power by four once. The molecular transformer saves the recipe cost, paid progress and pending intake separately. The four original solar charging slots and the three original gas generator slots retain their positions.
+Machinera 4.0.0 automatically backs up and migrates a copy of a 3.2.5 or 3.9.9 world when you first open it. It scales electrical energy and power by four once. The molecular transformer saves the recipe cost, paid progress and pending intake separately. The four original solar charging slots and the three original gas generator slots retain their positions.
 
 ## Supported Platforms
 

@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -59,7 +60,7 @@ public final class EceraFluids {
     public static final DeferredBlock<LiquidBlock> WATER_GAS_BLOCK =
             registerLiquidBlock(EceraIds.WATER_GAS, WATER_GAS_SOURCE, EceraIds.WATER_GAS_LIGHT);
     public static final DeferredHolder<Item, BucketItem> WATER_GAS_BUCKET =
-            registerBucket(EceraIds.WATER_GAS_BUCKET, WATER_GAS_SOURCE);
+            registerBucket(EceraIds.WATER_GAS_BUCKET, WATER_GAS_SOURCE, true);
 
     // ---- Natural Gas ----
     public static final DeferredHolder<FluidType, FluidType> NATURAL_GAS_TYPE =
@@ -80,7 +81,7 @@ public final class EceraFluids {
     public static final DeferredBlock<LiquidBlock> NATURAL_GAS_BLOCK =
             registerLiquidBlock(EceraIds.NATURAL_GAS, NATURAL_GAS_SOURCE, EceraIds.NATURAL_GAS_LIGHT);
     public static final DeferredHolder<Item, BucketItem> NATURAL_GAS_BUCKET =
-            registerBucket(EceraIds.NATURAL_GAS_BUCKET, NATURAL_GAS_SOURCE);
+            registerBucket(EceraIds.NATURAL_GAS_BUCKET, NATURAL_GAS_SOURCE, true);
 
     // ---- Culture Medium ----
     public static final DeferredHolder<FluidType, FluidType> CULTURE_MEDIUM_TYPE =
@@ -102,7 +103,7 @@ public final class EceraFluids {
             registerLiquidBlock(
                     EceraIds.CULTURE_MEDIUM, CULTURE_MEDIUM_SOURCE, EceraIds.CULTURE_MEDIUM_LIGHT);
     public static final DeferredHolder<Item, BucketItem> CULTURE_MEDIUM_BUCKET =
-            registerBucket(EceraIds.CULTURE_MEDIUM_BUCKET, CULTURE_MEDIUM_SOURCE);
+            registerBucket(EceraIds.CULTURE_MEDIUM_BUCKET, CULTURE_MEDIUM_SOURCE, false);
 
     // ---- 4 Named Fluid Cells (Machinera CellItem::new; Biogas reuses mhera:biogas_cell) ----
     public static final DeferredHolder<Item, CellItem> WATER_GAS_CELL =
@@ -161,6 +162,10 @@ public final class EceraFluids {
         FLUIDS.register(modBus);
         FLUID_BLOCKS.register(modBus);
         FLUID_ITEMS.register(modBus);
+        modBus.addListener(
+                RegisterCapabilitiesEvent.class,
+                event -> GasBucketItem.registerCapabilities(
+                        event, WATER_GAS_BUCKET.get(), NATURAL_GAS_BUCKET.get()));
         if (dist == Dist.CLIENT) {
             GiantGasClientPlatform.registerFluidClientExtensions(modBus, ALL_SPECS);
         }
@@ -198,17 +203,17 @@ public final class EceraFluids {
     }
 
     private static DeferredHolder<Item, BucketItem> registerBucket(
-            String path, DeferredHolder<Fluid, BaseFlowingFluid.Source> source) {
+            String path, DeferredHolder<Fluid, BaseFlowingFluid.Source> source, boolean gas) {
         return FLUID_ITEMS.registerItem(
                 path,
-                props ->
-                        new BucketItem(
-                                source.get(), props.stacksTo(1).craftRemainder(Items.BUCKET)));
+                props -> {
+                    props.stacksTo(1).craftRemainder(Items.BUCKET);
+                    return gas ? new GasBucketItem(source.get(), props) : new BucketItem(source.get(), props);
+                });
     }
 
     private static BaseFlowingFluid.Properties waterGasProperties() {
         return new BaseFlowingFluid.Properties(WATER_GAS_TYPE, WATER_GAS_SOURCE, WATER_GAS_FLOWING)
-                .block(WATER_GAS_BLOCK)
                 .bucket(WATER_GAS_BUCKET)
                 .tickRate(4);
     }
@@ -216,7 +221,6 @@ public final class EceraFluids {
     private static BaseFlowingFluid.Properties naturalGasProperties() {
         return new BaseFlowingFluid.Properties(
                         NATURAL_GAS_TYPE, NATURAL_GAS_SOURCE, NATURAL_GAS_FLOWING)
-                .block(NATURAL_GAS_BLOCK)
                 .bucket(NATURAL_GAS_BUCKET)
                 .tickRate(3);
     }

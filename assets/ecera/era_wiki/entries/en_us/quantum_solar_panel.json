@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:quantum_solar_panel> is the highest survival photovoltaic generator in Ecolera. It produces 16,384 FE/t in clear daylight and retains 50% output (8,192 FE/t) throughout nighttime and rain, storing up to 40,000,000 FE and emitting up to 32,768 FE/t from all six faces."
+          "text": "The §<item;ecera:quantum_solar_panel> is the highest survival photovoltaic generator in Ecolera. It generates 16,384 FE/t in clear daylight and keeps 50% output (8,192 FE/t) at night and during rain, storing up to 40,000,000 FE and outputting up to 32,768 FE/t across all six faces."
         },
         {
           "type": "table",
@@ -42,7 +42,7 @@
               "40,000,000 FE"
             ],
             [
-              "FE connection",
+              "Output limit",
               "32,768 FE/t"
             ],
             [
@@ -59,7 +59,7 @@
           "type": "callout",
           "style": "danger",
           "title": "Wiring",
-          "text": "All faces and charging slots share 32,768 FE/t. Check the remaining capacity on any shared cable."
+          "text": "All six faces and charging slots share the 32,768 FE/t output limit. When several panels share one cable, make sure the cable can carry their combined output."
         }
       ]
     },
@@ -69,7 +69,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 8 §<item;ecera:ultimate_hybrid_solar_panel> blocks surrounding 1 §<item;ecera:quantum_core>. A single panel supplies continuous multi-kilowatt power for Molecular Transformer transmutation or UU-Matter production."
+          "text": "Crafted from 8 §<item;ecera:ultimate_hybrid_solar_panel> blocks surrounding 1 §<item;ecera:quantum_core>. A single panel supplies continuous power for making iridium ore and Nether Stars in a Molecular Transformer, or for running a UU-Matter production line."
         },
         {
           "type": "recipe",

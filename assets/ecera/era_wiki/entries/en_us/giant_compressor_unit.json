@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Twenty-seven §<item;ecera:giant_compressor_unit> blocks arranged in a solid `3x3x3` cube form a Giant Compressor. It runs every Machinera §<link;mhera:compressor#overview;Compressor> recipe alongside Ecolera's bridged compression recipes turning iridium ores and raw iridium into §<item;ecera:iridium_ingot> and uranium ores, crushed or purified uranium, uranium dust, or enriched uranium into §<item;mhera:uranium_ingot>."
+          "text": "Twenty-seven §<item;ecera:giant_compressor_unit> blocks arranged in a solid 3x3x3 cube form a Giant Compressor. It runs every Machinera §<link;mhera:compressor#overview;Compressor> recipe alongside Ecolera's added compression recipes that turn iridium ore and raw iridium into §<item;ecera:iridium_ingot>, and uranium ore, crushed or purified uranium, uranium dust, or enriched uranium into §<item;mhera:uranium_ingot>."
         },
         {
           "type": "table",
@@ -48,7 +48,7 @@
             ],
             [
               "Base input and buffer",
-              "FE · 128,000 FE"
+              "13,824 FE/t · 128,000 FE"
             ],
             [
               "Shared inventory",
@@ -58,7 +58,7 @@
         },
         {
           "type": "paragraph",
-          "text": "All exposed faces share the controller’s buffer and input limit of 13,824 FE/t by default. Each Energy Storage Upgrade adds 40,000 FE."
+          "text": "All exposed faces share the controller's buffer and default 13,824 FE/t input limit. Each Energy Storage Upgrade adds 40,000 FE."
         }
       ]
     },
@@ -78,10 +78,10 @@
         {
           "type": "bullets",
           "items": [
-            "Place 27 identical unit blocks in a solid `3x3x3` cube to form the multiblock. The bottom-center core stores the shared inventory and upgrades; right-clicking any of the 27 blocks opens the panel, and breaking any block dissolves the cube and drops stored items. Units carry the `relocation_not_supported` tag.",
-            "Nine independent lanes (`3x3` input grid mapped to a `3x3` output grid) each process up to 3 operations per batch (1 or 2 when fewer inputs or output spaces exist), up to 27 concurrent operations. Enabling Auto-Spread Inputs distributes inserted items evenly across all 9 input slots.",
-            "Any outer face of the `3x3x3` cube accepts FE cables. Hoppers and pipes connect only through the 8 outward horizontal faces on the 4 bottom corner blocks; the Port Access button configures each of the 8 ports as Full, Input Only, Output Only, or Blocked.",
-            "Four upgrade slots accept §<item;mhera:overclocker_upgrade> (`0.7^n` ticks, `1.6^n` FE/t per op), §<item;mhera:transformer_upgrade> (four times the input rate per upgrade, up to four upgrades), §<item;mhera:energy_storage_upgrade> (`+40,000 FE` each), item Ejector and Pulling upgrades, and the Redstone Inverter Upgrade."
+            "Place 27 identical unit blocks in a solid 3x3x3 cube to form the multiblock. The bottom-center core holds the shared inventory and upgrades; right-clicking any of the 27 blocks opens the panel, and breaking any block breaks up the cube and drops stored items. Units carry the relocation_not_supported tag and cannot be moved by relocation tools.",
+            "Nine independent lanes (a 3x3 input grid paired with a 3x3 output grid) each process up to 3 operations per batch (1 or 2 when fewer inputs or output spaces exist), up to 27 parallel operations. Enabling Auto-Spread Inputs distributes inserted items evenly across all 9 input slots.",
+            "Any outer face of the 3x3x3 cube accepts FE cables. Hoppers and pipes connect only through the 8 outward horizontal faces on the 4 bottom corner blocks; the Port Access button sets each of the 8 ports to Full, Input Only, Output Only, or Blocked.",
+            "Four upgrade slots accept §<item;mhera:overclocker_upgrade> (each multiplies time by 0.7 and FE/t per operation by 1.6), §<item;mhera:transformer_upgrade> (multiplies the input limit by 4 per upgrade, up to 4 upgrades), §<item;mhera:energy_storage_upgrade> (+40,000 FE each), item Ejector and Pulling upgrades, and the Redstone Inverter Upgrade."
           ]
         }
       ]

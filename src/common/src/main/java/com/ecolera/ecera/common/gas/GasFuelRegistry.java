@@ -5,7 +5,8 @@ import com.ecolera.ecera.common.config.EceraIds;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -79,9 +80,14 @@ public final class GasFuelRegistry {
     private final Map<String, GasFuelDefinition> addonEntries = new LinkedHashMap<>();
     private final Map<String, GasFuelDefinition> datapackEntries = new LinkedHashMap<>();
 
-    private volatile List<GasFuelDefinition> snapshot = List.of();
-    private volatile Map<String, GasFuelDefinition> byId = Map.of();
-    private volatile Map<String, GasFuelDefinition> byFluidId = Map.of();
+    private record Snapshot(
+            List<GasFuelDefinition> all,
+            List<GasFuelDefinition> byPriority,
+            Map<String, GasFuelDefinition> byId,
+            Map<String, GasFuelDefinition> byFluidId) {}
+
+    private volatile Snapshot snapshot;
+    private Set<String> reportedConflicts = Set.of();
 
     public GasFuelRegistry() {
         builtIn.put(WATER_GAS.id(), WATER_GAS);
@@ -160,7 +166,7 @@ public final class GasFuelRegistry {
 
     /** Returns an unmodifiable snapshot of all active gas fuel definitions in deterministic order. */
     public List<GasFuelDefinition> all() {
-        return snapshot;
+        return snapshot.all();
     }
 
     /** Looks up a fuel definition by its unique definition ID. */
@@ -168,7 +174,7 @@ public final class GasFuelRegistry {
         if (id == null || id.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(byId.get(id));
+        return Optional.ofNullable(snapshot.byId().get(id));
     }
 
     /** Looks up a fuel definition by exact canonical fluid ID. */
@@ -176,7 +182,7 @@ public final class GasFuelRegistry {
         if (fluidId == null || fluidId.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(byFluidId.get(fluidId));
+        return Optional.ofNullable(snapshot.byFluidId().get(fluidId));
     }
 
     /** Returns the active definition corresponding to a legacy {@link GasFuelSpec}. */
@@ -190,7 +196,7 @@ public final class GasFuelRegistry {
         if (id == null || id.isEmpty()) {
             return -1;
         }
-        List<GasFuelDefinition> current = snapshot;
+        List<GasFuelDefinition> current = snapshot.all();
         for (int i = 0; i < current.size(); i++) {
             if (id.equals(current.get(i).id())) {
                 return i;
@@ -201,7 +207,7 @@ public final class GasFuelRegistry {
 
     /** Returns the definition at {@code index} in {@link #all()}, or {@code null} if out of range. */
     public GasFuelDefinition byIndex(int index) {
-        List<GasFuelDefinition> current = snapshot;
+        List<GasFuelDefinition> current = snapshot.all();
         return index >= 0 && index < current.size() ? current.get(index) : null;
     }
 
@@ -222,20 +228,21 @@ public final class GasFuelRegistry {
         if (fluidId == null || fluidId.isBlank()) {
             return Optional.empty();
         }
-        GasFuelDefinition exact = byFluidId.get(fluidId);
+        Snapshot active = snapshot;
+        GasFuelDefinition exact = active.byFluidId().get(fluidId);
         if (exact != null) {
             return Optional.of(new ResolvedGasFuel(exact, fluidId));
         }
         if (hasFluidTag != null) {
             // Check specific tags first (excluding the generic ecera:gas_fuel catch-all).
-            for (GasFuelDefinition def : snapshot) {
+            for (GasFuelDefinition def : active.byPriority()) {
                 if (!EceraIds.TAG_GAS_FUEL.equals(def.fluidTag())
                         && def.matchesFluidTag(commonTagNamespace, hasFluidTag)) {
                     return Optional.of(new ResolvedGasFuel(def, fluidId));
                 }
             }
             // Then check any definition explicitly keyed on ecera:gas_fuel.
-            for (GasFuelDefinition def : snapshot) {
+            for (GasFuelDefinition def : active.byPriority()) {
                 if (EceraIds.TAG_GAS_FUEL.equals(def.fluidTag())
                         && def.matchesFluidTag(commonTagNamespace, hasFluidTag)) {
                     return Optional.of(new ResolvedGasFuel(def, fluidId));
@@ -243,7 +250,7 @@ public final class GasFuelRegistry {
             }
             // Finally, honor generic #ecera:gas_fuel tag while preserving the original fluidId.
             if (hasFluidTag.test(EceraIds.TAG_GAS_FUEL)) {
-                GasFuelDefinition baseWaterGas = byId.getOrDefault(WATER_GAS.id(), WATER_GAS);
+                GasFuelDefinition baseWaterGas = active.byId().getOrDefault(WATER_GAS.id(), WATER_GAS);
                 GasFuelDefinition preserved = new GasFuelDefinition(
                         fluidId,
                         fluidId,
@@ -264,14 +271,15 @@ public final class GasFuelRegistry {
      * generic {@code #ecera:gas_fuel} fluids whose definition was synthesized dynamically).
      */
     public GasFuelDefinition resolveOrFallback(String storedFluidId, String definitionId) {
+        Snapshot active = snapshot;
         if (definitionId != null && !definitionId.isEmpty()) {
-            GasFuelDefinition found = byId.get(definitionId);
+            GasFuelDefinition found = active.byId().get(definitionId);
             if (found != null) {
                 return found;
             }
         }
         if (storedFluidId != null && !storedFluidId.isEmpty()) {
-            GasFuelDefinition found = byFluidId.get(storedFluidId);
+            GasFuelDefinition found = active.byFluidId().get(storedFluidId);
             if (found != null) {
                 return found;
             }
@@ -285,16 +293,38 @@ public final class GasFuelRegistry {
         merged.putAll(addonEntries);
         merged.putAll(datapackEntries);
 
-        List<GasFuelDefinition> ordered = Collections.unmodifiableList(new ArrayList<>(merged.values()));
-        Map<String, GasFuelDefinition> idMap = new LinkedHashMap<>(merged);
-        Map<String, GasFuelDefinition> fluidMap = new LinkedHashMap<>();
-        for (GasFuelDefinition def : ordered) {
-            if (!def.fluidId().isEmpty()) {
-                fluidMap.put(def.fluidId(), def);
+        // Keep the public index order stable. Lookups instead use the most specific match
+        // and then the source priority, even if a pack reuses an older definition ID.
+        var priority = new ArrayList<GasFuelDefinition>();
+        var exact = new LinkedHashMap<String, GasFuelDefinition>();
+        Set<String> seenIds = new HashSet<>();
+        Set<String> conflicts = new HashSet<>();
+        for (var layer : List.of(datapackEntries, addonEntries, builtIn)) {
+            var layerKeys = new LinkedHashMap<String, String>();
+            for (var def : layer.values()) {
+                if (!seenIds.add(def.id())) continue;
+                priority.add(def);
+                if (!def.fluidId().isEmpty()) {
+                    exact.putIfAbsent(def.fluidId(), def);
+                    checkConflict(layerKeys, conflicts, def.fluidId(), def.id());
+                }
+                if (!def.fluidTag().isEmpty()) {
+                    checkConflict(layerKeys, conflicts, "#" + def.fluidTag(), def.id());
+                }
             }
         }
-        this.snapshot = ordered;
-        this.byId = Collections.unmodifiableMap(idMap);
-        this.byFluidId = Collections.unmodifiableMap(fluidMap);
+        reportedConflicts = conflicts;
+        snapshot = new Snapshot(List.copyOf(merged.values()), List.copyOf(priority),
+                Map.copyOf(merged), Map.copyOf(exact));
+    }
+
+    private void checkConflict(Map<String, String> keys, Set<String> conflicts, String key, String id) {
+        var first = keys.putIfAbsent(key, id);
+        if (first == null) return;
+        String message = "Conflicting gas fuels for " + key + " in the same source. Keeping "
+                + first + " ahead of " + id;
+        if (conflicts.add(message) && !reportedConflicts.contains(message)) {
+            System.getLogger(GasFuelRegistry.class.getName()).log(System.Logger.Level.WARNING, message);
+        }
     }
 }

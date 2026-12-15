@@ -5,7 +5,11 @@ import com.ecolera.ecera.gas.GasFurnaceScreen;
 import com.ecolera.ecera.gas.GasGeneratorScreen;
 import com.ecolera.ecera.gas.OrganicFermenterScreen;
 import com.ecolera.ecera.gas.WaterGasMachineScreen;
+import com.ecolera.ecera.storage.StorageRegistry;
+import com.ecolera.ecera.storage.StorageRenderer;
+import com.ecolera.ecera.storage.StorageScreen;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /**
@@ -17,8 +21,13 @@ final class GiantGasClientScreens {
 
     static void install(IEventBus modBus) {
         modBus.addListener(
+                EntityRenderersEvent.RegisterRenderers.class,
+                event -> event.registerBlockEntityRenderer(
+                        StorageRegistry.TYPE.get(), context -> new StorageRenderer()));
+        modBus.addListener(
                 RegisterMenuScreensEvent.class,
                 event -> {
+                    event.register(StorageRegistry.MENU.get(), StorageScreen::new);
                     event.register(GiantGasModule.GIANT_MACHINE_MENU.get(), GiantMachineScreen::new);
                     event.register(
                             GiantGasModule.WATER_GAS_MACHINE_MENU.get(),

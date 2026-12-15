@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:iridium_iron_plate>（标签 `#c:plates/iridium_iron`）由中心 1 枚 §<item;ecera:iridium_ingot>（`#c:ingots/iridium`）与周围 8 张铁板合成，作为制造 §<item;ecera:reinforced_iridium_iron_plate> 的前置基材。"
+          "text": "§<item;ecera:iridium_iron_plate>（标签 #c:plates/iridium_iron）由中心 1 枚 §<item;ecera:iridium_ingot>（#c:ingots/iridium）与周围 8 张铁板合成，用于制造 §<item;ecera:reinforced_iridium_iron_plate>。"
         },
         {
           "type": "recipe",

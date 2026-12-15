@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:water_gas_machine> reacts 100 mB of water with 1 §<item;mhera:coal_dust> (`#c:dusts/coal`) over 200 ticks at 20 FE/t (4,000 FE total) to produce 1,000 mB of Water Gas. Burning that 1,000 mB in a §<item;ecera:gas_generator> yields 40,000 FE at 128 FE/t."
+          "text": "The §<item;ecera:water_gas_machine> converts 100 mB of water and 1 §<item;mhera:coal_dust> (#c:dusts/coal) into 1,000 mB of Water Gas over 200 ticks (10 s) at 20 FE/t (4,000 FE total). Burning that 1,000 mB in a §<item;ecera:gas_generator> yields 40,000 FE at 128 FE/t, well above burning the coal directly."
         },
         {
           "type": "table",
@@ -43,8 +43,8 @@
               "8 FE/t in clear daylight; 14 / 20 FE/t with 1 / 2 PV Panel Power Upgrades"
             ],
             [
-              "Grid input and buffer",
-              "FE, all six faces · 16,000 FE base buffer"
+              "Power input and buffer",
+              "FE on all six faces · 16,000 FE base buffer"
             ],
             [
               "Internal tanks",

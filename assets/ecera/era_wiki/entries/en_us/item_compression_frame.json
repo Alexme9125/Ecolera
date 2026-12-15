@@ -1,0 +1,58 @@
+{
+  "id": "item_compression_frame",
+  "category": "processing_machines",
+  "order": 70,
+  "title": "Item Compressor/Decompressor",
+  "summary": "Each installed slot holds 64 pieces. Deposits require power. Withdrawals work during outages.",
+  "icon": "ecera:item_compression_frame",
+  "tags": [
+    "item_compression_frame",
+    "storage",
+    "multiblock",
+    "Item Compressor/Decompressor"
+  ],
+  "item_bindings": [
+    "ecera:item_compression_frame"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Assembly and power",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Craft §<item;ecera:item_compression_frame> with 1 §<item;ecera:megastructure_component>, 1 §<item;mhera:carbon_plate>, 2 §<item;ecera:irradiant_uranium>, and 1 §<item;mhera:circuit>. Build a solid 3x3x3 cube of 27 frames and connect an FE cable to any outer face. Once formed, it draws 4 FE/t and buffers 4,000 FE."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:item_compression_frame",
+          "title": "Frame recipe"
+        }
+      ]
+    },
+    {
+      "id": "capacity",
+      "title": "Capacity and transfers",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Right-click to open the Boxes tab and install container blocks. Each slot adds capacity for 64 pieces, so two 27-slot chests hold 3,456 pieces. Every tool or block counts as one piece. On the Items tab, click the storage area with a stack or Shift-click an item in your inventory. Both list and grid views support paging; left-click takes a stack and right-click takes one."
+        },
+        {
+          "type": "paragraph",
+          "text": "Items with different durability, enchantments, or custom data are tracked separately. Each entry can store up to 8 KiB of data, with a machine-wide cap of 1 MiB and 16,384 distinct entries (including containers). Once the entry cap is reached, you can still add more of existing items."
+        }
+      ]
+    },
+    {
+      "id": "removal",
+      "title": "Disassembly",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Only unused capacity can be removed. Withdraw all contents and containers before dismantling. Replace missing shell blocks with matching frames to resume operation."
+        }
+      ]
+    }
+  ]
+}

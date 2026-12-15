@@ -1,0 +1,73 @@
+{
+  "id": "giant_tank",
+  "category": "processing_machines",
+  "order": 71,
+  "title": "Giant Fluid Tank",
+  "summary": "Transparent 3x3x3 fluid tank that stores one fluid at 30 times the capacity of the matching Machinera tank.",
+  "icon": "ecera:giant_tank",
+  "tags": [
+    "giant_tank",
+    "storage",
+    "multiblock",
+    "Giant Fluid Tank"
+  ],
+  "item_bindings": [
+    "ecera:giant_tank",
+    "ecera:giant_bronze_tank",
+    "ecera:giant_iron_tank",
+    "ecera:giant_steel_tank",
+    "ecera:giant_iridium_tank"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Assembly and transfers",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Combine a Machinera fluid tank shapelessly with 1 §<item;ecera:megastructure_component> to craft the matching block. Arrange 27 identical blocks into a solid 3x3x3 cube, then attach fluid pipes or use a bucket or cell on any outer face to insert or drain fluid. Right-click with an empty hand to check the exact amount, and drain the tank before dismantling it."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:giant_tank",
+          "title": "Standard tank recipe"
+        }
+      ]
+    },
+    {
+      "id": "capacity",
+      "title": "Capacity by material",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Tank",
+            "Assembled capacity"
+          ],
+          "rows": [
+            [
+              "§<item;ecera:giant_tank>",
+              "720,000 mB"
+            ],
+            [
+              "§<item;ecera:giant_bronze_tank>",
+              "960,000 mB"
+            ],
+            [
+              "§<item;ecera:giant_iron_tank>",
+              "960,000 mB"
+            ],
+            [
+              "§<item;ecera:giant_steel_tank>",
+              "3,840,000 mB"
+            ],
+            [
+              "§<item;ecera:giant_iridium_tank>",
+              "30,720,000 mB"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

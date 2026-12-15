@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:water_gas_machine> 通过水煤气反应将 100 mB 水与 1 份 §<item;mhera:coal_dust>（或 `#c:dusts/coal` 标签煤粉）转化为 1,000 mB 水煤气。单次气化耗时 200 刻（10 秒），基础耗电 20 FE/t（合计 4,000 FE）。结合 §<item;ecera:gas_generator> 燃烧 1,000 mB 水煤气可发 40,000 FE，净能量放大显著高于直接燃煤。"
+          "text": "§<item;ecera:water_gas_machine> 将 100 mB 水与 1 份 §<item;mhera:coal_dust>（或 #c:dusts/coal 标签煤粉）转化为 1,000 mB 水煤气，单次耗时 200 刻（10 秒），基础耗电 20 FE/t（合计 4,000 FE）。把这 1,000 mB 水煤气送入 §<item;ecera:gas_generator> 燃烧，能以 128 FE/t 的功率发出 40,000 FE，扣除制气耗电后依然比直接燃煤划算得多。"
         },
         {
           "type": "table",
@@ -47,8 +47,8 @@
               "晴朗白昼基础 8 FE/t；装 1 / 2 张光伏板功率升级后为 14 / 20 FE/t"
             ],
             [
-              "外部受电与缓存",
-              "FE，六面受电，16,000 FE 基础缓存"
+              "供电方式与缓存",
+              "六面均可接入 FE，基础缓存 16,000 FE"
             ],
             [
               "流体舱容量",
@@ -91,7 +91,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "以 1 个 §<item;mhera:machine> 为中心，配合 3 张铁板与 1 台 §<item;mhera:solar_generator>，再加 2 个 §<item;mhera:fluid_cell> 与 2 块基础电子电路合成。升级槽最多可使 2 张 §<item;ecera:pv_power_upgrade> 生效（晴天顶面光伏达 20 FE/t，无需外接电线即可满速气化），同时也兼容超频、I/O升级与储能升级，以及物品抽排、流体抽排和红石反转升级。"
+          "text": "以 1 个 §<item;mhera:machine> 为中心，配合 3 张铁板与 1 台 §<item;mhera:solar_generator>，再加 2 个 §<item;mhera:fluid_cell> 与 2 块基础电子电路合成。升级槽最多可使 2 张 §<item;ecera:pv_power_upgrade> 生效（晴天顶面光伏达 20 FE/t，无需外接导线即可满速气化），同时也兼容超频、I/O升级与储能升级，以及物品弹出与抽入、流体弹出与抽入和红石反转升级。"
         },
         {
           "type": "recipe",

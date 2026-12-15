@@ -2638,6 +2638,8 @@ def gen_guis() -> Dict[str, dict]:
         "auto_spread": {"texture": "ecera:textures/gui/icons/auto_spread.png", "size": [16, 16]},
     }
 
+    from storage_art import generate_storage
+    coords.update(generate_storage(TEX_ROOT))
     GUI_COORDS_PATH.write_text(json.dumps(coords, indent=2) + "\n", encoding="utf-8")
     return coords
 

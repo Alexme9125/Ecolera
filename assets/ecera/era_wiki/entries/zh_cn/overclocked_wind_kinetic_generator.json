@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:overclocked_wind_kinetic_generator> 通过 2 台电动机与超频电路将单机风力动能输出提升至基准机型的 220%，代价是转子耐久消耗增至 200%（寿命减半）。适合搭配钢转子、碳转子或自动化转子补给产线在中高空集中发电。"
+          "text": "§<item;ecera:overclocked_wind_kinetic_generator> 借助 2 台电动机与超频电路，将单机风力动能输出提高到基准机型的 220%，代价是转子耐久消耗升至 200%（寿命减半）。背面紧贴 §<link;mhera:kinetic_generator#overview;动能发电机> 即可按 1 KU = 1 FE 发电，适合搭配钢转子、碳转子或自动补给产线在中高空集中发电。"
         },
         {
           "type": "table",
@@ -35,7 +35,7 @@
           "rows": [
             [
               "动能输出倍率",
-              "220%（`round(基准 KU × 2.20)`）"
+              "220%（基准风力动能乘以 2.20 后四舍五入）"
             ],
             [
               "转子磨损倍率",
@@ -43,7 +43,7 @@
             ],
             [
               "超风速磨损",
-              "超过转子安全 MCW 时升至 8.0 点/秒（`4.0 × 2.00`）"
+              "超过转子安全风速上限时升至 8.0 点/秒（4.0 × 2.00）"
             ],
             [
               "动能输出面",
@@ -105,7 +105,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "以 1 台 §<item;mhera:wind_kinetic_generator> 为中心，四角配 2 个 §<item;mhera:overclocker_upgrade> 与 2 个 §<item;mhera:coil>，上下配 2 个 §<item;mhera:electric_motor>，左右配 2 块 §<item;mhera:advanced_circuit> 合成；后期可与耐用型一样作为原料升级为 §<item;ecera:precision_wind_kinetic_generator>。"
+          "text": "以 1 台 §<item;mhera:wind_kinetic_generator> 为中心，四角放 2 个 §<item;mhera:overclocker_upgrade> 与 2 个 §<item;mhera:coil>，上下放 2 个 §<item;mhera:electric_motor>，左右放 2 块 §<item;mhera:advanced_circuit> 合成。后期也能和耐用型一样升级为 §<item;ecera:precision_wind_kinetic_generator>。"
         },
         {
           "type": "recipe",

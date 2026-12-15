@@ -16,7 +16,7 @@ runs:
     - uses: actions/checkout@v4
       with:
         repository: spectrum527/Wikiera
-        ref: ec27a0ce8c6478d05b3c933f73e5becc0df903be
+        ref: f55b8c9c35ee3a52110c8d3082903f56fb37dc84
         path: build/dependencies/Wikiera
         persist-credentials: false
     - uses: actions/checkout@v4

@@ -32,7 +32,7 @@
           "rows": [
             [
               "KU output multiplier",
-              "220% (`round(baseKu * 2.20)`)"
+              "220% (base current KU multiplied by 2.20, rounded)"
             ],
             [
               "Rotor wear multiplier",
@@ -44,7 +44,7 @@
             ],
             [
               "Peak deep-ocean Carbon Rotor output",
-              "`120 * 1.50 * 2.20 = 396 KU/t` (396 FE/t equivalent)"
+              "120 * 1.50 * 2.20 = 396 KU/t (396 FE/t equivalent)"
             ]
           ]
         },
@@ -85,7 +85,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 1 §<item;mhera:water_kinetic_generator>, 2 §<item;mhera:overclocker_upgrade>, 2 §<item;mhera:electric_motor>, 2 §<item;mhera:coil>, and 2 §<item;mhera:advanced_circuit>. Upgrades directly into a §<item;ecera:precision_water_kinetic_generator>."
+          "text": "Crafted from 1 §<item;mhera:water_kinetic_generator>, 2 §<item;mhera:overclocker_upgrade>, 2 §<item;mhera:electric_motor>, 2 §<item;mhera:coil>, and 2 §<item;mhera:advanced_circuit>. It can be upgraded directly into a §<item;ecera:precision_water_kinetic_generator>."
         },
         {
           "type": "recipe",

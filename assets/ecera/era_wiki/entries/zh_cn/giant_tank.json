@@ -1,0 +1,73 @@
+{
+  "id": "giant_tank",
+  "category": "processing_machines",
+  "order": 71,
+  "title": "巨型流体储存器",
+  "summary": "透明罐体可储存一种流体，容量为对应机电纪元储存器的 30 倍。",
+  "icon": "ecera:giant_tank",
+  "tags": [
+    "giant_tank",
+    "storage",
+    "multiblock",
+    "巨型流体储存器"
+  ],
+  "item_bindings": [
+    "ecera:giant_tank",
+    "ecera:giant_bronze_tank",
+    "ecera:giant_iron_tank",
+    "ecera:giant_steel_tank",
+    "ecera:giant_iridium_tank"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "组装与存取",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "把 1 个机电纪元流体储存器与 1 个 §<item;ecera:megastructure_component> 无序合成，即可得到对应型号的方块。用 27 个同型号方块摆成实心 3×3×3 立方体后成型，任意外表面都可接流体管道，也可手持桶或流体单元右键存取流体。空手右键可查看精确储量，拆除前请先排空罐内流体。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:giant_tank",
+          "title": "普通型号合成"
+        }
+      ]
+    },
+    {
+      "id": "capacity",
+      "title": "各型号容量",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "型号",
+            "成型容量"
+          ],
+          "rows": [
+            [
+              "§<item;ecera:giant_tank>",
+              "720,000 mB"
+            ],
+            [
+              "§<item;ecera:giant_bronze_tank>",
+              "960,000 mB"
+            ],
+            [
+              "§<item;ecera:giant_iron_tank>",
+              "960,000 mB"
+            ],
+            [
+              "§<item;ecera:giant_steel_tank>",
+              "3,840,000 mB"
+            ],
+            [
+              "§<item;ecera:giant_iridium_tank>",
+              "30,720,000 mB"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

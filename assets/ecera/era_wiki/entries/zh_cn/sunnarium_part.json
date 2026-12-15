@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:sunnarium_part> 是阳光化合物材料链的起点，无法在普通工作台直接合成，需在 §<link;ecera:molecular_transformer#overview;分子重组仪> 中将 1 份 §<item;minecraft:glowstone_dust> 注入 4,000,000 FE（或将 1 份 §<item;minecraft:prismarine_crystals> 注入 2,400,000 FE）重组制得。"
+          "text": "§<item;ecera:sunnarium_part> 是阳光化合物材料链的起点，无法在普通工作台直接合成，只能在 §<link;ecera:molecular_transformer#overview;分子重组仪> 中转化获得。投入 1 份 §<item;minecraft:glowstone_dust> 需要 4,000,000 FE，改用 1 份 §<item;minecraft:prismarine_crystals> 则只需 2,400,000 FE。"
         },
         {
           "type": "machine_recipe",

@@ -1,5 +1,7 @@
 package com.ecolera.ecera.giant;
 
+import net.minecraft.core.component.DataComponentPatch;
+
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -59,6 +61,13 @@ public abstract class EceraBlockEntityBase extends BlockEntity {
                     }
 
                     @Override
+                    public void putFluidComponents(String key, DataComponentPatch value) {
+                        tag.put(key, DataComponentPatch.CODEC.encodeStart(
+                                registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), value)
+                                .getOrThrow());
+                    }
+
+                    @Override
                     public void putItems(String key, NonNullList<ItemStack> items) {
                         var sub = new CompoundTag();
                         ContainerHelper.saveAllItems(sub, items, registries);
@@ -99,6 +108,14 @@ public abstract class EceraBlockEntityBase extends BlockEntity {
                             return raw;
                         }
                         return Arrays.copyOf(raw, expectedLength);
+                    }
+
+                    @Override
+                    public DataComponentPatch fluidComponents(String key) {
+                        if (!tag.contains(key)) return DataComponentPatch.EMPTY;
+                        return DataComponentPatch.CODEC.parse(
+                                registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
+                                tag.get(key)).result().orElse(DataComponentPatch.EMPTY);
                     }
 
                     @Override

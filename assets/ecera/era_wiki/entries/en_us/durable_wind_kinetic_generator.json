@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:durable_wind_kinetic_generator> trades a modest portion of peak kinetic output for doubled rotor longevity. Placed horizontally with a rotor on its front face, it delivers KU/t from its rear face into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (`1 KU = 1 FE`). Output scales to 80% of base wind KU while rotor wear drops to 50%."
+          "text": "The §<item;ecera:durable_wind_kinetic_generator> trades part of its peak kinetic output for doubled rotor lifespan. Placed horizontally with a rotor on its front face, it sends KU/t from its rear face into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (1 KU = 1 FE). Output is 80% of a standard wind unit, while rotor wear drops to 50%."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "KU output multiplier",
-              "80% (`round(baseKu * 0.80)`)"
+              "80% (base wind KU multiplied by 0.80, rounded)"
             ],
             [
               "Rotor wear multiplier",
@@ -40,7 +40,7 @@
             ],
             [
               "Over-wind wear rate",
-              "2.0 durability/s (`4.0 * 0.50`) above rotor safe MCW"
+              "2.0 durability/s (4.0 x 0.50) above the rotor's safe MCW limit"
             ],
             [
               "Kinetic output face",
@@ -48,7 +48,7 @@
             ],
             [
               "Wind strength (MCW)",
-              "`clamp(hubY - 64, 0, 200)` plus periodic offset, x1.2 in rain, x1.5 in thunder"
+              "Starts at Y = 64 and adds 1 per block up to 200, plus a periodic wave; x1.2 in rain, x1.5 in thunderstorms"
             ]
           ]
         },
@@ -110,8 +110,8 @@
         {
           "type": "bullets",
           "items": [
-            "Every block inside the circular disk swept by the installed rotor must have an empty collision shape, or the turbine halts with an obstructed status and zero rotor wear.",
-            "A fractional wear accumulator tracks 0.5-point increments every 20 active ticks without rounding drift. Hoppers or item pipes can swap rotors automatically on permitted faces."
+            "Every block inside the circular area swept by the installed rotor must have no collision, or the turbine stops with an obstructed status and takes no wear.",
+            "Wear is tracked precisely in 0.5-point steps every 20 active ticks (1 s) with no rounding drift. Hoppers or item pipes can swap rotors automatically through enabled sides."
           ]
         }
       ]

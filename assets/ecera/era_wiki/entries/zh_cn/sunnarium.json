@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:sunnarium> 可通过两条路线获得：在工作台用 9 个 §<item;ecera:sunnarium_part> 填满 3×3 网格合成，或在 §<link;ecera:molecular_transformer#overview;分子重组仪> 中投入 1 块 §<item;minecraft:glowstone> 消耗 36,000,000 FE 一步重组（整块萤石仅需 4 份萤石粉合成，单块虽多耗电但节省超过一半萤石粉）。它是合成 §<item;ecera:sunnarium_alloy> 与 §<item;ecera:enriched_sunnarium> 的中心原料。"
+          "text": "§<item;ecera:sunnarium> 有两种获取方式。既可以在 3×3 工作台放满 9 个 §<item;ecera:sunnarium_part> 合成，也可以将 1 块 §<item;minecraft:glowstone> 放入 §<link;ecera:molecular_transformer#overview;分子重组仪>，消耗 36,000,000 FE 一步转化。整块萤石只需要 4 份萤石粉合成，总耗电与 9 个小块相同，却能省下一半以上的萤石粉。它是合成 §<item;ecera:sunnarium_alloy> 与 §<item;ecera:enriched_sunnarium> 的中心原料。"
         },
         {
           "type": "recipe",

@@ -33,7 +33,6 @@ import java.util.function.Supplier;
 import java.util.zip.ZipFile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -536,7 +535,8 @@ public final class GiantGasPlatform {
         if (stack == null || stack.isEmpty()) {
             return 0;
         }
-        var food = stack.get(DataComponents.FOOD);
+        // Use NeoForge's per-stack hook so a reloaded food profile can also withdraw nutrition.
+        var food = stack.getFoodProperties(null);
         return food == null ? 0 : Math.max(0, food.nutrition());
     }
 
@@ -544,7 +544,7 @@ public final class GiantGasPlatform {
         if (stack == null || stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        var food = stack.get(DataComponents.FOOD);
+        var food = stack.getFoodProperties(null);
         if (food != null && food.usingConvertsTo().isPresent()) {
             var converted = food.usingConvertsTo().get();
             if (!converted.isEmpty()) {
@@ -845,7 +845,9 @@ public final class GiantGasPlatform {
 
         @Override
         public FluidStack getFluidInTank(int tank) {
-            return fluidStack(view.fluidId(tank), view.fluidAmount(tank));
+            var stack = fluidStack(view.fluidId(tank), view.fluidAmount(tank));
+            if (!stack.isEmpty()) stack.applyComponents(view.components(tank));
+            return stack;
         }
 
         @Override
@@ -857,19 +859,14 @@ public final class GiantGasPlatform {
         public boolean isFluidValid(int tank, FluidStack stack) {
             return view.allowsInput()
                     && !stack.isEmpty()
-                    && stack.getComponentsPatch().isEmpty()
-                    && view.acceptsFluid(tank, fluidId(stack));
+                    && view.acceptsFluid(tank, fluidId(stack), stack.getComponentsPatch());
         }
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (!view.allowsInput()
-                    || resource.isEmpty()
-                    || !resource.getComponentsPatch().isEmpty()) {
-                return 0;
-            }
-            int filled =
-                    view.fillFluid(-1, fluidId(resource), resource.getAmount(), action.simulate());
+            if (!view.allowsInput() || resource.isEmpty()) return 0;
+            int filled = view.fillFluid(-1, fluidId(resource), resource.getComponentsPatch(),
+                    resource.getAmount(), action.simulate());
             if (filled > 0 && action.execute()) {
                 view.markChanged();
             }
@@ -880,7 +877,7 @@ public final class GiantGasPlatform {
         public FluidStack drain(FluidStack resource, FluidAction action) {
             if (!view.allowsOutput()
                     || resource.isEmpty()
-                    || !resource.getComponentsPatch().isEmpty()) {
+                    || !resource.getComponentsPatch().equals(view.components(-1))) {
                 return FluidStack.EMPTY;
             }
             String fid = fluidId(resource);
@@ -888,7 +885,7 @@ public final class GiantGasPlatform {
             if (drained > 0 && action.execute()) {
                 view.markChanged();
             }
-            return drained <= 0 ? FluidStack.EMPTY : fluidStack(fid, drained);
+            return drained <= 0 ? FluidStack.EMPTY : resource.copyWithAmount(drained);
         }
 
         @Override
@@ -900,11 +897,10 @@ public final class GiantGasPlatform {
             if (fid.isEmpty()) {
                 return FluidStack.EMPTY;
             }
-            int drained = view.drainFluid(-1, fid, maxDrain, action.simulate());
-            if (drained > 0 && action.execute()) {
-                view.markChanged();
-            }
-            return drained <= 0 ? FluidStack.EMPTY : fluidStack(fid, drained);
+            var request = fluidStack(fid, maxDrain);
+            if (request.isEmpty()) return FluidStack.EMPTY;
+            request.applyComponents(view.components(-1));
+            return drain(request, action);
         }
     }
 }

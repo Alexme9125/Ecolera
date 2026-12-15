@@ -106,6 +106,7 @@ public final class GiantMachineEngine {
     private int outputFluidTankCapacityMb;
     private long storedFe;
     private int waterMb;
+    private String inputFluidId = "";
     private int outputFluidMb;
     private long lastTickFeConsumed;
     private int lastActiveTotalBatch;
@@ -176,6 +177,14 @@ public final class GiantMachineEngine {
     public TickSummary tick(LaneHandler handler) {
         Objects.requireNonNull(handler, "handler");
 
+        if (!hasResolvedFluids()) {
+            java.util.Arrays.fill(laneActive, false);
+            active = false;
+            lastTickFeConsumed = 0;
+            lastActiveTotalBatch = 0;
+            lastTickOutputFluidMb = 0;
+            return new TickSummary(0, 0, 0, 0, 0);
+        }
         int opTicks = operationTicks();
         long fePerOp = upgradedFePerTick();
         boolean usesInputFluid = spec.usesInputFluid();
@@ -417,9 +426,35 @@ public final class GiantMachineEngine {
         return waterMb;
     }
 
+    /** Identity of the actual liquid in the tank. A tag is only an input filter. */
+    public String inputFluidId() {
+        return waterMb > 0 ? inputFluidId : "";
+    }
+
+    /** Refuse to convert old, ambiguous tank contents or to create an untyped output. */
+    public boolean hasResolvedFluids() {
+        return (waterMb == 0 || !inputFluidId.isBlank())
+                && (!spec.usesOutputFluid() || !spec.outputFluid().fluidId().isBlank());
+    }
+
+    /** Reject mixing different concrete fluids, even if they share a tag. */
+    public boolean acceptsInputIdentity(String id) {
+        return spec.usesInputFluid() && hasResolvedFluids()
+                && id != null && !id.isBlank() && (waterMb == 0 || inputFluidId.equals(id));
+    }
+
+    /**
+     * Restores a tank, including from a legacy save that only had the volume. A missing ID
+     * can be inferred for a concrete spec. Retain unresolved tag-only tanks without conversion.
+     */
+    public void restoreInputFluid(String id, int mb) {
+        waterMb = Math.max(0, Math.min(waterTankCapacityMb, mb));
+        inputFluidId = waterMb == 0 ? "" : id == null ? spec.inputFluid().fluidId() : id;
+    }
+
     /** Sets stored input fluid in mB, clamped to {@code [0, inputFluidTankCapacityMb()]}. */
     public void setWaterMb(int mb) {
-        this.waterMb = Math.max(0, Math.min(waterTankCapacityMb, mb));
+        restoreInputFluid(waterMb == 0 ? null : inputFluidId, mb);
     }
 
     /** Alias for {@link #setWaterMb(int)}. */
@@ -438,14 +473,17 @@ public final class GiantMachineEngine {
         return fillInputFluid(amountMb, simulate);
     }
 
-    /** Fills the generalized input fluid tank and returns accepted mB. */
+    /** Legacy volume-only insertion is defined only for a concrete fluid specification. */
     public int fillInputFluid(int amountMb, boolean simulate) {
-        if (!spec.usesInputFluid() || amountMb <= 0) {
-            return 0;
-        }
-        int room = Math.max(0, waterTankCapacityMb - waterMb);
-        int accepted = Math.min(room, amountMb);
-        if (!simulate) {
+        return fillInputFluid(spec.inputFluid().fluidId(), amountMb, simulate);
+    }
+
+    /** Fills the tank after the platform has checked the spec's tag and component requirements. */
+    public int fillInputFluid(String id, int amountMb, boolean simulate) {
+        if (amountMb <= 0 || !acceptsInputIdentity(id)) return 0;
+        int accepted = Math.min(waterTankCapacityMb - waterMb, amountMb);
+        if (!simulate && accepted > 0) {
+            inputFluidId = id;
             waterMb += accepted;
         }
         return accepted;
@@ -464,7 +502,7 @@ public final class GiantMachineEngine {
 
     /** Drains the generalized input fluid tank and returns drained mB. */
     public int drainInputFluid(int maxDrainMb, boolean simulate) {
-        if (maxDrainMb <= 0 || waterMb <= 0) {
+        if (maxDrainMb <= 0 || waterMb <= 0 || inputFluidId.isBlank()) {
             return 0;
         }
         int drained = Math.min(waterMb, maxDrainMb);
@@ -491,7 +529,7 @@ public final class GiantMachineEngine {
 
     /** Drains produced output fluid from the output tank and returns drained mB. */
     public int drainOutputFluid(int maxDrainMb, boolean simulate) {
-        if (maxDrainMb <= 0 || outputFluidMb <= 0) {
+        if (maxDrainMb <= 0 || outputFluidMb <= 0 || spec.outputFluid().fluidId().isBlank()) {
             return 0;
         }
         int drained = Math.min(outputFluidMb, maxDrainMb);

@@ -27,7 +27,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:iridium_rotor> 在 §<item;mhera:carbon_rotor> 的基础上以铱锭与阳光合金强化叶身，可同时安装于环保纪元与机电纪元的全部风力及水力动能发生机中。其 180% 的效率系数与 145 MCW 的风速安全上限可在高空强风环境中保持无超速磨损的稳定高输出。"
+          "text": "§<item;ecera:iridium_rotor> 在 §<item;mhera:carbon_rotor> 的基础上用铱锭与阳光合金强化了叶片，环保纪元与机电纪元的全部风力和水力动能发生机都能使用。它的效率系数为 180%，风速安全上限达 145 MCW，在高空强风下也能保持高输出且不易触发超风速磨损。"
         },
         {
           "type": "table",

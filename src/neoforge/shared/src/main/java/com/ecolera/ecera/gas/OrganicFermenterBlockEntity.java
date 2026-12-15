@@ -133,17 +133,24 @@ public class OrganicFermenterBlockEntity extends GasMachineBlockEntityBase
         String currentInputFluid = engine.inputFluidId();
         GasProcessRecipe matchedRecipe =
                 redstoneBlocked ? null : matchProcessRecipe(food, nutrition, currentInputFluid);
-        ItemStack remainder =
-                matchedRecipe != null
-                        ? GiantGasPlatform.foodContainerRemainder(food)
-                        : ItemStack.EMPTY;
-        boolean canAcceptRemainder =
-                remainder.isEmpty() || canMergeIntoSlot(SLOT_CONTAINER_RETURN, remainder);
+        int consumeCount = matchedRecipe == null ? 0 : matchedRecipe.inputCount();
+        ItemStack remainder = matchedRecipe == null ? ItemStack.EMPTY
+                : GiantGasPlatform.foodContainerRemainder(food.copyWithCount(1));
+        boolean canAcceptRemainder = true;
+        if (!remainder.isEmpty()) {
+            int space = Math.min(remainder.getMaxStackSize(), getMaxStackSize(remainder))
+                    - items.get(SLOT_CONTAINER_RETURN).getCount();
+            int count = OrganicFermenterEngine.containerReturnCount(
+                    consumeCount, remainder.getCount(), space);
+            canAcceptRemainder = count > 0;
+            if (canAcceptRemainder) {
+                remainder = remainder.copyWithCount(count);
+                canAcceptRemainder = canMergeIntoSlot(SLOT_CONTAINER_RETURN, remainder);
+            }
+        }
 
         GasMachineOutcome outcome;
-        int consumeCount = 1;
         if (matchedRecipe != null) {
-            consumeCount = matchedRecipe.inputCount();
             if (matchedRecipe.isFoodNutritionRecipe()
                     && GasProcessRegistry.DEFAULT_ORGANIC_FERMENTER.id().equals(matchedRecipe.id())) {
                 outcome = engine.tick(nutrition, canAcceptRemainder);

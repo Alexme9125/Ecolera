@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:advanced_solar_helmet> mounts an §<item;ecera:advanced_solar_panel> onto a §<link;mhera:nano_helmet#overview;Nano Helmet>. While worn under an unobstructed sky, it generates FE and distributes power in priority order from Feet, Legs, and Chest to Offhand, Main Inventory, and Self (or Feet, Legs, Chest, and Self if `solarHelmetChargeArmorOnly` is enabled)."
+          "text": "The §<item;ecera:advanced_solar_helmet> mounts an §<item;ecera:advanced_solar_panel> onto a §<link;mhera:nano_helmet#overview;Nano Helmet>. While worn under an open sky, it generates FE and charges worn gear in order from boots, leggings, and chestplate to offhand, main inventory, and the helmet itself (or only the four worn armor pieces if solarHelmetChargeArmorOnly is enabled)."
         },
         {
           "type": "table",
@@ -61,7 +61,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 1 §<item;ecera:advanced_solar_panel>, 2 §<item;mhera:advanced_circuit>, 1 §<item;mhera:nano_helmet>, and 3 §<item;mhera:glass_fibre_cable>. Can also be charged in an §<link;mhera:mfe#overview;HV Storage Unit>, §<link;mhera:mfsu#overview;EV Storage Unit>, or any of the four Ecolera solar panel generators."
+          "text": "Crafted from 1 §<item;ecera:advanced_solar_panel>, 2 §<item;mhera:advanced_circuit>, 1 §<item;mhera:nano_helmet>, and 3 §<item;mhera:glass_fibre_cable>. It can also be charged in an §<link;mhera:mfe#overview;HV Storage Unit>, §<link;mhera:mfsu#overview;EV Storage Unit>, or any of the four Ecolera solar panels."
         },
         {
           "type": "recipe",

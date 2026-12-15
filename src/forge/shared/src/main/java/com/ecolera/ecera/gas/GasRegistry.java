@@ -136,7 +136,7 @@ public final class GasRegistry {
             EceraRegistries.ITEMS.register(
                     EceraIds.WATER_GAS_BUCKET,
                     () ->
-                            new BucketItem(
+                            new GasBucketItem(
                                     WATER_GAS,
                                     EceraRegistries.tabItemProperties()
                                             .craftRemainder(Items.BUCKET)
@@ -145,7 +145,7 @@ public final class GasRegistry {
             EceraRegistries.ITEMS.register(
                     EceraIds.NATURAL_GAS_BUCKET,
                     () ->
-                            new BucketItem(
+                            new GasBucketItem(
                                     NATURAL_GAS,
                                     EceraRegistries.tabItemProperties()
                                             .craftRemainder(Items.BUCKET)
@@ -312,7 +312,6 @@ public final class GasRegistry {
         return new ForgeFlowingFluid.Properties(WATER_GAS_TYPE, WATER_GAS, FLOWING_WATER_GAS)
                 .slopeFindDistance(3)
                 .levelDecreasePerBlock(2)
-                .block(WATER_GAS_BLOCK)
                 .bucket(WATER_GAS_BUCKET);
     }
 
@@ -320,7 +319,6 @@ public final class GasRegistry {
         return new ForgeFlowingFluid.Properties(NATURAL_GAS_TYPE, NATURAL_GAS, FLOWING_NATURAL_GAS)
                 .slopeFindDistance(3)
                 .levelDecreasePerBlock(2)
-                .block(NATURAL_GAS_BLOCK)
                 .bucket(NATURAL_GAS_BUCKET);
     }
 

@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:sunnarium_alloy> is crafted from 1 §<item;ecera:sunnarium> surrounded by 8 §<item;mhera:alloy>. It is used to craft §<item;ecera:enriched_sunnarium_alloy>, §<item;ecera:precision_wind_kinetic_generator>, and §<item;ecera:precision_water_kinetic_generator> (and Ultimate Hybrid Solar Panels when `hardRecipes` is disabled)."
+          "text": "§<item;ecera:sunnarium_alloy> is crafted from 1 §<item;ecera:sunnarium> surrounded by 8 §<item;mhera:alloy>. It is used to craft §<item;ecera:enriched_sunnarium_alloy>, §<item;ecera:precision_wind_kinetic_generator>, and §<item;ecera:precision_water_kinetic_generator> (and Ultimate Hybrid Solar Panels when hardRecipes is disabled)."
         },
         {
           "type": "recipe",

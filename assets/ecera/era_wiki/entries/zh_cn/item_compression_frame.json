@@ -1,0 +1,58 @@
+{
+  "id": "item_compression_frame",
+  "category": "processing_machines",
+  "order": 70,
+  "title": "物品压缩解压器",
+  "summary": "每个容器槽位提供 64 件容量。存入物品需供电，断电时仍可取出。",
+  "icon": "ecera:item_compression_frame",
+  "tags": [
+    "item_compression_frame",
+    "storage",
+    "multiblock",
+    "物品压缩解压器"
+  ],
+  "item_bindings": [
+    "ecera:item_compression_frame"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "组装与供电",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "使用 1 个 §<item;ecera:megastructure_component> 与 1 块 §<item;mhera:carbon_plate>，再搭配 2 块 §<item;ecera:irradiant_uranium> 和 1 块 §<item;mhera:circuit>，即可合成 §<item;ecera:item_compression_frame>。用 27 个框架摆成实心 3×3×3 立方体后成型，任意外表面都可接导线，运行时持续消耗 4 FE/t，内置 4,000 FE 缓存。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:item_compression_frame",
+          "title": "框架合成"
+        }
+      ]
+    },
+    {
+      "id": "capacity",
+      "title": "容量与存取",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "右键打开容器页，放入箱子等容器方块。每格增加 64 件容量，两个 27 格箱子合计 3,456 件。工具和方块每件都占一个额度。转到物品页，拿起物品点击储存区，或按住 Shift 点击背包中的物品。列表和按格视图均可翻页，左键取一组，右键取一件。"
+        },
+        {
+          "type": "paragraph",
+          "text": "同种物品按耐久、附魔和自定义数据分开记录。单种物品的附加数据上限为 8 KiB，整机上限为 1 MiB，最多记录 16,384 种物品和容器；达到种类上限后，仍可继续存入已有的物品种类。"
+        }
+      ]
+    },
+    {
+      "id": "removal",
+      "title": "拆卸",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "取走容器后，剩余容量必须装得下现有物品。拆除前请取空物品和容器。外框破损时，补回同种框架即可恢复使用。"
+        }
+      ]
+    }
+  ]
+}

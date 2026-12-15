@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:enriched_sunnarium> 以 1 个 §<item;ecera:sunnarium> 为中心、外围排布 8 枚 §<item;ecera:irradiant_uranium> 合成。它是制造 §<item;ecera:enriched_sunnarium_alloy> 的专有核心材料。"
+          "text": "§<item;ecera:enriched_sunnarium> 以 1 个 §<item;ecera:sunnarium> 为中心、外围摆放 8 枚 §<item;ecera:irradiant_uranium> 合成，是制造 §<item;ecera:enriched_sunnarium_alloy> 的中心原料。"
         },
         {
           "type": "recipe",

@@ -3,7 +3,7 @@
   "category": "materials_components",
   "order": 90,
   "title": "光辉铱铁合金板",
-  "summary": "合成混合太阳能发电机的结构板材（#c:plates/irradiant_reinforced），支持工作台直造或在装有物体托盘升级的化学反应池中减料湿法退火。",
+  "summary": "合成混合太阳能发电机的结构板材（#c:plates/irradiant_reinforced），支持工作台直造，也可在装有物体托盘升级的化学反应池中通过湿法退火减半红石与萤石粉消耗。",
   "icon": "ecera:irradiant_reinforced_plate",
   "tags": [
     "irradiant_reinforced_plate",
@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:irradiant_reinforced_plate>（标签 `#c:plates/irradiant_reinforced`）是默认困难配方下合成 §<item;ecera:hybrid_solar_panel> 的结构件（每台消耗 2 张）。除工作台常规合成外，在装有 §<item;mhera:item_tray_upgrade>（解锁 6 物品槽）的 §<link;mhera:heated_chemical_reaction_pool#overview;加热化学反应池> 中通入 500 mB 冷却液与 250 mB 天然气进行湿法退火（高热档，200 刻 @ 416 FE/t），可将红石与萤石粉消耗量各减半（由 4 红石 + 2 萤石粉降至 2 红石 + 1 萤石粉），并副产 1 份矿渣与 250 mB 热水。"
+          "text": "§<item;ecera:irradiant_reinforced_plate>（标签 #c:plates/irradiant_reinforced）是默认困难配方下合成 §<item;ecera:hybrid_solar_panel> 的结构件（每台消耗 2 张）。除工作台常规合成外，也可以在装有 §<item;mhera:item_tray_upgrade>（解锁 6 物品槽）的 §<link;mhera:heated_chemical_reaction_pool#overview;加热化学反应池> 中进行湿法退火（高热档，200 刻、416 FE/t），将 1 张 §<item;ecera:reinforced_iridium_iron_plate>、1 个 §<item;ecera:sunnarium_part> 与 1 颗 §<item;mhera:industrial_diamond> 连同 2 份红石和 1 份萤石粉放入反应池，再通入 500 mB 冷却液与 250 mB 天然气。与工作台相比，这条路线将红石与萤石粉用量各减半（由 4 红石和 2 萤石粉降至 2 红石和 1 萤石粉），同时副产 1 份矿渣与 250 mB 热水。"
         },
         {
           "type": "recipe",

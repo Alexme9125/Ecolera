@@ -3,7 +3,7 @@
   "category": "processing_machines",
   "order": 60,
   "title": "Giant Ore Washing Plant Unit",
-  "summary": "Structural unit block that forms a 3x3x3 Giant Ore Washing Plant with a 64,000 mB water tank, a 864,000 FE base buffer, and 27-batch parallel ore washing.",
+  "summary": "Structural unit block that forms a 3x3x3 Giant Ore Washing Plant with a 64,000 mB water tank, an 864,000 FE base buffer, and 27-batch parallel ore washing.",
   "icon": "ecera:giant_ore_washer_unit",
   "tags": [
     "giant_ore_washer_unit",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Twenty-seven §<item;ecera:giant_ore_washer_unit> blocks arranged in a solid `3x3x3` cube form a Giant Ore Washing Plant running all §<link;mhera:ore_washing_plant#overview;Ore Washing Plant> recipes. Each operation consumes 64 FE/t over 500 ticks (32,000 FE) plus 1,000 mB of water, merging purified crushed ore, tiny dust, and stone dust across the `3x3` output grid. Starting lanes reserve uncommitted water up front and deduct exact water only upon completion, so removing inputs early does not waste water."
+          "text": "Twenty-seven §<item;ecera:giant_ore_washer_unit> blocks arranged in a solid 3x3x3 cube form a Giant Ore Washing Plant running all §<link;mhera:ore_washing_plant#overview;Ore Washing Plant> recipes. Each operation consumes 64 FE/t over 500 ticks (32,000 FE) plus 1,000 mB of water, merging purified crushed ore, tiny dust, and stone dust across the 3x3 output grid. Starting lanes reserve required water up front and deduct it only when the cycle finishes, so pulling inputs out early does not waste water."
         },
         {
           "type": "table",
@@ -49,17 +49,17 @@
             ],
             [
               "Water tank and base buffer",
-              "64,000 mB Water tank · 864,000 FE (`27 * 32,000 FE`)"
+              "64,000 mB Water tank · 864,000 FE (27 * 32,000 FE)"
             ],
             [
               "Base input and slots",
-              "FE · 25 slots including water cell in/out"
+              "110,592 FE/t · 25 slots including water cell input and output"
             ]
           ]
         },
         {
           "type": "paragraph",
-          "text": "All exposed faces share the controller’s buffer and input limit of 110,592 FE/t by default. Each Energy Storage Upgrade adds 40,000 FE."
+          "text": "All exposed faces share the controller's buffer and default 110,592 FE/t input limit. Each Energy Storage Upgrade adds 40,000 FE."
         }
       ]
     },
@@ -79,10 +79,10 @@
         {
           "type": "bullets",
           "items": [
-            "Place 27 identical unit blocks in a solid `3x3x3` cube to form the multiblock. The bottom-center core stores the shared inventory and upgrades; right-clicking any of the 27 blocks opens the panel, and breaking any block dissolves the cube and drops stored items. Units carry the `relocation_not_supported` tag.",
-            "Nine independent lanes (`3x3` input grid mapped to a `3x3` output grid) each process up to 3 operations per batch (1 or 2 when fewer inputs or output spaces exist), up to 27 concurrent operations. Enabling Auto-Spread Inputs distributes inserted items evenly across all 9 input slots.",
-            "Any outer face of the `3x3x3` cube accepts FE cables. Hoppers and pipes connect only through the 8 outward horizontal faces on the 4 bottom corner blocks; the Port Access button configures each of the 8 ports as Full, Input Only, Output Only, or Blocked.",
-            "Four upgrade slots accept §<item;mhera:overclocker_upgrade> (`0.7^n` ticks, `1.6^n` FE/t per op), §<item;mhera:transformer_upgrade> (four times the input rate per upgrade, up to four upgrades), §<item;mhera:energy_storage_upgrade> (`+40,000 FE` each), item Ejector and Pulling upgrades, and the Redstone Inverter Upgrade."
+            "Place 27 identical unit blocks in a solid 3x3x3 cube to form the multiblock. The bottom-center core holds the shared inventory and upgrades; right-clicking any of the 27 blocks opens the panel, and breaking any block breaks up the cube and drops stored items. Units carry the relocation_not_supported tag and cannot be moved by relocation tools.",
+            "Nine independent lanes (a 3x3 input grid paired with a 3x3 output grid) each process up to 3 operations per batch (1 or 2 when fewer inputs or output spaces exist), up to 27 parallel operations. Enabling Auto-Spread Inputs distributes inserted items evenly across all 9 input slots.",
+            "Any outer face of the 3x3x3 cube accepts FE cables. Hoppers and pipes connect only through the 8 outward horizontal faces on the 4 bottom corner blocks; the Port Access button sets each of the 8 ports to Full, Input Only, Output Only, or Blocked.",
+            "Four upgrade slots accept §<item;mhera:overclocker_upgrade> (each multiplies time by 0.7 and FE/t per operation by 1.6), §<item;mhera:transformer_upgrade> (multiplies the input limit by 4 per upgrade, up to 4 upgrades), §<item;mhera:energy_storage_upgrade> (+40,000 FE each), item Ejector and Pulling upgrades, and the Redstone Inverter Upgrade."
           ]
         }
       ]

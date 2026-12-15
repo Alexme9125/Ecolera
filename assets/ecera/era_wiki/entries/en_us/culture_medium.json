@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Culture Medium (`ecera:culture_medium`, `#c:culture_medium`) is an active microbial nutrient liquid. Alongside fluid pipes, it supports three 1,000 mB containers: the §<item;ecera:culture_medium_cell> (universal cell family, returning §<item;mhera:fluid_cell>), the §<item;ecera:basic_culture_medium_cell> (tin cell family, returning §<item;mhera:empty_cell>), and the §<item;ecera:culture_medium_bucket>."
+          "text": "Culture Medium (ecera:culture_medium, #c:culture_medium) is an active microbial nutrient liquid. Alongside fluid pipes, it supports three 1,000 mB containers: the §<item;ecera:culture_medium_cell> (universal cell family, returning §<item;mhera:fluid_cell>), the §<item;ecera:basic_culture_medium_cell> (tin cell family, returning §<item;mhera:empty_cell>), and the §<item;ecera:culture_medium_bucket>."
         },
         {
           "type": "table",
@@ -44,11 +44,11 @@
             ],
             [
               "Bulk pool cultivation",
-              "500 mB Water + 250 mB Biomass + 2 Bone Meal + 2 Sugar + 2 Rotten Flesh = 1,000 mB Culture Medium + 2 Fertilizer (140t · 32 FE/t)"
+              "500 mB Water + 250 mB Biomass + 2 Bone Meal + 2 Sugar + 2 Rotten Flesh = 1,000 mB Culture Medium + 2 Fertilizer (140 ticks · 32 FE/t)"
             ],
             [
               "Fermenter consumption",
-              "50 mB per food item in the §<link;ecera:organic_fermenter#overview;Organic Fermenter> (`30 * H` mB Biogas)"
+              "50 mB per food item in the §<link;ecera:organic_fermenter#overview;Organic Fermenter> (30 * H mB Biogas)"
             ]
           ]
         },
@@ -78,7 +78,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "In the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>, Culture Medium drives chaff digestion with 40% mother-liquor recycle, syngas co-refining, and multi-metal slag bioleaching."
+          "text": "In the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>, Culture Medium drives bio-chaff digestion that recovers 40% of the Culture Medium, syngas co-refining, and multi-metal slag bioleaching."
         },
         {
           "type": "table",
@@ -90,22 +90,22 @@
           ],
           "rows": [
             [
-              "Anaerobic biomass digestion",
+              "Anaerobic biomass digestion (40% Culture Medium recovery)",
               "250 mB Culture Medium + 250 mB Water + 2 Bio Chaff + 1 Plant Ball",
               "750 mB Biogas + 100 mB Culture Medium + 2 Fertilizer",
-              "140t · 32 FE/t"
+              "140 ticks · 32 FE/t"
             ],
             [
               "Integrated syngas biorefinery (Fluid Tank Expansion)",
               "400 mB Water Gas + 200 mB Culture Medium + 200 mB Steam + 2 Bio Chaff + 1 Ashes",
               "300 mB Natural Gas + 250 mB Biogas + 200 mB Distilled Water + 2 Fertilizer",
-              "180t · 64 FE/t"
+              "180 ticks · 64 FE/t"
             ],
             [
               "Bioleaching slag recovery (Item Tray Upgrade)",
               "500 mB Culture Medium + 200 mB Oxygen + 2 Slag + 2 Stone Dust + 2 Gravel + 1 Bone Meal + 1 Sulfur Dust",
               "2x Small Iron/Copper/Tin Dust + 1x Small Lead/Lithium Dust + 2 Fertilizer + 300 mB Water",
-              "200t · 64 FE/t"
+              "200 ticks · 64 FE/t"
             ]
           ]
         }

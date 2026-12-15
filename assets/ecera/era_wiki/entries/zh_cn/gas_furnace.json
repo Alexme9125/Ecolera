@@ -3,7 +3,7 @@
   "category": "gas_machines",
   "order": 40,
   "title": "气炉",
-  "summary": "无需 FE 电力、直接燃烧燃气供热的熔炉，每烧炼 1 件物品固定消耗 50 mB 水煤气、天然气或沼气（或 80 mB 氢气），加装超频升级仅缩短耗时而不增加耗气量。",
+  "summary": "无需 FE 电力、直接燃烧燃气供热的熔炉，每烧炼 1 件物品消耗 50 mB 水煤气、天然气或沼气（氢气为 80 mB），安装超频升级仅缩短耗时而不增加耗气量。",
   "icon": "ecera:gas_furnace",
   "tags": [
     "gas_furnace",
@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:gas_furnace> 以任意 `#ecera:gas_fuel` 可燃气体（水煤气、天然气、沼气或氢气）替代煤炭与电力，执行全部原版与模组熔炉烧炼配方。每烧炼 1 件物品精确消耗 50 mB 水煤气、天然气或沼气（每 1,000 mB 烧炼 20 件），或消耗 80 mB 氢气（每 1,000 mB 烧炼 12.5 件），基础耗时为 100 刻（5 秒，比原版熔炉快一倍）。"
+          "text": "§<item;ecera:gas_furnace> 使用 #ecera:gas_fuel 标签内的可燃气体（水煤气、天然气和沼气，以及氢气）替代煤炭与电力，执行全部原版与模组熔炉烧炼配方。每烧炼 1 件物品消耗 50 mB 水煤气、天然气或沼气（每 1,000 mB 烧炼 20 件），使用氢气时则消耗 80 mB（每 1,000 mB 烧炼 12.5 件），基础耗时 100 刻（5 秒），速度是原版熔炉的两倍。"
         },
         {
           "type": "table",
@@ -36,11 +36,11 @@
           "rows": [
             [
               "可用燃料",
-              "水煤气、天然气、沼气或氢气（非空时不可混装不同燃气）"
+              "水煤气、天然气、沼气或氢气（气舱非空时不可混装其他燃气）"
             ],
             [
               "单件耗气量",
-              "50 mB / 件（水煤气、天然气、沼气）· 80 mB / 件（氢气）"
+              "50 mB / 件（水煤气、天然气或沼气）· 80 mB / 件（氢气）"
             ],
             [
               "基础烧炼耗时",
@@ -52,11 +52,11 @@
             ],
             [
               "燃气舱容量",
-              "8,000 mB（满舱可连续烧炼 160 件物品）"
+              "8,000 mB（满舱可连续烧炼 160 件，氢气为 100 件）"
             ],
             [
               "超频升级效果",
-              "耗时按 `round(100 × 0.7^n)` 缩短，单件总耗气仍严格保持 50 mB"
+              "每片超频升级使烧炼耗时乘 0.7（四舍五入），单件耗气量保持 50 mB（氢气保持 80 mB）不变"
             ]
           ]
         }
@@ -68,7 +68,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "以 1 个 §<item;mhera:machine> 为中心，配合 4 张铁板与 1 台 §<item;mhera:iron_furnace>，再加 2 个 §<item;mhera:fluid_cell> 与 1 块基础电子电路合成。4 个升级槽兼容 §<item;mhera:overclocker_upgrade> 与物品弹出/抽入升级，也支持 §<item;mhera:fluid_pulling_upgrade> 与 §<item;mhera:redstone_inverter_upgrade>（因无需耗电，不接受I/O升级与储能升级）。"
+          "text": "以 1 个 §<item;mhera:machine> 为中心，配合 4 张铁板与 1 台 §<item;mhera:iron_furnace>，再加 2 个 §<item;mhera:fluid_cell> 与 1 块基础电子电路合成。4 个升级槽兼容 §<item;mhera:overclocker_upgrade> 与物品弹出、抽入升级，也支持 §<item;mhera:fluid_pulling_upgrade> 与 §<item;mhera:redstone_inverter_upgrade>（因无需耗电，不接受 I/O升级与储能升级）。"
         },
         {
           "type": "recipe",

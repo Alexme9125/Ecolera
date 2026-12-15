@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:iridium_ingot> is published under `#c:ingots/iridium` (`#forge:ingots/iridium` on Forge 1.19.2), supplying §<item;ecera:iridium_iron_plate> crafting as well as Monetera and cross-mod iridium recipes. Two Machinera machine bridges produce it."
+          "text": "§<item;ecera:iridium_ingot> is registered under #c:ingots/iridium (#forge:ingots/iridium on Forge), supplying §<item;ecera:iridium_iron_plate> crafting as well as Monetera and other cross-mod iridium recipes. It can be produced in either a Compressor or a Metal Former."
         },
         {
           "type": "machine_recipe",
@@ -72,7 +72,7 @@
         {
           "type": "bullets",
           "items": [
-            "Compress 1 `#c:ores/iridium` (such as §<item;mhera:iridium_ore> from the Molecular Transformer) or `#c:raw_materials/iridium` in a §<link;mhera:compressor#overview;Compressor> or §<link;ecera:giant_compressor_unit#overview;Giant Compressor>.",
+            "Compress 1 #c:ores/iridium (such as §<item;mhera:iridium_ore> from the Molecular Transformer) or #c:raw_materials/iridium in a §<link;mhera:compressor#overview;Compressor> or §<link;ecera:giant_compressor_unit#overview;Giant Compressor>.",
             "Extrude 1 §<item;mhera:iridium> (Reinforced Iridium Plate) in a §<link;mhera:metal_former#overview;Metal Former> set to Extruding mode."
           ]
         }

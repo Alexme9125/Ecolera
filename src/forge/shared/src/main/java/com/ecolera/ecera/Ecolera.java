@@ -80,6 +80,7 @@ public final class Ecolera {
 
         // Trigger static registry declarations across all 6 gameplay modules.
         SolarKineticRegistry.bootstrap();
+        com.ecolera.ecera.storage.StorageRegistry.bootstrap();
         GiantRegistry.bootstrap();
         GasRegistry.bootstrap();
 

@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Natural Gas (`ecera:natural_gas`, `#c:natural_gas`, `#ecera:gas_fuel`) burns at 256 FE/t in the §<item;ecera:gas_generator>, double the power rate of Water Gas or Biogas. Item transport uses the §<item;ecera:natural_gas_cell> (returning a §<item;mhera:fluid_cell>) or the §<item;ecera:natural_gas_bucket>. Natural Gas can also be loaded via a Canning Machine into Machinera's §<item;mhera:high_pressure_flamethrower> as flamethrower fuel."
+          "text": "Natural Gas (ecera:natural_gas, #c:natural_gas, #ecera:gas_fuel) burns at 256 FE/t in the §<item;ecera:gas_generator>, double the power rate of Water Gas or Biogas. Item transport uses the §<item;ecera:natural_gas_cell> (returning a §<item;mhera:fluid_cell>) or the §<item;ecera:natural_gas_bucket>. Natural Gas can also be loaded via a Canning Machine into Machinera's §<item;mhera:high_pressure_flamethrower> as flamethrower fuel."
         },
         {
           "type": "table",
@@ -77,7 +77,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "In the §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool>, Natural Gas supplies hydrogen and carbon dust via steam reforming and pyrolysis, and serves as a reducing gas in high-yield solar component coating and annealing."
+          "text": "In the §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool>, Natural Gas supplies hydrogen and coal dust via steam reforming and pyrolysis, and is used as a reducing gas for high-yield solar component coating and annealing."
         },
         {
           "type": "table",
@@ -92,25 +92,25 @@
               "Steam methane reforming",
               "1,000 mB Natural Gas + 1,500 mB Steam",
               "750 mB Water Gas + 1,400 mB Hydrogen",
-              "Low · 100t · 96 FE/t"
+              "Low · 100 ticks · 96 FE/t"
             ],
             [
               "Methane pyrolysis",
               "1,000 mB Natural Gas + 1,500 mB Steam",
               "1,000 mB Hydrogen + 500 mB Hot Water + 1 Coal Dust",
-              "Medium · 80t · 192 FE/t"
+              "Medium · 80 ticks · 192 FE/t"
             ],
             [
               "Wet irradiant glass coating (Fluid Tank Expansion)",
               "500 mB Distilled Water + 250 mB Natural Gas + 250 mB Coolant + 6 Reinforced Glass + 2 Glowstone Dust + 1 Irradiant Uranium",
               "8 Irradiant Glass Pane + 500 mB Hot Water + 250 mB Steam",
-              "High · 160t · 416 FE/t"
+              "High · 160 ticks · 416 FE/t"
             ],
             [
               "Wet irradiant plate annealing (Item Tray Upgrade)",
               "500 mB Coolant + 250 mB Natural Gas + 1 Reinforced Iridium Iron Plate + 1 Sunnarium Part + 2 Redstone + 1 Glowstone Dust + 1 Industrial Diamond",
               "1 Irradiant Reinforced Plate + 1 Slag + 250 mB Hot Water",
-              "High · 200t · 416 FE/t"
+              "High · 200 ticks · 416 FE/t"
             ]
           ]
         }

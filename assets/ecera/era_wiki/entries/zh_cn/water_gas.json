@@ -3,7 +3,7 @@
   "category": "fluids_resources",
   "order": 20,
   "title": "水煤气",
-  "summary": "由水与煤粉气化制得的基础清洁燃气（每桶发电 40,000 FE @ 128 FE/t），涵盖流体本体、水煤气单元与水煤气桶。",
+  "summary": "由水与煤粉气化制得的基础清洁燃气（每桶按 128 FE/t 发电 40,000 FE），涵盖流体本体、水煤气单元与水煤气桶。",
   "icon": "ecera:water_gas_cell",
   "tags": [
     "water_gas",
@@ -27,7 +27,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "水煤气（`ecera:water_gas`）是环保纪元的基础合成气燃料，归入 `#c:water_gas` 与 `#ecera:gas_fuel` 流体标签。除了通过流体管道直接输送外，也可装入 §<item;ecera:water_gas_cell>（排空后返还 §<item;mhera:fluid_cell>）或 §<item;ecera:water_gas_bucket>（1,000 mB）周转。水煤气也可通过装罐机灌入机电纪元的 §<item;mhera:high_pressure_flamethrower> 作为火焰喷射燃料。"
+          "text": "水煤气（ecera:water_gas）是环保纪元的基础合成气燃料，归入 #c:water_gas 与 #ecera:gas_fuel 流体标签。除了通过流体管道直接输送外，也可装入 §<item;ecera:water_gas_cell>（排空后返还 §<item;mhera:fluid_cell>）或 §<item;ecera:water_gas_bucket>（1,000 mB）周转。水煤气也可通过装罐机灌入机电纪元的 §<item;mhera:high_pressure_flamethrower> 作为火焰喷射燃料。"
         },
         {
           "type": "table",
@@ -42,7 +42,7 @@
             ],
             [
               "水煤气机产出",
-              "100 mB 水 + 1 煤粉 + 4,000 FE（200 刻）产出 1,000 mB"
+              "在 §<link;ecera:water_gas_machine#overview;水煤气机> 中用 100 mB 水 + 1 煤粉 + 4,000 FE（200 刻）产出 1,000 mB"
             ],
             [
               "燃气发电机热值",
@@ -80,7 +80,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "在 §<link;mhera:heated_chemical_reaction_pool#overview;加热化学反应池> 中，水煤气可由天然气蒸汽重整副产（1,000 mB 天然气 + 1,500 mB 蒸汽产出 750 mB 水煤气与 1,400 mB 氢气，低热 100 刻 @ 96 FE/t），也可在加热化学反应池或常温§<link;mhera:chemical_reaction_pool#overview;化学反应池>中参与以下四条下游化工反应。"
+          "text": "在 §<link;mhera:heated_chemical_reaction_pool#overview;加热化学反应池> 中，水煤气会作为天然气蒸汽重整的产物生成（1,000 mB 天然气加 1,500 mB 蒸汽，低热档 100 刻、96 FE/t，产出 750 mB 水煤气与 1,400 mB 氢气），也能在加热化学反应池或常温 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中参与下面四条下游化工反应。"
         },
         {
           "type": "table",
@@ -104,7 +104,7 @@
               "加热池低热 · 100 刻 · 96 FE/t"
             ],
             [
-              "水煤气变换固碳（CCUS）",
+              "水煤气变换固碳",
               "400 mB 水煤气 + 400 mB 蒸汽 + 1 灰烬",
               "500 mB 氢气 + 200 mB 蒸馏水 + 1 肥料",
               "加热池低热 · 120 刻 · 96 FE/t"

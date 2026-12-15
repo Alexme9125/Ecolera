@@ -4,6 +4,7 @@ import com.ecolera.ecera.bridge.EceraPowerConnectable;
 import com.ecolera.ecera.bridge.EceraWrenchHelper;
 import com.ecolera.ecera.bridge.ForgeCompat;
 import com.ecolera.ecera.common.giant.GiantMachineKind;
+import com.ecolera.ecera.progress.ProgressPlatform;
 import com.machinera.mhera.wrench.WrenchTarget;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -208,7 +209,7 @@ public class GiantMachineBlock extends Block
                     return InteractionResult.CONSUME;
                 }
                 if (player instanceof ServerPlayer serverPlayer) {
-                    NetworkHooks.openScreen(serverPlayer, core, core.getBlockPos());
+                    openMachine(serverPlayer, core);
                 }
                 return InteractionResult.CONSUME;
             }
@@ -226,7 +227,7 @@ public class GiantMachineBlock extends Block
                             serverLevel, pos, machineType, state.getValue(FACING))) {
                 GiantMachineBlockEntity newlyFormed = unit.resolveCore();
                 if (newlyFormed != null && player instanceof ServerPlayer serverPlayer) {
-                    NetworkHooks.openScreen(serverPlayer, newlyFormed, newlyFormed.getBlockPos());
+                    openMachine(serverPlayer, newlyFormed);
                 }
                 return InteractionResult.CONSUME;
             }
@@ -236,5 +237,13 @@ public class GiantMachineBlock extends Block
                     true);
         }
         return InteractionResult.CONSUME;
+    }
+
+    private static void openMachine(ServerPlayer player, GiantMachineBlockEntity core) {
+        var previous = player.containerMenu;
+        NetworkHooks.openScreen(player, core, core.getBlockPos());
+        if (player.containerMenu != previous) {
+            ProgressPlatform.award(player, "factory", "opened");
+        }
     }
 }

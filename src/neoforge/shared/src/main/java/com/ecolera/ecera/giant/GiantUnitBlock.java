@@ -1,6 +1,7 @@
 package com.ecolera.ecera.giant;
 
 import com.ecolera.ecera.bridge.EceraPowerConnectable;
+import com.ecolera.ecera.progress.ProgressPlatform;
 import com.machinera.mhera.wrench.WrenchTarget;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -162,7 +163,9 @@ public class GiantUnitBlock extends EceraBlockBase
             return true;
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(core, buf -> buf.writeBlockPos(core.getBlockPos()));
+            if (serverPlayer.openMenu(core, buf -> buf.writeBlockPos(core.getBlockPos())).isPresent()) {
+                ProgressPlatform.award(serverPlayer, "factory", "opened");
+            }
         }
         return true;
     }

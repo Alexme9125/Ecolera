@@ -1,5 +1,7 @@
 package com.ecolera.ecera.giant;
 
+import net.minecraft.core.component.DataComponentPatch;
+
 import com.ecolera.ecera.api.EceraTelemetryFormat;
 import com.ecolera.ecera.api.EceraTelemetryProvider;
 import com.ecolera.ecera.api.EceraTelemetryReader;
@@ -102,6 +104,7 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
             NonNullList.withSize(INVENTORY_SIZE, ItemStack.EMPTY);
     private final ProcessingSlots coreAutomationSlots = new CoreAutomationSlots();
     private GiantMachineEngine engine;
+    private DataComponentPatch inputComponents = DataComponentPatch.EMPTY;
 
     private boolean formed;
     private GiantBlockRole role = GiantBlockRole.UNFORMED;
@@ -265,7 +268,10 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
         if (engine.maxBatchPerLane() != maxBatchCfg) {
             engine.setMaxBatchPerLane(maxBatchCfg);
         }
-        if (canRun) {
+        if (canRun && (engine.inputFluidMb() == 0
+                        || (GiantGasPlatform.fluidExists(engine.inputFluidId())
+                        && matchesInputFluid(engine.inputFluidId(), inputComponents)))
+                && (!usesOutputFluid() || GiantGasPlatform.fluidExists(outputFluidId()))) {
             var summary =
                     engine.tick(
                             new GiantMachineEngine.LaneHandler() {
@@ -500,7 +506,8 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
         if (!remainder.isEmpty() && !canMergeIntoSlot(SLOT_WASHER_OUT, remainder)) {
             return false;
         }
-        engine.fillInputFluid(drained.amountMb(), false);
+        if (fillInput(drained.fluidId(), DataComponentPatch.EMPTY, drained.amountMb(), false)
+                != drained.amountMb()) return false;
         in.shrink(1);
         if (!remainder.isEmpty()) {
             mergeIntoSlot(SLOT_WASHER_OUT, remainder);
@@ -671,7 +678,7 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
                             upgradeList,
                             endpoints,
                             usesInputFluid() ? this::matchesInputFluid : null,
-                            usesInputFluid() ? (fid, amt) -> engine.fillInputFluid(amt, false) : null,
+                            usesInputFluid() ? (fid, amt) -> fillInput(fid, DataComponentPatch.EMPTY, amt, false) : null,
                             usesInputFluid()
                                     ? () -> engine.inputFluidTankCapacityMb() - engine.inputFluidMb()
                                     : null,
@@ -1189,6 +1196,15 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
             }
 
             @Override
+            public DataComponentPatch components(int tank) {
+                if (hasIn && engine.inputFluidMb() > 0
+                        && (tank == inTankIdx || (tank < 0 && engine.outputFluidMb() == 0))) {
+                    return inputComponents;
+                }
+                return DataComponentPatch.EMPTY;
+            }
+
+            @Override
             public int fluidAmount(int tank) {
                 if (tank == inTankIdx) {
                     return engine.inputFluidMb();
@@ -1212,7 +1228,12 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
 
             @Override
             public boolean acceptsFluid(int tank, String fluidId) {
-                return hasIn && (tank == inTankIdx || tank < 0) && matchesInputFluid(fluidId);
+                return acceptsFluid(tank, fluidId, DataComponentPatch.EMPTY);
+            }
+
+            @Override
+            public boolean acceptsFluid(int tank, String fluidId, DataComponentPatch patch) {
+                return hasIn && (tank == inTankIdx || tank < 0) && matchesInputFluid(fluidId, patch);
             }
 
             @Override
@@ -1227,13 +1248,14 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
 
             @Override
             public int fillFluid(int tank, String fluidId, int amount, boolean simulate) {
-                if (!allowIn || !hasIn || (tank >= 0 && tank != inTankIdx)) {
-                    return 0;
-                }
-                if (!matchesInputFluid(fluidId)) {
-                    return 0;
-                }
-                return engine.fillInputFluid(amount, simulate);
+                return fillFluid(tank, fluidId, DataComponentPatch.EMPTY, amount, simulate);
+            }
+
+            @Override
+            public int fillFluid(int tank, String fluidId, DataComponentPatch patch,
+                    int amount, boolean simulate) {
+                if (!allowIn || !hasIn || (tank >= 0 && tank != inTankIdx)) return 0;
+                return fillInput(fluidId, patch, amount, simulate);
             }
 
             @Override
@@ -1270,7 +1292,8 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
             @Override
             public void restoreSnapshot(Snapshot snapshot) {
                 if (inTankIdx >= 0 && snapshot.amounts().length > inTankIdx) {
-                    engine.setInputFluidMb(snapshot.amounts()[inTankIdx]);
+                    engine.restoreInputFluid(snapshot.fluidIds()[inTankIdx], snapshot.amounts()[inTankIdx]);
+                    inputComponents = snapshot.components(inTankIdx);
                 }
                 if (outTankIdx >= 0 && snapshot.amounts().length > outTankIdx) {
                     engine.setOutputFluidMb(snapshot.amounts()[outTankIdx]);
@@ -1482,6 +1505,10 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
             out.putItems("ecera_items", items);
             out.putLong("fe", engine.storedFe());
             out.putInt("ecera_water", engine.inputFluidMb());
+            if (engine.inputFluidMb() > 0) {
+                out.putString("ecera_input_fluid_id", engine.inputFluidId());
+                if (!inputComponents.isEmpty()) out.putFluidComponents("ecera_input_patch", inputComponents);
+            }
             if (usesOutputFluid()) {
                 out.putInt("ecera_out_fluid", engine.outputFluidMb());
             }
@@ -1526,7 +1553,8 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
             engine.setMaxBatchPerLane(EceraConfig.giantMaxBatchPerLane());
             engine.setUpgrades(EceraUpgradeHelper.readProfile(upgradeStacks()));
             engine.setStoredFe(in.getLong("fe", 0L));
-            engine.setInputFluidMb(in.getInt("ecera_water", 0));
+            engine.restoreInputFluid(in.getString("ecera_input_fluid_id", null), in.getInt("ecera_water", 0));
+            inputComponents = in.fluidComponents("ecera_input_patch");
             if (usesOutputFluid()) {
                 engine.setOutputFluidMb(in.getInt("ecera_out_fluid", 0));
             }
@@ -1612,7 +1640,7 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
         if (!inSpec.isPresent()) {
             return "";
         }
-        return !inSpec.fluidId().isEmpty() ? inSpec.fluidId() : EceraIds.MINECRAFT_WATER_ID;
+        return engine.inputFluidMb() > 0 ? engine.inputFluidId() : inSpec.fluidId();
     }
 
     public String outputFluidId() {
@@ -1621,6 +1649,20 @@ public class GiantUnitBlockEntity extends EceraBlockEntityBase
     }
 
     public boolean matchesInputFluid(String fluidId) {
+        return matchesInputFluid(fluidId, DataComponentPatch.EMPTY);
+    }
+
+    private int fillInput(String id, DataComponentPatch patch, int amount, boolean simulate) {
+        if (!matchesInputFluid(id, patch)) return 0;
+        boolean first = engine.inputFluidMb() == 0;
+        int accepted = engine.fillInputFluid(id, amount, simulate);
+        if (first && accepted > 0 && !simulate) inputComponents = patch;
+        return accepted;
+    }
+
+    private boolean matchesInputFluid(String fluidId, DataComponentPatch patch) {
+        if (!engine.acceptsInputIdentity(fluidId)
+                || (engine.inputFluidMb() > 0 && !inputComponents.equals(patch))) return false;
         return machineType
                 .spec()
                 .inputFluid()

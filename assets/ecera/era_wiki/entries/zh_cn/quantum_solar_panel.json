@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:quantum_solar_panel> 是环保纪元最高等级的生存模式光伏电源。晴朗白昼输出 16,384 FE/t，夜晚与雨天仍保留一半功率（8,192 FE/t），内置 40,000,000 FE 缓存，可直接接入 FE 电网。"
+          "text": "§<item;ecera:quantum_solar_panel> 是环保纪元最高等级的生存模式光伏电源。晴朗白昼发电 16,384 FE/t，夜晚与雨天仍保留一半功率（8,192 FE/t），内置 40,000,000 FE 缓存，六个面最高合计输出 32,768 FE/t。"
         },
         {
           "type": "table",
@@ -48,10 +48,10 @@
             ],
             [
               "内置物品充电槽",
-              "4 格（兼容 1 至 5 级电动装备）"
+              "4 格（可为各类可充电物品供电）"
             ],
             [
-              "天空光照重检周期",
+              "露天状态检测间隔",
               "每 128 刻（6.4 秒）"
             ]
           ]
@@ -60,7 +60,7 @@
           "type": "callout",
           "style": "danger",
           "title": "接线",
-          "text": "六面与充电槽共享 32,768 FE/t 输出上限。多台共线时，检查公共线段的剩余流量。"
+          "text": "六个面与充电槽共用 32,768 FE/t 输出上限。多台发电机接到同一条主干导线时，请确认公共导线的传输上限足够。"
         }
       ]
     },
@@ -70,7 +70,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "由 8 台 §<item;ecera:ultimate_hybrid_solar_panel> 环绕 1 颗 §<item;ecera:quantum_core> 合成，常用于驱动分子重组仪量产铱矿与下界之星，或配合物质生成机运行后期工业产线。"
+          "text": "用 8 台 §<item;ecera:ultimate_hybrid_solar_panel> 环绕 1 颗 §<item;ecera:quantum_core> 即可合成。单台就能为分子重组仪制备铱矿与下界之星提供稳定电力，也适合配合 UU 物质产线连续运行。"
         },
         {
           "type": "recipe",

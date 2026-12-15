@@ -4,6 +4,9 @@ import com.ecolera.ecera.gas.GasRegistry;
 import com.ecolera.ecera.giant.GiantRegistry;
 import com.ecolera.ecera.solar.DyeableSolarHelmetItem;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
+import com.ecolera.ecera.storage.StorageRegistry;
+import com.ecolera.ecera.storage.StorageRenderer;
+import com.ecolera.ecera.storage.StorageScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -12,7 +15,7 @@ import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
-/** Client-only bootstrap for Ecolera Forge 1.19.2 (10 screens, 2 3D BERs, helmet dye colors, fluid layers). */
+/** Client-only bootstrap for Ecolera Forge 1.19.2 (11 screens, 3 3D BERs, helmet dye colors, fluid layers). */
 public final class EceraClientSetup {
 
     private EceraClientSetup() {}
@@ -26,6 +29,7 @@ public final class EceraClientSetup {
     private static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(
                 () -> {
+                    MenuScreens.register(StorageRegistry.MENU.get(), StorageScreen::new);
                     MenuScreens.register(
                             SolarKineticRegistry.SOLAR_PANEL_MENU.get(), SolarPanelScreen::new);
                     MenuScreens.register(
@@ -72,6 +76,7 @@ public final class EceraClientSetup {
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(StorageRegistry.TYPE.get(), context -> new StorageRenderer());
         event.registerBlockEntityRenderer(
                 SolarKineticRegistry.MOLECULAR_TRANSFORMER_BE.get(),
                 MolecularTransformerRenderer::new);

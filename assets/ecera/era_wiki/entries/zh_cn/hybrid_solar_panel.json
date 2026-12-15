@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:hybrid_solar_panel> 结合光辉铱铁强化板与兰波顿储能结构，将白昼发电功率提升至 256 FE/t，并在夜晚和降雨时段保持 32 FE/t 输出。FE，内置 400,000 FE 缓存与 4 个充电槽。"
+          "text": "§<item;ecera:hybrid_solar_panel> 由光辉铱铁强化板与兰波顿储能结构制成，晴朗白昼发电 256 FE/t，夜晚与雨天维持 32 FE/t。六个面最高合计输出 512 FE/t，内置 400,000 FE 缓存与 4 个物品充电槽。"
         },
         {
           "type": "table",
@@ -48,10 +48,10 @@
             ],
             [
               "内置物品充电槽",
-              "4 格（兼容 1 至 2 级电动装备及全部太阳能头盔）"
+              "4 格（可为各类可充电物品供电）"
             ],
             [
-              "天空光照重检周期",
+              "露天状态检测间隔",
               "每 128 刻（6.4 秒）"
             ]
           ]
@@ -60,7 +60,7 @@
           "type": "callout",
           "style": "warning",
           "title": "接线",
-          "text": "六面与充电槽共享 512 FE/t 输出上限。多台共线时，检查公共线段的剩余流量。"
+          "text": "六个面与充电槽共用 512 FE/t 输出上限。多台发电机接到同一条主干导线时，请确认公共导线的传输上限足够。"
         }
       ]
     },
@@ -70,7 +70,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "默认困难配方（`hardRecipes = true`）以 §<item;ecera:advanced_solar_panel> 为中心，上层放 2 块 §<item;mhera:carbon_plate> 与 1 块 §<item;minecraft:lapis_block>，中层两侧放 2 张 §<item;ecera:irradiant_reinforced_plate>，下层放 2 块 §<item;mhera:advanced_circuit> 与 1 颗 §<item;mhera:lapotron_crystal>；关闭 `hardRecipes` 时改为消耗 §<item;ecera:sunnarium> 与 §<item;mhera:iridium>。将 1 台 §<item;ecera:ultimate_hybrid_solar_panel> 放入合成格也可无序拆回 8 台混合太阳能发电机。"
+          "text": "默认困难配方（hardRecipes = true）以 1 台 §<item;ecera:advanced_solar_panel> 为中心，上层放 2 块 §<item;mhera:carbon_plate> 与 1 块 §<item;minecraft:lapis_block>，中层两侧放 2 张 §<item;ecera:irradiant_reinforced_plate>，下层放 2 块 §<item;mhera:advanced_circuit> 与 1 颗 §<item;mhera:lapotron_crystal>；关闭 hardRecipes 时，光辉铱铁合金板与兰波顿水晶会替换为 §<item;ecera:sunnarium> 与 §<item;mhera:iridium>。把 1 台 §<item;ecera:ultimate_hybrid_solar_panel> 单独放进合成格，也能无序拆回 8 台混合太阳能发电机。"
         },
         {
           "type": "recipe",

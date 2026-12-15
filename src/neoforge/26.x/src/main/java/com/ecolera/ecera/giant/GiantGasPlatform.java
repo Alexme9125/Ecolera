@@ -961,9 +961,11 @@ public final class GiantGasPlatform {
         public FluidResource getResource(int slot) {
             String fid = view.fluidId(slot);
             int amt = view.fluidAmount(slot);
-            return fid.isEmpty() || amt <= 0
-                    ? FluidResource.EMPTY
-                    : FluidResource.of(fluidStack(fid, amt));
+            if (fid.isEmpty() || amt <= 0) return FluidResource.EMPTY;
+            var stack = fluidStack(fid, amt);
+            if (stack.isEmpty()) return FluidResource.EMPTY;
+            stack.applyComponents(view.components(slot));
+            return FluidResource.of(stack);
         }
 
         @Override
@@ -980,8 +982,7 @@ public final class GiantGasPlatform {
         public boolean isValid(int slot, FluidResource resource) {
             return view.allowsInput()
                     && !resource.isEmpty()
-                    && resource.getComponentsPatch().isEmpty()
-                    && view.acceptsFluid(slot, fluidId(resource.toStack(1)));
+                    && view.acceptsFluid(slot, fluidId(resource.toStack(1)), resource.getComponentsPatch());
         }
 
         @Override
@@ -991,10 +992,10 @@ public final class GiantGasPlatform {
                 return 0;
             }
             String fid = fluidId(resource.toStack(1));
-            int accepted = view.fillFluid(slot, fid, amount, true);
+            int accepted = view.fillFluid(slot, fid, resource.getComponentsPatch(), amount, true);
             if (accepted > 0) {
                 updateSnapshots(transaction);
-                return view.fillFluid(slot, fid, accepted, false);
+                return view.fillFluid(slot, fid, resource.getComponentsPatch(), accepted, false);
             }
             return 0;
         }

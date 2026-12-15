@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:advanced_solar_panel> is the entry tier of Ecolera's photovoltaic line, emitting up to 128 FE/t from all six faces. In dimensions with sky light and an unobstructed block above the panel, it generates 32 FE/t during clear daytime and 4 FE/t at night or during rain and thunderstorms in biomes with precipitation. Obstructing the sky above drops generation to 0 FE/t."
+          "text": "The §<item;ecera:advanced_solar_panel> is the entry tier of Ecolera's photovoltaic line, outputting up to 128 FE/t across all six faces. In dimensions with natural sky light and an open view of the sky above the panel, it generates 32 FE/t in clear daylight and drops to 4 FE/t at night or during rain, snow, and thunderstorms in biomes with precipitation. Covering the top face with an opaque block stops generation at 0 FE/t."
         },
         {
           "type": "table",
@@ -42,7 +42,7 @@
               "128,000 FE"
             ],
             [
-              "FE connection",
+              "Output limit",
               "128 FE/t"
             ],
             [
@@ -63,7 +63,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "By default, crafting requires 3 §<item;ecera:irradiant_glass_pane>, 2 §<item;mhera:alloy>, 1 §<item;mhera:solar_generator>, 2 §<item;mhera:advanced_circuit>, and 1 §<item;mhera:advanced_machine>. Enabling `easySolarRecipe` in configuration substitutes reinforced glass, basic circuits, and a basic machine casing."
+          "text": "By default, crafting requires 3 §<item;ecera:irradiant_glass_pane>, 2 §<item;mhera:alloy>, 1 §<item;mhera:solar_generator>, 2 §<item;mhera:advanced_circuit>, and 1 §<item;mhera:advanced_machine>. Enabling easySolarRecipe in configuration substitutes reinforced glass, basic circuits, and a basic machine casing."
         },
         {
           "type": "recipe",
@@ -73,8 +73,8 @@
         {
           "type": "bullets",
           "items": [
-            "Four slots charge compatible items before the remaining output is offered to the grid.",
-            "Use FE cables to connect storage or machines. All output faces share the same transfer allowance."
+            "The 4 charging slots charge inserted items first, and any remaining output goes to connected cables.",
+            "Connect storage or machines with FE cables; all six faces share the 128 FE/t output limit."
           ]
         }
       ]

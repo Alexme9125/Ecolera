@@ -3,7 +3,7 @@
   "category": "armor_upgrades",
   "order": 20,
   "title": "混合太阳能头盔",
-  "summary": "兼容量子护甲套装的可染色 电动头盔，白昼充能 256 FE/t、夜晚与雨天 32 FE/t，内置 40,000,000 FE 电池并具备水下供氧、清毒去辐与自动喂食功能。",
+  "summary": "兼容量子护甲套装的可染色电动头盔，白昼充能 256 FE/t、夜晚与雨天 32 FE/t，内置 40,000,000 FE 电池并具备水下供氧、清毒去辐与自动喂食功能。",
   "icon": "ecera:hybrid_solar_helmet",
   "tags": [
     "hybrid_solar_helmet",
@@ -26,7 +26,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:hybrid_solar_helmet> 基于 §<link;mhera:quantum_helmet#overview;量子头盔> 构建，白昼充能达 256 FE/t（夜晚与雨天 32 FE/t），依次按靴子、护腿与胸甲，再到副手、主背包与头盔自身的顺序供电，可同时补满量子护甲及喷气背包与采矿激光，并支持原版工作台皮革染色。"
+          "text": "§<item;ecera:hybrid_solar_helmet> 将 §<item;ecera:hybrid_solar_panel> 集成在 §<link;mhera:quantum_helmet#overview;量子头盔> 上，晴朗白昼充能 256 FE/t，夜晚与雨天充能 32 FE/t。它先按靴子、护腿和胸甲的顺序给护甲供电，再依次为副手、主背包与自身充电，足以维持量子护甲、喷气背包和采矿激光的耗电，并支持在工作台染色。"
         },
         {
           "type": "table",
@@ -49,7 +49,7 @@
             ],
             [
               "水下自动供氧",
-              "氧气值 `<= 100`（满值 300）时耗电 4,000 FE 补满至 300"
+              "氧气值降至 100 及以下（满值 300）时，耗电 4,000 FE 补满至 300"
             ],
             [
               "状态净化（按序触发）",
@@ -57,7 +57,7 @@
             ],
             [
               "自动进食补给",
-              "饥饿值 `<= 18` 且背包有 §<item;mhera:filled_tin_can> 时耗电 4,000 FE 自动喂食"
+              "饥饿值降至 18 及以下（满值 20）且背包中有 §<item;mhera:filled_tin_can> 时，耗电 4,000 FE 自动进食"
             ]
           ]
         }
@@ -65,7 +65,7 @@
     },
     {
       "id": "crafting",
-      "title": "合成与保色保电升级",
+      "title": "合成与无损升级",
       "blocks": [
         {
           "type": "paragraph",

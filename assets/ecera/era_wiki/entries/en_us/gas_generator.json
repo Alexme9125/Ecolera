@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:gas_generator> burns `#ecera:gas_fuel` gases into a 64,000 FE buffer and supplies up to 512 FE/t from all six faces. Fractional combustion chamber accounting (`pending_fe`) preserves exact energy across fractional burn rates (such as 3.2 mB/t or 6.4 mB/t), and combustion pauses automatically whenever the FE buffer is full."
+          "text": "The §<item;ecera:gas_generator> burns #ecera:gas_fuel gases into a 64,000 FE buffer and outputs up to 512 FE/t across all six faces. Fractional fuel consumption is tracked precisely so rates like 3.2 mB/t or 6.4 mB/t lose no energy, and burning pauses automatically once the 64,000 FE buffer is full."
         },
         {
           "type": "table",
@@ -34,25 +34,25 @@
           ],
           "rows": [
             [
-              "Water Gas (`ecera:water_gas`)",
+              "Water Gas (ecera:water_gas)",
               "128 FE/t",
               "40,000 FE",
               "40 FE/mB · 3.2 mB/t"
             ],
             [
-              "Natural Gas (`ecera:natural_gas`)",
+              "Natural Gas (ecera:natural_gas)",
               "256 FE/t",
               "40,000 FE",
               "40 FE/mB · 6.4 mB/t"
             ],
             [
-              "Biogas (`mhera:biogas`)",
+              "Biogas (mhera:biogas)",
               "128 FE/t",
               "64,000 FE",
               "64 FE/mB · 2.0 mB/t"
             ],
             [
-              "Hydrogen (`mhera:hydrogen`)",
+              "Hydrogen (mhera:hydrogen)",
               "256 FE/t",
               "24,000 FE",
               "24 FE/mB · 10.67 mB/t"
@@ -73,7 +73,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 2 §<item;mhera:insulated_copper_cable>, 1 §<item;mhera:generator>, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, 2 Electronic Circuits, and 1 §<item;mhera:electric_motor>. Includes gas container drain/output slots, a 16,000 mB single-gas tank, and 1 charging slot for electric items."
+          "text": "Crafted from 2 §<item;mhera:insulated_copper_cable>, 1 §<item;mhera:generator>, 2 §<item;mhera:fluid_cell>, 1 §<item;mhera:machine>, 2 Electronic Circuits, and 1 §<item;mhera:electric_motor>. It has gas container input and empty-container output slots, a 16,000 mB single-gas tank, and 1 charging slot for electric items."
         },
         {
           "type": "recipe",

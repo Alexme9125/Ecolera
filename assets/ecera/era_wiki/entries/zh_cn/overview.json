@@ -3,7 +3,7 @@
   "category": "overview",
   "order": 10,
   "title": "环保纪元系统总览",
-  "summary": "环保纪元在机电纪元电网与流体体系之上，扩展四级高级太阳能与六台动能发生机，并加入五座 3×3×3 巨型多方块机器以及清洁燃气工业线。",
+  "summary": "环保纪元基于机电纪元的电网与流体体系，新增四级高级太阳能与六台动能发生机；加工侧加入五种巨型机器、物品压缩解压器与巨型流体储存器，以及清洁燃气产线。",
   "icon": "ecera:ultimate_hybrid_solar_panel",
   "tags": [
     "overview",
@@ -19,11 +19,11 @@
   "sections": [
     {
       "id": "overview",
-      "title": "模块构成与电网规则",
+      "title": "内容构成与电网规则",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "环保纪元（`ecera`）是机电纪元的新能源与重型加工扩展模组。模组围绕高级光伏发电与物质重组展开，同时提供风力与流体动能机组、3×3×3 巨型并行机器以及清洁燃气产线。所有发电与用电方块直接接入 §<link;mhera:getting_started#overview;机电纪元 FE 电网>，并遵守扳手拆卸与面权限规则。"
+          "text": "环保纪元（ecera）是机电纪元（mhera）的新能源与重型加工扩展模组。它新增了四级太阳能发电机、三顶太阳能头盔和六台风力与流体动能发生机，也提供分子重组仪、五种 3×3×3 巨型并行机器，以及围绕水煤气、天然气和沼气建立的清洁燃气产线。所有发电与用电方块均可直接接入 §<link;mhera:getting_started#overview;机电纪元 FE 电网>，并沿用相同的扳手拆卸与面权限规则。"
         },
         {
           "type": "table",
@@ -43,28 +43,28 @@
             [
               "风力与流体动能",
               "耐用、超频与精密动能发生机",
-              "KU/t（经动能发电机按 1:1 转 FE）",
+              "KU/t（经动能发电机按 1:1 转为 FE）",
               "高空风电与天然河海流发电"
             ],
             [
               "物质重组与巨型工业",
               "分子重组仪与五种 3×3×3 巨型机器",
-              "分子重组仪按配方余量受电。巨型机器各外露面共用核心电量。",
-              "合成阳光化合物与铱矿，27 份并行加工"
+              "分子重组仪按配方剩余电量受电；巨型机器外露面共用核心缓存与输入上限",
+              "合成阳光化合物与铱矿，最多 27 份并行加工"
             ],
             [
               "清洁燃气与湿法化工",
-              "水煤气机、气炉、燃气发电机等",
+              "水煤气机、气炉与燃气发电机",
               "FE 供电，气炉直接燃烧气体",
-              "水煤气、天然气与沼气制备及 15 条反应池配方"
+              "水煤气、天然气与沼气制备，以及 15 条化学反应池配方"
             ]
           ]
         },
         {
           "type": "callout",
           "style": "warning",
-          "title": "共享带宽",
-          "text": "多台发电机并联时，公共线段按实际通过的总量限速。量子太阳能发电机满载输出可用玻璃纤维导线传输。"
+          "title": "导线共线限流",
+          "text": "多台发电机接到同一条主干导线上时，公共导线能通过的总功率会受导线自身上限限制。量子太阳能发电机满载输出时，可以使用玻璃纤维导线传输。"
         }
       ]
     },
@@ -75,9 +75,9 @@
         {
           "type": "bullets",
           "items": [
-            "前期阶段可建造 §<item;ecera:water_gas_machine> 将煤粉与水气化为水煤气，或使用 §<item;ecera:culture_incubator> 与 §<item;ecera:organic_fermenter> 将骨粉、腐肉和食物发酵为沼气，再送入 §<item;ecera:gas_furnace> 烧炼矿物或通入 §<item;ecera:gas_generator> 稳定输出 128 至 256 FE/t 的电力。深海与冻洋海底还可直接开采 §<item;ecera:methane_ice_cluster> 装罐制取天然气。",
-            "中期阶段可利用 §<item;ecera:durable_wind_kinetic_generator> 与 §<item;ecera:overclocked_water_kinetic_generator> 放大动能产出，同时量产 §<item;ecera:megastructure_component> 将单格加工机器升级为 9 路 × 3 份并行的 3×3×3 巨型机器，并在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中启用合成气变换、冷媒配制与湿法镀膜配方。",
-            "中后期建成 §<item;ecera:molecular_transformer> 后，可消耗高额 FE 将萤石粉与整块萤石转化为阳光化合物系列，并将铁锭重组为 §<item;mhera:iridium_ore>；借此进一步制造 §<item;ecera:hybrid_solar_panel> 至 §<item;ecera:quantum_solar_panel> 各级光伏阵列，同时解锁精密动能机组与三顶太阳能头盔。"
+            "前期可以先造 §<item;ecera:water_gas_machine> 将煤粉与水气化为水煤气，或用 §<item;ecera:culture_incubator> 配合 §<item;ecera:organic_fermenter> 把骨粉、腐肉和多余食物发酵成沼气。这些燃气既能供无需用电的 §<item;ecera:gas_furnace> 烧炼矿物，也能送入 §<item;ecera:gas_generator> 稳定输出 128 至 256 FE/t；深海与冻洋海底还能开采 §<item;ecera:methane_ice_cluster> 装罐制取天然气。",
+            "到了中期，可以架设 §<item;ecera:durable_wind_kinetic_generator> 与 §<item;ecera:overclocked_water_kinetic_generator> 提高动能产出，同时批量合成 §<item;ecera:megastructure_component>，把单格加工机器升级为 9 路 × 3 份并行的 3×3×3 巨型机器，并在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中启用 15 条合成气变换、冷媒配制与湿法镀膜配方。",
+            "中后期建成 §<item;ecera:molecular_transformer> 后，可消耗大量 FE 将萤石粉与整块萤石转化为 §<item;ecera:sunnarium_part> 和 §<item;ecera:sunnarium>，也能把铁锭重组为 §<item;mhera:iridium_ore>。有了这些材料，就能依次制作 §<item;ecera:hybrid_solar_panel>、§<item;ecera:ultimate_hybrid_solar_panel> 和 §<item;ecera:quantum_solar_panel>，并解锁精密动能机组与三顶太阳能头盔。"
           ]
         },
         {
@@ -103,6 +103,16 @@
               "item": "ecera:giant_macerator_unit",
               "label": "巨型打粉机元件",
               "target": "ecera:giant_macerator_unit#overview"
+            },
+            {
+              "item": "ecera:item_compression_frame",
+              "label": "物品压缩解压器",
+              "target": "ecera:item_compression_frame#overview"
+            },
+            {
+              "item": "ecera:giant_tank",
+              "label": "巨型流体储存器",
+              "target": "ecera:giant_tank#overview"
             },
             {
               "item": "ecera:water_gas_machine",

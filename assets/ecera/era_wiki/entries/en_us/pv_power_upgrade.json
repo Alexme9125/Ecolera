@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:pv_power_upgrade> is a dedicated upgrade item (`maxStackSize = 2`) for the §<item;ecera:water_gas_machine>. Each module raises the machine's built-in clear-daytime top photovoltaic output by +6 FE/t, capped at 2 effective modules."
+          "text": "The §<item;ecera:pv_power_upgrade> is a dedicated upgrade item (stacks up to 2) for the §<item;ecera:water_gas_machine>. Each module raises the machine's built-in clear-daytime top photovoltaic output by +6 FE/t, capped at 2 effective modules."
         },
         {
           "type": "table",
@@ -34,7 +34,7 @@
             [
               "0 (base machine)",
               "8 FE/t",
-              "40%"
+              "40% (needs intermittent charging or external power)"
             ],
             [
               "1 module",
@@ -56,7 +56,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 4 Tin Plates, 1 §<item;mhera:solar_generator>, 3 §<item;mhera:insulated_copper_cable>, and 1 Electronic Circuit. Modules beyond 2 add no further PV output; if Overclocker Upgrades raise draw past 20 FE/t, a cable or battery supplies the difference."
+          "text": "Crafted from 4 Tin Plates, 1 §<item;mhera:solar_generator>, 3 §<item;mhera:insulated_copper_cable>, and 1 Electronic Circuit. Modules beyond 2 add no further PV output; if §<item;mhera:overclocker_upgrade> modules raise draw past 20 FE/t, an external cable or battery supplies the difference."
         },
         {
           "type": "recipe",

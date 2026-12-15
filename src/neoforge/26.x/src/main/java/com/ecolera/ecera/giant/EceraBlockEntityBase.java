@@ -1,5 +1,7 @@
 package com.ecolera.ecera.giant;
 
+import net.minecraft.core.component.DataComponentPatch;
+
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,6 +66,11 @@ public abstract class EceraBlockEntityBase extends BlockEntity {
                     }
 
                     @Override
+                    public void putFluidComponents(String key, DataComponentPatch value) {
+                        output.store(key, DataComponentPatch.CODEC, value);
+                    }
+
+                    @Override
                     public void putItems(String key, NonNullList<ItemStack> items) {
                         var list = new ArrayList<ItemStack>(items.size());
                         list.addAll(items);
@@ -106,6 +113,11 @@ public abstract class EceraBlockEntityBase extends BlockEntity {
                             result[i] = list.get(i);
                         }
                         return result;
+                    }
+
+                    @Override
+                    public DataComponentPatch fluidComponents(String key) {
+                        return input.read(key, DataComponentPatch.CODEC).orElse(DataComponentPatch.EMPTY);
                     }
 
                     @Override

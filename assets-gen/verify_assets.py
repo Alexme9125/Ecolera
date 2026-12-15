@@ -22,6 +22,8 @@ from generate_data import (
     FLUID_BLOCKS,
     GIANT_KINDS,
     GIANT_UNIT_BLOCKS,
+    STORAGE_BLOCKS,
+    TANK_SOURCES,
     SOLAR_HELMETS,
     STANDALONE_ITEMS,
     TARGETS,
@@ -176,6 +178,8 @@ class Verifier:
             "gui/molecular_transformer.png",
             "gui/kinetic_generator.png",
             "gui/giant_machine.png",
+            "gui/item_storage.png",
+            "gui/giant_tank.png",
             "gui/water_gas_machine.png",
             "gui/gas_furnace.png",
             "gui/gas_generator.png",
@@ -290,6 +294,29 @@ class Verifier:
                         if not mpath.exists():
                             self.fail(f"[{target}] Blockstate {bs.name} ({state_key}) references missing model {m}")
 
+        for name in STORAGE_BLOCKS:
+            state_file = assets_dir / "blockstates" / f"{name}.json"
+            variants = json.loads(state_file.read_text(encoding="utf-8"))["variants"]
+            if set(variants) != {f"part={i}" for i in range(28)}:
+                self.fail(f"[{target}] {name} needs one unformed state and 27 assembled parts")
+            faces = {side: set() for side in ("north", "east", "south", "west", "up", "down")}
+            for i in range(27):
+                path = assets_dir / "models" / "block" / f"{name}_{i + 1}.json"
+                model = json.loads(path.read_text(encoding="utf-8"))
+                x, y, z = i % 3, i // 9, i // 3 % 3
+                for element in model["elements"]:
+                    for side, face in element["faces"].items():
+                        distance = {"north": z, "south": 2-z, "west": x, "east": 2-x, "down": y, "up": 2-y}
+                        if distance[side] != 0:
+                            self.fail(f"[{target}] Internal face in {path.name} on {side}")
+                        faces[side].add(tuple(face["uv"]))
+            if any(len(slices) != 9 for slices in faces.values()):
+                self.fail(f"[{target}] {name} must tile all six outer faces without gaps")
+            if name.startswith("giant_"):
+                with Image.open(TEX_ROOT / "block" / f"{name}_formed.png") as skin:
+                    if skin.size != (48, 48) or skin.getpixel((24, 24))[3] != 0:
+                        self.fail(f"[{target}] {name} needs a transparent center window")
+
         # 2. Check all block & item models reference existing parent models & existing PNG textures
         for mp in sorted((assets_dir / "models").rglob("*.json")):
             doc = json.loads(mp.read_text(encoding="utf-8"))
@@ -313,9 +340,19 @@ class Verifier:
         # valid PNG would pass the texture lookup above and show a floating patch.
         for bucket in BUCKETS:
             model = assets_dir / "models" / "item" / f"{bucket}.json"
-            layers = json.loads(model.read_text(encoding="utf-8")).get("textures", {}) if model.is_file() else {}
+            doc = json.loads(model.read_text(encoding="utf-8")) if model.is_file() else {}
+            layers = doc.get("textures", {})
             if layers.get("layer0") != "minecraft:item/bucket" or layers.get("layer1") != f"ecera:item/{bucket}":
                 self.fail(f"[{target}] {bucket} must render its fluid over the iron bucket")
+            display = doc.get("display", {})
+            if bucket == "culture_medium_bucket":
+                if display:
+                    self.fail(f"[{target}] Culture medium must stay upright")
+            else:
+                for view in ("gui", "ground", "fixed", "head", "thirdperson_righthand", "firstperson_righthand"):
+                    angle = -155 if view == "firstperson_righthand" else 180
+                    if display.get(view, {}).get("rotation", [0, 0, 0])[2] != angle:
+                        self.fail(f"[{target}] {bucket} must be upside down in {view}")
 
         # 3. Check 26.x items/*.json and 1.21+/26.x equipment/*.json
         if cfg.is_26x:
@@ -533,6 +570,16 @@ class Verifier:
             else:
                 ings = {parse_ing(v) for v in doc["ingredients"]}
             crafting_recipes.append((rf.stem, ings, res_id, conds))
+
+        storage_recipes = {name: (inputs, result) for name, inputs, result, _ in crafting_recipes}
+        component = "ecera:megastructure_component"
+        for source in TANK_SOURCES:
+            name = f"giant_{source}"
+            if storage_recipes.get(name) != ({f"mhera:{source}", component}, f"ecera:{name}"):
+                self.fail(f"[{target}] {name} does not use its matching Machinera tank")
+        frame = {component, "mhera:carbon_plate", "ecera:irradiant_uranium", f"#{ns}:circuits/basic"}
+        if storage_recipes.get("item_compression_frame") != (frame, "ecera:item_compression_frame"):
+            self.fail(f"[{target}] Invalid item compression frame recipe")
 
         mt_recipes = []
         for mf in sorted((rdir / "molecular_transformer").glob("*.json")):

@@ -323,6 +323,13 @@ public final class CompatRecipes {
                 if (yieldMb <= 0) {
                     continue;
                 }
+                var remainder = GiantGasPlatform.foodContainerRemainder(inputStack.copyWithCount(1));
+                if (!remainder.isEmpty()) {
+                    int returned = OrganicFermenterEngine.containerReturnCount(
+                            recipe.inputCount(), remainder.getCount(), remainder.getMaxStackSize());
+                    if (returned < 0) continue;
+                    remainder = remainder.copyWithCount(returned);
+                }
                 list.add(
                         new FermenterEntry(
                                 "ecera:organic_fermenter/custom_"
@@ -331,7 +338,7 @@ public final class CompatRecipes {
                                         + sanitizePath(GiantGasPlatform.itemId(inputStack)),
                                 inputStack,
                                 Math.max(1, GiantGasPlatform.foodNutrition(inputStack)),
-                                GiantGasPlatform.foodContainerRemainder(inputStack),
+                                remainder,
                                 inFluid,
                                 recipe.inputFluidMb(),
                                 outFluid,
