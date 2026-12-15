@@ -15,7 +15,7 @@ env:
 
 jobs:
   assets-and-packaging:
-    name: Assets & Packaging Audit
+    name: Common tests, assets and packaging audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +58,19 @@ jobs:
 
       - name: Run repository packaging audit
         run: python3 tools/ci/audit_jars.py --cleanroom-only
+
+      # :test always compiles against the 1.21.1 integration JAR, independent of the matrix.
+      - name: Run common tests with the 1.21.1 integration
+        run: |
+          python3 build/dependencies/Machinera/tools/qa/retry_gradle.py -- ./gradlew :test:test --rerun \
+            --no-daemon --console=plain \
+            -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: common-test-results
+          path: src/test/build/test-results/
 
   neoforge:
     name: NeoForge ${{ matrix.target }}
@@ -102,9 +115,9 @@ jobs:
           loader: neoforge
           target: ${{ matrix.target }}
 
-      - name: Build common, run JUnit 5 suite, and package NeoForge ${{ matrix.target }} JAR
+      - name: Build common and package NeoForge ${{ matrix.target }} JAR
         run: |
-          python3 build/dependencies/Machinera/tools/qa/retry_gradle.py -- ./gradlew :common:build :test:test :neoforge:${{ matrix.target }}:jar \
+          python3 build/dependencies/Machinera/tools/qa/retry_gradle.py -- ./gradlew :common:build :neoforge:${{ matrix.target }}:jar \
             --no-daemon --console=plain \
             -Pwikiera_common_jar="../.mhera-libs/wikiera-common-4.0.0.jar" \
             -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }},${{ steps.java25.outputs.path }}"
@@ -121,9 +134,7 @@ jobs:
         if: always()
         with:
           name: ecera-neoforge-${{ matrix.target }}
-          path: |
-            src/neoforge/${{ matrix.target }}/build/libs/ecera-neoforge-${{ matrix.target }}-*.jar
-            src/test/build/test-results/
+          path: src/neoforge/${{ matrix.target }}/build/libs/ecera-neoforge-${{ matrix.target }}-*.jar
 
   forge:
     name: Forge ${{ matrix.target }}
