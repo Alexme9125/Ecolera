@@ -21,7 +21,9 @@ repositories {
         forRepository {
             maven {
                 name = 'ModrinthOptionalMods'
-                url = 'https://api.modrinth.com/maven'
+                def staged = providers.environmentVariable('ERA_MODRINTH_MAVEN')
+                url = staged.getOrElse('https://api.modrinth.com/maven')
+                if (staged.isPresent()) metadataSources { artifact() }
             }
         }
         filter { includeGroup('maven.modrinth') }
