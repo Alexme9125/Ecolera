@@ -25,6 +25,15 @@ runs:
         ref: ${{ inputs.machinera-ref }}
         path: build/dependencies/Machinera
         persist-credentials: false
+    - name: Stage verified Modrinth dependencies
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+      run: |
+        targets=("$TARGET")
+        # The common tests also load the 1.21.1 integration JAR on NeoForge 26.x.
+        if [[ "$TARGET" == 26.* ]]; then targets+=("1.21.1"); fi
+        python3 build/dependencies/Machinera/tools/qa/stage_modrinth.py --github "${targets[@]}"
     - name: Build Wikiera SPI and target-specific Machinera
       shell: bash
       env:
