@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Twenty-seven §<item;ecera:giant_recycler_unit> blocks arranged in a solid 3x3x3 cube form a Giant Recycler built for bulk §<item;mhera:scrap> production to supply §<link;mhera:matter_generator#overview;UU-Matter> lines. Each operation takes 45 ticks (2.25 s) at 4 FE/t, and every item in a 3-item lane batch rolls its own independent 1/8 (12.5%) chance to yield Scrap."
+          "text": "Twenty-seven §<item;ecera:giant_recycler_unit> blocks arranged in a solid 3x3x3 cube form a Giant Recycler built for bulk §<item;mhera:scrap> production to supply §<link;mhera:matter_generator#overview;UU-Matter Fabricators>. Each operation takes 45 ticks (2.25 s) at 4 FE/t, and every item in a 3-item lane batch rolls its own independent 1/8 (12.5%) chance to yield Scrap."
         },
         {
           "type": "table",

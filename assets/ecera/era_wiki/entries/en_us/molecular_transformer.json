@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:molecular_transformer> restructures matter using large FE totals and produces sunnarium and iridium ore directly without §<link;mhera:matter_generator#overview;UU-Matter>. It accepts FE on all six faces. Higher input power shortens processing time."
+          "text": "The §<item;ecera:molecular_transformer> restructures matter using large FE totals and produces sunnarium and iridium ore directly without a §<link;mhera:matter_generator#overview;UU-Matter Fabricator>. It accepts FE on all six faces. Higher input power shortens processing time."
         },
         {
           "type": "table",

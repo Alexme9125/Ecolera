@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:giant_recycler_unit> 用于组装 3×3×3 巨型回收机，可为 §<link;mhera:matter_generator#overview;物质生成机> 批量生产 §<item;mhera:scrap>。单份基础耗时 45 刻（2.25 秒）、耗电 4 FE/t；同一通道批处理的每 1 份物品都会独立按 1/8（12.5%）的概率判定是否产出废料，不会把整批绑在一起判定。"
+          "text": "§<item;ecera:giant_recycler_unit> 用于组装 3×3×3 巨型回收机，可为 §<link;mhera:matter_generator#overview;UU物质生成机> 批量生产 §<item;mhera:scrap>。单份基础耗时 45 刻（2.25 秒）、耗电 4 FE/t；同一通道批处理的每 1 份物品都会独立按 1/8（12.5%）的概率判定是否产出废料，不会把整批绑在一起判定。"
         },
         {
           "type": "table",

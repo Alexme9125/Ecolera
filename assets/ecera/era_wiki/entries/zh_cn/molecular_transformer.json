@@ -25,7 +25,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "即使还没有建造 §<link;mhera:matter_generator#overview;物质生成机>，也可以用 §<item;ecera:molecular_transformer> 消耗高额 FE 直接制备阳光化合物与铱矿石。机器六个面都能接入电力，输入功率越高，单件转化耗时越短。"
+          "text": "即使还没有建造 §<link;mhera:matter_generator#overview;UU物质生成机>，也可以用 §<item;ecera:molecular_transformer> 消耗高额 FE 直接制备阳光化合物与铱矿石。机器六个面都能接入电力，输入功率越高，单件转化耗时越短。"
         },
         {
           "type": "table",
