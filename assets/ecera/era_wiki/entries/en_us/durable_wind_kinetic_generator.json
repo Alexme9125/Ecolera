@@ -100,7 +100,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place an §<item;mhera:iron_plate> above and below the §<item;mhera:wind_kinetic_generator> and one §<item;mhera:rubber> on either side. The next model is the §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generator>."
+          "text": "Place an §<item;mhera:iron_plate> above and below a §<item;mhera:wind_kinetic_generator>, with one §<item;mhera:rubber> on each side. It can later be upgraded into a §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generator>."
         },
         {
           "type": "recipe",

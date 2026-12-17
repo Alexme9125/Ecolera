@@ -3,7 +3,7 @@
   "category": "overview",
   "order": 10,
   "title": "Ecolera overview",
-  "summary": "Ecolera expands Machinera with four high-tier solar panels, five models each of wind and water turbines, three multi-shaft kinetic generators, five giant processing machines, an item compressor/decompressor, a giant energy hub, giant fluid tanks, and a clean gas industrial chain. Fusion reactors supply steam for turbines and heat exchangers.",
+  "summary": "Ecolera expands Machinera with four high-tier solar panels, five models each of wind and water turbines, three multi-shaft kinetic generators, and fusion reactors that supply steam to advanced turbines and heat exchangers. For processing and storage, it adds five giant machines, a clean gas chain, an item compressor/decompressor, a giant energy hub, and giant fluid tanks.",
   "icon": "ecera:ultimate_hybrid_solar_panel",
   "tags": [
     "overview",
@@ -26,7 +26,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Build a 5×5×5 reactor around a §<link;ecera:fusion_core#overview;Fusion Reactor Core>. Use a §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> at each corner to supply power, fuel and water and extract steam."
+          "text": "You can also assemble a 5x5x5 fusion reactor around a §<link;ecera:fusion_core#overview;Fusion Reactor Core>, using a §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> at each corner to supply power, fuel, and water and to extract steam."
         },
         {
           "type": "table",
@@ -45,13 +45,13 @@
             ],
             [
               "Wind and water power",
-              "Durable, Overclocked, Precision, Maglev and Quantum",
-              "First three output KU, last two output FE",
-              "Generate power from wind, rivers and oceans"
+              "Durable, Overclocked, Precision, Maglev, and Quantum",
+              "First three output KU; last two output FE",
+              "Generate power from wind, rivers, and oceans"
             ],
             [
               "Kinetic power",
-              "Dual-Shaft, Four-Shaft and Quantum Kinetic Generators",
+              "Dual-Shaft, Four-Shaft, and Quantum Kinetic Generators",
               "1 KU per FE",
               "Combine multiple shafts for up to 131,072 FE/t"
             ],
@@ -85,10 +85,10 @@
           "type": "bullets",
           "items": [
             "Early on, build a §<item;ecera:water_gas_machine> to gasify coal dust and water into Water Gas, or pair a §<item;ecera:culture_incubator> with an §<item;ecera:organic_fermenter> to turn bone meal, rotten flesh, and extra food into Biogas. Both fuels run the FE-free §<item;ecera:gas_furnace> and feed the §<item;ecera:gas_generator> for a steady 128 to 256 FE/t, while seafloor §<item;ecera:methane_ice_cluster> deposits supply bottled Natural Gas.",
-            "Durable turbines extend rotor life and Overclocked turbines increase output. Both upgrade to Precision. In the mid-game, craft §<item;ecera:megastructure_component> parts to upgrade single-block processors into 9-lane by 3-batch 3x3x3 giant machines, and run 15 syngas, coolant, and wet-coating recipes in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>.",
+            "In the mid-game, use Durable turbines to extend rotor life or Overclocked turbines for higher output, as both upgrade to Precision. At the same time, craft §<item;ecera:megastructure_component> parts to upgrade single-block processors into 9-lane by 3-batch 3x3x3 giant machines, and run 15 syngas, coolant, and wet-coating recipes in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>.",
             "Later on, build the §<item;ecera:molecular_transformer> to spend large amounts of FE turning glowstone dust, glowstone, and iron ingots into §<item;ecera:sunnarium_part>, §<item;ecera:sunnarium>, and §<item;mhera:iridium_ore>. Those materials unlock §<item;ecera:hybrid_solar_panel>, §<item;ecera:ultimate_hybrid_solar_panel>, and §<item;ecera:quantum_solar_panel>, along with all three solar helmets.",
-            "Several turbines can share a generator. Fit shafts on opposite ends of a §<link;ecera:dual_kinetic_generator#overview;Dual-Shaft Kinetic Generator>, on the horizontal sides of a §<link;ecera:quad_kinetic_generator#overview;Four-Shaft Kinetic Generator>, or on any side of a §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator>. Leave a face free for a cable.",
-            "Upgrade a Precision turbine and its Kinetic Generator to a §<item;ecera:maglev_wind_kinetic_generator> or §<item;ecera:maglev_water_kinetic_generator> and connect cables directly. Combine eight matching units with a §<item;ecera:quantum_core> for up to 16,384 FE/t."
+            "Several turbines can share one multi-shaft generator: attach shafts to opposite ends of a §<link;ecera:dual_kinetic_generator#overview;Dual-Shaft Kinetic Generator>, to the four horizontal sides of a §<link;ecera:quad_kinetic_generator#overview;Four-Shaft Kinetic Generator>, or to any face of a §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator>, leaving one face free for a cable.",
+            "Upgrading a Precision turbine and its Kinetic Generator into a §<item;ecera:maglev_wind_kinetic_generator> or §<item;ecera:maglev_water_kinetic_generator> lets you connect power cables directly to the housing. Combining eight matching Maglev units with a §<item;ecera:quantum_core> creates a Quantum unit rated up to 16,384 FE/t."
           ]
         },
         {

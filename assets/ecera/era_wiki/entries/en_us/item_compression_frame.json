@@ -3,7 +3,7 @@
   "category": "processing_machines",
   "order": 70,
   "title": "Item Compressor/Decompressor",
-  "summary": "Each installed slot holds 64 pieces. Deposits require power. Withdrawals work during outages.",
+  "summary": "A 3x3x3 multiblock item storage system giving 64 pieces of capacity per installed container slot; deposits require power, while withdrawals still work during outages.",
   "icon": "ecera:item_compression_frame",
   "tags": [
     "item_compression_frame",
@@ -50,15 +50,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Each bottom corner has two outward-facing horizontal ports. Both allow input and output by default. Click the gear beside your inventory to select a port on the map. North is at the top. You can also sneak and right-click a port with an empty hand to open its settings. Set each face independently to allow both directions, input only, output only or neither."
+          "text": "Each of the four bottom corners has two outward-facing horizontal ports that allow both input and output by default. Click the gear beside your inventory to pick a port on the top-down map (north is at the top), or sneak-right-click a port with an empty hand to open its settings directly. The two faces on a corner can be set independently to bidirectional, input only, output only, or disabled."
         },
         {
           "type": "paragraph",
-          "text": "Each direction has four filter slots. Pick up an item and left-click a slot to copy a sample without consuming it. Right-click to clear it. Items must match one sample in the row, including durability, enchantments and custom data. An empty row allows all items."
+          "text": "Input and output each have four filter slots. Pick up an item and left-click a slot to copy it as a sample without consuming it, or right-click to clear it. Items must match at least one sample in the row, including durability, enchantments, and custom data; an empty row allows all items."
         },
         {
           "type": "paragraph",
-          "text": "Pipes only access the Items tab. Install or remove expansion containers by hand on the Boxes tab. During a power cut, ports can still supply items but cannot accept them. Switching a port off disconnects pipes and keeps its filters."
+          "text": "Pipes access only the Items tab, while expansion containers must still be installed or removed by hand on the Boxes tab. During a power outage, ports can still supply items but cannot accept deposits. Switching a port off disconnects attached pipes while keeping its filters."
         }
       ]
     },
@@ -68,7 +68,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Only unused capacity can be removed. Withdraw all contents and containers before dismantling. Replace missing shell blocks with matching frames to resume operation."
+          "text": "Only unused capacity can be removed, so withdraw all stored items and containers before dismantling the structure. If part of the outer shell breaks, replacing the missing blocks with matching frames restores operation."
         }
       ]
     }

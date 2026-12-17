@@ -88,11 +88,11 @@
     },
     {
       "id": "crafting_and_placement",
-      "title": "合成配方与注意事项",
+      "title": "合成配方与升级路线",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "在 §<item;mhera:water_kinetic_generator> 上下各放 1 张 §<item;mhera:iron_plate>，左右各放 1 份 §<item;mhera:rubber>。耐用型可以继续升级为 §<link;ecera:precision_water_kinetic_generator#overview;精密流体动能发生机>。"
+          "text": "在 §<item;mhera:water_kinetic_generator> 上下各放 1 张 §<item;mhera:iron_plate>，左右各放 1 份 §<item;mhera:rubber> 即可合成。后续可继续升级为 §<link;ecera:precision_water_kinetic_generator#overview;精密流体动能发生机>。"
         },
         {
           "type": "recipe",

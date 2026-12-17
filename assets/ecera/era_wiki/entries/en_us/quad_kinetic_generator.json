@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 130,
   "title": "Four-Shaft Kinetic Generator",
-  "summary": "Takes shaft power from four horizontal faces and supplies up to 32,768 FE/t.",
+  "summary": "Kinetic generator accepting shaft power on all four horizontal faces and supplying up to 32,768 FE/t.",
   "icon": "ecera:quad_kinetic_generator",
   "tags": [
     "quad_kinetic_generator",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Point the shafts of four §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generators> toward the center. Face the rotors outward and run a cable from the top or bottom. At 900 KU/t per turbine the array supplies 3,600 FE/t."
+          "text": "Arrange four §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generators> with their shafts pointed at the central Four-Shaft Kinetic Generator and their rotors facing outward, then run a cable from the top or bottom face. At 900 KU/t per turbine, the cluster produces 3,600 FE/t."
         },
         {
           "type": "table",
@@ -51,11 +51,11 @@
         },
         {
           "type": "paragraph",
-          "text": "The display shows the KU/t actually drawn on each face. Each KU produces one FE. All cables share the output limit. Surplus FE stays in the buffer. When it fills, the generator stops drawing KU."
+          "text": "The generator converts KU to FE at a 1:1 ratio and reports live KU/t drawn on each face. Connected cables share the 32,768 FE/t total limit; excess energy fills the 3,276,800 FE buffer until full, at which point shaft intake pauses."
         },
         {
           "type": "paragraph",
-          "text": "A §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> can carry the full output to a §<link;mhera:uhv_storage#overview;UHV Storage Unit>. Two of these generators can be upgraded to a §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator>."
+          "text": "A §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> can carry the full output to a §<link;mhera:uhv_storage#overview;UHV Storage Unit>. Two Four-Shaft Kinetic Generators can be upgraded into a §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator>."
         }
       ]
     },
@@ -65,7 +65,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Combine two §<link;ecera:dual_kinetic_generator#overview;Dual-Shaft Kinetic Generator> units with an Advanced Circuit, Carbon Plates, Iridium Iron Plates and Glass Fibre Cable."
+          "text": "Combine two §<link;ecera:dual_kinetic_generator#overview;Dual-Shaft Kinetic Generator> units and an Advanced Circuit with Carbon Plates, Iridium Iron Plates, and Glass Fibre Cable."
         },
         {
           "type": "recipe",

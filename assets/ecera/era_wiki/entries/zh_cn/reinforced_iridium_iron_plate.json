@@ -3,7 +3,7 @@
   "category": "materials_components",
   "order": 80,
   "title": "强化铱铁合金板",
-  "summary": "由铱铁合金板与各 4 块高级合金、碳板复合而成的强化板材（#c:plates/reinforced_iridium_iron），用于制造光辉铱铁合金板。",
+  "summary": "由铱铁合金板与各 4 块高级合金、碳板复合而成的强化板材（#c:plates/reinforced_iridium_iron），用于制造光辉铱铁合金板和磁悬浮机组。",
   "icon": "ecera:reinforced_iridium_iron_plate",
   "tags": [
     "reinforced_iridium_iron_plate",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:reinforced_iridium_iron_plate>（标签 #c:plates/reinforced_iridium_iron）以 1 张 §<item;ecera:iridium_iron_plate> 为中心，四角放置 4 块 §<item;mhera:alloy>，四边放置 4 块 §<item;mhera:carbon_plate> 合成。它既可在工作台直接合成 §<item;ecera:irradiant_reinforced_plate>，也可在化学反应池中经湿法退火制取。每台 §<item;ecera:maglev_wind_kinetic_generator> 或 §<item;ecera:maglev_water_kinetic_generator> 也需要 2 块这种材料。"
+          "text": "§<item;ecera:reinforced_iridium_iron_plate>（标签 #c:plates/reinforced_iridium_iron）以 1 张 §<item;ecera:iridium_iron_plate> 为中心，四角放置 4 块 §<item;mhera:alloy>，四边放置 4 块 §<item;mhera:carbon_plate> 合成。它既可在工作台直接合成 §<item;ecera:irradiant_reinforced_plate>，也可在化学反应池中经湿法退火制取；每台 §<item;ecera:maglev_wind_kinetic_generator> 或 §<item;ecera:maglev_water_kinetic_generator> 同样需要 2 块强化铱铁合金板。"
         },
         {
           "type": "recipe",

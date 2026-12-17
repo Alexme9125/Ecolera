@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 40,
   "title": "Fusion Control Hub",
-  "summary": "All eight corners connect to cables and pipes and share one set of tanks.",
+  "summary": "Corner interface block for a 5x5x5 fusion reactor. All eight hubs connect to cables and pipes and share one set of internal tanks.",
   "icon": "ecera:fusion_control_hub",
   "tags": [
     "fusion_control_hub",
@@ -21,19 +21,19 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Each hub transfers up to 131,072 FE/t. The reactor holds 200,000,000 FE, 100,000 mB of fuel, 8,000,000 mB of water and 128,000,000 mB of steam. Stop the reactor to return spare FE to the grid."
+          "text": "Each Fusion Control Hub transfers up to 131,072 FE/t, and all eight corners share the reactor's 200,000,000 FE buffer along with its 100,000 mB fuel tank, 8,000,000 mB water tank, and 128,000,000 mB steam tank. While the reactor is stopped, you can switch the power port from charging to output to return unused FE to the grid."
         },
         {
           "type": "paragraph",
-          "text": "Use a fluid container on the hub or click a tank with a single container on the cursor. Pipes can only extract steam. Stop and empty the steam tank before switching steam types."
+          "text": "You can fill or drain fluids by using a container directly on a hub, or by clicking a tank slot in the interface with a single container on your cursor. Pipes attached to a hub only extract steam, and switching steam modes requires stopping the reactor and emptying the steam tank first."
         },
         {
           "type": "paragraph",
-          "text": "Distribute steam among several machines at full power. Use the §<link;ecera:advanced_steam_kinetic_generator#overview;Advanced Steam Turbine> for kinetic power or the §<link;ecera:advanced_liquid_heat_exchanger#overview;Advanced Liquid Heat Exchanger> for heat."
+          "text": "Output steam can drive the §<link;ecera:advanced_steam_kinetic_generator#overview;Advanced Steam Turbine> for kinetic generation or feed the §<link;ecera:advanced_liquid_heat_exchanger#overview;Advanced Liquid Heat Exchanger> for heat. At a 100% burn rate, split the steam across several machines."
         },
         {
           "type": "paragraph",
-          "text": "Run an §<link;ecera:extreme_voltage_cable#overview;Extreme Voltage Cable> to the eight hubs. Use separate §<link;ecera:iridium_fluid_pipe#overview;Iridium Alloy Fluid Pipe> branches or connect a §<link;ecera:reinforced_iridium_fluid_pipe#overview;Reinforced Iridium Alloy Fluid Pipe> directly. A tank is needed to change diameter. Fit a §<link;mhera:pipe_injection_nozzle#overview;Pipe injection nozzle> on each supply pipe facing the hub to prevent steam from flowing back."
+          "text": "Power the eight corners with §<link;ecera:extreme_voltage_cable#overview;Extreme Voltage Cable>. For steam extraction, either split the output across multiple §<link;ecera:iridium_fluid_pipe#overview;Iridium Alloy Fluid Pipe> branches or connect a §<link;ecera:reinforced_iridium_fluid_pipe#overview;Reinforced Iridium Alloy Fluid Pipe> directly; because the two pipes have different diameters, use a tank when changing pipe sizes. Fit a §<link;mhera:pipe_injection_nozzle#overview;Pipe Injection Nozzle> on the hub-facing end of each water and fuel line so steam cannot flow back."
         }
       ]
     },
@@ -43,7 +43,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Combine a §<link;mhera:reactor_fluid_port#overview;Reactor fluid port> with an advanced machine casing, an advanced circuit, cables, advanced alloy and iridium iron plates."
+          "text": "Craft the Fusion Control Hub from a §<link;mhera:reactor_fluid_port#overview;Reactor Fluid Port>, an Advanced Machine Casing, and an Advanced Circuit, combined with Ultra High Voltage Cables, Advanced Alloys, and Iridium Iron Plates."
         },
         {
           "type": "recipe",

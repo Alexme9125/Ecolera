@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 100,
   "title": "Reinforced Iridium Alloy Fluid Pipe",
-  "summary": "Moves 4,194,304 mB/t and holds 83,886,080 mB per segment.",
+  "summary": "Large-diameter high-flow pipe carrying up to 4,194,304 mB/t with 83,886,080 mB of storage per segment.",
   "icon": "ecera:reinforced_iridium_fluid_pipe",
   "tags": [
     "reinforced_iridium_fluid_pipe",
@@ -21,11 +21,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "A reinforced pipe is rated for eight times the flow of an §<link;ecera:iridium_fluid_pipe#overview;Iridium Alloy Fluid Pipe>. It fits large pipes. Use a tank to connect it to a medium line. Peak reactor output is 3,141,900 mB/t of regular steam or 1,152,000 mB/t of superheated steam."
+          "text": "A Reinforced Iridium Alloy Fluid Pipe carries eight times the flow of an §<link;ecera:iridium_fluid_pipe#overview;Iridium Alloy Fluid Pipe> and connects directly to large-diameter pipes. Place a tank between it and any medium-diameter line. At a 100% burn rate, peak reactor output reaches 3,141,900 mB/t of regular steam or 1,152,000 mB/t of superheated steam."
         },
         {
           "type": "paragraph",
-          "text": "Split the line between several §<link;ecera:advanced_steam_kinetic_generator#overview;Advanced Steam Turbine> or §<link;ecera:advanced_liquid_heat_exchanger#overview;Advanced Liquid Heat Exchanger> units. Install a §<link;mhera:pipe_injection_nozzle#overview;Pipe injection nozzle> on the steam pipe facing each machine and return distilled water through a separate line. Drain residual steam before switching steam types."
+          "text": "Downstream, split the trunk across several §<link;ecera:advanced_steam_kinetic_generator#overview;Advanced Steam Turbine> or §<link;ecera:advanced_liquid_heat_exchanger#overview;Advanced Liquid Heat Exchanger> units. Install a §<link;mhera:pipe_injection_nozzle#overview;Pipe Injection Nozzle> on the steam pipe facing each machine and pump distilled water back through a separate line. Drain residual steam from pipes and machines before switching steam types."
         }
       ]
     },
@@ -35,7 +35,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Three iridium alloy pipes, four carbon plates and two reinforced iridium iron plates make three pipes."
+          "text": "Combine three Iridium Alloy Fluid Pipes, four Carbon Plates, and two Reinforced Iridium Iron Plates to craft three pipes."
         },
         {
           "type": "recipe",

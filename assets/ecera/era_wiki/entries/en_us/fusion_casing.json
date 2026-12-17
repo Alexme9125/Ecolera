@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 30,
   "title": "Fusion Reactor Casing",
-  "summary": "Transparent casing for the reactor. Each assembly requires 80 blocks.",
+  "summary": "Transparent structural casing for the 5x5x5 fusion reactor, requiring 80 blocks per assembly.",
   "icon": "ecera:fusion_casing",
   "tags": [
     "fusion_casing",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Fill the central 3×3 square on each of the six faces. In the inner 3×3×3 volume, place 26 more casings around the §<link;ecera:fusion_core#overview;Fusion Reactor Core>. Ignition beams and rotating rings are visible through the casing."
+          "text": "Each of the reactor's six outer faces takes a central 3x3 square of Fusion Reactor Casings, and the inner 3x3x3 volume takes 26 more casings around the §<link;ecera:fusion_core#overview;Fusion Reactor Core>. Once formed, the transparent casing lets you watch the ignition beams and the rotating rings during operation."
         }
       ]
     },
@@ -31,7 +31,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Surround an iridium iron plate with eight reinforced glass blocks to make eight casings."
+          "text": "Surround one Iridium Iron Plate with eight blocks of Reinforced Glass to craft eight Fusion Reactor Casings."
         },
         {
           "type": "recipe",

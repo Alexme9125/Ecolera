@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 90,
   "title": "铱合金流体管道",
-  "summary": "每段输送 524,288 mB/t，可暂存 10,485,760 mB 流体。",
+  "summary": "高流量中型流体管道，单段输送上限为 524,288 mB/t，可暂存 10,485,760 mB 流体。",
   "icon": "ecera:iridium_fluid_pipe",
   "tags": [
     "iridium_fluid_pipe",
@@ -21,11 +21,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "每个§<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>的三个外侧面可以分别接电、补水和排汽。将§<link;mhera:pipe_injection_nozzle#overview;管道注入嘴>装在供水管朝向枢纽的一面，避免蒸汽进入空管。每刻最多需要 31,419 mB 水或蒸馏水，一根管足以供水。"
+          "text": "每个 §<link;ecera:fusion_control_hub#overview;热核反应控制枢纽> 有三个朝外侧面，可分别用于接电、补水和排汽。在供水管面向枢纽的一端安装 §<link;mhera:pipe_injection_nozzle#overview;管道注入嘴>，可以避免蒸汽进入空管。反应堆每刻最多消耗 31,419 mB 水或蒸馏水，单根铱合金流体管道就足以供水。"
         },
         {
           "type": "paragraph",
-          "text": "满速运行时，普通蒸汽至少分六路，过热蒸汽至少分三路。铱合金管能和同口径的中型流体管连接。改接§<link;ecera:reinforced_iridium_fluid_pipe#overview;强化铱合金流体管道>时，须用储罐中转，并在下游管道安装抽吸嘴。"
+          "text": "热核反应堆在 100% 燃速运行时，普通蒸汽至少需要分六路排出，过热蒸汽至少需要分三路。铱合金流体管道可直接与同口径的中型流体管道相连；如需转接 §<link;ecera:reinforced_iridium_fluid_pipe#overview;强化铱合金流体管道>，必须先经储罐中转，并在下游管道安装抽吸嘴。"
         }
       ]
     },
@@ -35,7 +35,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "用 3 根大型钢制流体管道、4 份高级合金和 2 块铱铁合金板合成 3 根。"
+          "text": "用 3 根大型钢制流体管道搭配 4 份高级合金和 2 块铱铁合金板，每次可合成 3 根铱合金流体管道。"
         },
         {
           "type": "recipe",

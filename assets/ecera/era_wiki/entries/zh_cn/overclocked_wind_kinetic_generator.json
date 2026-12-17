@@ -105,7 +105,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "将 §<item;mhera:wind_kinetic_generator> 放在中央，上方放 1 个 §<item;mhera:electric_motor>，下方放 1 块 §<item;mhera:circuit>，左右各放 1 份 §<item;minecraft:redstone>。超频型可以继续升级为 §<link;ecera:precision_wind_kinetic_generator#overview;精密风力动能发生机>。"
+          "text": "将 §<item;mhera:wind_kinetic_generator> 放在中央，上方放 1 个 §<item;mhera:electric_motor>，下方放 1 块 §<item;mhera:circuit>，左右各放 1 份 §<item;minecraft:redstone> 即可合成。后续可继续升级为 §<link;ecera:precision_wind_kinetic_generator#overview;精密风力动能发生机>。"
         },
         {
           "type": "recipe",

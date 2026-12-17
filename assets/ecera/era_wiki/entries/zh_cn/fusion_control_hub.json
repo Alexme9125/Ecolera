@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 40,
   "title": "热核反应控制枢纽",
-  "summary": "每个角都能接入电网和流体管道，八个枢纽共用同一套储罐。",
+  "summary": "位于 5×5×5 热核反应堆八个角的接口方块，每个角均可连接电网与流体管道，且共用同一套储罐。",
   "icon": "ecera:fusion_control_hub",
   "tags": [
     "fusion_control_hub",
@@ -21,19 +21,19 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "每个枢纽可传输 131,072 FE/t。全堆储电 200,000,000 FE，可装 100,000 mB 燃料、8,000,000 mB 工质和 128,000,000 mB 蒸汽。停机时可将电能输入切换为输出，取回余电。"
+          "text": "每个热核反应控制枢纽的电力传输上限为 131,072 FE/t，八个枢纽共享整座反应堆的 200,000,000 FE 储电、100,000 mB 燃料槽、8,000,000 mB 工质槽与 128,000,000 mB 蒸汽槽。反应堆停机时，可在界面中将电能输入切换为电能输出，把剩余电量送回电网。"
         },
         {
           "type": "paragraph",
-          "text": "手持流体容器右键枢纽，或在界面中拿起单个容器点击相应的槽。管道只抽取蒸汽。要更换蒸汽种类，先停机并排空蒸汽槽。"
+          "text": "存取流体时，可直接手持流体容器右键枢纽，或在界面中拿起单个容器点击对应的储罐槽位。连接在枢纽上的管道只会抽取蒸汽；如需更换蒸汽种类，须先停机并排空蒸汽槽。"
         },
         {
           "type": "paragraph",
-          "text": "蒸汽可送入§<link;ecera:advanced_steam_kinetic_generator#overview;高级蒸汽动能发生机>发电，也可送入§<link;ecera:advanced_liquid_heat_exchanger#overview;高级流体热交换机>供热。满档需要多台设备分流。"
+          "text": "产出的蒸汽既可送入 §<link;ecera:advanced_steam_kinetic_generator#overview;高级蒸汽动能发生机> 发电，也可送入 §<link;ecera:advanced_liquid_heat_exchanger#overview;高级流体热交换机> 供热。反应堆以 100% 燃速运行时，需要用多台设备分流承接全部蒸汽。"
         },
         {
           "type": "paragraph",
-          "text": "用§<link;ecera:extreme_voltage_cable#overview;特高压导线>给八个角供电。可用多根§<link;ecera:iridium_fluid_pipe#overview;铱合金流体管道>分路排汽，也可直接接§<link;ecera:reinforced_iridium_fluid_pipe#overview;强化铱合金流体管道>。两种管道口径不同，换管径须经储罐中转。供水和燃料管朝向枢纽的一端应装§<link;mhera:pipe_injection_nozzle#overview;管道注入嘴>，防止蒸汽倒灌。"
+          "text": "建议用 §<link;ecera:extreme_voltage_cable#overview;特高压导线> 为八个角供电；排汽则可用多路 §<link;ecera:iridium_fluid_pipe#overview;铱合金流体管道> 分流，或直接接入 §<link;ecera:reinforced_iridium_fluid_pipe#overview;强化铱合金流体管道>。由于两种管道口径不同，换用管径时必须通过储罐中转。供水和燃料管道朝向枢纽的一端应加装 §<link;mhera:pipe_injection_nozzle#overview;管道注入嘴>，以防蒸汽倒灌。"
         }
       ]
     },
@@ -43,7 +43,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "由§<link;mhera:reactor_fluid_port#overview;反应堆流体接口>、高级机械外壳、高级电路板、超高压导线、高级合金和铱铁合金板制成。"
+          "text": "热核反应控制枢纽以 §<link;mhera:reactor_fluid_port#overview;反应堆流体接口> 为主体，搭配高级机械外壳与高级电路板，再结合超高压导线、高级合金和铱铁合金板合成。"
         },
         {
           "type": "recipe",

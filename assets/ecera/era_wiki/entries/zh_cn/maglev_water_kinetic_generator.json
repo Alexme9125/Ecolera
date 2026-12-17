@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 90,
   "title": "磁悬浮水力发电机",
-  "summary": "直接输出 FE，最高 2,048 FE/t，可储存 4,000,000 FE。转子磨损为普通机型的 25%。",
+  "summary": "内置发电模块的水力机组，直接输出最高 2,048 FE/t 并储存 4,000,000 FE，转子磨损为普通机型的 25%。",
   "icon": "ecera:maglev_water_kinetic_generator",
   "tags": [
     "maglev_water_kinetic_generator",
@@ -25,15 +25,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:maglev_water_kinetic_generator> 内置动能发电机，可直接连接导线。各面共用 2,048 FE/t 的输出上限。停转后，机内储电仍可供给电网。"
+          "text": "§<item;ecera:maglev_water_kinetic_generator> 在机内完成动能到电力的转换，无需再贴合外部动能发电机，任意一面连上导线都能供电。整机共用 2,048 FE/t 的输出上限，转子停转后依然可以向外释放已存电量。"
         },
         {
           "type": "paragraph",
-          "text": "水轮可朝六个方向安装。轮毂须浸在连通河流或海洋的水中，叶轮旋转范围内至少一半为水，且不能有障碍物。木转子不能下水。深海水流读数在 100 至 120 之间变化。"
+          "text": "水轮支持上下与水平共六个方向安装。轮毂须浸在连通河流或海洋的水体中，且叶轮旋转范围内至少有一半为无障碍水域；木转子无法在水下运行。深海群系的水流读数会在 100 至 120 之间变化。"
         },
         {
           "type": "paragraph",
-          "text": "发电量取决于水流、转子效率和机型。装入 §<item;mhera:carbon_rotor>，水流读数为 100 时发电量为 1,500 FE/t。换用 §<link;ecera:iridium_rotor#overview;铱转子>，读数为 110 时可发出 1,980 FE/t。"
+          "text": "装入 §<item;mhera:carbon_rotor> 时，水流读数为 100 即可发出 1,500 FE/t；换装 §<link;ecera:iridium_rotor#overview;铱转子> 后，读数为 110 时可输出 1,980 FE/t。"
         },
         {
           "type": "table",
@@ -72,7 +72,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "将 §<link;ecera:precision_water_kinetic_generator#overview;精密流体动能发生机> 与 §<link;mhera:kinetic_generator#overview;动能发电机> 合并，另需 2 块 §<item;ecera:reinforced_iridium_iron_plate>、2 块 §<item;ecera:enriched_sunnarium_alloy>、2 块 §<item;mhera:advanced_circuit> 和 1 个 §<item;mhera:lapotron_crystal>。8 台同型机组可与量子核心合成 §<link;ecera:quantum_water_kinetic_generator#overview;量子水力发电机>。"
+          "text": "将 §<link;ecera:precision_water_kinetic_generator#overview;精密流体动能发生机> 和 §<link;mhera:kinetic_generator#overview;动能发电机> 合并，搭配 1 枚 §<item;mhera:lapotron_crystal>，以及 §<item;ecera:reinforced_iridium_iron_plate>、§<item;ecera:enriched_sunnarium_alloy> 和 §<item;mhera:advanced_circuit> 各 2 块即可合成。集齐 8 台同型机组后，可与量子核心进一步制成 §<link;ecera:quantum_water_kinetic_generator#overview;量子水力发电机>。"
         },
         {
           "type": "recipe",

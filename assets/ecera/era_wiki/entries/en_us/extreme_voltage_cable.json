@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 70,
   "title": "Extreme Voltage Cable",
-  "summary": "Carries 1,048,576 FE/t per segment, enough for all eight fusion hubs at their rated input.",
+  "summary": "High-capacity cable carrying up to 1,048,576 FE/t per segment, enough to feed all eight fusion control hubs at full rating.",
   "icon": "ecera:extreme_voltage_cable",
   "tags": [
     "extreme_voltage_cable",
@@ -21,11 +21,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Branch the line to one §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> at each corner. Each hub accepts 131,072 FE/t. With all eight supplied at full power, the reactor needs 96 ticks to store 100,000,000 FE for ignition from empty."
+          "text": "Run a single Extreme Voltage Cable trunk and branch it out to one §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> at each of the eight corners. Each hub accepts up to 131,072 FE/t; when all eight receive full power, an empty reactor needs 96 ticks to charge the 100,000,000 FE required for ignition."
         },
         {
           "type": "paragraph",
-          "text": "Branches share the rating of every common segment. A section of §<link;mhera:uhv_cable#overview;Ultra High Voltage Cable> limits all traffic through that section to 131,072 FE/t."
+          "text": "Branches passing through the same segment share its transfer cap. Putting a piece of §<link;mhera:uhv_cable#overview;Ultra High Voltage Cable> anywhere in the trunk limits total flow across that segment to 131,072 FE/t."
         }
       ]
     },
@@ -35,7 +35,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Combine three Ultra High Voltage Cables with four carbon plates and two iridium iron plates for three cables."
+          "text": "Combine three Ultra High Voltage Cables with four Carbon Plates and two Iridium Iron Plates to craft three Extreme Voltage Cables."
         },
         {
           "type": "recipe",

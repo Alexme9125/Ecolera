@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 10,
   "title": "热核反应堆核心",
-  "summary": "5×5×5 热核反应堆的中心方块。点火后将水或蒸馏水转为蒸汽或过热蒸汽。",
+  "summary": "5×5×5 热核反应堆的中心方块，点火后可将水或蒸馏水转化为普通蒸汽或过热蒸汽。",
   "icon": "ecera:fusion_core",
   "tags": [
     "fusion_core",
@@ -21,19 +21,19 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "将核心放在立方体正中央。8 个角各放 1 个§<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>，每条棱在两角之间放 3 个§<link;ecera:electromagnetic_frame#overview;电磁框架>。其余 80 格全部用§<link;ecera:fusion_casing#overview;热核反应堆外壳>填满，核心周围不能留空。"
+          "text": "搭建 5×5×5 热核反应堆时，需将热核反应堆核心放在正中央，在 8 个角各放置 1 个 §<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>，并在每条棱的两角之间放置 3 个 §<link;ecera:electromagnetic_frame#overview;电磁框架>。其余 80 格（包括核心四周）必须全部用 §<link;ecera:fusion_casing#overview;热核反应堆外壳> 填实，不能留空。"
         },
         {
           "type": "paragraph",
-          "text": "在运行中的§<link;mhera:nuclear_reactor#overview;核反应堆>里用重水作减速剂，收集超重水。分别电解重水和超重水，等量混合氘气和氚气制成§<link;mhera:fusion_fuel#overview;热核反应燃料>。"
+          "text": "制备燃料时，先在运行中的 §<link;mhera:nuclear_reactor#overview;核反应堆> 里用重水作减速剂以收集超重水，再分别电解重水与超重水得到氘气和氚气，最后将两者等量混合制成 §<link;mhera:fusion_fuel#overview;热核反应燃料>。"
         },
         {
           "type": "paragraph",
-          "text": "右键任意枢纽，接入燃料、工质和电力。每次点火消耗 100,000,000 FE，预热 5 秒。右侧选择燃速，左侧显示设定耗量。切换燃速无需停机。每产生 100 mB 蒸汽消耗 1 mB 工质。"
+          "text": "成型后，右键任意控制枢纽即可接入燃料、工质和电力。每次点火需要消耗 100,000,000 FE 并预热 5 秒；界面右侧用于选择燃速且运行期间可随时切换，左侧则显示当前设定的燃料耗量。反应堆每产出 100 mB 蒸汽会消耗 1 mB 工质。"
         },
         {
           "type": "paragraph",
-          "text": "下表列出工质充足且出汽通畅时的产量。普通蒸汽按长期平均值取整。"
+          "text": "在工质充足且排汽通畅的情况下，普通蒸汽的每刻产量按长期平均值取整。"
         },
         {
           "type": "table",
@@ -78,7 +78,7 @@
         },
         {
           "type": "paragraph",
-          "text": "缺料、缺水或排汽受阻时暂停燃烧。10 秒内解除阻塞可继续运行，超时或结构破损则停机。热核反应堆不会爆炸。"
+          "text": "燃料耗尽、工质断供或蒸汽出口已满时，反应堆会暂停燃烧。只要在 10 秒内恢复供应与排汽就能继续运行，超时或结构破损则会停机；热核反应堆不会爆炸。"
         }
       ]
     },
@@ -88,7 +88,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "把一台§<link;mhera:generator#overview;火力发电机>放在合成台中央，四角放强化铱铁合金板，上下各放一个量子核心，左右各放一枚兰波顿水晶。获得核心后解锁「向梦进发」。"
+          "text": "合成时将 1 台 §<link;mhera:generator#overview;火力发电机> 放在工作台中央，四角放置强化铱铁合金板，上下各放 1 个量子核心，左右各放 1 枚兰波顿水晶。获得热核反应堆核心后会解锁“向梦进发”进度。"
         },
         {
           "type": "recipe",

@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 60,
   "title": "高级蒸汽动能发生机",
-  "summary": "消耗蒸汽产生动能并回收蒸馏水，整机上限 1,048,576 KU/t。",
+  "summary": "消耗蒸汽输出动能并回收蒸馏水的高功率蒸汽机组，整机上限为 1,048,576 KU/t。",
   "icon": "ecera:advanced_steam_kinetic_generator",
   "tags": [
     "advanced_steam_kinetic_generator",
@@ -21,11 +21,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "紧贴§<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>或用管道输入蒸汽。每 100 mB 普通蒸汽产生 200 KU，过热蒸汽产生 580 KU，都返回 1 mB 蒸馏水。输入槽和回水槽各容纳 8,000,000 mB。"
+          "text": "高级蒸汽动能发生机可紧贴 §<link;ecera:fusion_control_hub#overview;热核反应控制枢纽> 放置，或通过管道输入蒸汽。每 100 mB 普通蒸汽可产生 200 KU，每 100 mB 过热蒸汽可产生 580 KU，两种蒸汽都会返回 1 mB 蒸馏水；输入槽与回水槽的容量均为 8,000,000 mB。"
         },
         {
           "type": "paragraph",
-          "text": "在空闲面连接多台§<link;ecera:quantum_kinetic_generator#overview;量子动能发电机>，从发电机引出导线。各面共用动能上限，只按发电机的需求消耗蒸汽。及时抽走蒸馏水，回水槽满后不能继续处理蒸汽。无需供电，不接受升级。"
+          "text": "在机器的其余空闲面上，可以同时连接多台 §<link;ecera:quantum_kinetic_generator#overview;量子动能发电机> 并由发电机引出导线。六个面共用整机的动能上限，且蒸汽仅按发电机的实际需求消耗。运行期间要及时抽走蒸馏水，一旦回水槽装满就会停止处理蒸汽；本机无需供电，也不支持升级。"
         }
       ]
     },
@@ -35,7 +35,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "以§<link;mhera:steam_kinetic_generator#overview;蒸汽动能发生机>为基础，另需两个蒸汽涡轮、碳板、高级电路板和钢轴。"
+          "text": "高级蒸汽动能发生机以 §<link;mhera:steam_kinetic_generator#overview;蒸汽动能发生机> 为基础，加入 2 个蒸汽涡轮与钢轴，再配合碳板和高级电路板合成。"
         },
         {
           "type": "recipe",

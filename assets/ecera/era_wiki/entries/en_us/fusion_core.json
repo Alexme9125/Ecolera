@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 10,
   "title": "Fusion Reactor Core",
-  "summary": "The center of a 5×5×5 reactor that turns water or distilled water into regular or superheated steam.",
+  "summary": "Center block of a 5x5x5 fusion reactor that turns water or distilled water into regular or superheated steam after ignition.",
   "icon": "ecera:fusion_core",
   "tags": [
     "fusion_core",
@@ -21,19 +21,19 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place the core at the center, a §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> at each corner and three §<link;ecera:electromagnetic_frame#overview;Electromagnetic Frame> blocks along each edge. Fill all 80 remaining spaces with §<link;ecera:fusion_casing#overview;Fusion Reactor Casing>, including the spaces touching the core."
+          "text": "To assemble a 5x5x5 fusion reactor, place the core at the exact center, one §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> at each of the eight corners, and three §<link;ecera:electromagnetic_frame#overview;Electromagnetic Frame> blocks along each edge between corners. Fill all 80 remaining spaces with §<link;ecera:fusion_casing#overview;Fusion Reactor Casing>, leaving no hollow spaces around the core."
         },
         {
           "type": "paragraph",
-          "text": "Use heavy water to moderate a running §<link;mhera:nuclear_reactor#overview;Nuclear reactor> and collect superheavy water. Electrolyze each grade separately. Mix equal volumes of deuterium and tritium to make §<link;mhera:fusion_fuel#overview;Fusion Fuel>."
+          "text": "To produce fuel, moderate a running §<link;mhera:nuclear_reactor#overview;Nuclear Reactor> with heavy water to collect superheavy water, electrolyze each grade separately into deuterium and tritium, and mix equal volumes of both gases to make §<link;mhera:fusion_fuel#overview;Fusion Fuel>."
         },
         {
           "type": "paragraph",
-          "text": "Use any hub to supply fuel, water and power. Each five-second ignition costs 100,000,000 FE. Select a burn rate on the right, even while running. The left gauge shows the target fuel use. Each 100 mB of steam requires 1 mB of water."
+          "text": "Once formed, right-click any control hub to supply fuel, water, and power. Each five-second ignition consumes 100,000,000 FE. You can pick a burn rate on the right side even while the reactor is running, while the left gauge shows the target fuel draw. Producing 100 mB of steam consumes 1 mB of water."
         },
         {
           "type": "paragraph",
-          "text": "These rates assume enough water and outlet space. Regular steam rates are rounded averages."
+          "text": "When water supply and steam extraction keep up, regular steam output per tick is rounded to its long-term average."
         },
         {
           "type": "table",
@@ -78,7 +78,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Fuel starvation, water loss or a full outlet pauses the burn. Restore flow within ten seconds to resume. A longer interruption or damage to the structure causes a shutdown. Fusion reactors never explode."
+          "text": "The burn pauses if fuel or water runs dry or the steam outlet fills up. Restoring flow within ten seconds resumes operation, whereas a longer stall or structural damage shuts the reactor down. Fusion reactors never explode."
         }
       ]
     },
@@ -88,7 +88,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place a §<link;mhera:generator#overview;Generator> in the center, reinforced iridium iron plates in the corners, quantum cores above and below and Lapotron Crystals on the sides. Obtaining a core awards “Toward the Dream”."
+          "text": "Craft the core by placing a §<link;mhera:generator#overview;Generator> in the center, Reinforced Iridium Iron Plates in the four corners, Quantum Cores above and below, and Lapotron Crystals on the left and right. Obtaining a Fusion Reactor Core unlocks the \"Toward the Dream\" advancement."
         },
         {
           "type": "recipe",

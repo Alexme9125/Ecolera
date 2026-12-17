@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 120,
   "title": "Dual-Shaft Kinetic Generator",
-  "summary": "Takes shaft power from opposite ends and supplies up to 8,192 FE/t.",
+  "summary": "Kinetic generator that accepts shaft power from opposite ends on one axis and outputs up to 8,192 FE/t.",
   "icon": "ecera:dual_kinetic_generator",
   "tags": [
     "dual_kinetic_generator",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place the generator against a drive shaft. A second source can face the opposite socket. Use a wrench to change the axis. Two §<link;mhera:steam_kinetic_generator#overview;Steam Turbines> supplying 400 KU/t each produce a combined 800 FE/t."
+          "text": "Place the Dual-Shaft Kinetic Generator against a drive shaft so a second source can connect to the opposite socket. Both sockets stay aligned on one axis that can be rotated with a wrench. Two §<link;mhera:steam_kinetic_generator#overview;Steam Turbines> supplying 400 KU/t each produce 800 FE/t in total."
         },
         {
           "type": "table",
@@ -51,11 +51,11 @@
         },
         {
           "type": "paragraph",
-          "text": "The display shows the KU/t actually drawn on each face. Each KU produces one FE. All cables share the output limit. Surplus FE stays in the buffer. When it fills, the generator stops drawing KU."
+          "text": "Each face readout shows the live KU/t drawn from that direction, converting 1 KU into 1 FE under a shared 8,192 FE/t cap across all connected cables. Any FE the grid does not absorb stays in the internal buffer, and kinetic intake pauses once that buffer fills."
         },
         {
           "type": "paragraph",
-          "text": "Use §<item;mhera:triple_insulated_iron_cable> for full output. Two of these generators can be upgraded to a §<link;ecera:quad_kinetic_generator#overview;Four-Shaft Kinetic Generator>."
+          "text": "Use §<item;mhera:triple_insulated_iron_cable> to carry full output. Two Dual-Shaft Kinetic Generators can be upgraded into a §<link;ecera:quad_kinetic_generator#overview;Four-Shaft Kinetic Generator>."
         }
       ]
     },
@@ -65,7 +65,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place a coil on each side of a §<link;mhera:kinetic_generator#overview;Kinetic Generator>. Add an Electronic Circuit, Advanced Alloy and 3x Ins. HV Cable."
+          "text": "Place a Coil on each side of a §<link;mhera:kinetic_generator#overview;Kinetic Generator>, then add an Electronic Circuit, Advanced Alloys, and 3x Ins. HV Cable."
         },
         {
           "type": "recipe",

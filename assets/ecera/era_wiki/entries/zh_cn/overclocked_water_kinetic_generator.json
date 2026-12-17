@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 50,
   "title": "超频流体动能发生机",
-  "summary": "高出力水力动能机组，输出 220% 基准水流 KU/t，转子磨损固定为 200% 且不受天气超限影响。",
+  "summary": "高功率水力动能机组，输出 220% 基准水流 KU/t，转子磨损固定为 200% 且不受天气超限影响。",
   "icon": "ecera:overclocked_water_kinetic_generator",
   "tags": [
     "overclocked_water_kinetic_generator",
@@ -88,7 +88,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "将 §<item;mhera:water_kinetic_generator> 放在中央，上方放 1 个 §<item;mhera:electric_motor>，下方放 1 块 §<item;mhera:circuit>，左右各放 1 份 §<item;minecraft:redstone>。超频型可以继续升级为 §<link;ecera:precision_water_kinetic_generator#overview;精密流体动能发生机>。"
+          "text": "将 §<item;mhera:water_kinetic_generator> 放在中央，上方放 1 个 §<item;mhera:electric_motor>，下方放 1 块 §<item;mhera:circuit>，左右各放 1 份 §<item;minecraft:redstone> 即可合成。后续可继续升级为 §<link;ecera:precision_water_kinetic_generator#overview;精密流体动能发生机>。"
         },
         {
           "type": "recipe",

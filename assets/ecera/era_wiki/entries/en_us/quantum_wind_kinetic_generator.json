@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 100,
   "title": "Quantum Wind Generator",
-  "summary": "Delivers up to 16,384 FE/t directly to cables and stores 40,000,000 FE. Rotor wear is 12.5% of the standard rate.",
+  "summary": "High-output wind generator delivering up to 16,384 FE/t directly to cables with a 40,000,000 FE buffer and 12.5% rotor wear.",
   "icon": "ecera:quantum_wind_kinetic_generator",
   "tags": [
     "quantum_wind_kinetic_generator",
@@ -23,15 +23,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:quantum_wind_kinetic_generator> converts shaft power to FE internally. Connect a cable directly to the housing. All sides share a 16,384 FE/t output limit. Stored FE remains available when the rotor stops. An §<link;mhera:mfsu#overview;EV Storage Unit> accepts 8,192 FE/t by default. To store the full output, connect §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> to the input faces of two EV Storage Units."
+          "text": "The §<item;ecera:quantum_wind_kinetic_generator> generates FE internally and outputs up to 16,384 FE/t across all faces, continuing to discharge its 40,000,000 FE buffer when the rotor is idle. Because one §<link;mhera:mfsu#overview;EV Storage Unit> accepts 8,192 FE/t by default, run §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> to the input faces of two storage units to capture full output."
         },
         {
           "type": "paragraph",
-          "text": "Mount the machine horizontally and leave the rotor disc clear. Wind increases with altitude, rain and thunderstorms. Above the rotor’s safe wind speed, wear quadruples."
+          "text": "Placement follows the same rules as other wind turbines: face the housing horizontally and keep the rotor disc unobstructed. Higher altitude, rain, and thunderstorms raise wind speed, and exceeding the rotor's safe wind limit quadruples wear."
         },
         {
           "type": "paragraph",
-          "text": "With a §<item;mhera:carbon_rotor> and a wind reading of 100 MCW, the generator produces 12,000 FE/t. A §<link;ecera:iridium_rotor#overview;Iridium Rotor> at 110 MCW produces 15,840 FE/t."
+          "text": "At its 80× shaft multiplier, a §<item;mhera:carbon_rotor> produces 12,000 FE/t at 100 MCW, while an §<link;ecera:iridium_rotor#overview;Iridium Rotor> reaches 15,840 FE/t at 110 MCW."
         },
         {
           "type": "table",
@@ -70,7 +70,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Surround a §<item;ecera:quantum_core> with eight units of the §<link;ecera:maglev_wind_kinetic_generator#overview;Maglev Wind Generator>. Install one rotor in the finished machine."
+          "text": "Surround one §<item;ecera:quantum_core> with eight §<link;ecera:maglev_wind_kinetic_generator#overview;Maglev Wind Generator> units in a crafting grid. The finished machine still takes only a single rotor."
         },
         {
           "type": "recipe",

@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 120,
   "title": "双轴动能发电机",
-  "summary": "从同一轴线的两端接收动能，整机最多输出 8,192 FE/t。",
+  "summary": "可从同一轴线的相对两端接收动能的发电机，整机输出上限为 8,192 FE/t。",
   "icon": "ecera:dual_kinetic_generator",
   "tags": [
     "dual_kinetic_generator",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "把发电机放在动能发生机的传动轴上，另一端可再接一台。两个轴口必须相对，可用扳手调整轴向。两台 §<link;mhera:steam_kinetic_generator#overview;蒸汽动能发生机> 各输出 400 KU/t 时，合计可发出 800 FE/t。"
+          "text": "将双轴动能发电机贴合动能发生机的传动轴放置后，其正对的另一面还能再接入一台动能发生机；两个轴口始终位于同一轴线上，可用扳手调整朝向。两台 §<link;mhera:steam_kinetic_generator#overview;蒸汽动能发生机> 各输出 400 KU/t 时，合计可发出 800 FE/t。"
         },
         {
           "type": "table",
@@ -51,11 +51,11 @@
         },
         {
           "type": "paragraph",
-          "text": "轴口读数为各方向实际取得的 KU/t。每 1 KU 转换为 1 FE，所有输出面共用整机额度。电网暂时接不走的电量存入机内，存满后暂停取用动能。"
+          "text": "界面上每个轴口的读数代表该方向实际取用的 KU/t，转换比例为 1 KU 对应 1 FE，所有输出面共用 8,192 FE/t 的整机额度。电网暂时未能接走的电量会暂存入机内缓存，存满后便停止继续取用动能。"
         },
         {
           "type": "paragraph",
-          "text": "满载时可使用 §<item;mhera:triple_insulated_iron_cable>。两台双轴型可升级为§<link;ecera:quad_kinetic_generator#overview;四轴动能发电机>。"
+          "text": "满载运行时可使用 §<item;mhera:triple_insulated_iron_cable> 输电。两台双轴动能发电机可以继续升级为 §<link;ecera:quad_kinetic_generator#overview;四轴动能发电机>。"
         }
       ]
     },
@@ -65,7 +65,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "在 §<link;mhera:kinetic_generator#overview;动能发电机> 两侧安装线圈，配合电路板、高级合金和 3x绝缘高压导线合成。"
+          "text": "在 §<link;mhera:kinetic_generator#overview;动能发电机> 两侧安装线圈，再搭配电路板、高级合金和 3x绝缘高压导线即可合成。"
         },
         {
           "type": "recipe",

@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 90,
   "title": "Iridium Alloy Fluid Pipe",
-  "summary": "Moves 524,288 mB/t and holds 10,485,760 mB per segment.",
+  "summary": "Medium-diameter high-flow pipe carrying up to 524,288 mB/t with 10,485,760 mB of storage per segment.",
   "icon": "ecera:iridium_fluid_pipe",
   "tags": [
     "iridium_fluid_pipe",
@@ -21,11 +21,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Use the three outer faces of each §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> for a cable, water inlet and steam outlet. Fit a §<link;mhera:pipe_injection_nozzle#overview;Pipe injection nozzle> on the water pipe facing the hub so steam cannot enter an empty supply line. One pipe covers the peak demand of 31,419 mB/t of water or distilled water."
+          "text": "Each §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> exposes three outer faces, which can handle power, water intake, and steam extraction separately. Fit a §<link;mhera:pipe_injection_nozzle#overview;Pipe Injection Nozzle> on the hub-facing end of the water pipe so steam cannot enter an empty supply line. Peak demand is 31,419 mB/t of water or distilled water, so one pipe is enough for water supply."
         },
         {
           "type": "paragraph",
-          "text": "At full power use at least six outlets for regular steam or three for superheated steam. This pipe fits medium lines. To feed a §<link;ecera:reinforced_iridium_fluid_pipe#overview;Reinforced Iridium Alloy Fluid Pipe>, use an intermediate tank and fit an extraction nozzle to the downstream pipe."
+          "text": "At a 100% burn rate, split regular steam across at least six outlet lines, or superheated steam across at least three. This pipe connects directly to medium-diameter fluid lines. To feed a §<link;ecera:reinforced_iridium_fluid_pipe#overview;Reinforced Iridium Alloy Fluid Pipe>, place a tank in between and fit an extraction nozzle on the downstream pipe."
         }
       ]
     },
@@ -35,7 +35,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Three large steel fluid pipes, four advanced alloys and two iridium iron plates make three pipes."
+          "text": "Combine three Large Steel Fluid Pipes, four Advanced Alloys, and two Iridium Iron Plates to craft three pipes."
         },
         {
           "type": "recipe",

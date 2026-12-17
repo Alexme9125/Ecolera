@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 80,
   "title": "Maglev Wind Generator",
-  "summary": "Delivers up to 2,048 FE/t directly to cables and stores 4,000,000 FE. Rotor wear is 25% of the standard rate.",
+  "summary": "Wind generator with an integrated dynamo delivering up to 2,048 FE/t directly to cables with a 4,000,000 FE buffer and 25% rotor wear.",
   "icon": "ecera:maglev_wind_kinetic_generator",
   "tags": [
     "maglev_wind_kinetic_generator",
@@ -23,15 +23,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:maglev_wind_kinetic_generator> converts shaft power to FE internally. Connect a cable directly to the housing. All sides share a 2,048 FE/t output limit. Stored FE remains available when the rotor stops."
+          "text": "The §<item;ecera:maglev_wind_kinetic_generator> combines the wind turbine and dynamo into one block, so power cables connect directly to the housing. All sides share the 2,048 FE/t output cap, and stored energy remains available to the grid even when the rotor stops."
         },
         {
           "type": "paragraph",
-          "text": "Mount the machine horizontally and leave the rotor disc clear. Wind increases with altitude, rain and thunderstorms. Above the rotor’s safe wind speed, wear quadruples."
+          "text": "Mount the machine horizontally in any cardinal direction and keep the swept rotor area clear. Wind strengthens with altitude as well as during rain and thunderstorms, and speeds above the rotor's safe limit quadruple durability wear."
         },
         {
           "type": "paragraph",
-          "text": "With a §<item;mhera:carbon_rotor> and a wind reading of 100 MCW, the generator produces 1,500 FE/t. A §<link;ecera:iridium_rotor#overview;Iridium Rotor> at 110 MCW produces 1,980 FE/t."
+          "text": "Actual output scales with wind strength, rotor rating, and machine tier: a §<item;mhera:carbon_rotor> generates 1,500 FE/t at 100 MCW, while an §<link;ecera:iridium_rotor#overview;Iridium Rotor> produces 1,980 FE/t at 110 MCW."
         },
         {
           "type": "table",
@@ -70,7 +70,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Combine the §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generator> and a §<link;mhera:kinetic_generator#overview;Kinetic Generator> with two each of §<item;ecera:reinforced_iridium_iron_plate>, §<item;ecera:enriched_sunnarium_alloy> and §<item;mhera:advanced_circuit>, plus a §<item;mhera:lapotron_crystal>. Eight of these generators and a Quantum Core make a §<link;ecera:quantum_wind_kinetic_generator#overview;Quantum Wind Generator>."
+          "text": "Combine a §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generator> and a §<link;mhera:kinetic_generator#overview;Kinetic Generator> with one §<item;mhera:lapotron_crystal> plus two each of §<item;ecera:reinforced_iridium_iron_plate>, §<item;ecera:enriched_sunnarium_alloy>, and §<item;mhera:advanced_circuit>. Eight Maglev Wind Generators and a Quantum Core craft a §<link;ecera:quantum_wind_kinetic_generator#overview;Quantum Wind Generator>."
         },
         {
           "type": "recipe",

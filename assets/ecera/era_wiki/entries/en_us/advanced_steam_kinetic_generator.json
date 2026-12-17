@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 60,
   "title": "Advanced Steam Turbine",
-  "summary": "Converts steam into up to 1,048,576 KU/t and recovers distilled water.",
+  "summary": "High-capacity steam turbine converting steam into up to 1,048,576 KU/t while recovering distilled water.",
   "icon": "ecera:advanced_steam_kinetic_generator",
   "tags": [
     "advanced_steam_kinetic_generator",
@@ -21,11 +21,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place the turbine next to a §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> or feed it through pipes. Each 100 mB of regular or superheated steam yields 200 or 580 KU respectively and returns 1 mB of distilled water. Both tanks hold 8,000,000 mB each."
+          "text": "Place the Advanced Steam Turbine beside a §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> or pipe steam into it. Every 100 mB of regular steam generates 200 KU and every 100 mB of superheated steam generates 580 KU, with both returning 1 mB of distilled water. The steam and condensate tanks hold 8,000,000 mB each."
         },
         {
           "type": "paragraph",
-          "text": "Attach several §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator> units to free faces and run cables from the generators. All faces share the kinetic limit. Steam is processed only on demand. Extract distilled water before the return tank fills. The turbine uses no FE and accepts no upgrades."
+          "text": "Attach multiple §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator> units to the remaining faces and run power cables out from those generators. All faces share the machine's kinetic limit, and steam is consumed only to match generator demand. Pump out distilled water before the return tank fills, or steam processing will halt. The turbine requires no FE and accepts no upgrades."
         }
       ]
     },
@@ -35,7 +35,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Upgrade a §<link;mhera:steam_kinetic_generator#overview;Steam Turbine> with two turbines, carbon plates, an advanced circuit and a steel shaft."
+          "text": "Upgrade a §<link;mhera:steam_kinetic_generator#overview;Steam Turbine> with two steam turbines, Carbon Plates, an Advanced Circuit, and a Steel Shaft."
         },
         {
           "type": "recipe",

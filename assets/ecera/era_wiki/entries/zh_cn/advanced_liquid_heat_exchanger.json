@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 50,
   "title": "高级流体热交换机",
-  "summary": "消耗蒸汽或高温流体，为相邻设备提供热量，整机上限 65,536 HU/t。",
+  "summary": "消耗蒸汽或高温流体向相邻设备供热的高通量热交换机，整机供热上限为 65,536 HU/t。",
   "icon": "ecera:advanced_liquid_heat_exchanger",
   "tags": [
     "advanced_liquid_heat_exchanger",
@@ -21,11 +21,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "紧贴§<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>或通过管道供汽。每 100 mB 普通蒸汽提供 100 HU，过热蒸汽提供 280 HU，两者均返回 1 mB 蒸馏水。"
+          "text": "高级流体热交换机可直接紧贴 §<link;ecera:fusion_control_hub#overview;热核反应控制枢纽> 放置，或通过流体管道接入蒸汽。每 100 mB 普通蒸汽可提供 100 HU，每 100 mB 过热蒸汽可提供 280 HU，两种蒸汽换热后均会返回 1 mB 蒸馏水。"
         },
         {
           "type": "paragraph",
-          "text": "每 1 mB 热冷却液释放 10 HU，返回 1 mB 冷却液。每 4 mB 热水释放 1 HU，返回 4 mB 水。两槽各容纳 8,000,000 mB。各面按需供热，切换产物前先清空输出槽。无需供电，不接受升级。"
+          "text": "除了蒸汽外，它也能处理热冷却液与热水：每 1 mB 热冷却液释放 10 HU 并返回 1 mB 冷却液，每 4 mB 热水释放 1 HU 并返回 4 mB 水。输入槽与输出槽各可容纳 8,000,000 mB。机器六个面会按相邻设备的实际需求供热，切换产出流体前需先清空输出槽；本机无需供电，也不支持升级。"
         }
       ]
     },
@@ -35,7 +35,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "用热传导器、高级电路板和高级合金改装§<link;mhera:liquid_heat_exchanger#overview;流体热交换机>。"
+          "text": "高级流体热交换机由 §<link;mhera:liquid_heat_exchanger#overview;流体热交换机> 搭配热传导器、高级电路板和高级合金改装而成。"
         },
         {
           "type": "recipe",

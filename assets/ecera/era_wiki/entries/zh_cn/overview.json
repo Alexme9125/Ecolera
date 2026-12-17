@@ -3,7 +3,7 @@
   "category": "overview",
   "order": 10,
   "title": "环保纪元系统总览",
-  "summary": "环保纪元基于机电纪元的电网与流体体系，新增四级太阳能发电机、风力和水力机组各五种，以及三种多轴动能发电机。加工与储存设备包括五种巨型机器、物品压缩解压器、巨型能量枢纽与巨型流体储存器，以及清洁燃气产线。热核反应堆可为高级蒸汽动能发生机和高级流体热交换机持续供汽。",
+  "summary": "环保纪元基于机电纪元的电网与流体体系，新增四级太阳能发电机、风力与水力机组各五种、三种多轴动能发电机，以及为高级蒸汽动能发生机和高级流体热交换机供汽的热核反应堆。加工与储存方面则提供五种巨型机器和清洁燃气产线，以及物品压缩解压器、巨型能量枢纽与巨型流体储存器。",
   "icon": "ecera:ultimate_hybrid_solar_panel",
   "tags": [
     "overview",
@@ -23,11 +23,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "环保纪元（ecera）是机电纪元（mhera）的新能源与重型加工扩展模组。它新增了四级太阳能发电机、三顶太阳能头盔和风力与水力机组各五种，也提供分子重组仪、五种 3×3×3 巨型并行机器，以及围绕水煤气、天然气和沼气建立的清洁燃气产线。所有发电与用电方块均可直接接入 §<link;mhera:getting_started#overview;机电纪元 FE 电网>，并沿用相同的扳手拆卸与面权限规则。"
+          "text": "环保纪元（ecera）是机电纪元（mhera）的新能源与重型加工扩展模组。它新增了四级太阳能发电机、三顶太阳能头盔以及风力与水力机组各五种，也提供分子重组仪、五种 3×3×3 巨型并行机器，以及围绕水煤气、天然气和沼气建立的清洁燃气产线。所有发电与用电方块均可直接接入 §<link;mhera:getting_started#overview;机电纪元 FE 电网>，并沿用相同的扳手拆卸与面权限规则。"
         },
         {
           "type": "paragraph",
-          "text": "用§<link;ecera:fusion_core#overview;热核反应堆核心>搭建 5×5×5 反应堆，通过八个角上的§<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>供电、补充燃料和工质、输出蒸汽。"
+          "text": "使用 §<link;ecera:fusion_core#overview;热核反应堆核心> 还可以搭建 5×5×5 热核反应堆，并通过八个角上的 §<link;ecera:fusion_control_hub#overview;热核反应控制枢纽> 接入电力、补充燃料和工质并输出蒸汽。"
         },
         {
           "type": "table",
@@ -86,10 +86,10 @@
           "type": "bullets",
           "items": [
             "前期可以先造 §<item;ecera:water_gas_machine> 将煤粉与水气化为水煤气，或用 §<item;ecera:culture_incubator> 配合 §<item;ecera:organic_fermenter> 把骨粉、腐肉和多余食物发酵成沼气。这些燃气既能供无需用电的 §<item;ecera:gas_furnace> 烧炼矿物，也能送入 §<item;ecera:gas_generator> 稳定输出 128 至 256 FE/t；深海与冻洋海底还能开采 §<item;ecera:methane_ice_cluster> 装罐制取天然气。",
-            "中期可用耐用型节省转子，或用超频型提高动能输出。两者都能升级为精密型。批量合成 §<item;ecera:megastructure_component>，把单格加工机器升级为 9 路 × 3 份并行的 3×3×3 巨型机器，并在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中启用 15 条合成气变换、冷媒配制与湿法镀膜配方。",
+            "中期可以先用耐用型机组节省转子，或用超频型机组提高动能输出，两者之后都能升级为精密型。同时可批量合成 §<item;ecera:megastructure_component>，把单格加工机器升级为 9 路 × 3 份并行的 3×3×3 巨型机器，并在 §<link;mhera:chemical_reaction_pool#overview;化学反应池> 中启用 15 条合成气变换、冷媒配制与湿法镀膜配方。",
             "中后期建成 §<item;ecera:molecular_transformer> 后，可消耗大量 FE 将萤石粉与整块萤石转化为 §<item;ecera:sunnarium_part> 和 §<item;ecera:sunnarium>，也能把铁锭重组为 §<item;mhera:iridium_ore>。有了这些材料，就能依次制作 §<item;ecera:hybrid_solar_panel>、§<item;ecera:ultimate_hybrid_solar_panel> 和 §<item;ecera:quantum_solar_panel>，还可以制作三顶太阳能头盔。",
-            "多台机组可以共用一台发电机。§<link;ecera:dual_kinetic_generator#overview;双轴动能发电机>接相对两面，§<link;ecera:quad_kinetic_generator#overview;四轴动能发电机>接水平四面，§<link;ecera:quantum_kinetic_generator#overview;量子动能发电机>的六个面都能接传动轴。留出一面连接导线。",
-            "用精密机组和动能发电机合成 §<item;ecera:maglev_wind_kinetic_generator> 或 §<item;ecera:maglev_water_kinetic_generator> 后，导线直接接在机身上。将 8 台同型号机组与 §<item;ecera:quantum_core> 合成量子型，每台最多可发出 16,384 FE/t。"
+            "多台动能发生机可以共用一台多轴发电机：§<link;ecera:dual_kinetic_generator#overview;双轴动能发电机> 从相对两面接收动能，§<link;ecera:quad_kinetic_generator#overview;四轴动能发电机> 接入水平四面，§<link;ecera:quantum_kinetic_generator#overview;量子动能发电机> 的六个面都能连接传动轴，留出一面接导线即可。",
+            "将精密机组与动能发电机升级为 §<item;ecera:maglev_wind_kinetic_generator> 或 §<item;ecera:maglev_water_kinetic_generator> 后，导线可直接连在机身上。再将 8 台同型号磁悬浮机组与 §<item;ecera:quantum_core> 合成量子型，单机最高可输出 16,384 FE/t。"
           ]
         },
         {

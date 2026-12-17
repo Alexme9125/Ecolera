@@ -3,7 +3,7 @@
   "category": "materials_components",
   "order": 50,
   "title": "Enriched Sunnarium Alloy",
-  "summary": "Top-tier photovoltaic alloy crafted from 1 Enriched Sunnarium framed by 4 Sunnarium Alloys, used in Ultimate Hybrid Solar Panels and the Quantum Core.",
+  "summary": "High-tier photovoltaic alloy crafted from 1 Enriched Sunnarium framed by 4 Sunnarium Alloys, used in Ultimate Hybrid Solar Panels, the Quantum Core, and Maglev generators.",
   "icon": "ecera:enriched_sunnarium_alloy",
   "tags": [
     "enriched_sunnarium_alloy",
@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:enriched_sunnarium_alloy> places 1 §<item;ecera:enriched_sunnarium> in the center with 4 §<item;ecera:sunnarium_alloy> in a cross pattern. Two pieces craft the default §<item;ecera:ultimate_hybrid_solar_panel> recipe, and four pieces craft the §<item;ecera:quantum_core>. Each §<item;ecera:maglev_wind_kinetic_generator> or §<item;ecera:maglev_water_kinetic_generator> also requires two of these."
+          "text": "Craft §<item;ecera:enriched_sunnarium_alloy> by placing 1 §<item;ecera:enriched_sunnarium> in the center with 4 §<item;ecera:sunnarium_alloy> arranged in a cross. The default §<item;ecera:ultimate_hybrid_solar_panel> recipe takes two pieces, the §<item;ecera:quantum_core> takes four, and each §<item;ecera:maglev_wind_kinetic_generator> or §<item;ecera:maglev_water_kinetic_generator> requires two."
         },
         {
           "type": "recipe",
