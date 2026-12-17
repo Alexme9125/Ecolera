@@ -1,0 +1,52 @@
+{
+  "id": "superconducting_cable",
+  "category": "fusion",
+  "order": 80,
+  "title": "超导导线",
+  "summary": "每段最多传输 8,388,608 FE/t，可作为多台动能发电机的输出总线。",
+  "icon": "ecera:superconducting_cable",
+  "tags": [
+    "superconducting_cable",
+    "超导导线",
+    "聚变",
+    "导线"
+  ],
+  "item_bindings": [
+    "ecera:superconducting_cable"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "用途与连接",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "可汇集 64 台§<link;ecera:quantum_kinetic_generator#overview;量子动能发电机>的额定输出。满速聚变产生的过热蒸汽全部用于发电时，理论输出为 6,681,600 FE/t。储电设备也需要足够的输入接口。"
+        },
+        {
+          "type": "paragraph",
+          "text": "将§<link;ecera:extreme_voltage_cable#overview;特高压导线>用于各组发电机的支线，合并后换用超导导线。扳手可断开不需要的连接面。"
+        },
+        {
+          "type": "paragraph",
+          "text": "给§<link;ecera:energy_hub_component#ports;巨型能量枢纽>装入电池和 7 片§<link;mhera:transformer_upgrade#overview;I/O升级>，单个接口就能接收一根超导导线的全部电量。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "将 3 根特高压导线与 2 个线圈、2 个热传导器和 2 份富集阳光合金合成，得到 3 根超导导线。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:superconducting_cable",
+          "title": "超导导线"
+        }
+      ]
+    }
+  ]
+}

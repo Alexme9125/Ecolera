@@ -1,5 +1,6 @@
 package com.ecolera.ecera.kinetic;
 
+import com.ecolera.ecera.bridge.EceraPowerConnectable;
 import com.ecolera.ecera.bridge.EceraWrenchHelper;
 import com.ecolera.ecera.bridge.ForgeCompat;
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
@@ -40,11 +41,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Block for the 6 Advanced Wind (H4 facing) and Water (6-direction facing) Kinetic Generators:
- * Durable (0.80x / 0.50x wear), Overclocked (2.20x / 2.00x wear), Precision (2.40x / 0.50x wear).
- */
-public class AdvancedKineticBlock extends Block implements EntityBlock, WrenchTarget {
+/** Horizontal wind turbines and six-direction water turbines. */
+public class AdvancedKineticBlock extends Block
+        implements EntityBlock, WrenchTarget, EceraPowerConnectable {
 
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
@@ -159,8 +158,21 @@ public class AdvancedKineticBlock extends Block implements EntityBlock, WrenchTa
         return state.setValue(prop, rotation.rotate(state.getValue(prop)));
     }
 
+    /** Uses the same model-specific constructor on chunk reload as on placement. */
+    public static AdvancedKineticBlockEntity createEntity(BlockPos pos, BlockState state) {
+        return ((AdvancedKineticBlock) state.getBlock()).newBlockEntity(pos, state);
+    }
+
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public boolean eceraAcceptsCable(BlockState state, Direction side) {
+        return tier().integrated();
+    }
+
+    @Override
+    public AdvancedKineticBlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        if (tier().integrated()) {
+            return new IntegratedKineticBlockEntity(pos, state, tier());
+        }
         return new AdvancedKineticBlockEntity(blockEntityType.get(), pos, state, water, tierSpec);
     }
 

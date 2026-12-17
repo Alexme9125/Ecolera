@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:enriched_sunnarium_alloy> 由中心 1 个 §<item;ecera:enriched_sunnarium> 与上下左右 4 块 §<item;ecera:sunnarium_alloy> 合成，用于默认困难配方下的 §<item;ecera:ultimate_hybrid_solar_panel>（消耗 2 块）以及 §<item;ecera:quantum_core>（消耗 4 块）。"
+          "text": "§<item;ecera:enriched_sunnarium_alloy> 由中心 1 个 §<item;ecera:enriched_sunnarium> 与上下左右 4 块 §<item;ecera:sunnarium_alloy> 合成，用于默认困难配方下的 §<item;ecera:ultimate_hybrid_solar_panel>（消耗 2 块）以及 §<item;ecera:quantum_core>（消耗 4 块）。每台 §<item;ecera:maglev_wind_kinetic_generator> 或 §<item;ecera:maglev_water_kinetic_generator> 也需要 2 块这种材料。"
         },
         {
           "type": "recipe",

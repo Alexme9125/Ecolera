@@ -11,9 +11,9 @@ import com.ecolera.ecera.kinetic.AdvancedKineticBlockEntity;
 import com.ecolera.ecera.kinetic.AdvancedKineticMenu;
 import com.ecolera.ecera.kinetic.IridiumRotorItem;
 import com.ecolera.ecera.registry.EceraRegistries;
+import com.ecolera.ecera.rules.RuleItems;
 import java.util.function.Supplier;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.registries.RegistryObject;
 
-/** Forge 1.19.2 registrations for ASP 2 (panels, helmets, MT, items) and 6 Kinetic Generators. */
+/** Forge 1.19.2 registrations for ASP 2 (panels, helmets, MT, items) and Kinetic Generators. */
 public final class SolarKineticRegistry {
 
     // ---- 4 Solar Panel Blocks ----
@@ -43,7 +43,7 @@ public final class SolarKineticRegistry {
     public static final RegistryObject<Block> MOLECULAR_TRANSFORMER =
             registerBlock(EceraIds.MOLECULAR_TRANSFORMER, MolecularTransformerBlock::new);
 
-    // ---- 6 Advanced Wind & Water Kinetic Generators ----
+    // ---- Advanced Wind & Water Kinetic Generators ----
     public static final RegistryObject<Block> DURABLE_WIND_KINETIC =
             registerBlock(
                     EceraIds.DURABLE_WIND_KINETIC_GENERATOR,
@@ -56,6 +56,14 @@ public final class SolarKineticRegistry {
             registerBlock(
                     EceraIds.PRECISION_WIND_KINETIC_GENERATOR,
                     () -> AdvancedKineticBlock.wind(KineticMachineTier.PRECISION));
+    public static final RegistryObject<Block> MAGLEV_WIND_KINETIC =
+            registerBlock(
+                    EceraIds.MAGLEV_WIND_KINETIC_GENERATOR,
+                    () -> AdvancedKineticBlock.wind(KineticMachineTier.MAGLEV));
+    public static final RegistryObject<Block> QUANTUM_WIND_KINETIC =
+            registerBlock(
+                    EceraIds.QUANTUM_WIND_KINETIC_GENERATOR,
+                    () -> AdvancedKineticBlock.wind(KineticMachineTier.QUANTUM));
     public static final RegistryObject<Block> DURABLE_WATER_KINETIC =
             registerBlock(
                     EceraIds.DURABLE_WATER_KINETIC_GENERATOR,
@@ -68,6 +76,14 @@ public final class SolarKineticRegistry {
             registerBlock(
                     EceraIds.PRECISION_WATER_KINETIC_GENERATOR,
                     () -> AdvancedKineticBlock.water(KineticMachineTier.PRECISION));
+    public static final RegistryObject<Block> MAGLEV_WATER_KINETIC =
+            registerBlock(
+                    EceraIds.MAGLEV_WATER_KINETIC_GENERATOR,
+                    () -> AdvancedKineticBlock.water(KineticMachineTier.MAGLEV));
+    public static final RegistryObject<Block> QUANTUM_WATER_KINETIC =
+            registerBlock(
+                    EceraIds.QUANTUM_WATER_KINETIC_GENERATOR,
+                    () -> AdvancedKineticBlock.water(KineticMachineTier.QUANTUM));
 
     // ---- 13 ASP Crafting Items (Uranium Ingot reuses mhera:uranium_ingot) ----
     public static final RegistryObject<Item> SUNNARIUM = registerSimpleItem(EceraIds.SUNNARIUM);
@@ -93,7 +109,7 @@ public final class SolarKineticRegistry {
             registerSimpleItem(EceraIds.IRIDIUM_INGOT);
     public static final RegistryObject<Item> MT_CORE = registerSimpleItem(EceraIds.MT_CORE);
     public static final RegistryObject<Item> QUANTUM_CORE =
-            registerSimpleItem(EceraIds.QUANTUM_CORE);
+            EceraRegistries.ITEMS.register(EceraIds.QUANTUM_CORE, () -> RuleItems.core(EceraRegistries.tabItemProperties()));
 
     // ---- Late-Game Rotor & High-Flux Nuclear Fuel Rod ----
     public static final RegistryObject<Item> IRIDIUM_ROTOR =
@@ -178,13 +194,17 @@ public final class SolarKineticRegistry {
                             "advanced_kinetic_generator",
                             () ->
                                     BlockEntityType.Builder.of(
-                                                    AdvancedKineticBlockEntity::new,
+                                                    AdvancedKineticBlock::createEntity,
                                                     DURABLE_WIND_KINETIC.get(),
                                                     OVERCLOCKED_WIND_KINETIC.get(),
                                                     PRECISION_WIND_KINETIC.get(),
+                                                    MAGLEV_WIND_KINETIC.get(),
+                                                    QUANTUM_WIND_KINETIC.get(),
                                                     DURABLE_WATER_KINETIC.get(),
                                                     OVERCLOCKED_WATER_KINETIC.get(),
-                                                    PRECISION_WATER_KINETIC.get())
+                                                    PRECISION_WATER_KINETIC.get(),
+                                                    MAGLEV_WATER_KINETIC.get(),
+                                                    QUANTUM_WATER_KINETIC.get())
                                             .build(null));
 
     // ---- Menus ----
@@ -231,7 +251,7 @@ public final class SolarKineticRegistry {
     private static RegistryObject<Block> registerBlock(String name, Supplier<Block> factory) {
         RegistryObject<Block> block = EceraRegistries.BLOCKS.register(name, factory);
         EceraRegistries.ITEMS.register(
-                name, () -> new BlockItem(block.get(), EceraRegistries.tabItemProperties()));
+                name, () -> RuleItems.block(name, block.get(), EceraRegistries.tabItemProperties()));
         return block;
     }
 

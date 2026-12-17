@@ -10,18 +10,24 @@ import re
 import shutil
 import sys
 import zipfile
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Set
 
 from PIL import Image
 
+from conduit_models import CONDUITS, SIDES
 from generate_data import (
     ALL_PLACEABLE_BLOCKS,
     BUCKETS,
     DYEABLE_HELMETS,
+    DYNAMOS,
+    FUSION,
     FLUID_BLOCKS,
+    IMAGINARY_IDS,
     GIANT_KINDS,
     GIANT_UNIT_BLOCKS,
+    KINETIC_TIERS,
     STORAGE_BLOCKS,
     TANK_SOURCES,
     SOLAR_HELMETS,
@@ -113,6 +119,18 @@ class Verifier:
             self.fail("No PNG files found under assets/ecera/textures/")
             return
 
+        helmet_sizes = {}
+        for item in SOLAR_HELMETS:
+            tier = item.removesuffix("_helmet")
+            for suffix in (("", "_overlay") if item in DYEABLE_HELMETS else ("",)):
+                armor = f"models/armor/{tier}_layer_1{suffix}.png"
+                equipment = f"entity/equipment/humanoid/{tier}{suffix}.png"
+                helmet_sizes[f"item/{item}{suffix}.png"] = (16, 16)
+                helmet_sizes[armor] = helmet_sizes[equipment] = (128, 64)
+                classic, modern = TEX_ROOT / armor, TEX_ROOT / equipment
+                if classic.is_file() and modern.is_file() and classic.read_bytes() != modern.read_bytes():
+                    self.fail(f"Helmet layers differ: {armor} and {equipment}")
+
         for p in pngs:
             rel = p.relative_to(TEX_ROOT).as_posix()
             if not PATH_RE.match(rel):
@@ -128,7 +146,19 @@ class Verifier:
                     if rel.startswith("gui/") and not rel.startswith("gui/icons/"):
                         if (w, h) != (256, 256):
                             self.fail(f"GUI PNG must be 256x256, got {w}x{h}: {rel}")
-                    if rel.startswith("models/armor/") or rel.startswith("entity/equipment/humanoid/"):
+                    if rel in helmet_sizes:
+                        if im.size != helmet_sizes[rel]:
+                            self.fail(f"Helmet texture {rel} must be {helmet_sizes[rel]}, got {im.size}")
+                        elif not im.getbbox():
+                            self.fail(f"Empty helmet layer: {rel}")
+                        elif w == 128:
+                            # Only the six 16x16 faces of the head may contain pixels.
+                            mask = im.getchannel("A")
+                            mask.paste(0, (16, 0, 48, 16))
+                            mask.paste(0, (0, 16, 64, 32))
+                            if mask.getbbox():
+                                self.fail(f"Pixels outside the helmet UV: {rel}")
+                    elif rel.startswith("models/armor/") or rel.startswith("entity/equipment/humanoid/"):
                         if (w, h) != (64, 32):
                             self.fail(f"Armor texture must be 64x32, got {w}x{h}: {rel}")
                     mcmeta = Path(str(p) + ".mcmeta")
@@ -151,16 +181,7 @@ class Verifier:
             "entity/molecular_transformer.png",
             "entity/plasma.png",
             "entity/particles.png",
-            "models/armor/advanced_solar_layer_1.png",
-            "models/armor/hybrid_solar_layer_1.png",
-            "models/armor/hybrid_solar_layer_1_overlay.png",
-            "models/armor/ultimate_hybrid_solar_layer_1.png",
-            "models/armor/ultimate_hybrid_solar_layer_1_overlay.png",
-            "entity/equipment/humanoid/advanced_solar.png",
-            "entity/equipment/humanoid/hybrid_solar.png",
-            "entity/equipment/humanoid/hybrid_solar_overlay.png",
-            "entity/equipment/humanoid/ultimate_hybrid_solar.png",
-            "entity/equipment/humanoid/ultimate_hybrid_solar_overlay.png",
+            *helmet_sizes,
             "item/pv_power_upgrade.png",
             "item/iridium_rotor.png",
             "item/iridium_rotor_model.png",
@@ -177,8 +198,22 @@ class Verifier:
             "gui/quantum_generator.png",
             "gui/molecular_transformer.png",
             "gui/kinetic_generator.png",
+            "gui/kinetic_rotors.png",
+            "gui/shaft_dynamo.png",
+            "gui/shaft_rotors.png",
+            "gui/steam_turbine.png",
+            "gui/fusion_plant.png",
+            "effect/fusion_beam.png",
             "gui/giant_machine.png",
             "gui/item_storage.png",
+            "gui/storage_ports.png",
+            "gui/energy_hub.png",
+            "block/energy_hub_component.png",
+            "block/energy_hub_component_formed.png",
+            "block/energy_hub_component_left.png",
+            "block/energy_hub_component_right.png",
+            "block/item_compression_frame_left.png",
+            "block/item_compression_frame_right.png",
             "gui/giant_tank.png",
             "gui/water_gas_machine.png",
             "gui/gas_furnace.png",
@@ -212,6 +247,9 @@ class Verifier:
             return
         coords = json.loads(GUI_COORDS_PATH.read_text(encoding="utf-8"))
         self.stats["gui_count"] = len([k for k in coords if k != "icons"])
+        self.verify_kinetic_panels(coords)
+        if coords.get("fusion_plant", {}).get("burn") != [[211,169+14*i,30,12] for i in range(5)]:
+            self.fail("Fusion burn selectors must match all five FusionScreen click regions")
         for name, spec in coords.items():
             if name == "icons":
                 continue
@@ -228,6 +266,32 @@ class Verifier:
                 if overlap_x and overlap_y:
                     self.fail(f"GUI {name} sprite {sname} {rect} overlaps panel {spec['panel']}")
 
+    def verify_kinetic_panels(self, coords: dict) -> None:
+        rotor = coords.get("kinetic_generator", {})
+        dynamo = coords.get("shaft_dynamo", {})
+        turbine = coords.get("steam_turbine", {})
+        if (rotor.get("rotor_slot", {}).get("item") != [94, 50] or
+                rotor.get("player_inventory") != {"top_left_item": [28, 136], "hotbar_item": [28, 194]}):
+            self.fail("Rotor slot and inventory must match both AdvancedKineticMenu implementations")
+        if dynamo.get("inventory") != [34, 148] or dynamo.get("hotbar_y") != 206:
+            self.fail("Shaft inventory does not match DynamoMenu")
+        if dynamo.get("ports") != [[11 + 70 * (i % 3), 78 + 17 * (i // 3), 68, 15] for i in range(6)]:
+            self.fail("The six shaft readouts must match DynamoScreen")
+        if turbine.get("tanks") != [[12, 25, 68, 78], [170, 25, 68, 78]]:
+            self.fail("Steam and condensate tanks must match the FusionScreen click targets")
+        sheets = [("kinetic_rotors", 72, top, 42, 4) for top in (0, 84)]
+        sheets.append(("kinetic_rotors", 0, 168, 44, 5))
+        sheets.extend(("shaft_rotors", 0, 48 + 28 * i, 28, 7) for i in range(3))
+        for name, u, v, size, columns in sheets:
+            with Image.open(ASSETS_ROOT / "textures" / "gui" / (name + ".png")) as atlas:
+                frames = set()
+                for i in range(7):
+                    x, y = u + size * (i % columns), v + size * (i // columns)
+                    frame = atlas.crop((x, y, x + size, y + size))
+                    if not frame.getbbox() or frame.tobytes() in frames:
+                        self.fail(f"Missing or repeated frame {i} in {name} at {x}, {y}")
+                    frames.add(frame.tobytes())
+
     def verify_lang(self) -> None:
         en_p = LANG_ROOT / "en_us.json"
         zh_p = LANG_ROOT / "zh_cn.json"
@@ -237,6 +301,10 @@ class Verifier:
         en = json.loads(en_p.read_text(encoding="utf-8"))
         zh = json.loads(zh_p.read_text(encoding="utf-8"))
         en_keys, zh_keys = set(en.keys()), set(zh.keys())
+        for table in (en, zh):
+            for key, unit in (("available", "KU/t"), ("generation", "FE/t"), ("output", "KU/t"), ("rated", "KU/t")):
+                if "%s " + unit not in table.get("gui.ecera.kinetic." + key, ""):
+                    self.fail(f"Incorrect power unit in kinetic {key}")
         self.stats["lang_keys_en"] = len(en_keys)
         self.stats["lang_keys_zh"] = len(zh_keys)
 
@@ -249,10 +317,30 @@ class Verifier:
                 if not isinstance(v, str) or not v.strip():
                     self.fail(f"Empty/non-string lang value in {lang_name}: {k}")
 
+        if zh.get("tooltip.ecera.fusion_core") != "无数人类的梦想与愿望" or zh.get(
+            "advancements.ecera.energy.fusion.title"
+        ) != "向梦进发":
+            self.fail("Missing fusion core dedication or challenge title")
+        if zh.get("tooltip.ecera.superconducting_cable") != "万千工作者奋斗的目标":
+            self.fail("Missing superconducting cable dedication")
+        for name in [*FUSION, *CONDUITS]:
+            if not (ASSETS_ROOT / "era_wiki" / "entries" / "zh_cn" / f"{name}.json").is_file():
+                self.fail(f"Missing fusion handbook entry: {name}")
+
         # Verify 100% coverage of all blocks, items, fluids
         for b in ALL_PLACEABLE_BLOCKS + FLUID_BLOCKS:
             if f"block.ecera.{b}" not in en:
                 self.fail(f"Missing block translation key: block.ecera.{b}")
+        for tier in KINETIC_TIERS:
+            for key in (f"gui.ecera.kinetic.tier.{tier}", f"tooltip.ecera.kinetic.{tier}"):
+                if key not in en:
+                    self.fail(f"Missing kinetic tier translation: {key}")
+            for kind in ("wind", "water"):
+                name = f"{tier}_{kind}_kinetic_generator"
+                if f"container.ecera.{name}" not in en:
+                    self.fail(f"Missing turbine screen title: {name}")
+                if not (ASSETS_ROOT / "era_wiki" / "entries" / "en_us" / f"{name}.json").is_file():
+                    self.fail(f"Missing turbine handbook entry: {name}")
         for it in STANDALONE_ITEMS:
             if f"item.ecera.{it}" not in en:
                 self.fail(f"Missing item translation key: item.ecera.{it}")
@@ -294,25 +382,98 @@ class Verifier:
                         if not mpath.exists():
                             self.fail(f"[{target}] Blockstate {bs.name} ({state_key}) references missing model {m}")
 
+        for name, (diameter, pipe) in CONDUITS.items():
+            spec = json.loads((assets_dir / f"blockstates/{name}.json").read_text(encoding="utf-8"))
+            parts = spec.get("multipart", [])
+            conditions = Counter(tuple(part["when"].items()) for part in parts)
+            if conditions != Counter(((side, flag),) for side in SIDES for flag in ("true", "false")):
+                self.fail(f"[{target}] {name} needs one open arm and one closed face per side")
+            for part in parts:
+                model = assets_dir / "models" / (part["apply"]["model"].split(":")[1] + ".json")
+                if not model.is_file():
+                    self.fail(f"[{target}] Missing conduit model {model}")
+                    continue
+                doc = json.loads(model.read_text(encoding="utf-8"))
+                shape = doc["elements"][0]
+                side, flag = next(iter(part["when"].items()))
+                lo = (16 - diameter) // 2
+                start, end = [lo] * 3, [16 - lo] * 3
+                if flag == "true":
+                    axis, positive = divmod(SIDES.index(side), 2)
+                    start[axis], end[axis] = (16 - lo, 16) if positive else (0, lo)
+                if shape["from"] != start or shape["to"] != end:
+                    self.fail(f"[{target}] Wrong {side} dimensions for {name}")
+            if pipe:
+                for part in ("joint", "sleeve"):
+                    with Image.open(TEX_ROOT / "block" / f"{name}_{part}.png") as img:
+                        if img.getpixel((8, 8))[3]:
+                            self.fail(f"{name} {part} hides the native liquid renderer")
+
         for name in STORAGE_BLOCKS:
             state_file = assets_dir / "blockstates" / f"{name}.json"
             variants = json.loads(state_file.read_text(encoding="utf-8"))["variants"]
-            if set(variants) != {f"part={i}" for i in range(28)}:
-                self.fail(f"[{target}] {name} needs one unformed state and 27 assembled parts")
-            faces = {side: set() for side in ("north", "east", "south", "west", "up", "down")}
+            tank = name in {f"giant_{source}" for source in TANK_SOURCES}
+            corners = set() if tank else {1, 3, 7, 9}
+            expected = {f"part={i}" for i in range(28) if i not in corners}
+            expected.update(f"part={i},port_x={xm},port_z={zm}" for i in corners
+                            for xm in range(4) for zm in range(4))
+            if set(variants) != expected:
+                self.fail(f"[{target}] {name} has missing or overlapping part/port variants")
+            beams = set()
             for i in range(27):
                 path = assets_dir / "models" / "block" / f"{name}_{i + 1}.json"
                 model = json.loads(path.read_text(encoding="utf-8"))
                 x, y, z = i % 3, i // 9, i // 3 % 3
-                for element in model["elements"]:
-                    for side, face in element["faces"].items():
-                        distance = {"north": z, "south": 2-z, "west": x, "east": 2-x, "down": y, "up": 2-y}
-                        if distance[side] != 0:
-                            self.fail(f"[{target}] Internal face in {path.name} on {side}")
-                        faces[side].add(tuple(face["uv"]))
-            if any(len(slices) != 9 for slices in faces.values()):
-                self.fail(f"[{target}] {name} must tile all six outer faces without gaps")
-            if name.startswith("giant_"):
+                outer = {side: (u, v) for side, (distance, u, v) in {
+                    "north": (z, 2-x, 2-y), "south": (2-z, x, 2-y), "west": (x, z, 2-y),
+                    "east": (2-x, 2-z, 2-y), "down": (y, x, 2-z), "up": (2-y, x, z)
+                }.items() if distance == 0}
+                elements = model["elements"]
+                faces = elements[0]["faces"] if elements else {}
+                if set(faces) != set(outer):
+                    self.fail(f"[{target}] {path.name} needs exactly its exterior skin")
+                for side, (u, v) in outer.items():
+                    if i + 1 in corners and side != "down":
+                        continue
+                    uv = [round(n * 16 / 3, 6) for n in (u, v, u+1, v+1)]
+                    if faces.get(side) != {"uv": uv, "texture": "#skin", "cullface": side}:
+                        self.fail(f"[{target}] Incorrect exterior UV in {path.name} on {side}")
+                if i + 1 in corners:
+                    for xm in range(4):
+                        for zm in range(4):
+                            state = variants[f"part={i+1},port_x={xm},port_z={zm}"]
+                            tile = assets_dir / "models" / (state["model"].split(":")[1] + ".json")
+                            port_faces = json.loads(tile.read_text())["elements"][0]["faces"]
+                            if set(port_faces) != set(outer) or port_faces["down"] != faces["down"]:
+                                self.fail(f"[{target}] Bad port placement in {tile.name}")
+                            for side in set(outer) - {"down"}:
+                                mode = xm if side in ("east", "west") else zm
+                                u, v = 8 * (mode % 2), 8 * (mode // 2)
+                                atlas = "#left" if outer[side][0] == 0 else "#right"
+                                if port_faces[side] != {"texture": atlas, "uv": [u, v, u+8, v+8],
+                                                       "cullface": side}:
+                                    self.fail(f"[{target}] Wrong {side} port mode in {tile.name}")
+                # Count real inward-facing rail surfaces. No internal planes across the glass.
+                for rail in elements[1:]:
+                    start = tuple(p*16 + n for p, n in zip((x, y, z), rail["from"]))
+                    end = tuple(p*16 + n for p, n in zip((x, y, z), rail["to"]))
+                    inward = set()
+                    edge = 5 - 1 / 16
+                    for axis, (neg, pos) in enumerate((("west", "east"), ("down", "up"), ("north", "south"))):
+                        bounds = start[axis], end[axis]
+                        if bounds == (0, edge):
+                            inward.add(pos)
+                        elif bounds == (48 - edge, 48):
+                            inward.add(neg)
+                        elif bounds not in ((edge, 16), (16, 32), (32, 48 - edge)):
+                            self.fail(f"[{target}] Stray rail in {path.name}")
+                    if (not tank or len(inward) != 2 or set(rail["faces"]) != inward
+                            or any("cullface" in f for f in rail["faces"].values())):
+                        self.fail(f"[{target}] Incorrect interior in {path.name}")
+                    beams.add((start, end))
+            if tank:
+                if len(beams) != 36:
+                    self.fail(f"[{target}] {name} needs all twelve inner rails in three sections")
                 with Image.open(TEX_ROOT / "block" / f"{name}_formed.png") as skin:
                     if skin.size != (48, 48) or skin.getpixel((24, 24))[3] != 0:
                         self.fail(f"[{target}] {name} needs a transparent center window")
@@ -505,12 +666,17 @@ class Verifier:
             if not doc.get("output_fluid") or doc.get("ticks", 0) <= 0:
                 self.fail(f"[{target}] Invalid output_fluid/ticks in {gf.name}")
 
-        # 5. Check loot tables (all 23 blocks; methane_ice_cluster has no fortune bonus)
+        # 5. Check loot tables (all placeable blocks; methane_ice_cluster has no fortune bonus)
         ldir = data_dir / cfg.loot_dir / "blocks"
         for bid in ALL_PLACEABLE_BLOCKS:
             lp = ldir / f"{bid}.json"
             if not lp.exists():
                 self.fail(f"[{target}] Missing loot table for block {bid}")
+                continue
+            pools = json.loads(lp.read_text(encoding="utf-8"))["pools"]
+            gated = {"condition": "ecera:imaginary_gameplay"} in pools[0]["conditions"]
+            if gated != (f"ecera:{bid}" in IMAGINARY_IDS):
+                self.fail(f"[{target}] Wrong world rule for {bid} block loot")
         mic_loot = (ldir / "methane_ice_cluster.json").read_text(encoding="utf-8")
         if "apply_bonus" in mic_loot or "fortune" in mic_loot:
             self.fail(f"[{target}] methane_ice_cluster loot table must NOT apply fortune multiplication")
@@ -523,6 +689,25 @@ class Verifier:
         for p in (cf_p, pf_p, bm_p, bt_p):
             if not p.exists():
                 self.fail(f"[{target}] Missing worldgen file: {p.relative_to(out_dir)}")
+
+        directory = "advancements" if target.startswith("forge-") else "advancement"
+        gated_advancements = {
+            path.stem for path in (data_dir / directory / "energy").glob("*.json")
+            if cfg.config_flag_condition("imaginary_gameplay") in
+            json.loads(path.read_text(encoding="utf-8")).get(cfg.cond_key, [])
+        }
+        if gated_advancements != {"quantum", "fusion"}:
+            self.fail(f"[{target}] Incorrect gated advancements: {gated_advancements}")
+        fusion = data_dir / directory / "energy" / "fusion.json"
+        if not fusion.is_file():
+            self.fail(f"[{target}] Missing fusion challenge")
+        else:
+            doc = json.loads(fusion.read_text(encoding="utf-8"))
+            rule = doc["criteria"]["acquired"]
+            if (rule["trigger"] != "minecraft:inventory_changed"
+                    or rule["conditions"]["items"] != [{"items": ["ecera:fusion_core"]}]
+                    or doc["display"]["frame"] != "challenge"):
+                self.fail(f"[{target}] Fusion challenge must unlock on obtaining a core")
 
         # 7. Common Tag directory, namespace, rename, parent-aggregation, and version gates
         self._verify_common_tags(target, cfg, out_dir, rdir)
@@ -555,6 +740,71 @@ class Verifier:
                 return f"#{raw['tag']}"
             return raw["item"]
 
+        # Count occupied squares, not just distinct keys. Both branches must reuse the
+        # matching machine and keep the same cost across all recipe formats.
+        def check_machine(name: str, result: str, expected: List[str], count: int = 1) -> None:
+            path = rdir / f"{name}.json"
+            if not path.is_file():
+                self.fail(f"[{target}] Missing machine recipe {name}")
+                return
+            recipe = json.loads(path.read_text(encoding="utf-8"))
+            keys = {k: parse_ing(v) for k, v in recipe.get("key", {}).items()}
+            actual = Counter(keys.get(ch) for row in recipe.get("pattern", []) for ch in row if ch != " ")
+            if actual != Counter(expected) or recipe["result"] != cfg.result(f"ecera:{result}", count):
+                self.fail(f"[{target}] Wrong ingredients or yield for {name}: {actual} -> {recipe['result']}")
+
+        core, frame, casing, hub, exchanger, steam = FUSION
+        check_machine(core, core, ["mhera:generator"] + ["ecera:quantum_core", "mhera:lapotron_crystal"] * 2
+                     + ["ecera:reinforced_iridium_iron_plate"] * 4)
+        check_machine(frame, frame, ["mhera:magnetizer"] + ["mhera:coil", "mhera:glass_fibre_cable"] * 2
+                     + ["mhera:alloy"] * 4, 4)
+        check_machine(casing, casing, ["ecera:iridium_iron_plate"] + ["mhera:reinforced_glass"] * 8, 8)
+        check_machine(hub, hub, ["mhera:reactor_fluid_port", "mhera:advanced_machine", cfg.tag("circuits/advanced")]
+                     + ["ecera:iridium_iron_plate", "mhera:uhv_cable", "mhera:alloy"] * 2)
+        check_machine(exchanger, exchanger, ["mhera:liquid_heat_exchanger", cfg.tag("circuits/advanced")]
+                     + ["mhera:alloy"] * 4 + ["mhera:heat_conductor"] * 3)
+        check_machine(steam, steam, ["mhera:steam_kinetic_generator", "mhera:steel_shaft", cfg.tag("circuits/advanced")]
+                     + ["mhera:carbon_plate"] * 4 + ["mhera:steam_turbine"] * 2)
+
+        voltage, superconductor, manifold, trunk = CONDUITS
+        check_machine(voltage, voltage, ["mhera:carbon_plate"] * 4 + ["mhera:uhv_cable"] * 3
+                      + ["ecera:iridium_iron_plate"] * 2, 3)
+        check_machine(superconductor, superconductor, [f"ecera:{voltage}"] * 3
+                      + ["mhera:coil", "mhera:heat_conductor", "ecera:enriched_sunnarium_alloy"] * 2, 3)
+        check_machine(manifold, manifold, ["mhera:alloy"] * 4 + ["mhera:steel_fluid_pipe_large"] * 3
+                      + ["ecera:iridium_iron_plate"] * 2, 3)
+        check_machine(trunk, trunk, ["mhera:carbon_plate"] * 4 + [f"ecera:{manifold}"] * 3
+                      + ["ecera:reinforced_iridium_iron_plate"] * 2, 3)
+
+        dual, quad, quantum = DYNAMOS
+        check_machine(dual, dual, ["mhera:kinetic_generator", "mhera:triple_insulated_iron_cable",
+                                  cfg.tag("circuits/basic")] + ["mhera:coil", "mhera:alloy"] * 2)
+        check_machine(quad, quad, [cfg.tag("circuits/advanced")] + [
+            f"ecera:{dual}", "mhera:carbon_plate", "mhera:glass_fibre_cable", "ecera:iridium_iron_plate"] * 2)
+        check_machine(quantum, quantum, ["ecera:quantum_core"] + [
+            f"ecera:{quad}", "mhera:uhv_cable", "ecera:enriched_sunnarium_alloy",
+            "ecera:reinforced_iridium_iron_plate"] * 2)
+
+        for kind in ("wind", "water"):
+            base = f"{kind}_kinetic_generator"
+            durable, overclocked, precision, maglev, quantum = (
+                f"{tier}_{base}" for tier in ("durable", "overclocked", "precision", "maglev", "quantum")
+            )
+            check_machine(durable, durable,
+                          [f"mhera:{base}"] + [cfg.tag("plates/iron"), cfg.tag("rubbers")] * 2)
+            check_machine(overclocked, overclocked,
+                          [f"mhera:{base}", "mhera:electric_motor", cfg.tag("circuits/basic")]
+                          + [cfg.tag("dusts/redstone")] * 2)
+            for source in ("durable", "overclocked"):
+                check_machine(f"{precision}_from_{source}", precision,
+                              [f"ecera:{source}_{base}", cfg.tag("circuits/advanced")]
+                              + ["mhera:carbon_plate", "mhera:alloy"] * 2)
+            check_machine(maglev, maglev,
+                          [f"ecera:{precision}", "mhera:kinetic_generator", "mhera:lapotron_crystal"]
+                          + ["ecera:reinforced_iridium_iron_plate", "ecera:enriched_sunnarium_alloy",
+                             cfg.tag("circuits/advanced")] * 2)
+            check_machine(quantum, quantum, [f"ecera:{maglev}"] * 8 + ["ecera:quantum_core"])
+
         crafting_recipes = []
         for rf in sorted(rdir.glob("*.json")):
             doc = json.loads(rf.read_text(encoding="utf-8"))
@@ -565,6 +815,8 @@ class Verifier:
             ]
             res = doc["result"]
             res_id = res["item"] if cfg.is_forge else res["id"]
+            if ("imaginary_gameplay" in conds) != (res_id in IMAGINARY_IDS):
+                self.fail(f"[{target}] Incorrect world rule condition for {rf.name}")
             if doc["type"] == "minecraft:crafting_shaped":
                 ings = {parse_ing(v) for v in doc["key"].values()}
             else:
@@ -577,6 +829,9 @@ class Verifier:
             name = f"giant_{source}"
             if storage_recipes.get(name) != ({f"mhera:{source}", component}, f"ecera:{name}"):
                 self.fail(f"[{target}] {name} does not use its matching Machinera tank")
+        hub = {component, "mhera:uhv_cable", "mhera:uhv_storage", "mhera:carbon_plate", f"#{ns}:circuits/advanced"}
+        if storage_recipes.get("energy_hub_component") != (hub, "ecera:energy_hub_component"):
+            self.fail(f"[{target}] Invalid energy hub component recipe")
         frame = {component, "mhera:carbon_plate", "ecera:irradiant_uranium", f"#{ns}:circuits/basic"}
         if storage_recipes.get("item_compression_frame") != (frame, "ecera:item_compression_frame"):
             self.fail(f"[{target}] Invalid item compression frame recipe")
@@ -607,7 +862,7 @@ class Verifier:
         }
 
         for hard_recipes in (True, False):
-            for easy_solar in (False, True):
+            for easy_solar, disabled in ((False, False), (True, False), (False, True), (True, True)):
                 active_flags = {
                     "molecular_transformer",
                     "quantum_solar_panel",
@@ -620,6 +875,8 @@ class Verifier:
                     "hybrid_solar_panel" if hard_recipes else "hybrid_solar_panel_normal",
                     "ultimate_hybrid_solar_panel" if hard_recipes else "ultimate_hybrid_solar_panel_normal",
                 }
+                if not disabled:
+                    active_flags.add("imaginary_gameplay")
                 obtainable_items: Set[str] = {"ecera:methane_ice_cluster"}
                 obtainable_fluids: Set[str] = {
                     "minecraft:water",
@@ -711,11 +968,14 @@ class Verifier:
                                 obtainable_items.add(out_id)
                                 changed = True
 
-                unreachable = sorted(all_survival_ecera - obtainable_items)
+                excluded = IMAGINARY_IDS if disabled else set()
+                if excluded & obtainable_items:
+                    self.fail(f"[{target}] Disabled items obtainable: {sorted(excluded & obtainable_items)}")
+                unreachable = sorted(all_survival_ecera - excluded - obtainable_items)
                 if unreachable:
                     self.fail(
                         f"[{target}] Unreachable survival items under hardRecipes={hard_recipes}, "
-                        f"easySolarRecipe={easy_solar}: {unreachable}"
+                        f"easySolarRecipe={easy_solar}, disableImaginaryGameplay={disabled}: {unreachable}"
                     )
 
     def _verify_common_tags(self, target: str, cfg: TargetConfig, out_dir: Path, rdir: Path) -> None:

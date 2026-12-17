@@ -4,7 +4,9 @@ import com.ecolera.ecera.Ecolera;
 import com.ecolera.ecera.common.storage.StorageKind;
 import com.ecolera.ecera.giant.GiantGasModule;
 import com.ecolera.ecera.giant.GiantGasPlatform;
-
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -14,10 +16,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Supplier;
 
 /** Storage frame, block entity and menu registrations. */
 public final class StorageRegistry {
@@ -36,7 +34,7 @@ public final class StorageRegistry {
                     "storage_unit",
                     () ->
                             GiantGasPlatform.blockEntityType(
-                                    StorageUnit::new,
+                                    StorageUnit::create,
                                     FRAMES.stream().map(Supplier::get).toArray(Block[]::new)));
     public static final Supplier<MenuType<StorageMenu>> MENU =
             MENUS.register(
@@ -53,7 +51,7 @@ public final class StorageRegistry {
                     GiantGasPlatform.registerBlock(
                             BLOCKS,
                             kind.path,
-                            props -> new StorageBlock(props, kind),
+                            props -> StorageBlock.create(props, kind),
                             () -> {
                                 var props =
                                         BlockBehaviour.Properties.of()
@@ -70,6 +68,9 @@ public final class StorageRegistry {
         ITEMS.register(bus);
         TYPES.register(bus);
         MENUS.register(bus);
+        bus.addListener(
+                net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent.class,
+                GoodsHandler::register);
         GiantGasModule.registerCapabilityBlockEntityType(TYPE);
     }
 

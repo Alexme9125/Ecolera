@@ -4,6 +4,8 @@ import com.ecolera.ecera.api.EceraApi;
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
 import com.ecolera.ecera.bridge.EceraMachineraExtension;
 import com.ecolera.ecera.config.EceraConfig;
+import com.ecolera.ecera.rules.RuleEvents;
+import com.ecolera.ecera.rules.WorldRules;
 import java.util.List;
 import java.util.ServiceLoader;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -66,8 +68,11 @@ public final class Ecolera {
                                     .icon(Ecolera::creativeTabIcon)
                                     .displayItems(
                                             (parameters, output) -> {
+                                                CreativeModeTab.Output visible = (stack, visibility) -> {
+                                                    if (!WorldRules.hidden(stack)) output.accept(stack, visibility);
+                                                };
                                                 for (var contributor : TAB_CONTRIBUTORS) {
-                                                    contributor.accept(output);
+                                                    contributor.accept(visible);
                                                 }
                                             })
                                     .build());
@@ -84,6 +89,7 @@ public final class Ecolera {
         EceraMachineraExtension.ensureRegistered();
 
         var gameBus = NeoForge.EVENT_BUS;
+        RuleEvents.install(modBus, gameBus);
         EceraBridgePlatform.registerWrenchListener(gameBus);
 
         CREATIVE_TABS.register(modBus);

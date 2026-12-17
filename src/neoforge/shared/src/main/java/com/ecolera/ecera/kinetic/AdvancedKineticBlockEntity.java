@@ -7,12 +7,12 @@ import com.ecolera.ecera.bridge.EceraKineticSource;
 import com.ecolera.ecera.bridge.EceraRotorHooks;
 import com.ecolera.ecera.common.kinetic.EceraRotorDefinition;
 import com.ecolera.ecera.common.kinetic.EceraRotorRegistry;
+import com.ecolera.ecera.common.kinetic.KineticCalculation;
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
 import com.ecolera.ecera.common.kinetic.KineticTierSpec;
 import com.ecolera.ecera.common.kinetic.RotorSpec;
 import com.ecolera.ecera.common.kinetic.RotorWearAccumulator;
 import com.ecolera.ecera.config.EceraConfig;
-import com.ecolera.ecera.solar.EceraDataSync;
 import com.ecolera.ecera.solar.EceraSaveBlockEntity;
 import com.ecolera.ecera.solar.EceraTagIO;
 import com.ecolera.ecera.solar.SolarKineticModule;
@@ -44,8 +44,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Block entity backing all six Advanced Wind &amp; Water Kinetic Generators (Durable, Overclocked,
- * Precision).
+ * Block entity backing the wind and water turbines.
  *
  * <p>Implements {@link EceraKineticSource} so Machinera's {@code mhera:kinetic_generator} draws scaled KU
  * natively, applies fractional rotor wear via {@link RotorWearAccumulator} &amp;
@@ -77,7 +76,8 @@ public class AdvancedKineticBlockEntity extends EceraSaveBlockEntity
     private long lastWaterCheckTick = Long.MIN_VALUE;
     private long lastDrawnTick = Long.MIN_VALUE;
 
-    // Client-synced visual fields for the 3D rotor BER (string rotor definition ID; no ordinal coupling)
+    // Client-synced visual fields for the 3D rotor BER (string rotor definition ID; no ordinal
+    // coupling)
     private String visualRotorId = "";
     private int visualSpeedKu;
 
@@ -143,8 +143,9 @@ public class AdvancedKineticBlockEntity extends EceraSaveBlockEntity
         environmentReading = sample.environmentReading();
         overWind = sample.overWind();
 
-        double scaledExact = sample.baseKu() * configuredOutputMultiplier();
-        currentKu = scaledExact > 0.0 ? Math.max(1, (int) Math.round(scaledExact)) : 0;
+        currentKu =
+                KineticCalculation.runningOutput(
+                        sample.baseKu(), kineticTierSpec, configuredOutputMultiplier());
 
         boolean spinning = rotor != null && currentKu > 0;
         if (spinning) {
@@ -172,7 +173,8 @@ public class AdvancedKineticBlockEntity extends EceraSaveBlockEntity
                     Block.UPDATE_ALL);
         }
 
-        // Sync rotor definition ID & speed to clients when changed (supports arbitrary addon rotors)
+        // Sync rotor definition ID & speed to clients when changed (supports arbitrary addon
+        // rotors)
         String nextRotorId = rotor == null ? "" : rotor.id();
         int nextVisualSpeed = spinning ? currentKu : 0;
         if (!Objects.equals(nextRotorId, visualRotorId)
@@ -235,31 +237,11 @@ public class AdvancedKineticBlockEntity extends EceraSaveBlockEntity
     }
 
     public double configuredOutputMultiplier() {
-        KineticMachineTier legacy = kineticTierSpec.legacyTier();
-        if (legacy == KineticMachineTier.DURABLE) {
-            return EceraConfig.durableKineticOutputMultiplier();
-        }
-        if (legacy == KineticMachineTier.OVERCLOCKED) {
-            return EceraConfig.overclockedKineticOutputMultiplier();
-        }
-        if (legacy == KineticMachineTier.PRECISION) {
-            return EceraConfig.precisionKineticOutputMultiplier();
-        }
-        return kineticTierSpec.outputMultiplier();
+        return EceraConfig.kineticOutputMultiplier(kineticTierSpec);
     }
 
     public double configuredWearMultiplier() {
-        KineticMachineTier legacy = kineticTierSpec.legacyTier();
-        if (legacy == KineticMachineTier.DURABLE) {
-            return EceraConfig.durableKineticWearMultiplier();
-        }
-        if (legacy == KineticMachineTier.OVERCLOCKED) {
-            return EceraConfig.overclockedKineticWearMultiplier();
-        }
-        if (legacy == KineticMachineTier.PRECISION) {
-            return EceraConfig.precisionKineticWearMultiplier();
-        }
-        return kineticTierSpec.wearMultiplier();
+        return EceraConfig.kineticWearMultiplier(kineticTierSpec);
     }
 
     public boolean acceptsRotor(ItemStack stack) {
@@ -342,7 +324,9 @@ public class AdvancedKineticBlockEntity extends EceraSaveBlockEntity
     }
 
     public double getRotorRemainingHours() {
-        double wearMult = configuredWearMultiplier();
+        double wearMult =
+                configuredWearMultiplier()
+                        * (overWind ? RotorWearAccumulator.OVERWIND_BASE_WEAR : 1);
         if (wearMult <= 0.0) {
             return 0.0;
         }
@@ -402,6 +386,8 @@ public class AdvancedKineticBlockEntity extends EceraSaveBlockEntity
 
     @Override
     protected void saveEcera(EceraTagIO.Writer out) {
+        if (this instanceof IntegratedKineticBlockEntity generator)
+            out.putLong("fe", generator.feStored());
         out.putItems("items", items);
         out.putInt("wear_ticks", wearAccumulator.activeTickCounter());
         out.putDouble("wear_frac", wearAccumulator.fractionalWear());
@@ -409,6 +395,8 @@ public class AdvancedKineticBlockEntity extends EceraSaveBlockEntity
 
     @Override
     protected void loadEcera(EceraTagIO.Reader in) {
+        if (this instanceof IntegratedKineticBlockEntity generator)
+            generator.dynamo.restore(in.getLong("fe", 0L));
         in.loadItems("items", items);
         wearAccumulator.restore(in.getInt("wear_ticks", 0), in.getDouble("wear_frac", 0.0));
         EceraRotorDefinition rotor = resolveInstalledRotorDefinition(items.get(SLOT_ROTOR));
@@ -516,13 +504,7 @@ public class AdvancedKineticBlockEntity extends EceraSaveBlockEntity
     public Component getDisplayName() {
         KineticMachineTier legacy = kineticTierSpec.legacyTier();
         if (legacy != null) {
-            String tierPrefix =
-                    switch (legacy) {
-                        case DURABLE -> "durable";
-                        case OVERCLOCKED -> "overclocked";
-                        case PRECISION -> "precision";
-                        default -> "durable";
-                    };
+            String tierPrefix = legacy == KineticMachineTier.STANDARD ? "durable" : legacy.id();
             String kind = waterType ? "water" : "wind";
             return Component.translatable(
                     "container.ecera." + tierPrefix + "_" + kind + "_kinetic_generator");
@@ -603,7 +585,7 @@ public class AdvancedKineticBlockEntity extends EceraSaveBlockEntity
                 getRotorRemainingHours());
     }
 
-    private static void emitTelemetry(
+    private void emitTelemetry(
             Consumer<Component> out,
             boolean jade,
             net.minecraft.network.chat.MutableComponent tierComponent,
@@ -615,6 +597,11 @@ public class AdvancedKineticBlockEntity extends EceraSaveBlockEntity
             double rotorPct,
             double rotorHours) {
         out.accept(tierComponent.withStyle(ChatFormatting.AQUA));
+        if (getKineticTier().integrated()) {
+            out.accept(
+                    Component.translatable(
+                            jade ? "jade.ecera.generating" : "top.ecera.generating", ku));
+        }
         if (hasRotor) {
             if (rotorDescId != null && !rotorDescId.isEmpty()) {
                 out.accept(

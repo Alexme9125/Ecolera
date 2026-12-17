@@ -5,6 +5,11 @@ import com.ecolera.ecera.gas.GasFurnaceScreen;
 import com.ecolera.ecera.gas.GasGeneratorScreen;
 import com.ecolera.ecera.gas.OrganicFermenterScreen;
 import com.ecolera.ecera.gas.WaterGasMachineScreen;
+import com.ecolera.ecera.fusion.FusionRegistry;
+import com.ecolera.ecera.fusion.FusionRenderer;
+import com.ecolera.ecera.fusion.FusionScreen;
+import com.ecolera.ecera.dynamo.DynamoRegistry;
+import com.ecolera.ecera.dynamo.DynamoScreen;
 import com.ecolera.ecera.storage.StorageRegistry;
 import com.ecolera.ecera.storage.StorageRenderer;
 import com.ecolera.ecera.storage.StorageScreen;
@@ -22,11 +27,15 @@ final class GiantGasClientScreens {
     static void install(IEventBus modBus) {
         modBus.addListener(
                 EntityRenderersEvent.RegisterRenderers.class,
-                event -> event.registerBlockEntityRenderer(
-                        StorageRegistry.TYPE.get(), context -> new StorageRenderer()));
+                event -> {
+                    event.registerBlockEntityRenderer(StorageRegistry.TYPE.get(), context -> new StorageRenderer());
+                    event.registerBlockEntityRenderer(FusionRegistry.TYPE.get(), context -> new FusionRenderer());
+                });
         modBus.addListener(
                 RegisterMenuScreensEvent.class,
                 event -> {
+                    event.register(FusionRegistry.MENU.get(), FusionScreen::new);
+                    event.register(DynamoRegistry.MENU.get(), DynamoScreen::new);
                     event.register(StorageRegistry.MENU.get(), StorageScreen::new);
                     event.register(GiantGasModule.GIANT_MACHINE_MENU.get(), GiantMachineScreen::new);
                     event.register(

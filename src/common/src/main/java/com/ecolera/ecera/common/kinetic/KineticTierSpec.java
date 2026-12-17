@@ -24,9 +24,23 @@ public interface KineticTierSpec {
         return "tooltip.ecera.kinetic." + id().replace(':', '.');
     }
 
-    /** GUI badge sprite index ({@code 0 = durable/standard, 1 = overclocked, 2 = precision}). */
+    /**
+     * GUI badge sprite index ({@code 0 = durable/standard, 1 = overclocked, 2 = precision, 3 =
+     * maglev, 4 = quantum}).
+     */
     default int badgeVariant() {
         return 0;
+    }
+
+    /** Top pixel of this badge in the kinetic generator sprite sheet. */
+    default int badgeY() {
+        return switch (badgeVariant()) {
+            case 1 -> 46;
+            case 2 -> 60;
+            case 3 -> 90;
+            case 4 -> 104;
+            default -> 32;
+        };
     }
 
     /** Returns the matching built-in {@link KineticMachineTier}, or {@code null} for addon tiers. */

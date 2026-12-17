@@ -6,6 +6,7 @@ base.archivesName = "ecera-forge-${mcVersion}"
 
 sourceSets.main.java.srcDir('../shared/src/main/java')
 sourceSets.main.java.srcDir('../../minecraft/shared/src/main/java')
+sourceSets.main.java.srcDir('../../minecraft/pre-26/src/main/java')
 
 def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('4.0.0')
 def mheraJarName = "mhera-forge-${mcVersion}-${mheraVersion}.jar"
@@ -103,6 +104,7 @@ def generatedEceraResources = layout.buildDirectory.dir('generated/ecera-resourc
 def dataGeneratorScript = rootProject.file('assets-gen/generate_data.py')
 def generateEceraResources = tasks.register('generateEceraResources', Exec) {
     onlyIf { dataGeneratorScript.isFile() }
+    inputs.file(rootProject.file('src/common/src/main/resources/ecera/imaginary_gameplay.txt'))
     inputs.property('minecraftTarget', "forge-${mcVersion}")
     if (dataGeneratorScript.isFile()) {
         inputs.file(dataGeneratorScript)

@@ -2,16 +2,24 @@ package com.ecolera.ecera.client;
 
 import com.ecolera.ecera.gas.GasRegistry;
 import com.ecolera.ecera.giant.GiantRegistry;
+import com.ecolera.ecera.rules.WorldRules;
 import com.ecolera.ecera.solar.DyeableSolarHelmetItem;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
+import com.ecolera.ecera.fusion.FusionRegistry;
+import com.ecolera.ecera.fusion.FusionRenderer;
+import com.ecolera.ecera.fusion.FusionScreen;
+import com.ecolera.ecera.dynamo.DynamoRegistry;
+import com.ecolera.ecera.dynamo.DynamoScreen;
 import com.ecolera.ecera.storage.StorageRegistry;
 import com.ecolera.ecera.storage.StorageRenderer;
 import com.ecolera.ecera.storage.StorageScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
@@ -21,6 +29,8 @@ public final class EceraClientSetup {
     private EceraClientSetup() {}
 
     public static void register(IEventBus modBus) {
+        MinecraftForge.EVENT_BUS.addListener(
+                (ClientPlayerNetworkEvent.LoggingOut event) -> WorldRules.syncClient(false));
         modBus.addListener(EceraClientSetup::onClientSetup);
         modBus.addListener(EceraClientSetup::onRegisterRenderers);
         modBus.addListener(EceraClientSetup::onRegisterItemColors);
@@ -29,6 +39,8 @@ public final class EceraClientSetup {
     private static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(
                 () -> {
+                    MenuScreens.register(FusionRegistry.MENU.get(), FusionScreen::new);
+                    MenuScreens.register(DynamoRegistry.MENU.get(), DynamoScreen::new);
                     MenuScreens.register(StorageRegistry.MENU.get(), StorageScreen::new);
                     MenuScreens.register(
                             SolarKineticRegistry.SOLAR_PANEL_MENU.get(), SolarPanelScreen::new);
@@ -76,6 +88,7 @@ public final class EceraClientSetup {
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(FusionRegistry.TYPE.get(), context -> new FusionRenderer());
         event.registerBlockEntityRenderer(StorageRegistry.TYPE.get(), context -> new StorageRenderer());
         event.registerBlockEntityRenderer(
                 SolarKineticRegistry.MOLECULAR_TRANSFORMER_BE.get(),

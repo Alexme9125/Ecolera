@@ -1,6 +1,7 @@
 package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.config.EceraConfig;
+import com.ecolera.ecera.rules.WorldRules;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -71,6 +72,7 @@ public record SolarConfigRecipeCondition(String flag, boolean expected) implemen
         if (flag == null || flag.isEmpty()) {
             return true;
         }
+        if ("imaginary_gameplay".equals(flag)) return !WorldRules.disabled();
         BooleanSupplier evaluator = FLAG_EVALUATORS.get(flag.trim().toLowerCase(Locale.ROOT));
         return evaluator == null || evaluator.getAsBoolean();
     }

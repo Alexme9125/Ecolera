@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:reinforced_iridium_iron_plate> (#c:plates/reinforced_iridium_iron) places 1 §<item;ecera:iridium_iron_plate> at the center with 4 §<item;mhera:alloy> at the corners and 4 §<item;mhera:carbon_plate> on the edges. It is upgraded into §<item;ecera:irradiant_reinforced_plate> either on a crafting table or via wet annealing in the Chemical Reaction Pool."
+          "text": "§<item;ecera:reinforced_iridium_iron_plate> (#c:plates/reinforced_iridium_iron) places 1 §<item;ecera:iridium_iron_plate> at the center with 4 §<item;mhera:alloy> at the corners and 4 §<item;mhera:carbon_plate> on the edges. It is upgraded into §<item;ecera:irradiant_reinforced_plate> either on a crafting table or via wet annealing in the Chemical Reaction Pool. Each §<item;ecera:maglev_wind_kinetic_generator> or §<item;ecera:maglev_water_kinetic_generator> also requires two of these."
         },
         {
           "type": "recipe",

@@ -1,0 +1,83 @@
+{
+  "id": "quantum_wind_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 100,
+  "title": "Quantum Wind Generator",
+  "summary": "Delivers up to 16,384 FE/t directly to cables and stores 40,000,000 FE. Rotor wear is 12.5% of the standard rate.",
+  "icon": "ecera:quantum_wind_kinetic_generator",
+  "tags": [
+    "quantum_wind_kinetic_generator",
+    "wind",
+    "rotor",
+    "kinetic",
+    "FE",
+    "quantum"
+  ],
+  "item_bindings": [
+    "ecera:quantum_wind_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Generation and placement",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:quantum_wind_kinetic_generator> converts shaft power to FE internally. Connect a cable directly to the housing. All sides share a 16,384 FE/t output limit. Stored FE remains available when the rotor stops. An §<link;mhera:mfsu#overview;EV Storage Unit> accepts 8,192 FE/t by default. To store the full output, connect §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> to the input faces of two EV Storage Units."
+        },
+        {
+          "type": "paragraph",
+          "text": "Mount the machine horizontally and leave the rotor disc clear. Wind increases with altitude, rain and thunderstorms. Above the rotor’s safe wind speed, wear quadruples."
+        },
+        {
+          "type": "paragraph",
+          "text": "With a §<item;mhera:carbon_rotor> and a wind reading of 100 MCW, the generator produces 12,000 FE/t. A §<link;ecera:iridium_rotor#overview;Iridium Rotor> at 110 MCW produces 15,840 FE/t."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Default"
+          ],
+          "rows": [
+            [
+              "Shaft multiplier",
+              "80×"
+            ],
+            [
+              "Peak generation",
+              "16,384 FE/t"
+            ],
+            [
+              "Capacity",
+              "40,000,000 FE"
+            ],
+            [
+              "Rotor wear",
+              "12.5%"
+            ],
+            [
+              "Carbon rotor life at safe speed",
+              "1,344 h"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Surround a §<item;ecera:quantum_core> with eight units of the §<link;ecera:maglev_wind_kinetic_generator#overview;Maglev Wind Generator>. Install one rotor in the finished machine."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:quantum_wind_kinetic_generator",
+          "title": "Quantum Wind Generator"
+        }
+      ]
+    }
+  ]
+}

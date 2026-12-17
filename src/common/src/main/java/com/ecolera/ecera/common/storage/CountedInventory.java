@@ -87,8 +87,46 @@ public final class CountedInventory<K> {
         return table(modules).find(key);
     }
 
+    /** Index of an ordinary item, excluding all expansion containers. */
+    public int itemIndex(K key) {
+        return items.index.getOrDefault(key, -1);
+    }
+
+    /**
+     * Record one pending goods transfer for a transactional handler. Run in reverse edit order.
+     * Restoring a removed row must undo the tail swap too, so simulated reads never reorder pages.
+     * The key is immutable and the transaction cannot modify expansion containers.
+     */
+    public Runnable itemUndo(K key) {
+        int index = itemIndex(key);
+        Row<K> before = row(false, index);
+        int oldUsed = used, oldBytes = bytes;
+        long oldRevision = revision;
+        return () -> {
+            if (before == null) {
+                if (itemIndex(key) >= 0) items.remove(key);
+            } else {
+                if (itemIndex(key) < 0 && index < items.rows.size()) {
+                    Row<K> displaced = items.rows.get(index);
+                    items.index.put(displaced.key(), items.rows.size());
+                    items.rows.add(displaced);
+                    items.index.put(before.key(), index);
+                }
+                items.put(before);
+            }
+            used = oldUsed;
+            bytes = oldBytes;
+            revision = oldRevision;
+        };
+    }
+
     /** Adds as many units as fit. A zero allowance denotes an ordinary stored item. */
     public int insert(K key, int requested, int allowance, int keyBytes) {
+        return insert(key, requested, allowance, keyBytes, false);
+    }
+
+    /** Simulation checks the same byte, type and capacity bounds without mutating the table. */
+    public int insert(K key, int requested, int allowance, int keyBytes, boolean simulate) {
         if (key == null || requested <= 0 || allowance < 0) return 0;
         boolean modules = allowance > 0;
         Table<K> table = table(modules);
@@ -102,6 +140,7 @@ public final class CountedInventory<K> {
         int room = modules ? (Integer.MAX_VALUE - capacity) / allowance : capacity - used;
         int moved = Math.min(room, requested);
         if (moved <= 0) return 0;
+        if (simulate) return moved;
         if (old == null) {
             bytes += keyBytes;
             table.put(new Row<>(key, moved, allowance, keyBytes));

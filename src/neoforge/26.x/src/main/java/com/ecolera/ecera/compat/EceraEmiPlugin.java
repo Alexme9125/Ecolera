@@ -2,6 +2,7 @@ package com.ecolera.ecera.compat;
 
 import com.ecolera.ecera.Ecolera;
 import com.ecolera.ecera.giant.GiantGasModule;
+import com.ecolera.ecera.rules.WorldRules;
 import com.ecolera.ecera.solar.EceraDataSync;
 import com.ecolera.ecera.solar.SolarKineticModule;
 import dev.emi.emi.api.EmiEntrypoint;
@@ -34,6 +35,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
+        if (WorldRules.disabled()) registry.removeEmiStacks(stack -> WorldRules.hidden(stack.getItemStack()));
         EmiRecipeCategory mtCategory =
                 new EmiRecipeCategory(
                         id("molecular_transformer"),

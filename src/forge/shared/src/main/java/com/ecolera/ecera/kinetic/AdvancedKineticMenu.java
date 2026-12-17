@@ -1,10 +1,13 @@
 package com.ecolera.ecera.kinetic;
 
+import static com.ecolera.ecera.kinetic.RotorReadout.*;
+
 import com.ecolera.ecera.bridge.EceraRotorHooks;
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
 import com.ecolera.ecera.common.kinetic.KineticTierRegistry;
 import com.ecolera.ecera.common.kinetic.KineticTierSpec;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,11 +20,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
+
 import org.jetbrains.annotations.NotNull;
 
-/** Menu for the 6 Advanced Wind & Water Kinetic Generators aligned to {@code gui_coordinates.json}. */
+/**
+ * Menu for the Advanced Wind & Water Kinetic Generators aligned to {@code gui_coordinates.json}.
+ */
 public final class AdvancedKineticMenu extends AbstractContainerMenu {
 
+    // Keep the two stored-FE halves in their original positions. Generation tops out at 16,384
+    // FE/t.
+    static final int GENERATION = 9;
+    static final int OUTPUT_PERCENT = GENERATION + 1, WEAR_PERCENT = GENERATION + 2;
+    static final int DATA_SLOTS = WEAR_PERCENT + 1;
     private final BlockPos pos;
     private final ContainerData data;
 
@@ -41,7 +52,7 @@ public final class AdvancedKineticMenu extends AbstractContainerMenu {
                         return EceraRotorHooks.isRotor(stack);
                     }
                 },
-                new SimpleContainerData(7));
+                new SimpleContainerData(DATA_SLOTS));
     }
 
     public AdvancedKineticMenu(
@@ -50,28 +61,67 @@ public final class AdvancedKineticMenu extends AbstractContainerMenu {
     }
 
     private AdvancedKineticMenu(
-            int id,
-            Inventory playerInv,
-            BlockPos pos,
-            IItemHandler handler,
-            ContainerData data) {
+            int id, Inventory playerInv, BlockPos pos, IItemHandler handler, ContainerData data) {
         super(SolarKineticRegistry.ADVANCED_KINETIC_MENU.get(), id);
         this.pos = pos;
         this.data = data;
         addDataSlots(data);
 
-        // Rotor slot at (80, 24)
-        addSlot(new SlotItemHandler(handler, 0, 80, 24));
+        // The active rotor well is shared by shaft and integrated models.
+        addSlot(new SlotItemHandler(handler, 0, ROTOR_X, ROTOR_Y));
 
-        // Player inventory (8, 84) & hotbar (8, 142)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(
+                        new Slot(
+                                playerInv,
+                                col + row * 9 + 9,
+                                INVENTORY_X + col * 18,
+                                INVENTORY_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInv, col, INVENTORY_X + col * 18, HOTBAR));
         }
+    }
+
+    RotorReadout readout() {
+        var state =
+                switch (statusCode()) {
+                    case AdvancedKineticBlockEntity.STATUS_OK -> State.RUNNING;
+                    case AdvancedKineticBlockEntity.STATUS_OVERWIND -> State.OVERWIND;
+                    case AdvancedKineticBlockEntity.STATUS_NO_WATER -> State.NO_WATER;
+                    case AdvancedKineticBlockEntity.STATUS_OBSTRUCTED -> State.OBSTRUCTED;
+                    default -> State.NO_ROTOR;
+                };
+        return new RotorReadout(
+                tierSpec(),
+                isWater(),
+                windOrFlow(),
+                rotorLifePercent(),
+                rotorRemainingHours(),
+                0,
+                0,
+                state,
+                data.get(GENERATION),
+                data.get(OUTPUT_PERCENT),
+                data.get(WEAR_PERCENT));
+    }
+
+    /** Reassembles both 16-bit halves, including on clients using signed menu data. */
+    public int storedFe() {
+        return (data.get(GENERATION - 2) & 0xffff) | ((data.get(GENERATION - 1) & 0xffff) << 16);
+    }
+
+    /** Filled pixels in the integrated generator's energy gauge. */
+    public int energyWidth() {
+        int capacity = tier().capacityFe();
+        return capacity == 0 || storedFe() <= 0
+                ? 0
+                : (int)
+                        Math.min(
+                                ENERGY_WIDTH,
+                                Math.max(1, (long) ENERGY_WIDTH * storedFe() / capacity));
     }
 
     public int currentKu() {

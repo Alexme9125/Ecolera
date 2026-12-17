@@ -9,3 +9,4 @@ ext.loaderMetadata = 'modLoader="javafml"\nloaderVersion="[4,)"'
 
 apply from: '../platform.gradle'
 sourceSets.main.java.srcDir('../pre-26.2/src/main/java')
+sourceSets.main.java.srcDir('../../minecraft/pre-26/src/main/java')

@@ -1,0 +1,48 @@
+{
+  "id": "advanced_liquid_heat_exchanger",
+  "category": "fusion",
+  "order": 50,
+  "title": "Advanced Liquid Heat Exchanger",
+  "summary": "Supplies adjacent machines with up to 65,536 HU/t from steam or hot fluids.",
+  "icon": "ecera:advanced_liquid_heat_exchanger",
+  "tags": [
+    "advanced_liquid_heat_exchanger",
+    "Advanced Liquid Heat Exchanger",
+    "fusion",
+    "steam"
+  ],
+  "item_bindings": [
+    "ecera:advanced_liquid_heat_exchanger"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Operation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Place it beside a §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> or connect a pipe. Each 100 mB of regular or superheated steam supplies 100 or 280 HU respectively and returns 1 mB of distilled water."
+        },
+        {
+          "type": "paragraph",
+          "text": "Each mB of hot coolant releases 10 HU and returns 1 mB of coolant. Each 4 mB of hot water releases 1 HU and returns 4 mB of water. Both tanks hold 8,000,000 mB each. All faces share demand. Drain the outlet before changing products. No FE or upgrades are required or accepted."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Upgrade a §<link;mhera:liquid_heat_exchanger#overview;Liquid Heat Exchanger> with heat conductors, an advanced circuit and advanced alloy."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:advanced_liquid_heat_exchanger",
+          "title": "Advanced Liquid Heat Exchanger"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "fusion",
+  "parent": "generators",
+  "order": 30,
+  "icon": "ecera:fusion_core",
+  "title": {
+    "zh_cn": "热核反应堆与蒸汽利用",
+    "en_us": "Fusion and steam"
+  }
+}

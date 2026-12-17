@@ -25,11 +25,25 @@ public final class KineticCalculation {
 
     /** Scales a base wind or water KU value by any {@link KineticTierSpec} output multiplier. */
     public static int scaleOutput(double baseKu, KineticTierSpec tier) {
-        Objects.requireNonNull(tier, "tier");
-        if (baseKu <= 0.0 || !Double.isFinite(baseKu)) {
+        return (int) Math.min(Integer.MAX_VALUE, Math.round(scaleOutputExact(baseKu, tier)));
+    }
+
+    /** Uses configured scaling and the machine's minimum of one KU for a positive shaft sample. */
+    public static int runningOutput(double baseKu, KineticTierSpec tier, double multiplier) {
+        double output = scaled(baseKu, tier, multiplier);
+        return output > 0 ? (int) Math.min(Integer.MAX_VALUE, Math.max(1L, Math.round(output))) : 0;
+    }
+
+    private static double scaled(double baseKu, KineticTierSpec tier, double multiplier) {
+        if (!(baseKu > 0.0)
+                || !Double.isFinite(baseKu)
+                || !(multiplier > 0.0)
+                || !Double.isFinite(multiplier)) {
             return 0;
         }
-        return (int) Math.round(baseKu * tier.outputMultiplier());
+        KineticMachineTier model = tier.legacyTier();
+        double output = baseKu * multiplier;
+        return model != null && model.integrated() ? Math.min(model.ratedFe(), output) : output;
     }
 
     /**
@@ -46,10 +60,7 @@ public final class KineticCalculation {
     /** Scales a base wind or water KU value by any {@link KineticTierSpec} without integer rounding. */
     public static double scaleOutputExact(double baseKu, KineticTierSpec tier) {
         Objects.requireNonNull(tier, "tier");
-        if (baseKu <= 0.0 || !Double.isFinite(baseKu)) {
-            return 0.0;
-        }
-        return baseKu * tier.outputMultiplier();
+        return scaled(baseKu, tier, tier.outputMultiplier());
     }
 
     /**
@@ -86,7 +97,7 @@ public final class KineticCalculation {
     }
 
     /**
-     * Converts kinetic units (KU) to electrical units (FE) using the IC2 standard 4 KU = 4 FE ratio.
+     * Converts kinetic units (KU) to electrical units (FE) at 1 KU per FE.
      *
      * @param ku kinetic output in KU
      * @return equivalent FE ({@code >= 0.0})

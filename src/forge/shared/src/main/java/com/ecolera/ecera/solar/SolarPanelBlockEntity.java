@@ -9,6 +9,7 @@ import com.ecolera.ecera.common.solar.SolarPanelEngine;
 import com.ecolera.ecera.common.solar.SolarTier;
 import com.ecolera.ecera.common.solar.SolarTierSpec;
 import com.ecolera.ecera.config.EceraConfig;
+import com.ecolera.ecera.rules.WorldRules;
 import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldEnergy;
@@ -233,6 +234,7 @@ public class SolarPanelBlockEntity extends BlockEntity
     }
 
     public void serverTick() {
+        if (WorldRules.blocked(getBlockState())) return;
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -266,7 +268,7 @@ public class SolarPanelBlockEntity extends BlockEntity
     @Override
     public void onLoad() {
         super.onLoad();
-        if (level instanceof ServerLevel) {
+        if (level instanceof ServerLevel && !WorldRules.blocked(getBlockState())) {
             WorldEnergy.connect(this);
         }
     }
@@ -318,17 +320,18 @@ public class SolarPanelBlockEntity extends BlockEntity
 
     @Override
     public boolean source() {
-        return true;
+        return !WorldRules.blocked(getBlockState());
     }
 
     @Override
     public double offer() {
-        return engine.offeredEnergy();
+        return WorldRules.blocked(getBlockState()) ? 0 : engine.offeredEnergy();
     }
 
 
     @Override
     public double draw(double amount) {
+        if (WorldRules.blocked(getBlockState())) return 0;
         double drawn = engine.drawEnergy(amount);
         if (drawn > 0.0) {
             setChanged();
@@ -412,5 +415,5 @@ public class SolarPanelBlockEntity extends BlockEntity
     public long maxReceive() { return 0; }
 
     @Override
-    public long maxExtract() { return (long) engine.outputLimit(); }
+    public long maxExtract() { return WorldRules.blocked(getBlockState()) ? 0 : (long) engine.outputLimit(); }
 }

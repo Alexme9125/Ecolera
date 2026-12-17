@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 60,
   "title": "Precision Water Kinetic Generator",
-  "summary": "Top-tier six-directional hydro kinetic turbine combining 240% current KU/t output scaling with 50% rotor wear.",
+  "summary": "Delivers 2.4 times the kinetic output of a standard water turbine at half the rotor wear. Upgrades to the Maglev Water Generator.",
   "icon": "ecera:precision_water_kinetic_generator",
   "tags": [
     "precision_water_kinetic_generator",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:precision_water_kinetic_generator> is the top hydro kinetic tier in Ecolera. It outputs 240% of base current KU/t and cuts rotor wear to 50%. In a deep ocean biome with a §<item;mhera:carbon_rotor>, output reaches up to 432 KU/t (432 FE/t through an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator>) with a 336-hour rotor lifespan."
+          "text": "With a §<item;mhera:carbon_rotor>, the §<item;ecera:precision_water_kinetic_generator> produces 360 KU/t at a flow reading of 100. Face the front of a §<link;mhera:kinetic_generator#overview;Kinetic Generator> toward the rear shaft for 360 FE/t."
         },
         {
           "type": "table",
@@ -85,7 +85,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place either a §<item;ecera:durable_water_kinetic_generator> or an §<item;ecera:overclocked_water_kinetic_generator> at the center, surrounded by 2 §<item;mhera:iridium>, 1 §<item;ecera:sunnarium_alloy>, 2 §<item;mhera:carbon_plate>, 1 §<item;mhera:lapotron_crystal>, 1 §<item;mhera:advanced_machine>, and 1 §<item;mhera:advanced_circuit>."
+          "text": "Place a §<link;ecera:durable_water_kinetic_generator#overview;Durable Water Kinetic Generator> or §<link;ecera:overclocked_water_kinetic_generator#overview;Overclocked Water Kinetic Generator> in the center, an §<item;mhera:advanced_circuit> above it, a §<item;mhera:carbon_plate> on each side and an §<item;mhera:alloy> in each bottom corner. Keep the Kinetic Generator for the upgrade to the §<link;ecera:maglev_water_kinetic_generator#overview;Maglev Water Generator>."
         },
         {
           "type": "recipe",

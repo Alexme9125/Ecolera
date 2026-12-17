@@ -1,0 +1,85 @@
+{
+  "id": "maglev_wind_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 80,
+  "title": "磁悬浮风力发电机",
+  "summary": "直接输出 FE，最高 2,048 FE/t，可储存 4,000,000 FE。转子磨损为普通机型的 25%。",
+  "icon": "ecera:maglev_wind_kinetic_generator",
+  "tags": [
+    "maglev_wind_kinetic_generator",
+    "wind",
+    "rotor",
+    "kinetic",
+    "FE",
+    "maglev",
+    "磁悬浮风力发电机",
+    "风电"
+  ],
+  "item_bindings": [
+    "ecera:maglev_wind_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "发电与架设",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:maglev_wind_kinetic_generator> 内置动能发电机，可直接连接导线。各面共用 2,048 FE/t 的输出上限。停转后，机内储电仍可供给电网。"
+        },
+        {
+          "type": "paragraph",
+          "text": "机组可水平朝向四个方向。转子前方的旋转范围内须留空。高处风力较强，降雨和雷暴还会提高风速。超过转子的安全风速时，磨损速度变为平时的 4 倍。"
+        },
+        {
+          "type": "paragraph",
+          "text": "发电量取决于风力、转子效率和机型。装入 §<item;mhera:carbon_rotor>，风力读数为 100 MCW 时发电量为 1,500 FE/t。换用 §<link;ecera:iridium_rotor#overview;铱转子>，读数为 110 MCW 时可发出 1,980 FE/t。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数",
+            "默认值"
+          ],
+          "rows": [
+            [
+              "动能倍率",
+              "10×"
+            ],
+            [
+              "最大发电量",
+              "2,048 FE/t"
+            ],
+            [
+              "储能上限",
+              "4,000,000 FE"
+            ],
+            [
+              "转子磨损",
+              "25%"
+            ],
+            [
+              "碳转子寿命（安全风速下）",
+              "672 小时"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "将 §<link;ecera:precision_wind_kinetic_generator#overview;精密风力动能发生机> 与 §<link;mhera:kinetic_generator#overview;动能发电机> 合并，另需 2 块 §<item;ecera:reinforced_iridium_iron_plate>、2 块 §<item;ecera:enriched_sunnarium_alloy>、2 块 §<item;mhera:advanced_circuit> 和 1 个 §<item;mhera:lapotron_crystal>。8 台同型机组可与量子核心合成 §<link;ecera:quantum_wind_kinetic_generator#overview;量子风力发电机>。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:maglev_wind_kinetic_generator",
+          "title": "磁悬浮风力发电机"
+        }
+      ]
+    }
+  ]
+}

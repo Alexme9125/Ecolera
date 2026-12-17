@@ -23,7 +23,7 @@
 
 ## 2. Complete Registry ID Table (`ecera:*`)
 
-### 2.1 Blocks (with matching BlockItems unless fluid block) — 23 Placeable Blocks + 3 Fluid Blocks
+### 2.1 Blocks (with matching BlockItems unless fluid block) — 40 Placeable Blocks + 3 Fluid Blocks
 
 | Category | Registry Path | Block Class / Role | Facing / States |
 | --- | --- | --- | --- |
@@ -33,12 +33,29 @@
 | Solar | `quantum_solar_panel` | Solar Panel (16384/8192 FE/t, 40M FE, 32768 FE/t output) | `facing` (H4) |
 | Creative | `quantum_generator` | Creative Quantum Generator (no recipe) | `facing` (H4), `active` |
 | Transmutation | `molecular_transformer` | Molecular Transformer (3D BER + plasma core) | `facing` (H4), `active` (light 12) |
+| Kinetic | `dual_kinetic_generator` | Dual-Shaft Kinetic Generator, 8,192 FE/t, 819,200 FE | `facing` (6-dir), `active` |
+| Kinetic | `quad_kinetic_generator` | Four-Shaft Kinetic Generator, 32,768 FE/t, 3,276,800 FE | `active` |
+| Kinetic | `quantum_kinetic_generator` | Quantum Kinetic Generator, 131,072 FE/t, 13,107,200 FE | `active` |
+| Fusion | `extreme_voltage_cable` | 1,048,576 FE/t · 6 px | Six arms, `waterlogged` |
+| Fusion | `superconducting_cable` | 8,388,608 FE/t · 8 px | Six arms, `waterlogged` |
+| Fusion | `iridium_fluid_pipe` | 524,288 mB/t · 8 px | Six arms, `waterlogged` |
+| Fusion | `reinforced_iridium_fluid_pipe` | 4,194,304 mB/t · 10 px | Six arms, `waterlogged` |
+| Fusion | `fusion_core` | One core per solid 5×5×5 cube, 200,000,000 FE capacity | `phase` (0-3) |
+| Fusion | `electromagnetic_frame` | 36 edge segments | None |
+| Fusion | `fusion_casing` | 80 transparent blocks | None |
+| Fusion | `fusion_control_hub` | 8 shared access points, 131,072 FE/t per hub | `phase` (0-3) |
+| Fusion | `advanced_liquid_heat_exchanger` | Condensing exchanger, 65,536 HU/t | `phase` (0-3) |
+| Fusion | `advanced_steam_kinetic_generator` | Condensing turbine, 1,048,576 KU/t | `phase` (0-3) |
 | Adv Wind | `durable_wind_kinetic_generator` | Wind Kinetic (0.80× KU, 0.50× wear) | `facing` (H4), `active` |
 | Adv Wind | `overclocked_wind_kinetic_generator` | Wind Kinetic (2.20× KU, 2.00× wear) | `facing` (H4), `active` |
 | Adv Wind | `precision_wind_kinetic_generator` | Wind Kinetic (2.40× KU, 0.50× wear) | `facing` (H4), `active` |
+| Adv Wind | `maglev_wind_kinetic_generator` | Integrated dynamo (10× KU, 0.25× wear, 2,048 FE/t, 4M FE) | `facing` (H4), `active` |
+| Adv Wind | `quantum_wind_kinetic_generator` | Integrated dynamo (80× KU, 0.125× wear, 16,384 FE/t, 40M FE) | `facing` (H4), `active` |
 | Adv Water | `durable_water_kinetic_generator` | Water Kinetic (0.80× KU, 0.50× wear) | `facing` (6-dir), `active` |
 | Adv Water | `overclocked_water_kinetic_generator` | Water Kinetic (2.20× KU, 2.00× wear) | `facing` (6-dir), `active` |
 | Adv Water | `precision_water_kinetic_generator` | Water Kinetic (2.40× KU, 0.50× wear) | `facing` (6-dir), `active` |
+| Adv Water | `maglev_water_kinetic_generator` | Integrated dynamo (10× KU, 0.25× wear, 2,048 FE/t, 4M FE) | `facing` (6-dir), `active` |
+| Adv Water | `quantum_water_kinetic_generator` | Integrated dynamo (80× KU, 0.125× wear, 16,384 FE/t, 40M FE) | `facing` (6-dir), `active` |
 | Giant Machine | `giant_macerator_unit` | 3×3×3 Giant Macerator Unit | `facing` (H4), `formed`, `active`, `role` (`UNFORMED/CORE/CORNER/FRONT/SHELL`) |
 | Giant Machine | `giant_compressor_unit` | 3×3×3 Giant Compressor Unit | same |
 | Giant Machine | `giant_recycler_unit` | 3×3×3 Giant Recycler Unit | same |
@@ -91,7 +108,8 @@ Package root: `com.ecolera.ecera.common` (MUST compile with Java 17 and have ZER
    - `SolarHelmetSpec` (enum: `ADVANCED`, `HYBRID`, `ULTIMATE_HYBRID`) + `SolarHelmetEngine` (per-stack/per-player state, charging order: feet → legs → chest → offhand → main inventory → self).
 2. `com.ecolera.ecera.common.kinetic`:
    - `RotorSpec` (enum: `WOOD("mhera:wooden_rotor", 10_800, 60, 70, 5, 4, false)`, `BRONZE("mhera:bronze_rotor", 86_400, 75, 100, 7, 4, true)`, `IRON("mhera:iron_rotor", 86_400, 75, 100, 7, 4, true)`, `STEEL("mhera:steel_rotor", 172_800, 90, 120, 9, 6, true)`, `CARBON("mhera:carbon_rotor", 604_800, 110, 150, 11, 8, true)`).
-   - `KineticMachineTier` (enum: `STANDARD(1.0, 1.0)`, `DURABLE(0.80, 0.50)`, `OVERCLOCKED(2.20, 2.00)`, `PRECISION(2.40, 0.50)`).
+   - `KineticMachineTier` (enum: `STANDARD(1.0, 1.0)`, `DURABLE(0.80, 0.50)`, `OVERCLOCKED(2.20, 2.00)`, `PRECISION(2.40, 0.50)`, `MAGLEV(10, 0.25)`, `QUANTUM(80, 0.125)`).
+   - `ShaftBank` samples loaded neighbors once per tick. `KineticDynamo` shares a single output allowance across the FE grid and external capabilities. An empty buffer accepts up to the rated KU/t and each KU credits 1 FE.
    - `RotorWearAccumulator` — fractional wear accumulator; every 20 active ticks adds `(overWind ? 4.0 : 1.0) * tier.wearMultiplier()`, returns whole durability points to deduct (`int`).
 3. `com.ecolera.ecera.common.giant`:
    - `GiantMachineKind` (enum/registry extensible via `GiantMachineSpec`: `MACERATOR`, `COMPRESSOR`, `RECYCLER`, `EXTRACTOR`, `ORE_WASHER`).
@@ -141,7 +159,7 @@ Package root: `com.ecolera.ecera.common` (MUST compile with Java 17 and have ZER
      - Bidirectional `EceraRotorRegistry` ↔ `com.machinera.mhera.power.RotorRegistry` shared rotor bus
 2. **Public Contract Inheritance (zero Mixins)**:
    - `EceraPowerConnectable extends CableConnectable` (implemented by electrical blocks)
-   - `EceraKineticSource extends WorldKineticSource` + `WindMeterTarget` (implemented by `AdvancedKineticBlockEntity`)
+   - `AdvancedKineticBlockEntity` implements `EceraKineticSource` and `WindMeterTarget`. Maglev and Quantum use `IntegratedKineticBlockEntity` with one internal FE buffer, shared output limits and no external KU draw.
    - `EceraElectricItem extends EuItem` + unified `EuItems` calls (implemented by `SolarHelmetItem`)
    - `EceraArmorSuitBridge extends ArmorEffects.SuitPiece` (Nano / Quantum complete-suit integration)
    - `GiantRecipeAdapter` queries `ProcessingMachine`, `WorkshopRecipeRegistry.recipesFor(ORE_WASHER)`, `WorkshopRecipeRegistry.isExcludedFromRecycling(stack)`, and `CellPlatform.containsFluid(stack)` directly with zero reflection or TSV fallbacks.
@@ -153,14 +171,16 @@ Package root: `com.ecolera.ecera.common` (MUST compile with Java 17 and have ZER
 
 All paths strictly lowercase `[a-z0-9/._-]`:
 - Block textures: `assets/ecera/textures/block/<name>.png` (with `_top`, `_bottom`, `_side`, `_front`, `_front_active`, `_port_full`, `_port_in`, `_port_out`, `_port_blocked`, etc.)
-- Item textures: `assets/ecera/textures/item/<name>.png` (hybrid/ultimate helmets also have `_overlay.png` for dyeing layer1)
-- Armor textures: `assets/ecera/textures/models/armor/advanced_solar_layer_1.png`, `hybrid_solar_layer_1.png`, `hybrid_solar_layer_1_overlay.png`, `ultimate_hybrid_solar_layer_1.png`, `ultimate_hybrid_solar_layer_1_overlay.png`
+- Item textures use `assets/ecera/textures/item/<name>.png`. Solar helmets use 16×16 icons. Hybrid and Ultimate Hybrid dye the shell on `layer0` and keep the visor, lights and solar cells on the fixed-color `_overlay.png` on `layer1`.
+- Solar helmets use identical 128×64 head textures in `assets/ecera/textures/models/armor/<tier>_layer_1.png` and `assets/ecera/textures/entity/equipment/humanoid/<tier>.png`. The tiers are `advanced_solar` (Nano), `hybrid_solar` and `ultimate_hybrid_solar` (Quantum). Both Quantum variants include a matching `_overlay.png` in each directory.
 - Fluid textures: `assets/ecera/textures/block/fluid/<fluid>_still.png` & `<fluid>_flow.png` (with `.mcmeta` animation)
 - 3D MT model textures: `assets/ecera/textures/entity/molecular_transformer.png`, `plasma.png` (4×4 grid), `particles.png` (8×8 grid)
 - GUI textures:
   - `assets/ecera/textures/gui/solar_panel.png` (194×168, includes sun/moon/rain icons + energy bar)
+  - `assets/ecera/textures/gui/fusion_plant.png` (250×246, shared tanks and five burn rates)
   - `assets/ecera/textures/gui/quantum_generator.png` (176×193)
   - `assets/ecera/textures/gui/molecular_transformer.png` (220×193)
+  - `assets/ecera/textures/gui/shaft_dynamo.png` (228×212, six shaft readings, input and output meters, buffer)
   - `assets/ecera/textures/gui/kinetic_generator.png` (176×166, LCD + rotor durability bar + tier badge)
   - `assets/ecera/textures/gui/giant_machine.png` (256×236, redesigned Machinera blue-slate sci-fi layout: 3×3 input with 9 micro-progress bars, central FE core + optional 64k mB water column, 3×3 output, 4 upgrade slots, battery slot, side access gear button + 8-corner port matrix overlay!)
   - `assets/ecera/textures/gui/water_gas_machine.png` (176×180, solar status + water/gas dual tanks + coal dust + cell slots + upgrades)

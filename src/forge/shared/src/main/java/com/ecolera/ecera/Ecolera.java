@@ -13,6 +13,7 @@ import com.ecolera.ecera.gas.GasRegistry;
 import com.ecolera.ecera.giant.GiantRegistry;
 import com.ecolera.ecera.network.EceraNetwork;
 import com.ecolera.ecera.registry.EceraRegistries;
+import com.ecolera.ecera.rules.RuleEvents;
 import com.ecolera.ecera.solar.EceraElectricalTooltips;
 import com.ecolera.ecera.solar.SolarHelmetItem;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
@@ -80,6 +81,8 @@ public final class Ecolera {
 
         // Trigger static registry declarations across all 6 gameplay modules.
         SolarKineticRegistry.bootstrap();
+        com.ecolera.ecera.fusion.FusionRegistry.bootstrap();
+        com.ecolera.ecera.dynamo.DynamoRegistry.bootstrap();
         com.ecolera.ecera.storage.StorageRegistry.bootstrap();
         GiantRegistry.bootstrap();
         GasRegistry.bootstrap();
@@ -91,6 +94,7 @@ public final class Ecolera {
         modBus.addListener(this::onInterModEnqueue);
 
         IEventBus gameBus = MinecraftForge.EVENT_BUS;
+        RuleEvents.install(modBus, gameBus);
         gameBus.addListener(this::onPlayerLoggedOut);
         gameBus.addListener(EventPriority.LOW, this::onRightClickBlock);
         gameBus.addListener(EceraElectricalTooltips::onItemTooltip);

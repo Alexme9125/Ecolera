@@ -6,6 +6,7 @@ import com.ecolera.ecera.common.giant.GiantCornerPort;
 import com.ecolera.ecera.common.solar.QuantumGeneratorEngine;
 import com.ecolera.ecera.giant.GiantMachineBlockEntity;
 import com.ecolera.ecera.giant.GiantMachineMenu;
+import com.ecolera.ecera.rules.WorldRules;
 import com.ecolera.ecera.solar.QuantumGeneratorBlockEntity;
 import com.ecolera.ecera.solar.QuantumGeneratorMenu;
 import java.util.function.Supplier;
@@ -15,12 +16,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Forge 1.19.2 {@link SimpleChannel} networking for Ecolera interactive machine GUIs. */
 public final class EceraNetwork {
 
-    private static final String PROTOCOL = "4";
+    private static final String PROTOCOL = "5";
 
     public static final SimpleChannel CHANNEL =
             NetworkRegistry.newSimpleChannel(
@@ -59,6 +61,20 @@ public final class EceraNetwork {
                 .decoder(GiantAutoSpreadTogglePacket::decode)
                 .consumerMainThread(GiantAutoSpreadTogglePacket::handle)
                 .add();
+        CHANNEL.messageBuilder(RulePacket.class, nextId++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((packet, buf) -> buf.writeBoolean(packet.disabled()))
+                .decoder(buf -> new RulePacket(buf.readBoolean()))
+                .consumerMainThread((packet, context) -> {
+                    WorldRules.syncClient(packet.disabled());
+                    context.get().setPacketHandled(true);
+                }).add();
+    }
+
+    private record RulePacket(boolean disabled) {}
+
+    /** Sends the startup choice before the client's ingredient indexes are populated. */
+    public static void syncRule(ServerPlayer player) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new RulePacket(WorldRules.disabled()));
     }
 
     /** Sends a validated Quantum Generator GUI button click to the server. */

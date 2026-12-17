@@ -1,0 +1,44 @@
+{
+  "id": "electromagnetic_frame",
+  "category": "fusion",
+  "order": 20,
+  "title": "电磁框架",
+  "summary": "沿热核反应堆的十二条棱放置，每座需要 36 个。",
+  "icon": "ecera:electromagnetic_frame",
+  "tags": [
+    "electromagnetic_frame",
+    "电磁框架",
+    "聚变",
+    "蒸汽"
+  ],
+  "item_bindings": [
+    "ecera:electromagnetic_frame"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "用途与操作",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "顶层、底层各用 12 个框架。中间三层各用 4 个，竖直连接上下对应的§<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>。棱上无需接线。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "以磁化机、线圈、高级合金和玻璃纤维导线合成。每次得到 4 个，搭建一座需要合成 9 次。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:electromagnetic_frame",
+          "title": "电磁框架"
+        }
+      ]
+    }
+  ]
+}

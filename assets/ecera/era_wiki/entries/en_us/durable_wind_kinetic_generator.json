@@ -100,7 +100,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 1 §<item;mhera:wind_kinetic_generator>, 4 §<item;mhera:alloy>, 2 Steel Plates, and 2 Rubber. It can later be upgraded directly into a §<item;ecera:precision_wind_kinetic_generator>."
+          "text": "Place an §<item;mhera:iron_plate> above and below the §<item;mhera:wind_kinetic_generator> and one §<item;mhera:rubber> on either side. The next model is the §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generator>."
         },
         {
           "type": "recipe",

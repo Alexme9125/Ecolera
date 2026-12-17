@@ -4,7 +4,7 @@
   "order": 20,
   "icon": "ecera:precision_wind_kinetic_generator",
   "title": {
-    "zh_cn": "风力与流体动能发生机",
-    "en_us": "Wind and water kinetic generators"
+    "zh_cn": "风力、水力与动能发电",
+    "en_us": "Turbines and kinetic generators"
   }
 }

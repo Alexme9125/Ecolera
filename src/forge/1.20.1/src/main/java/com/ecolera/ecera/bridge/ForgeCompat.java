@@ -1,5 +1,9 @@
 package com.ecolera.ecera.bridge;
 
+import com.ecolera.ecera.rules.WorldRules;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.Registry;
 import com.ecolera.ecera.Ecolera;
 import com.ecolera.ecera.registry.EceraRegistries;
 import com.ecolera.ecera.solar.SolarHelmetItem;
@@ -39,6 +43,10 @@ import org.jetbrains.annotations.Nullable;
 /** Forge 1.20.1 version-specific compatibility shim consumed by {@code src/forge/shared}. */
 public final class ForgeCompat {
 
+    /** Vanilla loot condition registry for the current Forge generation. */
+    public static final ResourceKey<Registry<LootItemConditionType>> LOOT_CONDITIONS =
+            Registries.LOOT_CONDITION_TYPE;
+
     public static final String TARGET_LABEL = "Forge 1.20.1";
 
     private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
@@ -64,6 +72,7 @@ public final class ForgeCompat {
                                                         EceraRegistries.ITEMS.getEntries()) {
                                                     Item item = entry.get();
                                                     ItemStack base = new ItemStack(item);
+                                                    if (WorldRules.hidden(base)) continue;
                                                     output.accept(base);
                                                     added.add(base);
                                                     if (item instanceof SolarHelmetItem helmet) {
@@ -78,7 +87,7 @@ public final class ForgeCompat {
                                                         Ecolera.extraCreativeTabItems()) {
                                                     ItemStack extra = supplier.get();
                                                     if (extra != null
-                                                            && !extra.isEmpty()
+                                                            && !extra.isEmpty() && !WorldRules.hidden(extra)
                                                             && added.stream()
                                                                     .noneMatch(
                                                                             e ->

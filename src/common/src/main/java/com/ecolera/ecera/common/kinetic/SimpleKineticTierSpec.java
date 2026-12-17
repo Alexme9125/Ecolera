@@ -7,9 +7,9 @@ import java.util.Objects;
  *
  * @param id               unique tier identifier (e.g. {@code "myaddon:ultra_precision"})
  * @param outputMultiplier KU output multiplier ({@code > 0})
- * @param wearMultiplier   rotor durability wear multiplier ({@code >= 0})
- * @param tooltipKey       localization key for badge tooltip
- * @param badgeVariant     GUI badge sprite variant ({@code 0..2})
+ * @param wearMultiplier rotor durability wear multiplier ({@code >= 0})
+ * @param tooltipKey localization key for badge tooltip
+ * @param badgeVariant GUI badge sprite variant ({@code 0..4})
  */
 public record SimpleKineticTierSpec(
         String id,
@@ -31,10 +31,11 @@ public record SimpleKineticTierSpec(
             throw new IllegalArgumentException("wearMultiplier must be finite and >= 0");
         }
         id = id.trim();
-        tooltipKey = (tooltipKey == null || tooltipKey.isBlank())
-                ? "tooltip.ecera.kinetic." + id.replace(':', '.')
-                : tooltipKey.trim();
-        badgeVariant = Math.max(0, Math.min(2, badgeVariant));
+        tooltipKey =
+                (tooltipKey == null || tooltipKey.isBlank())
+                        ? "tooltip.ecera.kinetic." + id.replace(':', '.')
+                        : tooltipKey.trim();
+        badgeVariant = Math.max(0, Math.min(4, badgeVariant));
     }
 
     public SimpleKineticTierSpec(String id, double outputMultiplier, double wearMultiplier) {

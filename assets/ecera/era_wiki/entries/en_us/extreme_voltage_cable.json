@@ -1,0 +1,48 @@
+{
+  "id": "extreme_voltage_cable",
+  "category": "fusion",
+  "order": 70,
+  "title": "Extreme Voltage Cable",
+  "summary": "Carries 1,048,576 FE/t per segment, enough for all eight fusion hubs at their rated input.",
+  "icon": "ecera:extreme_voltage_cable",
+  "tags": [
+    "extreme_voltage_cable",
+    "Extreme Voltage Cable",
+    "fusion",
+    "cable"
+  ],
+  "item_bindings": [
+    "ecera:extreme_voltage_cable"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Connections",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Branch the line to one §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> at each corner. Each hub accepts 131,072 FE/t. With all eight supplied at full power, the reactor needs 96 ticks to store 100,000,000 FE for ignition from empty."
+        },
+        {
+          "type": "paragraph",
+          "text": "Branches share the rating of every common segment. A section of §<link;mhera:uhv_cable#overview;Ultra High Voltage Cable> limits all traffic through that section to 131,072 FE/t."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Combine three Ultra High Voltage Cables with four carbon plates and two iridium iron plates for three cables."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:extreme_voltage_cable",
+          "title": "Extreme Voltage Cable"
+        }
+      ]
+    }
+  ]
+}

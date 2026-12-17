@@ -89,7 +89,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 1 §<item;mhera:water_kinetic_generator>, 4 §<item;mhera:alloy>, 2 Steel Plates, and 2 Rubber. Water kinetic units reject the §<item;mhera:wooden_rotor>; install Bronze, Iron, Steel, or Carbon rotors."
+          "text": "Place an §<item;mhera:iron_plate> above and below the §<item;mhera:water_kinetic_generator> and one §<item;mhera:rubber> on either side. The next model is the §<link;ecera:precision_water_kinetic_generator#overview;Precision Water Kinetic Generator>."
         },
         {
           "type": "recipe",

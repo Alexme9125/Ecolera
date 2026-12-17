@@ -5,11 +5,13 @@ import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
 import com.ecolera.ecera.common.solar.SolarHelmetSpec;
 import com.ecolera.ecera.common.solar.SolarTier;
+import com.ecolera.ecera.kinetic.AdvancedKineticBlock;
 import com.ecolera.ecera.kinetic.AdvancedKineticBlockEntity;
 import com.ecolera.ecera.kinetic.AdvancedKineticMenu;
 import com.ecolera.ecera.kinetic.AdvancedWaterKineticBlock;
 import com.ecolera.ecera.kinetic.AdvancedWindKineticBlock;
 import com.ecolera.ecera.kinetic.IridiumRotorItem;
+import com.ecolera.ecera.rules.RuleItems;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
@@ -137,7 +139,7 @@ public final class SolarKineticModule {
                                                             ? 12
                                                             : 0));
 
-    // ---- Blocks: 6 Advanced Wind & Water Kinetic Generators ----
+    // ---- Blocks: Advanced Wind & Water Kinetic Generators ----
 
     public static final DeferredBlock<AdvancedWindKineticBlock> DURABLE_WIND_KINETIC_GENERATOR =
             SolarPlatform.registerBlock(
@@ -158,6 +160,20 @@ public final class SolarKineticModule {
                     BLOCKS,
                     EceraIds.PRECISION_WIND_KINETIC_GENERATOR,
                     props -> new AdvancedWindKineticBlock(props, KineticMachineTier.PRECISION),
+                    SolarKineticModule::machineProperties);
+
+    public static final DeferredBlock<AdvancedWindKineticBlock> MAGLEV_WIND_KINETIC_GENERATOR =
+            SolarPlatform.registerBlock(
+                    BLOCKS,
+                    EceraIds.MAGLEV_WIND_KINETIC_GENERATOR,
+                    props -> new AdvancedWindKineticBlock(props, KineticMachineTier.MAGLEV),
+                    SolarKineticModule::machineProperties);
+
+    public static final DeferredBlock<AdvancedWindKineticBlock> QUANTUM_WIND_KINETIC_GENERATOR =
+            SolarPlatform.registerBlock(
+                    BLOCKS,
+                    EceraIds.QUANTUM_WIND_KINETIC_GENERATOR,
+                    props -> new AdvancedWindKineticBlock(props, KineticMachineTier.QUANTUM),
                     SolarKineticModule::machineProperties);
 
     public static final DeferredBlock<AdvancedWaterKineticBlock> DURABLE_WATER_KINETIC_GENERATOR =
@@ -184,7 +200,21 @@ public final class SolarKineticModule {
                     props -> new AdvancedWaterKineticBlock(props, KineticMachineTier.PRECISION),
                     SolarKineticModule::machineProperties);
 
-    // ---- BlockItems (12) ----
+    public static final DeferredBlock<AdvancedWaterKineticBlock> MAGLEV_WATER_KINETIC_GENERATOR =
+            SolarPlatform.registerBlock(
+                    BLOCKS,
+                    EceraIds.MAGLEV_WATER_KINETIC_GENERATOR,
+                    props -> new AdvancedWaterKineticBlock(props, KineticMachineTier.MAGLEV),
+                    SolarKineticModule::machineProperties);
+
+    public static final DeferredBlock<AdvancedWaterKineticBlock> QUANTUM_WATER_KINETIC_GENERATOR =
+            SolarPlatform.registerBlock(
+                    BLOCKS,
+                    EceraIds.QUANTUM_WATER_KINETIC_GENERATOR,
+                    props -> new AdvancedWaterKineticBlock(props, KineticMachineTier.QUANTUM),
+                    SolarKineticModule::machineProperties);
+
+    // ---- BlockItems ----
 
     public static final DeferredItem<BlockItem> ADVANCED_SOLAR_PANEL_ITEM =
             ITEMS.registerSimpleBlockItem(ADVANCED_SOLAR_PANEL);
@@ -193,7 +223,7 @@ public final class SolarKineticModule {
     public static final DeferredItem<BlockItem> ULTIMATE_HYBRID_SOLAR_PANEL_ITEM =
             ITEMS.registerSimpleBlockItem(ULTIMATE_HYBRID_SOLAR_PANEL);
     public static final DeferredItem<BlockItem> QUANTUM_SOLAR_PANEL_ITEM =
-            ITEMS.registerSimpleBlockItem(QUANTUM_SOLAR_PANEL);
+            SolarPlatform.registerWorldBlockItem(ITEMS, EceraIds.QUANTUM_SOLAR_PANEL, QUANTUM_SOLAR_PANEL);
     public static final DeferredItem<BlockItem> QUANTUM_GENERATOR_ITEM =
             ITEMS.registerSimpleBlockItem(QUANTUM_GENERATOR);
     public static final DeferredItem<BlockItem> MOLECULAR_TRANSFORMER_ITEM =
@@ -204,12 +234,20 @@ public final class SolarKineticModule {
             ITEMS.registerSimpleBlockItem(OVERCLOCKED_WIND_KINETIC_GENERATOR);
     public static final DeferredItem<BlockItem> PRECISION_WIND_KINETIC_GENERATOR_ITEM =
             ITEMS.registerSimpleBlockItem(PRECISION_WIND_KINETIC_GENERATOR);
+    public static final DeferredItem<BlockItem> MAGLEV_WIND_KINETIC_GENERATOR_ITEM =
+            SolarPlatform.registerWorldBlockItem(ITEMS, EceraIds.MAGLEV_WIND_KINETIC_GENERATOR, MAGLEV_WIND_KINETIC_GENERATOR);
+    public static final DeferredItem<BlockItem> QUANTUM_WIND_KINETIC_GENERATOR_ITEM =
+            SolarPlatform.registerWorldBlockItem(ITEMS, EceraIds.QUANTUM_WIND_KINETIC_GENERATOR, QUANTUM_WIND_KINETIC_GENERATOR);
     public static final DeferredItem<BlockItem> DURABLE_WATER_KINETIC_GENERATOR_ITEM =
             ITEMS.registerSimpleBlockItem(DURABLE_WATER_KINETIC_GENERATOR);
     public static final DeferredItem<BlockItem> OVERCLOCKED_WATER_KINETIC_GENERATOR_ITEM =
             ITEMS.registerSimpleBlockItem(OVERCLOCKED_WATER_KINETIC_GENERATOR);
     public static final DeferredItem<BlockItem> PRECISION_WATER_KINETIC_GENERATOR_ITEM =
             ITEMS.registerSimpleBlockItem(PRECISION_WATER_KINETIC_GENERATOR);
+    public static final DeferredItem<BlockItem> MAGLEV_WATER_KINETIC_GENERATOR_ITEM =
+            SolarPlatform.registerWorldBlockItem(ITEMS, EceraIds.MAGLEV_WATER_KINETIC_GENERATOR, MAGLEV_WATER_KINETIC_GENERATOR);
+    public static final DeferredItem<BlockItem> QUANTUM_WATER_KINETIC_GENERATOR_ITEM =
+            SolarPlatform.registerWorldBlockItem(ITEMS, EceraIds.QUANTUM_WATER_KINETIC_GENERATOR, QUANTUM_WATER_KINETIC_GENERATOR);
 
     // ---- Standalone ASP 2 Crafting Materials (13 exact IDs; Uranium Ingot reuses mhera:uranium_ingot) ----
 
@@ -238,7 +276,7 @@ public final class SolarKineticModule {
     public static final DeferredItem<Item> MT_CORE =
             SolarPlatform.registerSimpleItem(ITEMS, EceraIds.MT_CORE);
     public static final DeferredItem<Item> QUANTUM_CORE =
-            SolarPlatform.registerSimpleItem(ITEMS, EceraIds.QUANTUM_CORE);
+            ITEMS.registerItem(EceraIds.QUANTUM_CORE, RuleItems::core);
 
     // ---- Late-Game Rotor & High-Flux Nuclear Fuel Rod ----
 
@@ -301,13 +339,17 @@ public final class SolarKineticModule {
                             "advanced_kinetic_generator",
                             () ->
                                     SolarPlatform.createBlockEntityType(
-                                            AdvancedKineticBlockEntity::new,
+                                            AdvancedKineticBlock::createEntity,
                                             DURABLE_WIND_KINETIC_GENERATOR.get(),
                                             OVERCLOCKED_WIND_KINETIC_GENERATOR.get(),
                                             PRECISION_WIND_KINETIC_GENERATOR.get(),
+                                            MAGLEV_WIND_KINETIC_GENERATOR.get(),
+                                            QUANTUM_WIND_KINETIC_GENERATOR.get(),
                                             DURABLE_WATER_KINETIC_GENERATOR.get(),
                                             OVERCLOCKED_WATER_KINETIC_GENERATOR.get(),
-                                            PRECISION_WATER_KINETIC_GENERATOR.get()));
+                                            PRECISION_WATER_KINETIC_GENERATOR.get(),
+                                            MAGLEV_WATER_KINETIC_GENERATOR.get(),
+                                            QUANTUM_WATER_KINETIC_GENERATOR.get()));
 
     // ---- Menus (4) ----
 
@@ -366,6 +408,7 @@ public final class SolarKineticModule {
     /** Entry point invoked automatically by {@link Ecolera}. */
     public static void install(
             IEventBus modBus, IEventBus gameBus, ModContainer container, Dist dist) {
+        com.ecolera.ecera.dynamo.DynamoRegistry.install(modBus);
         SolarPlatform.registerArmorMaterials(modBus);
         DATA_COMPONENTS.register(modBus);
         BLOCKS.register(modBus);
@@ -395,13 +438,17 @@ public final class SolarKineticModule {
                     output.accept(QUANTUM_GENERATOR_ITEM.get());
                     output.accept(MOLECULAR_TRANSFORMER_ITEM.get());
 
-                    // 6 Advanced Wind & Water Kinetic Generators
+                    // Advanced Wind & Water Kinetic Generators
                     output.accept(DURABLE_WIND_KINETIC_GENERATOR_ITEM.get());
                     output.accept(OVERCLOCKED_WIND_KINETIC_GENERATOR_ITEM.get());
                     output.accept(PRECISION_WIND_KINETIC_GENERATOR_ITEM.get());
+                    output.accept(MAGLEV_WIND_KINETIC_GENERATOR_ITEM.get());
+                    output.accept(QUANTUM_WIND_KINETIC_GENERATOR_ITEM.get());
                     output.accept(DURABLE_WATER_KINETIC_GENERATOR_ITEM.get());
                     output.accept(OVERCLOCKED_WATER_KINETIC_GENERATOR_ITEM.get());
                     output.accept(PRECISION_WATER_KINETIC_GENERATOR_ITEM.get());
+                    output.accept(MAGLEV_WATER_KINETIC_GENERATOR_ITEM.get());
+                    output.accept(QUANTUM_WATER_KINETIC_GENERATOR_ITEM.get());
 
                     // 3 Solar Helmets (both empty and fully-charged variants)
                     output.accept(ADVANCED_SOLAR_HELMET.get());

@@ -45,6 +45,24 @@
       ]
     },
     {
+      "id": "ports",
+      "title": "Item ports",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Each bottom corner has two outward-facing horizontal ports. Both allow input and output by default. Click the gear beside your inventory to select a port on the map. North is at the top. You can also sneak and right-click a port with an empty hand to open its settings. Set each face independently to allow both directions, input only, output only or neither."
+        },
+        {
+          "type": "paragraph",
+          "text": "Each direction has four filter slots. Pick up an item and left-click a slot to copy a sample without consuming it. Right-click to clear it. Items must match one sample in the row, including durability, enchantments and custom data. An empty row allows all items."
+        },
+        {
+          "type": "paragraph",
+          "text": "Pipes only access the Items tab. Install or remove expansion containers by hand on the Boxes tab. During a power cut, ports can still supply items but cannot accept them. Switching a port off disconnects pipes and keeps its filters."
+        }
+      ]
+    },
+    {
       "id": "removal",
       "title": "Disassembly",
       "blocks": [

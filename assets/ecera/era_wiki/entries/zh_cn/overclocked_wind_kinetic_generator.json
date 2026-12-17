@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:overclocked_wind_kinetic_generator> 借助 2 台电动机与超频电路，将单机风力动能输出提高到基准机型的 220%，代价是转子耐久消耗升至 200%（寿命减半）。背面紧贴 §<link;mhera:kinetic_generator#overview;动能发电机> 即可按 1 KU = 1 FE 发电，适合搭配钢转子、碳转子或自动补给产线在中高空集中发电。"
+          "text": "§<item;ecera:overclocked_wind_kinetic_generator> 的动能输出是普通风力机的 2.2 倍，转子磨损速度也提高到 2 倍。将机组背面的传动轴对准 §<link;mhera:kinetic_generator#overview;动能发电机> 的正面，每 1 KU 可转化为 1 FE。"
         },
         {
           "type": "table",
@@ -105,7 +105,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "以 1 台 §<item;mhera:wind_kinetic_generator> 为中心，四角放 2 个 §<item;mhera:overclocker_upgrade> 与 2 个 §<item;mhera:coil>，上下放 2 个 §<item;mhera:electric_motor>，左右放 2 块 §<item;mhera:advanced_circuit> 合成。后期也能和耐用型一样升级为 §<item;ecera:precision_wind_kinetic_generator>。"
+          "text": "将 §<item;mhera:wind_kinetic_generator> 放在中央，上方放 1 个 §<item;mhera:electric_motor>，下方放 1 块 §<item;mhera:circuit>，左右各放 1 份 §<item;minecraft:redstone>。超频型可以继续升级为 §<link;ecera:precision_wind_kinetic_generator#overview;精密风力动能发生机>。"
         },
         {
           "type": "recipe",

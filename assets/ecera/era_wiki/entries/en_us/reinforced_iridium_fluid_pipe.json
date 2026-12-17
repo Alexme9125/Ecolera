@@ -1,0 +1,48 @@
+{
+  "id": "reinforced_iridium_fluid_pipe",
+  "category": "fusion",
+  "order": 100,
+  "title": "Reinforced Iridium Alloy Fluid Pipe",
+  "summary": "Moves 4,194,304 mB/t and holds 83,886,080 mB per segment.",
+  "icon": "ecera:reinforced_iridium_fluid_pipe",
+  "tags": [
+    "reinforced_iridium_fluid_pipe",
+    "Reinforced Iridium Alloy Fluid Pipe",
+    "fusion",
+    "fluid pipe"
+  ],
+  "item_bindings": [
+    "ecera:reinforced_iridium_fluid_pipe"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Connections",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A reinforced pipe is rated for eight times the flow of an §<link;ecera:iridium_fluid_pipe#overview;Iridium Alloy Fluid Pipe>. It fits large pipes. Use a tank to connect it to a medium line. Peak reactor output is 3,141,900 mB/t of regular steam or 1,152,000 mB/t of superheated steam."
+        },
+        {
+          "type": "paragraph",
+          "text": "Split the line between several §<link;ecera:advanced_steam_kinetic_generator#overview;Advanced Steam Turbine> or §<link;ecera:advanced_liquid_heat_exchanger#overview;Advanced Liquid Heat Exchanger> units. Install a §<link;mhera:pipe_injection_nozzle#overview;Pipe injection nozzle> on the steam pipe facing each machine and return distilled water through a separate line. Drain residual steam before switching steam types."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Three iridium alloy pipes, four carbon plates and two reinforced iridium iron plates make three pipes."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:reinforced_iridium_fluid_pipe",
+          "title": "Reinforced Iridium Alloy Fluid Pipe"
+        }
+      ]
+    }
+  ]
+}

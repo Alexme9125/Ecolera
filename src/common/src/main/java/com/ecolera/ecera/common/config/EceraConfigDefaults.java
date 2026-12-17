@@ -83,6 +83,11 @@ public final class EceraConfigDefaults {
     public static final double PRECISION_KINETIC_OUTPUT_MULT = 2.40;
     public static final double PRECISION_KINETIC_WEAR_MULT = 0.50;
 
+    public static final double MAGLEV_KINETIC_OUTPUT_MULT = 10.0;
+    public static final double MAGLEV_KINETIC_WEAR_MULT = 0.25;
+    public static final double QUANTUM_KINETIC_OUTPUT_MULT = 80.0;
+    public static final double QUANTUM_KINETIC_WEAR_MULT = 0.125;
+
     // --- Giant Machine Defaults ---
 
     public static final int GIANT_LANE_COUNT = 9;

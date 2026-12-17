@@ -1,6 +1,7 @@
 package com.ecolera.ecera.storage;
 
 import com.ecolera.ecera.bridge.ForgeCompat;
+import com.ecolera.ecera.common.giant.GiantCornerPort;
 import com.ecolera.ecera.common.storage.StorageKind;
 import com.machinera.mhera.access.MachinePortCache;
 
@@ -23,11 +24,16 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.items.IItemHandler;
 
 import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.List;
 
 abstract class StorageAdapter extends BlockEntity {
     private final MachinePortCache energy = new MachinePortCache(this);
+    private final EnumMap<Direction, LazyOptional<IItemHandler>> items =
+            new EnumMap<>(Direction.class);
     private LazyOptional<IFluidHandler> fluid = LazyOptional.empty();
 
     StorageAdapter(BlockPos pos, BlockState state) {
@@ -109,6 +115,13 @@ abstract class StorageAdapter extends BlockEntity {
         super.saveAdditional(tag);
         var u = unit();
         if (u.fe > 0) tag.putInt("Fe", u.fe);
+        if (u.hub != null)
+            u.hub.save(
+                    tag::putInt,
+                    tag::putLong,
+                    tag::putIntArray,
+                    (key, cells) ->
+                            tag.put(key, ContainerHelper.saveAllItems(new CompoundTag(), cells)));
         if (u.ledger != null)
             u.ledger.save(
                     tag::putInt,
@@ -124,7 +137,16 @@ abstract class StorageAdapter extends BlockEntity {
         super.load(tag);
         var u = unit();
         u.fe = Math.max(0, Math.min(StorageKind.BUFFER_FE, tag.getInt("Fe")));
-        if (!u.kind.tank() && tag.contains("Modules"))
+        if (u.kind == StorageKind.HUB && tag.contains("HubRows"))
+            u.hub =
+                    HubInventory.load(
+                            tag.getInt("HubRows"),
+                            tag.getInt("HubPorts"),
+                            tag.getLong("HubFe"),
+                            (key, n) -> Arrays.copyOf(tag.getIntArray(key), n),
+                            (key, cells) ->
+                                    ContainerHelper.loadAllItems(tag.getCompound(key), cells));
+        if (u.kind == StorageKind.ITEMS && (tag.contains("Modules") || tag.contains("PortModes")))
             u.ledger =
                     ItemLedger.load(
                             (key, fallback) -> tag.getInt(key),
@@ -139,6 +161,9 @@ abstract class StorageAdapter extends BlockEntity {
     }
 
     void refreshPorts() {
+        var previous = List.copyOf(items.values());
+        items.clear();
+        previous.forEach(LazyOptional::invalidate);
         energy.invalidate();
         fluid.invalidate();
         fluid = LazyOptional.empty();
@@ -153,14 +178,31 @@ abstract class StorageAdapter extends BlockEntity {
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
         if (getBlockState().getValue(StorageBlock.PART) != 0) {
-            if (cap == ForgeCapabilities.ENERGY && !unit().kind.tank())
+            if (cap == ForgeCapabilities.ENERGY
+                    && !unit().kind.tank()
+                    && (unit().kind != StorageKind.HUB
+                            || EnergyHubUnit.connects(getBlockState(), side)))
                 return energy.energy(side).cast();
+            if (cap == ForgeCapabilities.ITEM_HANDLER) {
+                var port = unit().connectedPort(side);
+                if (port == null) return LazyOptional.empty();
+                return items.computeIfAbsent(
+                                side,
+                                face -> LazyOptional.of(() -> new GoodsHandler(unit(), face, port)))
+                        .cast();
+            }
             if (cap == ForgeCapabilities.FLUID_HANDLER && unit().kind.tank()) {
                 if (!fluid.isPresent()) fluid = LazyOptional.of(TankPort::new);
                 return fluid.cast();
             }
         }
         return super.getCapability(cap, side);
+    }
+
+    private static final class GoodsHandler extends ItemPort implements IItemHandler {
+        GoodsHandler(StorageUnit unit, Direction side, GiantCornerPort port) {
+            super(unit, side, port);
+        }
     }
 
     boolean exchange(Player player, InteractionHand hand, Direction side) {

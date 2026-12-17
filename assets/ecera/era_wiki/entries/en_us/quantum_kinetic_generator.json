@@ -1,0 +1,78 @@
+{
+  "id": "quantum_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 140,
+  "title": "Quantum Kinetic Generator",
+  "summary": "Accepts a shaft on any face and supplies up to 131,072 FE/t.",
+  "icon": "ecera:quantum_kinetic_generator",
+  "tags": [
+    "quantum_kinetic_generator",
+    "Quantum Kinetic Generator",
+    "kinetic",
+    "KU",
+    "FE"
+  ],
+  "item_bindings": [
+    "ecera:quantum_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Shafts and cables",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Any of the six faces can receive shaft power. Use up to five for shafts and leave one for the cable. With all six occupied by shafts the buffer fills and the generator stops drawing KU."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Specification",
+            "Rating"
+          ],
+          "rows": [
+            [
+              "Maximum shaft input",
+              "131,072 KU/t"
+            ],
+            [
+              "Total output limit",
+              "131,072 FE/t"
+            ],
+            [
+              "Buffer capacity",
+              "13,107,200 FE"
+            ],
+            [
+              "Upgrades",
+              "None"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The display shows the KU/t actually drawn on each face. Each KU produces one FE. All cables share the output limit. Surplus FE stays in the buffer. When it fills, the generator stops drawing KU."
+        },
+        {
+          "type": "paragraph",
+          "text": "Run an §<link;mhera:uhv_cable#overview;Ultra High Voltage Cable> to a §<link;ecera:energy_hub_component#ports;Giant Energy Hub>. Install batteries and four §<link;mhera:transformer_upgrade#overview;I/O Upgrades> in the hub to accept 131,072 FE/t at one input port."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Combine two §<link;ecera:quad_kinetic_generator#overview;Four-Shaft Kinetic Generator> units with a §<link;ecera:quantum_core#overview;Quantum Core>, Reinforced Iridium Iron Plates, Enriched Sunnarium Alloy and UHV Cable."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:quantum_kinetic_generator",
+          "title": "Quantum Kinetic Generator"
+        }
+      ]
+    }
+  ]
+}

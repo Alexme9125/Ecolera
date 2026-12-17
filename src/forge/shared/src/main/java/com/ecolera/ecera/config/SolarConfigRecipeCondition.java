@@ -1,6 +1,7 @@
 package com.ecolera.ecera.config;
 
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
+import com.ecolera.ecera.rules.WorldRules;
 import com.google.gson.JsonObject;
 import java.util.Locale;
 import java.util.Map;
@@ -60,6 +61,7 @@ public final class SolarConfigRecipeCondition implements ICondition {
         if (flag == null || flag.isEmpty()) {
             return true;
         }
+        if ("imaginary_gameplay".equals(flag)) return !WorldRules.disabled();
         BooleanSupplier evaluator = FLAG_EVALUATORS.get(flag.trim().toLowerCase(Locale.ROOT));
         return evaluator == null || evaluator.getAsBoolean();
     }

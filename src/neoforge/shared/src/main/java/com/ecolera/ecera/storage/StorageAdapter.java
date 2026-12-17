@@ -59,6 +59,7 @@ abstract class StorageAdapter extends StorageSync implements EceraCapabilityProv
     protected void saveState(EceraDataWriter out) {
         var u = unit();
         if (u.fe > 0) out.putInt("Fe", u.fe);
+        if (u.hub != null) u.hub.save(out::putInt, out::putLong, out::putIntArray, out::putItems);
         if (u.ledger != null) u.ledger.save(out::putInt, out::putIntArray, out::putItems);
         if (u.tank != null && u.tank.amount() > 0) {
             out.putString("FluidId", u.tank.key().id());
@@ -72,7 +73,16 @@ abstract class StorageAdapter extends StorageSync implements EceraCapabilityProv
     protected void loadState(EceraDataReader in) {
         var u = unit();
         u.fe = Math.max(0, Math.min(StorageKind.BUFFER_FE, in.getInt("Fe", 0)));
-        if (!u.kind.tank() && in.getInt("Modules", 0) > 0)
+        if (u.kind == StorageKind.HUB && in.getInt("HubRows", -1) >= 0)
+            u.hub =
+                    HubInventory.load(
+                            in.getInt("HubRows", 0),
+                            in.getInt("HubPorts", 0),
+                            in.getLong("HubFe", 0),
+                            in::getIntArray,
+                            in::loadItems);
+        if (u.kind == StorageKind.ITEMS
+                && (in.getInt("Modules", 0) > 0 || in.getInt("PortModes", -1) >= 0))
             u.ledger = ItemLedger.load(in::getInt, in::getIntArray, in::loadItems);
         if (u.kind.tank() && in.getInt("Amount", 0) > 0) {
             u.prepare();

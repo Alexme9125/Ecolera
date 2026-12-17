@@ -28,8 +28,26 @@ public final class StorageScreen extends AuthoredScreen<StorageMenu> {
 
     @Override
     protected void paint(PanelCanvas g, int x, int y) {
-        g.background(menu.tank() ? "ecera:giant_tank" : "ecera:item_storage", 250, 230);
-        g.fittedText(title, 125, 7, 216, INK);
+        if (menu.editing()) {
+            StoragePortPanel.draw(g, menu, x, y);
+            return;
+        }
+        g.background(
+                menu.hub()
+                        ? "ecera:energy_hub"
+                        : menu.tank() ? "ecera:giant_tank" : "ecera:item_storage",
+                250,
+                230);
+        if (menu.hub()) {
+            g.fittedText(title, 61, 7, 103, INK);
+            g.fittedText(
+                    Component.translatable(
+                            "gui.ecera.storage.hub.rate", grouped(menu.get(HUB_RATE))),
+                    178,
+                    7,
+                    123,
+                    INK);
+        } else g.fittedText(title, 125, 7, 216, INK);
         int used = menu.get(USED), capacity = menu.get(LIMIT);
         String total = grouped(used) + " / " + grouped(capacity) + (menu.tank() ? " mB" : "");
         if (menu.tank()) {
@@ -51,16 +69,31 @@ public final class StorageScreen extends AuthoredScreen<StorageMenu> {
             if (inside(x, y, 143, 76, 24, 24)) g.fill(143, 76, 167, 100, 0x55ffffff);
             return;
         }
-        g.fittedText(Component.literal(total), 82, 23, 138, LIGHT);
-        boolean active = menu.get(ACTIVE) > 0;
-        g.fittedText(
-                active ? Component.literal(StorageKind.FE_PER_TICK + " FE/t") : key("no_fe"),
-                202,
-                23,
-                70,
-                active ? LIGHT : 0xffffbd7e);
-        if (capacity > 0) g.fill(12, 34, 12 + (int) (141L * used / capacity), 36, 0xff51d5bd);
-        for (int i = 0; i < X.length; i++) {
+        StoragePortPanel.drawEntry(g, x, y);
+        if (menu.hub()) {
+            long stored = menu.getLong(HUB_FE), max = menu.getLong(HUB_CAPACITY);
+            g.fittedText(
+                    Component.literal(grouped(stored) + " / " + grouped(max) + " FE"),
+                    125,
+                    23,
+                    223,
+                    LIGHT);
+            if (max > 0) g.fill(12, 34, 12 + (int) (226L * stored / max), 36, 0xff51d5bd);
+            g.fittedText(
+                    Component.translatable("gui.ecera.storage.hub.cells", total), 56, 44, 91, INK);
+            g.fittedText(Component.literal("I/O"), 227, 199, 24, INK);
+        } else {
+            g.fittedText(Component.literal(total), 82, 23, 138, LIGHT);
+            boolean active = menu.get(ACTIVE) > 0;
+            g.fittedText(
+                    active ? Component.literal(StorageKind.FE_PER_TICK + " FE/t") : key("no_fe"),
+                    202,
+                    23,
+                    70,
+                    active ? LIGHT : 0xffffbd7e);
+            if (capacity > 0) g.fill(12, 34, 12 + (int) (141L * used / capacity), 36, 0xff51d5bd);
+        }
+        for (int i = menu.hub() ? TOGGLE : 0; i < X.length; i++) {
             boolean selected = i == (menu.boxes() ? BOXES : ITEMS);
             boolean hover = inside(x, y, X[i], 40, WIDTH[i], 16);
             if (selected || hover)
@@ -93,20 +126,29 @@ public final class StorageScreen extends AuthoredScreen<StorageMenu> {
                     menu.grid() ? 24 : 58,
                     0xfff4e1a0);
         }
-        int height = menu.get(FE) * 47 / StorageKind.BUFFER_FE;
-        g.fill(19, 211 - height, 27, 211, 0xfff0bc4c);
+        if (menu.hub()) {
+            if (inside(x, y, 10, 169, 26, 26)) g.fill(10, 169, 36, 195, 0x66ffffff);
+        } else {
+            int height = menu.get(FE) * 47 / StorageKind.BUFFER_FE;
+            g.fill(19, 211 - height, 27, 211, 0xfff0bc4c);
+        }
         if (inside(x, y, 214, 169, 26, 26)) g.fill(214, 169, 240, 195, 0x66ffffff);
         if (menu.get(QUANTITY) == 0)
             g.fittedText(
-                    key(menu.boxes() ? "add_boxes" : capacity == 0 ? "need_boxes" : "add_items"),
+                    key(
+                            menu.hub()
+                                    ? "hub.add"
+                                    : menu.boxes()
+                                            ? "add_boxes"
+                                            : capacity == 0 ? "need_boxes" : "add_items"),
                     128,
                     94,
                     177,
                     LIGHT);
     }
 
-    private static String grouped(int value) {
-        String digits = Integer.toString(value);
+    static String grouped(long value) {
+        String digits = Long.toString(value);
         if (digits.length() <= 3) return digits;
         var text = new StringBuilder(digits);
         for (int i = digits.length() - 3; i > 0; i -= 3) text.insert(i, ',');
@@ -120,9 +162,17 @@ public final class StorageScreen extends AuthoredScreen<StorageMenu> {
     @Override
     protected int actionAt(int x, int y, int button) {
         if (button != 0 && button != 1) return -1;
+        if (menu.editing()) return StoragePortPanel.action(menu, x, y, button);
         if (menu.tank())
             return inside(x, y, 143, 76, 24, 24) || inside(x, y, 21, 30, 44, 95) ? EXCHANGE : -1;
-        for (int i = 0; i < X.length; i++) if (inside(x, y, X[i], 40, WIDTH[i], 16)) return i;
+        if (StoragePortPanel.entry(x, y)) return PORTS;
+        if (menu.hub()) {
+            if (inside(x, y, 10, 169, 26, 26)) return DEPOSIT;
+            if (inside(x, y, 214, 169, 26, 26) && menu.getCarried().isEmpty())
+                return button == 1 ? REMOVE_ONE_IO : REMOVE_IO;
+        }
+        for (int i = menu.hub() ? TOGGLE : 0; i < X.length; i++)
+            if (inside(x, y, X[i], 40, WIDTH[i], 16)) return i;
         if (inside(x, y, 214, 169, 26, 26)) return DEPOSIT;
         if (!inside(x, y, 11, 59, 228, 80)) return -1;
         if (!menu.getCarried().isEmpty()) return DEPOSIT;
@@ -134,14 +184,20 @@ public final class StorageScreen extends AuthoredScreen<StorageMenu> {
     @Override
     protected Component tooltipAt(int x, int y) {
         if (menu.tank()) return actionAt(x, y, 0) == EXCHANGE ? key("exchange") : null;
-        if (inside(x, y, 12, 149, 23, 67))
+        if (menu.editing()) return StoragePortPanel.tooltip(menu, x, y);
+        if (StoragePortPanel.entry(x, y)) return key(menu.hub() ? "hub.ports" : "ports.title");
+        if (menu.hub() && inside(x, y, 214, 169, 26, 26)) return key("hub.upgrade");
+        if (!menu.hub() && inside(x, y, 12, 149, 23, 67))
             return Component.literal(menu.get(FE) + " / " + StorageKind.BUFFER_FE + " FE");
         int action = actionAt(x, y, 0);
-        if (action == DEPOSIT) return key(menu.boxes() ? "add_boxes" : "add_items");
+        if (action == DEPOSIT)
+            return key(menu.hub() ? "hub.add" : menu.boxes() ? "add_boxes" : "add_items");
         if (action >= TAKE && action < TAKE_ONE && !menu.sample(action - TAKE).isEmpty()) {
             var name = menu.sample(action - TAKE).getHoverName();
             return Component.translatable(
-                    "gui.ecera.storage.take", name, menu.get(QUANTITY + action - TAKE));
+                    menu.hub() ? "gui.ecera.storage.hub.take" : "gui.ecera.storage.take",
+                    name,
+                    menu.get(QUANTITY + action - TAKE));
         }
         return null;
     }

@@ -1,0 +1,85 @@
+{
+  "id": "quantum_wind_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 100,
+  "title": "量子风力发电机",
+  "summary": "直接输出 FE，最高 16,384 FE/t，可储存 40,000,000 FE。转子磨损为普通机型的 12.5%。",
+  "icon": "ecera:quantum_wind_kinetic_generator",
+  "tags": [
+    "quantum_wind_kinetic_generator",
+    "wind",
+    "rotor",
+    "kinetic",
+    "FE",
+    "quantum",
+    "量子风力发电机",
+    "风电"
+  ],
+  "item_bindings": [
+    "ecera:quantum_wind_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "发电与架设",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;ecera:quantum_wind_kinetic_generator> 内置动能发电机，可直接连接导线。各面共用 16,384 FE/t 的输出上限。停转后，机内储电仍可供给电网。单台 §<link;mhera:mfsu#overview;超高压储电箱> 的基础输入上限是 8,192 FE/t。要存下满功率发出的电量，可用 §<link;mhera:glass_fibre_cable#overview;玻璃纤维导线> 分别连接两台储电箱的输入面。"
+        },
+        {
+          "type": "paragraph",
+          "text": "机组可水平朝向四个方向。转子前方的旋转范围内须留空。高处风力较强，降雨和雷暴还会提高风速。超过转子的安全风速时，磨损速度变为平时的 4 倍。"
+        },
+        {
+          "type": "paragraph",
+          "text": "发电量取决于风力、转子效率和机型。装入 §<item;mhera:carbon_rotor>，风力读数为 100 MCW 时发电量为 12,000 FE/t。换用 §<link;ecera:iridium_rotor#overview;铱转子>，读数为 110 MCW 时可发出 15,840 FE/t。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数",
+            "默认值"
+          ],
+          "rows": [
+            [
+              "动能倍率",
+              "80×"
+            ],
+            [
+              "最大发电量",
+              "16,384 FE/t"
+            ],
+            [
+              "储能上限",
+              "40,000,000 FE"
+            ],
+            [
+              "转子磨损",
+              "12.5%"
+            ],
+            [
+              "碳转子寿命（安全风速下）",
+              "1,344 小时"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在 §<item;ecera:quantum_core> 周围放置 8 台 §<link;ecera:maglev_wind_kinetic_generator#overview;磁悬浮风力发电机>。整机只需安装 1 个转子。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:quantum_wind_kinetic_generator",
+          "title": "量子风力发电机"
+        }
+      ]
+    }
+  ]
+}

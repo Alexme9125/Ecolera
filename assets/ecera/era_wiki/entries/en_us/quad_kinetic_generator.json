@@ -1,0 +1,78 @@
+{
+  "id": "quad_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 130,
+  "title": "Four-Shaft Kinetic Generator",
+  "summary": "Takes shaft power from four horizontal faces and supplies up to 32,768 FE/t.",
+  "icon": "ecera:quad_kinetic_generator",
+  "tags": [
+    "quad_kinetic_generator",
+    "Four-Shaft Kinetic Generator",
+    "kinetic",
+    "KU",
+    "FE"
+  ],
+  "item_bindings": [
+    "ecera:quad_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Shafts and cables",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Point the shafts of four §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generators> toward the center. Face the rotors outward and run a cable from the top or bottom. At 900 KU/t per turbine the array supplies 3,600 FE/t."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Specification",
+            "Rating"
+          ],
+          "rows": [
+            [
+              "Maximum shaft input",
+              "32,768 KU/t"
+            ],
+            [
+              "Total output limit",
+              "32,768 FE/t"
+            ],
+            [
+              "Buffer capacity",
+              "3,276,800 FE"
+            ],
+            [
+              "Upgrades",
+              "None"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The display shows the KU/t actually drawn on each face. Each KU produces one FE. All cables share the output limit. Surplus FE stays in the buffer. When it fills, the generator stops drawing KU."
+        },
+        {
+          "type": "paragraph",
+          "text": "A §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> can carry the full output to a §<link;mhera:uhv_storage#overview;UHV Storage Unit>. Two of these generators can be upgraded to a §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator>."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Combine two §<link;ecera:dual_kinetic_generator#overview;Dual-Shaft Kinetic Generator> units with an Advanced Circuit, Carbon Plates, Iridium Iron Plates and Glass Fibre Cable."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:quad_kinetic_generator",
+          "title": "Four-Shaft Kinetic Generator"
+        }
+      ]
+    }
+  ]
+}
