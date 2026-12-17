@@ -72,7 +72,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "由 1 台 §<item;mhera:recycler> 与 1 个 §<item;ecera:megastructure_component> 无序合成。"
+          "text": "将 1 台 §<item;mhera:recycler> 与 1 个 §<item;ecera:megastructure_component> 无序合成，即可得到 1 块巨型回收机元件。"
         },
         {
           "type": "recipe",

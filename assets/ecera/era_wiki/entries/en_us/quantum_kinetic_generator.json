@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 140,
   "title": "Quantum Kinetic Generator",
-  "summary": "Accepts a shaft on any face and supplies up to 131,072 FE/t.",
+  "summary": "Kinetic generator accepting shaft power on all six faces and supplying up to 131,072 FE/t.",
   "icon": "ecera:quantum_kinetic_generator",
   "tags": [
     "quantum_kinetic_generator",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Any of the six faces can receive shaft power. Use up to five for shafts and leave one for the cable. With all six occupied by shafts the buffer fills and the generator stops drawing KU."
+          "text": "All six faces of the Quantum Kinetic Generator accept kinetic shafts, letting you attach up to five kinetic sources while keeping one face open for power cables. If every face holds a shaft, no face remains for export, so kinetic intake stops once the internal buffer fills."
         },
         {
           "type": "table",
@@ -51,11 +51,11 @@
         },
         {
           "type": "paragraph",
-          "text": "The display shows the KU/t actually drawn on each face. Each KU produces one FE. All cables share the output limit. Surplus FE stays in the buffer. When it fills, the generator stops drawing KU."
+          "text": "The interface reports live KU/t drawn from each side, converting 1 KU into 1 FE. All connected cables share the 131,072 FE/t machine total, and surplus FE accumulates in the 13,107,200 FE buffer."
         },
         {
           "type": "paragraph",
-          "text": "Run an §<link;mhera:uhv_cable#overview;Ultra High Voltage Cable> to a §<link;ecera:energy_hub_component#ports;Giant Energy Hub>. Install batteries and four §<link;mhera:transformer_upgrade#overview;I/O Upgrades> in the hub to accept 131,072 FE/t at one input port."
+          "text": "At full output, run an §<link;mhera:uhv_cable#overview;Ultra High Voltage Cable> to a §<link;ecera:energy_hub_component#ports;Giant Energy Hub>. Once the hub contains batteries and four §<link;mhera:transformer_upgrade#overview;I/O Upgrades>, a single input port can accept the full 131,072 FE/t."
         }
       ]
     },
@@ -65,7 +65,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Combine two §<link;ecera:quad_kinetic_generator#overview;Four-Shaft Kinetic Generator> units with a §<link;ecera:quantum_core#overview;Quantum Core>, Reinforced Iridium Iron Plates, Enriched Sunnarium Alloy and UHV Cable."
+          "text": "Combine two §<link;ecera:quad_kinetic_generator#overview;Four-Shaft Kinetic Generator> units with a §<link;ecera:quantum_core#overview;Quantum Core>, Reinforced Iridium Iron Plates, Enriched Sunnarium Alloy, and Ultra High Voltage Cables."
         },
         {
           "type": "recipe",

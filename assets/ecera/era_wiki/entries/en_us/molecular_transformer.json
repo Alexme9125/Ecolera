@@ -60,7 +60,7 @@
         },
         {
           "type": "paragraph",
-          "text": "If the recipe needs 1,000 more FE, the transformer accepts only 1,000 of an offered 1,100 FE. A Nether Star costs 1,000,000,000 FE. Processing time depends on actual delivery."
+          "text": "For example, if the active recipe needs only 1,000 more FE, the transformer draws 1,000 FE from an offered 1,100 FE. Transmuting a Nether Star requires 1,000,000,000 FE in total, and completion time depends on the live power delivered."
         }
       ]
     },

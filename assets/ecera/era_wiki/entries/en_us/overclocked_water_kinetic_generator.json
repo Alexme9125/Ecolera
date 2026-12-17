@@ -85,7 +85,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place the §<item;mhera:water_kinetic_generator> in the center, with an §<item;mhera:electric_motor> above it, a §<item;mhera:circuit> below it, and one §<item;minecraft:redstone> on each side. The next model is the §<link;ecera:precision_water_kinetic_generator#overview;Precision Water Kinetic Generator>."
+          "text": "Place a §<item;mhera:water_kinetic_generator> in the center, with an §<item;mhera:electric_motor> above it, an §<item;mhera:circuit> below it, and one §<item;minecraft:redstone> on each side. It can later be upgraded into a §<link;ecera:precision_water_kinetic_generator#overview;Precision Water Kinetic Generator>."
         },
         {
           "type": "recipe",

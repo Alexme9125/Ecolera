@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 80,
   "title": "超导导线",
-  "summary": "每段最多传输 8,388,608 FE/t，可作为多台动能发电机的输出总线。",
+  "summary": "单段最高可传输 8,388,608 FE/t 的输电总线，用于汇集多台动能发电机的电力输出。",
   "icon": "ecera:superconducting_cable",
   "tags": [
     "superconducting_cable",
@@ -21,15 +21,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "可汇集 64 台§<link;ecera:quantum_kinetic_generator#overview;量子动能发电机>的额定输出。满速聚变产生的过热蒸汽全部用于发电时，理论输出为 6,681,600 FE/t。储电设备也需要足够的输入接口。"
+          "text": "单根超导导线可以汇集 64 台 §<link;ecera:quantum_kinetic_generator#overview;量子动能发电机> 的额定输出。若将一座热核反应堆在 100% 燃速下产出的过热蒸汽全部用于发电，理论输出功率可达 6,681,600 FE/t，接收端的储电设备同样需要配备足够的输入接口。"
         },
         {
           "type": "paragraph",
-          "text": "将§<link;ecera:extreme_voltage_cable#overview;特高压导线>用于各组发电机的支线，合并后换用超导导线。扳手可断开不需要的连接面。"
+          "text": "实际布线时，可以先用 §<link;ecera:extreme_voltage_cable#overview;特高压导线> 连接各组发电机的支线，汇流后再改用超导导线传输。不需要接线的方向可用扳手断开。"
         },
         {
           "type": "paragraph",
-          "text": "给§<link;ecera:energy_hub_component#ports;巨型能量枢纽>装入电池和 7 片§<link;mhera:transformer_upgrade#overview;I/O升级>，单个接口就能接收一根超导导线的全部电量。"
+          "text": "为 §<link;ecera:energy_hub_component#ports;巨型能量枢纽> 装入电池并安装 7 片 §<link;mhera:transformer_upgrade#overview;I/O升级> 后，单个接口就能接收一整根超导导线的全部电量。"
         }
       ]
     },
@@ -39,7 +39,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "将 3 根特高压导线与 2 个线圈、2 个热传导器和 2 份富集阳光合金合成，得到 3 根超导导线。"
+          "text": "将 3 根特高压导线与 2 个线圈、2 个热传导器和 2 份富集阳光合金组合，每次可合成 3 根超导导线。"
         },
         {
           "type": "recipe",

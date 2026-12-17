@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 60,
   "title": "Precision Water Kinetic Generator",
-  "summary": "Delivers 2.4 times the kinetic output of a standard water turbine at half the rotor wear. Upgrades to the Maglev Water Generator.",
+  "summary": "Water turbine unit delivering 2.4 times standard kinetic output at half the rotor wear, upgradable to the Maglev Water Generator.",
   "icon": "ecera:precision_water_kinetic_generator",
   "tags": [
     "precision_water_kinetic_generator",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "With a §<item;mhera:carbon_rotor>, the §<item;ecera:precision_water_kinetic_generator> produces 360 KU/t at a flow reading of 100. Face the front of a §<link;mhera:kinetic_generator#overview;Kinetic Generator> toward the rear shaft for 360 FE/t."
+          "text": "Fitted with a §<item;mhera:carbon_rotor>, the §<item;ecera:precision_water_kinetic_generator> outputs 360 KU/t at a flow reading of 100. Aligning its rear shaft with the front of a §<link;mhera:kinetic_generator#overview;Kinetic Generator> converts that into 360 FE/t."
         },
         {
           "type": "table",
@@ -85,7 +85,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place a §<link;ecera:durable_water_kinetic_generator#overview;Durable Water Kinetic Generator> or §<link;ecera:overclocked_water_kinetic_generator#overview;Overclocked Water Kinetic Generator> in the center, an §<item;mhera:advanced_circuit> above it, a §<item;mhera:carbon_plate> on each side and an §<item;mhera:alloy> in each bottom corner. Keep the Kinetic Generator for the upgrade to the §<link;ecera:maglev_water_kinetic_generator#overview;Maglev Water Generator>."
+          "text": "Place a §<link;ecera:durable_water_kinetic_generator#overview;Durable Water Kinetic Generator> or §<link;ecera:overclocked_water_kinetic_generator#overview;Overclocked Water Kinetic Generator> in the center, an §<item;mhera:advanced_circuit> above it, a §<item;mhera:carbon_plate> on each side, and an §<item;mhera:alloy> in each bottom corner. Combine this unit with a Kinetic Generator later to upgrade to the §<link;ecera:maglev_water_kinetic_generator#overview;Maglev Water Generator>."
         },
         {
           "type": "recipe",

@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 110,
   "title": "量子水力发电机",
-  "summary": "直接输出 FE，最高 16,384 FE/t，可储存 40,000,000 FE。转子磨损为普通机型的 12.5%。",
+  "summary": "直接输出 FE 的高功率水力机组，最高输出 16,384 FE/t 并储存 40,000,000 FE，转子磨损为普通机型的 12.5%。",
   "icon": "ecera:quantum_water_kinetic_generator",
   "tags": [
     "quantum_water_kinetic_generator",
@@ -25,15 +25,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:quantum_water_kinetic_generator> 内置动能发电机，可直接连接导线。各面共用 16,384 FE/t 的输出上限。停转后，机内储电仍可供给电网。单台 §<link;mhera:mfsu#overview;超高压储电箱> 的基础输入上限是 8,192 FE/t。要存下满功率发出的电量，可用 §<link;mhera:glass_fibre_cable#overview;玻璃纤维导线> 分别连接两台储电箱的输入面。"
+          "text": "§<item;ecera:quantum_water_kinetic_generator> 在机内直接将水流能量转为 FE，各面共用 16,384 FE/t 的输出上限，停转期间也能继续向电网释放机内储电。单台 §<link;mhera:mfsu#overview;超高压储电箱> 的默认输入上限只有 8,192 FE/t，满载发电时可用 §<link;mhera:glass_fibre_cable#overview;玻璃纤维导线> 同时接入两台储电箱的输入面。"
         },
         {
           "type": "paragraph",
-          "text": "水轮可朝六个方向安装。轮毂须浸在连通河流或海洋的水中，叶轮旋转范围内至少一半为水，且不能有障碍物。木转子不能下水。深海水流读数在 100 至 120 之间变化。"
+          "text": "水轮可朝六个方向安装，轮毂须浸在连通河流或海洋的水体中，且叶轮扫掠范围内至少有一半为无遮挡水域。木转子不能在水下使用，深海群系的水流读数在 100 至 120 之间变化。"
         },
         {
           "type": "paragraph",
-          "text": "发电量取决于水流、转子效率和机型。装入 §<item;mhera:carbon_rotor>，水流读数为 100 时发电量为 12,000 FE/t。换用 §<link;ecera:iridium_rotor#overview;铱转子>，读数为 110 时可发出 15,840 FE/t。"
+          "text": "装入 §<item;mhera:carbon_rotor> 且水流读数为 100 时可输出 12,000 FE/t；换用 §<link;ecera:iridium_rotor#overview;铱转子> 在 110 读数下可达 15,840 FE/t。"
         },
         {
           "type": "table",
@@ -72,7 +72,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "在 §<item;ecera:quantum_core> 周围放置 8 台 §<link;ecera:maglev_water_kinetic_generator#overview;磁悬浮水力发电机>。整机只需安装 1 个转子。"
+          "text": "将 1 枚 §<item;ecera:quantum_core> 放在合成台中央，周围放满 8 台 §<link;ecera:maglev_water_kinetic_generator#overview;磁悬浮水力发电机> 即可合成。成品整机只需安装 1 支转子。"
         },
         {
           "type": "recipe",

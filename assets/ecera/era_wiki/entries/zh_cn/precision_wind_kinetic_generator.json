@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 30,
   "title": "精密风力动能发生机",
-  "summary": "输出普通机型 2.4 倍的动能，转子磨损减半。可升级为磁悬浮风力发电机。",
+  "summary": "动能输出为普通风力机 2.4 倍、转子磨损减半的进阶风力机组，可升级为磁悬浮风力发电机。",
   "icon": "ecera:precision_wind_kinetic_generator",
   "tags": [
     "precision_wind_kinetic_generator",
@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:precision_wind_kinetic_generator> 装入 §<item;mhera:carbon_rotor> 后，风力为 100 MCW 时可输出 360 KU/t。将背面的传动轴对准 §<link;mhera:kinetic_generator#overview;动能发电机> 的正面，即可发出 360 FE/t。"
+          "text": "§<item;ecera:precision_wind_kinetic_generator> 装入 §<item;mhera:carbon_rotor> 时，风力达到 100 MCW 即可输出 360 KU/t；将背面传动轴对准 §<link;mhera:kinetic_generator#overview;动能发电机> 的正面，即可按 1 KU 对应 1 FE 发出 360 FE/t。"
         },
         {
           "type": "table",
@@ -106,7 +106,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "将 §<link;ecera:durable_wind_kinetic_generator#overview;耐用风力动能发生机> 或 §<link;ecera:overclocked_wind_kinetic_generator#overview;超频风力动能发生机> 放在中央。上方放 1 块 §<item;mhera:advanced_circuit>，左右各放 1 块 §<item;mhera:carbon_plate>，下方两角各放 1 块 §<item;mhera:alloy>。精密型与动能发电机可一起用于合成 §<link;ecera:maglev_wind_kinetic_generator#overview;磁悬浮风力发电机>。"
+          "text": "合成时将 §<link;ecera:durable_wind_kinetic_generator#overview;耐用风力动能发生机> 或 §<link;ecera:overclocked_wind_kinetic_generator#overview;超频风力动能发生机> 放在中央，上方放 1 块 §<item;mhera:advanced_circuit>，左右各放 1 块 §<item;mhera:carbon_plate>，下方两角各放 1 块 §<item;mhera:alloy>。后续可将精密机型与动能发电机一起升级为 §<link;ecera:maglev_wind_kinetic_generator#overview;磁悬浮风力发电机>。"
         },
         {
           "type": "recipe",

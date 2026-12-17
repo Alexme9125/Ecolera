@@ -3,7 +3,7 @@
   "category": "processing_machines",
   "order": 76,
   "title": "Giant Energy Hub",
-  "summary": "Holds up to 1,728 cells. Each port can receive and supply up to 8,388,608 FE/t with upgrades.",
+  "summary": "A 3x3x3 multiblock energy bank built from 27 Giant Energy Hub Components, holding up to 1,728 cells with up to 8,388,608 FE/t per port.",
   "icon": "ecera:energy_hub_component",
   "tags": [
     "Giant Energy Hub",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Each craft yields three components. Build a solid 3×3×3 cube from 27 components and right-click any side to open the hub. All capacity comes from the installed batteries and crystals."
+          "text": "Each craft yields three Giant Energy Hub Components. Arrange 27 components into a solid 3x3x3 cube and right-click any side to open the hub. The structure has no built-in storage of its own; all capacity comes from the batteries and energy crystals installed inside."
         },
         {
           "type": "recipe",
@@ -31,7 +31,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Components require a §<link;mhera:uhv_storage#overview;UHV Storage Unit> and §<link;mhera:uhv_cable#overview;UHV Cables>. Drain the storage unit before crafting."
+          "text": "Crafting the components requires a §<link;mhera:uhv_storage#overview;UHV Storage Unit> and §<link;mhera:uhv_cable#overview;Ultra High Voltage Cables>, so drain the storage unit before using it in the recipe."
         }
       ]
     },
@@ -41,11 +41,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Shift-click rechargeable batteries, crystals or their automatic charging variants to install up to 1,728 cells in any combination. Each adds its full capacity and its current charge. A full bank of §<link;mhera:ternary_lithium_battery#overview;ternary lithium batteries> holds 276,480,000,000 FE."
+          "text": "Shift-click rechargeable batteries, energy crystals, or their automatic-charging variants in your inventory to install up to 1,728 cells in any mix. Each cell adds both its full capacity and its current charge; a full bank of §<link;mhera:ternary_lithium_battery#overview;Ternary Lithium Batteries> holds 276,480,000,000 FE."
         },
         {
           "type": "paragraph",
-          "text": "Left-click to take a stack of empty cells if there is room for the remaining charge. Otherwise, the hub fills one cell as far as possible and returns it. Right-click always takes one cell this way. The hub deducts the charge carried out. Remove all cells and upgrades before dismantling."
+          "text": "Left-clicking withdraws a stack of empty cells whenever the remaining cells can still hold the stored charge; otherwise, the hub charges one cell as full as possible and hands it out. Right-clicking always withdraws a single cell filled as far as possible, deducting its charge from the hub. Remove all cells and upgrades before dismantling the structure."
         }
       ]
     },
@@ -55,11 +55,11 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The four bottom corners each have two outward-facing horizontal ports. Click the gear or sneak-right-click a port with an empty hand. Set each to bidirectional, input, output or disabled. The eight ports have independent limits for each direction."
+          "text": "Each of the four bottom corners has two outward-facing horizontal ports. Click the gear button in the interface, or sneak-right-click a port with an empty hand, to set each face independently to bidirectional, input only, output only, or disabled. All eight ports track their rate limits independently, with input and output counted separately on each port."
         },
         {
           "type": "paragraph",
-          "text": "Each §<link;mhera:transformer_upgrade#overview;I/O Upgrade> quadruples each port’s input and output limits. The hub accepts up to seven upgrades. They leave capacity unchanged."
+          "text": "The hub accepts up to seven §<link;mhera:transformer_upgrade#overview;I/O Upgrades>, and each upgrade multiplies every port's input and output limit by 4 without changing total energy capacity."
         },
         {
           "type": "table",
@@ -104,7 +104,7 @@
         },
         {
           "type": "paragraph",
-          "text": "With seven upgrades, each port can use the full rating of a §<link;ecera:superconducting_cable#overview;Superconducting Cable>. Eight independent lines can transfer 67,108,864 FE/t in each direction. Branches sharing a cable segment also share its rating."
+          "text": "With seven upgrades installed, each port matches the full rating of a §<link;ecera:superconducting_cable#overview;Superconducting Cable>, letting eight independent lines transfer up to 67,108,864 FE/t in each direction. Branches sharing a cable segment are still limited by that segment's rating."
         }
       ]
     }

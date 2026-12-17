@@ -102,7 +102,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place the §<item;mhera:wind_kinetic_generator> in the center, with an §<item;mhera:electric_motor> above it, a §<item;mhera:circuit> below it, and one §<item;minecraft:redstone> on each side. The next model is the §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generator>."
+          "text": "Place a §<item;mhera:wind_kinetic_generator> in the center, with an §<item;mhera:electric_motor> above it, an §<item;mhera:circuit> below it, and one §<item;minecraft:redstone> on each side. It can later be upgraded into a §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generator>."
         },
         {
           "type": "recipe",

@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 140,
   "title": "量子动能发电机",
-  "summary": "六面都能接收动能，整机最多输出 131,072 FE/t。",
+  "summary": "六个面均可接入动能传动轴的发电机，整机输出上限为 131,072 FE/t。",
   "icon": "ecera:quantum_kinetic_generator",
   "tags": [
     "quantum_kinetic_generator",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "六个面都设有轴口。接入五台动能发生机后，可从剩余的一面引出导线。若六面都接传动轴，便没有空闲面接线。机内储能达到上限后，发电机就会停止取用动能。"
+          "text": "量子动能发电机的六个面都设有传动轴口，最多可同时接入五台动能发生机，并把剩下的一面留给导线。如果六个面全部接满传动轴，便没有空闲面可接出导线，机内储能充满后会停止取用动能。"
         },
         {
           "type": "table",
@@ -51,11 +51,11 @@
         },
         {
           "type": "paragraph",
-          "text": "轴口读数为各方向实际取得的 KU/t。每 1 KU 转换为 1 FE，所有输出面共用整机额度。电网暂时接不走的电量存入机内，存满后暂停取用动能。"
+          "text": "界面会实时列出各方向实际取用的 KU/t，转换比例为 1 KU 对应 1 FE。多面引出导线时仍共用 131,072 FE/t 的整机额度，未被电网消纳的电量会暂存入 13,107,200 FE 的内置缓存。"
         },
         {
           "type": "paragraph",
-          "text": "满载时可用 §<link;mhera:uhv_cable#overview;超高压导线> 接入 §<link;ecera:energy_hub_component#ports;巨型能量枢纽>。枢纽需要装入电池和 4 个 §<link;mhera:transformer_upgrade#overview;I/O升级>，单个输入接口才能接收 131,072 FE/t。"
+          "text": "满载输出时，可用 §<link;mhera:uhv_cable#overview;超高压导线> 接入 §<link;ecera:energy_hub_component#ports;巨型能量枢纽>；枢纽内放入电池并安装 4 片 §<link;mhera:transformer_upgrade#overview;I/O升级> 后，单个输入接口就能接收全部 131,072 FE/t。"
         }
       ]
     },
@@ -65,7 +65,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "用两台§<link;ecera:quad_kinetic_generator#overview;四轴动能发电机>和一枚 §<link;ecera:quantum_core#overview;量子核心> 合成，另需强化铱铁合金板、富集阳光合金和超高压导线。"
+          "text": "将两台 §<link;ecera:quad_kinetic_generator#overview;四轴动能发电机> 和 1 枚 §<link;ecera:quantum_core#overview;量子核心> 结合，另需强化铱铁合金板、富集阳光合金与超高压导线即可合成。"
         },
         {
           "type": "recipe",

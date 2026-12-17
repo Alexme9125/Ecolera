@@ -3,7 +3,7 @@
   "category": "processing_machines",
   "order": 50,
   "title": "Giant Recycler Unit",
-  "summary": "Structural unit block that forms a 3x3x3 Giant Recycler processing up to 27 items every 45 ticks at 4 FE/t per op, with an independent 1/8 scrap roll per operation.",
+  "summary": "Structural unit block that forms a 3x3x3 Giant Recycler processing up to 27 items every 45 ticks at 4 FE/t per operation, with an independent 1/8 scrap roll per item.",
   "icon": "ecera:giant_recycler_unit",
   "tags": [
     "giant_recycler_unit",

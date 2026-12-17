@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 110,
   "title": "Quantum Water Generator",
-  "summary": "Delivers up to 16,384 FE/t directly to cables and stores 40,000,000 FE. Rotor wear is 12.5% of the standard rate.",
+  "summary": "High-output hydro generator delivering up to 16,384 FE/t directly to cables with a 40,000,000 FE buffer and 12.5% rotor wear.",
   "icon": "ecera:quantum_water_kinetic_generator",
   "tags": [
     "quantum_water_kinetic_generator",
@@ -23,15 +23,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:quantum_water_kinetic_generator> converts shaft power to FE internally. Connect a cable directly to the housing. All sides share a 16,384 FE/t output limit. Stored FE remains available when the rotor stops. An §<link;mhera:mfsu#overview;EV Storage Unit> accepts 8,192 FE/t by default. To store the full output, connect §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> to the input faces of two EV Storage Units."
+          "text": "The §<item;ecera:quantum_water_kinetic_generator> converts river and ocean current energy directly into FE, delivering up to 16,384 FE/t across all faces and continuing to discharge its 40,000,000 FE buffer whenever the wheel is stopped. Because one §<link;mhera:mfsu#overview;EV Storage Unit> defaults to an 8,192 FE/t input limit, use §<link;mhera:glass_fibre_cable#overview;Glass Fibre Cable> to feed two storage units in parallel at full output."
         },
         {
           "type": "paragraph",
-          "text": "Mount the wheel in any of six directions. Submerge the hub in water connected to a river or ocean. Keep the rotor disc clear and at least half submerged. Wooden rotors do not work in water. Deep ocean flow ranges from 100 to 120."
+          "text": "Orient the wheel in any of the six directions with its hub submerged in water connected to a river or ocean, keeping at least half of the swept disc in unobstructed water. Wooden rotors do not work underwater, and deep-ocean currents range from 100 to 120."
         },
         {
           "type": "paragraph",
-          "text": "With a §<item;mhera:carbon_rotor> and a flow reading of 100, the generator produces 12,000 FE/t. A §<link;ecera:iridium_rotor#overview;Iridium Rotor> at 110 produces 15,840 FE/t."
+          "text": "At a current reading of 100, a §<item;mhera:carbon_rotor> outputs 12,000 FE/t, while an §<link;ecera:iridium_rotor#overview;Iridium Rotor> produces 15,840 FE/t at a reading of 110."
         },
         {
           "type": "table",
@@ -70,7 +70,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Surround a §<item;ecera:quantum_core> with eight units of the §<link;ecera:maglev_water_kinetic_generator#overview;Maglev Water Generator>. Install one rotor in the finished machine."
+          "text": "Place one §<item;ecera:quantum_core> in the center and surround it with eight §<link;ecera:maglev_water_kinetic_generator#overview;Maglev Water Generator> units. Only one rotor is needed in the finished machine."
         },
         {
           "type": "recipe",

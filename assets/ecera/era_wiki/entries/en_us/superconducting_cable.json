@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 80,
   "title": "Superconducting Cable",
-  "summary": "A common output line for multiple kinetic generators. Each segment carries up to 8,388,608 FE/t.",
+  "summary": "High-capacity trunk cable carrying up to 8,388,608 FE/t per segment for collecting output from multiple kinetic generators.",
   "icon": "ecera:superconducting_cable",
   "tags": [
     "superconducting_cable",
@@ -21,15 +21,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Carries the combined output of 64 §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator> units at full load. All the superheated steam from one fusion reactor can yield 6,681,600 FE/t. Provide enough input ports on the receiving end."
+          "text": "One Superconducting Cable can carry the combined rated output of 64 §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator> units. Turning all superheated steam from a fusion reactor at a 100% burn rate into electricity produces a theoretical 6,681,600 FE/t, so receiving storage also needs enough input ports."
         },
         {
           "type": "paragraph",
-          "text": "Group generators on separate §<link;ecera:extreme_voltage_cable#overview;Extreme Voltage Cable> branches and join them with superconducting cable. Use a wrench to disconnect unused faces."
+          "text": "Wire generator groups along separate §<link;ecera:extreme_voltage_cable#overview;Extreme Voltage Cable> branches, then join those branches into a Superconducting Cable trunk. Use a wrench to disconnect any face that should stay unlinked."
         },
         {
           "type": "paragraph",
-          "text": "Install batteries and seven §<link;mhera:transformer_upgrade#overview;I/O Upgrades> in a §<link;ecera:energy_hub_component#ports;Giant Energy Hub> to receive the full cable rating through one port."
+          "text": "Once a §<link;ecera:energy_hub_component#ports;Giant Energy Hub> holds batteries and seven §<link;mhera:transformer_upgrade#overview;I/O Upgrades>, a single port can accept the full rating of one Superconducting Cable."
         }
       ]
     },
@@ -39,7 +39,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Combine three Extreme Voltage Cables with two coils, two heat conductors and two enriched Sunnarium alloys for three cables."
+          "text": "Combine three Extreme Voltage Cables with two Coils, two Heat Conductors, and two Enriched Sunnarium Alloys to craft three Superconducting Cables."
         },
         {
           "type": "recipe",

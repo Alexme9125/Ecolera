@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 80,
   "title": "磁悬浮风力发电机",
-  "summary": "直接输出 FE，最高 2,048 FE/t，可储存 4,000,000 FE。转子磨损为普通机型的 25%。",
+  "summary": "内置发电模块的风力机组，直接输出最高 2,048 FE/t 并储存 4,000,000 FE，转子磨损为普通机型的 25%。",
   "icon": "ecera:maglev_wind_kinetic_generator",
   "tags": [
     "maglev_wind_kinetic_generator",
@@ -25,15 +25,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:maglev_wind_kinetic_generator> 内置动能发电机，可直接连接导线。各面共用 2,048 FE/t 的输出上限。停转后，机内储电仍可供给电网。"
+          "text": "§<item;ecera:maglev_wind_kinetic_generator> 将风力传动与发电模块合为一体，无需再外接动能发电机，直接连上导线即可向电网供电。整机各面共用 2,048 FE/t 的输出上限，即便转子停转，机内已储存的电量仍可继续外送。"
         },
         {
           "type": "paragraph",
-          "text": "机组可水平朝向四个方向。转子前方的旋转范围内须留空。高处风力较强，降雨和雷暴还会提高风速。超过转子的安全风速时，磨损速度变为平时的 4 倍。"
+          "text": "安装时可水平朝向四个方向，转子前方的旋转区域内必须留空。海拔越高风力越强，遇到降雨或雷暴还会进一步提高风速；如果风速超过转子的安全上限，耐久磨损会升至平时的 4 倍。"
         },
         {
           "type": "paragraph",
-          "text": "发电量取决于风力、转子效率和机型。装入 §<item;mhera:carbon_rotor>，风力读数为 100 MCW 时发电量为 1,500 FE/t。换用 §<link;ecera:iridium_rotor#overview;铱转子>，读数为 110 MCW 时可发出 1,980 FE/t。"
+          "text": "发电量由实时风力、转子效率和机型共同决定。装入 §<item;mhera:carbon_rotor> 且风力读数为 100 MCW 时可输出 1,500 FE/t；换用 §<link;ecera:iridium_rotor#overview;铱转子> 在 110 MCW 下可发出 1,980 FE/t。"
         },
         {
           "type": "table",
@@ -72,7 +72,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "将 §<link;ecera:precision_wind_kinetic_generator#overview;精密风力动能发生机> 与 §<link;mhera:kinetic_generator#overview;动能发电机> 合并，另需 2 块 §<item;ecera:reinforced_iridium_iron_plate>、2 块 §<item;ecera:enriched_sunnarium_alloy>、2 块 §<item;mhera:advanced_circuit> 和 1 个 §<item;mhera:lapotron_crystal>。8 台同型机组可与量子核心合成 §<link;ecera:quantum_wind_kinetic_generator#overview;量子风力发电机>。"
+          "text": "将 §<link;ecera:precision_wind_kinetic_generator#overview;精密风力动能发生机> 与 §<link;mhera:kinetic_generator#overview;动能发电机> 合并，搭配 1 枚 §<item;mhera:lapotron_crystal>，以及 §<item;ecera:reinforced_iridium_iron_plate>、§<item;ecera:enriched_sunnarium_alloy> 和 §<item;mhera:advanced_circuit> 各 2 块即可合成。集齐 8 台同型机组后，可与量子核心制成 §<link;ecera:quantum_wind_kinetic_generator#overview;量子风力发电机>。"
         },
         {
           "type": "recipe",

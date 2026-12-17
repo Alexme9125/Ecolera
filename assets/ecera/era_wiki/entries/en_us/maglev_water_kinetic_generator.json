@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 90,
   "title": "Maglev Water Generator",
-  "summary": "Delivers up to 2,048 FE/t directly to cables and stores 4,000,000 FE. Rotor wear is 25% of the standard rate.",
+  "summary": "Hydro generator with an integrated dynamo delivering up to 2,048 FE/t directly to cables with a 4,000,000 FE buffer and 25% rotor wear.",
   "icon": "ecera:maglev_water_kinetic_generator",
   "tags": [
     "maglev_water_kinetic_generator",
@@ -23,15 +23,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:maglev_water_kinetic_generator> converts shaft power to FE internally. Connect a cable directly to the housing. All sides share a 2,048 FE/t output limit. Stored FE remains available when the rotor stops."
+          "text": "The §<item;ecera:maglev_water_kinetic_generator> handles hydro-to-electric conversion internally, so cables draw FE straight from its casing. All faces share a 2,048 FE/t output cap, and stored FE continues supplying the grid if the wheel stops."
         },
         {
           "type": "paragraph",
-          "text": "Mount the wheel in any of six directions. Submerge the hub in water connected to a river or ocean. Keep the rotor disc clear and at least half submerged. Wooden rotors do not work in water. Deep ocean flow ranges from 100 to 120."
+          "text": "Install the wheel facing any of the six directions with its hub submerged in water connected to a river or ocean, keeping at least half of the swept disc in unobstructed water. Wooden rotors cannot be used underwater, and deep-ocean currents vary from 100 to 120."
         },
         {
           "type": "paragraph",
-          "text": "With a §<item;mhera:carbon_rotor> and a flow reading of 100, the generator produces 1,500 FE/t. A §<link;ecera:iridium_rotor#overview;Iridium Rotor> at 110 produces 1,980 FE/t."
+          "text": "At a current reading of 100, a §<item;mhera:carbon_rotor> outputs 1,500 FE/t; fitted with an §<link;ecera:iridium_rotor#overview;Iridium Rotor>, a reading of 110 yields 1,980 FE/t."
         },
         {
           "type": "table",
@@ -70,7 +70,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Combine the §<link;ecera:precision_water_kinetic_generator#overview;Precision Water Kinetic Generator> and a §<link;mhera:kinetic_generator#overview;Kinetic Generator> with two each of §<item;ecera:reinforced_iridium_iron_plate>, §<item;ecera:enriched_sunnarium_alloy> and §<item;mhera:advanced_circuit>, plus a §<item;mhera:lapotron_crystal>. Eight of these generators and a Quantum Core make a §<link;ecera:quantum_water_kinetic_generator#overview;Quantum Water Generator>."
+          "text": "Combine a §<link;ecera:precision_water_kinetic_generator#overview;Precision Water Kinetic Generator> and a §<link;mhera:kinetic_generator#overview;Kinetic Generator> with one §<item;mhera:lapotron_crystal> plus two each of §<item;ecera:reinforced_iridium_iron_plate>, §<item;ecera:enriched_sunnarium_alloy>, and §<item;mhera:advanced_circuit>. Eight units and a Quantum Core upgrade into a §<link;ecera:quantum_water_kinetic_generator#overview;Quantum Water Generator>."
         },
         {
           "type": "recipe",
