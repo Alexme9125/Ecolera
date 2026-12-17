@@ -138,15 +138,15 @@ Machinera 4.0.0 automatically backs up and migrates a copy of a 3.2.5 or 3.9.9 w
 | 1.19.2 | Forge 43.5.0 | 17 | `./gradlew :forge:1.19.2:build :forge:1.19.2:reobfJar` |
 | 1.20.1 | Forge 47.4.28 | 17 | `./gradlew :forge:1.20.1:build :forge:1.20.1:reobfJar` |
 
-## 4.0.0 build artifacts
+## 4.1.0 build artifacts
 
 Each build requires Machinera 4.x for the corresponding platform.
 
-- `ecera-neoforge-1.21.1-4.0.0.jar`
-- `ecera-neoforge-26.1.2-4.0.0.jar`
-- `ecera-neoforge-26.2-4.0.0.jar`
-- `ecera-forge-1.19.2-4.0.0.jar`
-- `ecera-forge-1.20.1-4.0.0.jar`
+- `ecera-neoforge-1.21.1-4.1.0.jar`
+- `ecera-neoforge-26.1.2-4.1.0.jar`
+- `ecera-neoforge-26.2-4.1.0.jar`
+- `ecera-forge-1.19.2-4.1.0.jar`
+- `ecera-forge-1.20.1-4.1.0.jar`
 
 ## License
 
