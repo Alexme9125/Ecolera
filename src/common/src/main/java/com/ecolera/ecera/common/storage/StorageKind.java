@@ -3,6 +3,7 @@ package com.ecolera.ecera.common.storage;
 /** Shared registration keys. Tank volumes are derived from the installed Machinera specs. */
 public enum StorageKind {
     ITEMS("item_compression_frame", ""),
+    HUB("energy_hub_component", ""),
     TANK("giant_tank", "tank"),
     BRONZE("giant_bronze_tank", "bronze_tank"),
     IRON("giant_iron_tank", "iron_tank"),
@@ -21,6 +22,6 @@ public enum StorageKind {
     }
 
     public boolean tank() {
-        return this != ITEMS;
+        return !source.isEmpty();
     }
 }

@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 30,
   "title": "Precision Wind Kinetic Generator",
-  "summary": "Top-tier wind turbine unit combining 240% KU/t output scaling with 50% rotor wear.",
+  "summary": "Delivers 2.4 times the kinetic output of a standard wind turbine at half the rotor wear. Upgrades to the Maglev Wind Generator.",
   "icon": "ecera:precision_wind_kinetic_generator",
   "tags": [
     "precision_wind_kinetic_generator",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:precision_wind_kinetic_generator> uses iridium bearings and sunnarium alloy stabilization to output 240% of standard wind KU/t while holding rotor wear to 50%. Paired with a §<item;mhera:carbon_rotor> within safe wind limits, a single rotor runs continuously for 336 hours (14 real-time days) while feeding an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator>."
+          "text": "With a §<item;mhera:carbon_rotor>, the §<item;ecera:precision_wind_kinetic_generator> produces 360 KU/t at 100 MCW. Face the front of a §<link;mhera:kinetic_generator#overview;Kinetic Generator> toward the rear shaft for 360 FE/t."
         },
         {
           "type": "table",
@@ -103,7 +103,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place either a §<item;ecera:durable_wind_kinetic_generator> or an §<item;ecera:overclocked_wind_kinetic_generator> at the center, surrounded by 2 §<item;mhera:iridium>, 1 §<item;ecera:sunnarium_alloy>, 2 §<item;mhera:carbon_plate>, 1 §<item;mhera:lapotron_crystal>, 1 §<item;mhera:advanced_machine>, and 1 §<item;mhera:advanced_circuit>."
+          "text": "Place a §<link;ecera:durable_wind_kinetic_generator#overview;Durable Wind Kinetic Generator> or §<link;ecera:overclocked_wind_kinetic_generator#overview;Overclocked Wind Kinetic Generator> in the center, an §<item;mhera:advanced_circuit> above it, a §<item;mhera:carbon_plate> on each side and an §<item;mhera:alloy> in each bottom corner. Keep the Kinetic Generator for the upgrade to the §<link;ecera:maglev_wind_kinetic_generator#overview;Maglev Wind Generator>."
         },
         {
           "type": "recipe",

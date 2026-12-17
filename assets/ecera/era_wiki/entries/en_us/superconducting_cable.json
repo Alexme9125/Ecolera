@@ -1,0 +1,52 @@
+{
+  "id": "superconducting_cable",
+  "category": "fusion",
+  "order": 80,
+  "title": "Superconducting Cable",
+  "summary": "A common output line for multiple kinetic generators. Each segment carries up to 8,388,608 FE/t.",
+  "icon": "ecera:superconducting_cable",
+  "tags": [
+    "superconducting_cable",
+    "Superconducting Cable",
+    "fusion",
+    "cable"
+  ],
+  "item_bindings": [
+    "ecera:superconducting_cable"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Connections",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Carries the combined output of 64 §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator> units at full load. All the superheated steam from one fusion reactor can yield 6,681,600 FE/t. Provide enough input ports on the receiving end."
+        },
+        {
+          "type": "paragraph",
+          "text": "Group generators on separate §<link;ecera:extreme_voltage_cable#overview;Extreme Voltage Cable> branches and join them with superconducting cable. Use a wrench to disconnect unused faces."
+        },
+        {
+          "type": "paragraph",
+          "text": "Install batteries and seven §<link;mhera:transformer_upgrade#overview;I/O Upgrades> in a §<link;ecera:energy_hub_component#ports;Giant Energy Hub> to receive the full cable rating through one port."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Combine three Extreme Voltage Cables with two coils, two heat conductors and two enriched Sunnarium alloys for three cables."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:superconducting_cable",
+          "title": "Superconducting Cable"
+        }
+      ]
+    }
+  ]
+}

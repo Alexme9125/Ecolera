@@ -1,0 +1,48 @@
+{
+  "id": "reinforced_iridium_fluid_pipe",
+  "category": "fusion",
+  "order": 100,
+  "title": "强化铱合金流体管道",
+  "summary": "每段输送 4,194,304 mB/t，可暂存 83,886,080 mB 流体。",
+  "icon": "ecera:reinforced_iridium_fluid_pipe",
+  "tags": [
+    "reinforced_iridium_fluid_pipe",
+    "强化铱合金流体管道",
+    "聚变",
+    "流体管道"
+  ],
+  "item_bindings": [
+    "ecera:reinforced_iridium_fluid_pipe"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "用途与连接",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "强化管的额定流量相当于八根§<link;ecera:iridium_fluid_pipe#overview;铱合金流体管道>。它可接同口径的大型流体管，与普通铱合金管之间需用储罐中转。满档普通蒸汽最高为 3,141,900 mB/t，过热蒸汽为 1,152,000 mB/t。"
+        },
+        {
+          "type": "paragraph",
+          "text": "在下游分流给多台§<link;ecera:advanced_steam_kinetic_generator#overview;高级蒸汽动能发生机>或§<link;ecera:advanced_liquid_heat_exchanger#overview;高级流体热交换机>。在供汽管面向设备的一端装§<link;mhera:pipe_injection_nozzle#overview;管道注入嘴>，另接管道抽走蒸馏水。切换蒸汽种类前，先排空管道和设备的存量。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "用 3 根铱合金流体管道、4 块碳板和 2 块强化铱铁合金板合成 3 根。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:reinforced_iridium_fluid_pipe",
+          "title": "强化铱合金流体管道"
+        }
+      ]
+    }
+  ]
+}

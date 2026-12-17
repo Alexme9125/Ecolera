@@ -1,0 +1,78 @@
+{
+  "id": "quad_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 130,
+  "title": "四轴动能发电机",
+  "summary": "从水平四面接收动能，整机最多输出 32,768 FE/t。",
+  "icon": "ecera:quad_kinetic_generator",
+  "tags": [
+    "quad_kinetic_generator",
+    "四轴动能发电机",
+    "kinetic",
+    "KU",
+    "FE"
+  ],
+  "item_bindings": [
+    "ecera:quad_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "动能输入与接线",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "将四台 §<link;ecera:precision_wind_kinetic_generator#overview;精密风力动能发生机> 的传动轴朝向中央的发电机，转子朝外，导线可从上方或下方引出。若每台输入 900 KU/t，整机就能发出 3,600 FE/t。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数",
+            "数值"
+          ],
+          "rows": [
+            [
+              "动能输入上限",
+              "32,768 KU/t"
+            ],
+            [
+              "整机输出上限",
+              "32,768 FE/t"
+            ],
+            [
+              "储电量",
+              "3,276,800 FE"
+            ],
+            [
+              "可用升级",
+              "无"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "轴口读数为各方向实际取得的 KU/t。每 1 KU 转换为 1 FE，所有输出面共用整机额度。电网暂时接不走的电量存入机内，存满后暂停取用动能。"
+        },
+        {
+          "type": "paragraph",
+          "text": "满载时可用 §<link;mhera:glass_fibre_cable#overview;玻璃纤维导线> 接入 §<link;mhera:uhv_storage#overview;特高压储电箱>。两台四轴型可升级为§<link;ecera:quantum_kinetic_generator#overview;量子动能发电机>。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "用两台§<link;ecera:dual_kinetic_generator#overview;双轴动能发电机>、高级电路板、碳板、铱铁合金板和玻璃纤维导线合成。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:quad_kinetic_generator",
+          "title": "四轴动能发电机"
+        }
+      ]
+    }
+  ]
+}

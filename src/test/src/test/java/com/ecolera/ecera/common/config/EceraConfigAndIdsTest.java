@@ -21,7 +21,7 @@ class EceraConfigAndIdsTest {
     @Test
     void canonicalRegistryCountsAndUniqueness() {
         assertEquals("ecera", EceraIds.MOD_ID);
-        assertEquals(23, EceraIds.PLACEABLE_BLOCKS.size());
+        assertEquals(40, EceraIds.PLACEABLE_BLOCKS.size());
         assertEquals(3, EceraIds.FLUID_BLOCKS.size());
         assertEquals(27, EceraIds.STANDALONE_ITEMS.size());
 

@@ -1,0 +1,112 @@
+{
+  "id": "energy_hub_component",
+  "category": "processing_machines",
+  "order": 76,
+  "title": "巨型能量枢纽",
+  "summary": "最多容纳 1,728 枚电池。每个接口的输入和输出上限均可提升至 8,388,608 FE/t。",
+  "icon": "ecera:energy_hub_component",
+  "tags": [
+    "巨型能量枢纽",
+    "巨型能量枢纽元件",
+    "storage",
+    "multiblock",
+    "energy_hub_component"
+  ],
+  "item_bindings": [
+    "ecera:energy_hub_component"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "合成与组装",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "每次合成可得到 3 个元件。用 27 个元件搭成实心 3×3×3 立方体，右击任意一面打开枢纽。枢纽本身没有储电容量，只有装入的电池和储能水晶提供容量。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:energy_hub_component",
+          "title": "巨型能量枢纽元件"
+        },
+        {
+          "type": "paragraph",
+          "text": "元件合成需要§<link;mhera:uhv_storage#overview;特高压储电箱>和§<link;mhera:uhv_cable#overview;超高压导线>。组装前建议先把储电箱的电量转出。"
+        }
+      ]
+    },
+    {
+      "id": "cells",
+      "title": "装卸电池",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "按住 Shift 点击背包中的可充电电池、储能水晶或自动充电型物品即可装入，最多可混装 1,728 枚。每枚电池的全部容量和已有电量都加入枢纽。装满§<link;mhera:ternary_lithium_battery#overview;三元锂电池>时总容量为 276,480,000,000 FE。"
+        },
+        {
+          "type": "paragraph",
+          "text": "左键优先成组取出空电池。剩余容量不足时，取出一枚并尽量充满。右键总是取出一枚并尽量充满。电池带走的电量会从枢纽扣除。拆除前请先取出所有电池和升级。"
+        }
+      ]
+    },
+    {
+      "id": "ports",
+      "title": "接口与 I/O 升级",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "底层四角各有两个朝外的水平接口。点击齿轮，或空手潜行右击接口，可将每个面分别设为双向、仅输入、仅输出或禁用。八个接口独立限速，同一接口的输入与输出分开计量。"
+        },
+        {
+          "type": "paragraph",
+          "text": "每片§<link;mhera:transformer_upgrade#overview;I/O升级>使每个接口的输入和输出上限变为原来的 4 倍，最多安装 7 片。升级不增加容量。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "升级数量",
+            "单接口单向上限"
+          ],
+          "rows": [
+            [
+              "0",
+              "512 FE/t"
+            ],
+            [
+              "1",
+              "2,048 FE/t"
+            ],
+            [
+              "2",
+              "8,192 FE/t"
+            ],
+            [
+              "3",
+              "32,768 FE/t"
+            ],
+            [
+              "4",
+              "131,072 FE/t"
+            ],
+            [
+              "5",
+              "524,288 FE/t"
+            ],
+            [
+              "6",
+              "2,097,152 FE/t"
+            ],
+            [
+              "7",
+              "8,388,608 FE/t"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "装满 7 片后，每个接口都能接满一根§<link;ecera:superconducting_cable#overview;超导导线>。八个接口每个方向合计可达 67,108,864 FE/t。若多路共用一段导线，共用段的额定速率仍会限制总流量。"
+        }
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@ import java.util.Optional;
  */
 public final class KineticTierRegistry {
 
-    /** Shared default registry pre-loaded with STANDARD, DURABLE, OVERCLOCKED, PRECISION. */
+    /** Shared default registry pre-loaded with all built-in tiers in declaration order. */
     public static final KineticTierRegistry DEFAULT = new KineticTierRegistry();
 
     private final Map<String, KineticTierSpec> byId = new LinkedHashMap<>();

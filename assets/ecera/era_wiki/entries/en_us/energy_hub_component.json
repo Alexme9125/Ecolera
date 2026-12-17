@@ -1,0 +1,112 @@
+{
+  "id": "energy_hub_component",
+  "category": "processing_machines",
+  "order": 76,
+  "title": "Giant Energy Hub",
+  "summary": "Holds up to 1,728 cells. Each port can receive and supply up to 8,388,608 FE/t with upgrades.",
+  "icon": "ecera:energy_hub_component",
+  "tags": [
+    "Giant Energy Hub",
+    "Giant Energy Hub Component",
+    "storage",
+    "multiblock",
+    "energy_hub_component"
+  ],
+  "item_bindings": [
+    "ecera:energy_hub_component"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Crafting and assembly",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Each craft yields three components. Build a solid 3×3×3 cube from 27 components and right-click any side to open the hub. All capacity comes from the installed batteries and crystals."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:energy_hub_component",
+          "title": "Giant Energy Hub Component"
+        },
+        {
+          "type": "paragraph",
+          "text": "Components require a §<link;mhera:uhv_storage#overview;UHV Storage Unit> and §<link;mhera:uhv_cable#overview;UHV Cables>. Drain the storage unit before crafting."
+        }
+      ]
+    },
+    {
+      "id": "cells",
+      "title": "Installing and removing batteries",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Shift-click rechargeable batteries, crystals or their automatic charging variants to install up to 1,728 cells in any combination. Each adds its full capacity and its current charge. A full bank of §<link;mhera:ternary_lithium_battery#overview;ternary lithium batteries> holds 276,480,000,000 FE."
+        },
+        {
+          "type": "paragraph",
+          "text": "Left-click to take a stack of empty cells if there is room for the remaining charge. Otherwise, the hub fills one cell as far as possible and returns it. Right-click always takes one cell this way. The hub deducts the charge carried out. Remove all cells and upgrades before dismantling."
+        }
+      ]
+    },
+    {
+      "id": "ports",
+      "title": "Ports and I/O upgrades",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The four bottom corners each have two outward-facing horizontal ports. Click the gear or sneak-right-click a port with an empty hand. Set each to bidirectional, input, output or disabled. The eight ports have independent limits for each direction."
+        },
+        {
+          "type": "paragraph",
+          "text": "Each §<link;mhera:transformer_upgrade#overview;I/O Upgrade> quadruples each port’s input and output limits. The hub accepts up to seven upgrades. They leave capacity unchanged."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Upgrades",
+            "Per port and direction"
+          ],
+          "rows": [
+            [
+              "0",
+              "512 FE/t"
+            ],
+            [
+              "1",
+              "2,048 FE/t"
+            ],
+            [
+              "2",
+              "8,192 FE/t"
+            ],
+            [
+              "3",
+              "32,768 FE/t"
+            ],
+            [
+              "4",
+              "131,072 FE/t"
+            ],
+            [
+              "5",
+              "524,288 FE/t"
+            ],
+            [
+              "6",
+              "2,097,152 FE/t"
+            ],
+            [
+              "7",
+              "8,388,608 FE/t"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "With seven upgrades, each port can use the full rating of a §<link;ecera:superconducting_cable#overview;Superconducting Cable>. Eight independent lines can transfer 67,108,864 FE/t in each direction. Branches sharing a cable segment also share its rating."
+        }
+      ]
+    }
+  ]
+}

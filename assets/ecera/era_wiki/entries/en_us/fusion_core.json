@@ -1,0 +1,101 @@
+{
+  "id": "fusion_core",
+  "category": "fusion",
+  "order": 10,
+  "title": "Fusion Reactor Core",
+  "summary": "The center of a 5×5×5 reactor that turns water or distilled water into regular or superheated steam.",
+  "icon": "ecera:fusion_core",
+  "tags": [
+    "fusion_core",
+    "Fusion Reactor Core",
+    "fusion",
+    "steam"
+  ],
+  "item_bindings": [
+    "ecera:fusion_core"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Operation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Place the core at the center, a §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> at each corner and three §<link;ecera:electromagnetic_frame#overview;Electromagnetic Frame> blocks along each edge. Fill all 80 remaining spaces with §<link;ecera:fusion_casing#overview;Fusion Reactor Casing>, including the spaces touching the core."
+        },
+        {
+          "type": "paragraph",
+          "text": "Use heavy water to moderate a running §<link;mhera:nuclear_reactor#overview;Nuclear reactor> and collect superheavy water. Electrolyze each grade separately. Mix equal volumes of deuterium and tritium to make §<link;mhera:fusion_fuel#overview;Fusion Fuel>."
+        },
+        {
+          "type": "paragraph",
+          "text": "Use any hub to supply fuel, water and power. Each five-second ignition costs 100,000,000 FE. Select a burn rate on the right, even while running. The left gauge shows the target fuel use. Each 100 mB of steam requires 1 mB of water."
+        },
+        {
+          "type": "paragraph",
+          "text": "These rates assume enough water and outlet space. Regular steam rates are rounded averages."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Rate",
+            "Fuel mB/s",
+            "Steam mB/t",
+            "Superheated mB/t"
+          ],
+          "rows": [
+            [
+              "100%",
+              "1.0",
+              "3,141,818",
+              "1,152,000"
+            ],
+            [
+              "80%",
+              "0.8",
+              "2,513,455",
+              "921,600"
+            ],
+            [
+              "60%",
+              "0.6",
+              "1,885,091",
+              "691,200"
+            ],
+            [
+              "40%",
+              "0.4",
+              "1,256,727",
+              "460,800"
+            ],
+            [
+              "20%",
+              "0.2",
+              "628,364",
+              "230,400"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Fuel starvation, water loss or a full outlet pauses the burn. Restore flow within ten seconds to resume. A longer interruption or damage to the structure causes a shutdown. Fusion reactors never explode."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Place a §<link;mhera:generator#overview;Generator> in the center, reinforced iridium iron plates in the corners, quantum cores above and below and Lapotron Crystals on the sides. Obtaining a core awards “Toward the Dream”."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:fusion_core",
+          "title": "Fusion Reactor Core"
+        }
+      ]
+    }
+  ]
+}

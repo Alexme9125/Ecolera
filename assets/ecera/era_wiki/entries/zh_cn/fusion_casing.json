@@ -1,0 +1,44 @@
+{
+  "id": "fusion_casing",
+  "category": "fusion",
+  "order": 30,
+  "title": "热核反应堆外壳",
+  "summary": "透明的热核反应堆外壳，每座需要 80 块。",
+  "icon": "ecera:fusion_casing",
+  "tags": [
+    "fusion_casing",
+    "热核反应堆外壳",
+    "聚变",
+    "蒸汽"
+  ],
+  "item_bindings": [
+    "ecera:fusion_casing"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "用途与操作",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "六个面中央各填 3×3 块。内部的 3×3×3 区域除了§<link;ecera:fusion_core#overview;热核反应堆核心>，还要填 26 块外壳。成型后可透过外壳观察点火光束和运行时的光环。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在铱铁合金板周围放 8 块防爆玻璃，每次合成 8 块外壳。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:fusion_casing",
+          "title": "热核反应堆外壳"
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "category": "kinetic_generators",
   "order": 60,
   "title": "精密流体动能发生机",
-  "summary": "可朝六个方向放置的高倍率水力动能机组，兼具 240% 的水流 KU/t 输出倍率与 50% 的减半转子磨损。",
+  "summary": "输出普通机型 2.4 倍的动能，转子磨损减半。可升级为磁悬浮水力发电机。",
   "icon": "ecera:precision_water_kinetic_generator",
   "tags": [
     "precision_water_kinetic_generator",
@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:precision_water_kinetic_generator> 是流体动能分支的最高档位。按要求浸入连通的天然河海水体并留出叶轮净空后，它的动能输出倍率可达 240%，转子磨损则降到 50%。在深海群系安装 §<item;mhera:carbon_rotor> 时，最高可输出 432 KU/t（折合 432 FE/t），单支碳转子寿命达 336 小时。"
+          "text": "§<item;ecera:precision_water_kinetic_generator> 装入 §<item;mhera:carbon_rotor> 后，水流读数为 100 时可输出 360 KU/t。将背面的传动轴对准 §<link;mhera:kinetic_generator#overview;动能发电机> 的正面，即可发出 360 FE/t。"
         },
         {
           "type": "table",
@@ -43,7 +43,7 @@
             ],
             [
               "放置朝向",
-              "六个方向均可朝向，背面贴合 §<link;mhera:kinetic_generator#overview;动能发电机> 输出"
+              "可朝六个方向放置，背面输出动能"
             ],
             [
               "深海碳转子理论峰值",
@@ -88,7 +88,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "升级时将 §<item;ecera:durable_water_kinetic_generator> 或 §<item;ecera:overclocked_water_kinetic_generator> 放在中心。上层放 2 块 §<item;mhera:iridium> 与 1 块 §<item;ecera:sunnarium_alloy>，中层两侧放 2 块 §<item;mhera:carbon_plate>，下层放 §<item;mhera:lapotron_crystal>、§<item;mhera:advanced_machine> 和 §<item;mhera:advanced_circuit> 各 1 个。"
+          "text": "将 §<link;ecera:durable_water_kinetic_generator#overview;耐用流体动能发生机> 或 §<link;ecera:overclocked_water_kinetic_generator#overview;超频流体动能发生机> 放在中央。上方放 1 块 §<item;mhera:advanced_circuit>，左右各放 1 块 §<item;mhera:carbon_plate>，下方两角各放 1 块 §<item;mhera:alloy>。精密型与动能发电机可一起用于合成 §<link;ecera:maglev_water_kinetic_generator#overview;磁悬浮水力发电机>。"
         },
         {
           "type": "recipe",

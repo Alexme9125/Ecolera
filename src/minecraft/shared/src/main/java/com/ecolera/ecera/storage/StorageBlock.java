@@ -2,8 +2,8 @@ package com.ecolera.ecera.storage;
 
 import com.ecolera.ecera.bridge.EceraPowerConnectable;
 import com.ecolera.ecera.common.storage.StorageKind;
-
 import com.ecolera.ecera.progress.ProgressPlatform;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -26,11 +26,14 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /** The part index is the offset in the cube. Shell blocks need no saved coordinates or ticker. */
-public final class StorageBlock extends StorageBlockBase
-        implements EntityBlock, EceraPowerConnectable {
+public class StorageBlock extends StorageBlockBase implements EntityBlock, EceraPowerConnectable {
     static final IntegerProperty PART = IntegerProperty.create("part", 0, 27);
     static final int CORE = 5;
     final StorageKind kind;
+
+    static StorageBlock create(Properties props, StorageKind kind) {
+        return kind.tank() ? new StorageBlock(props, kind) : new CompressorBlock(props, kind);
+    }
 
     StorageBlock(Properties props, StorageKind kind) {
         super(props);
@@ -58,7 +61,7 @@ public final class StorageBlock extends StorageBlockBase
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new StorageUnit(pos, state);
+        return StorageUnit.create(pos, state);
     }
 
     @Override
@@ -92,8 +95,14 @@ public final class StorageBlock extends StorageBlockBase
         if (level instanceof ServerLevel server) StorageStructure.form(server, pos, this);
     }
 
+    /** True for the eight-port energy storage component, including before assembly. */
+    public boolean isEnergyHub() {
+        return kind == StorageKind.HUB;
+    }
+
     @Override
     public boolean eceraAcceptsCable(BlockState state, Direction side) {
+        if (isEnergyHub()) return EnergyHubUnit.connects(state, side);
         return !kind.tank() && state.getValue(PART) != 0;
     }
 
@@ -119,8 +128,12 @@ public final class StorageBlock extends StorageBlockBase
         if (level.getBlockEntity(pos) instanceof StorageUnit unit) {
             StorageUnit core = unit.core();
             if (core != null && StorageStructure.intact(server, core)) {
-                if ((!kind.tank() || !core.exchange(sp, hand, side)) && sp.openMenu(core).isPresent()) {
-                    ProgressPlatform.award(sp, "storage", kind.tank() ? "tank" : "compressor");
+                if ((!kind.tank() || !core.exchange(sp, hand, side))
+                        && sp.openMenu(core).isPresent()) {
+                    if (!kind.tank() && sp.containerMenu instanceof StorageMenu menu)
+                        menu.prefer(unit.corner(side), player.isShiftKeyDown());
+                    if (kind != StorageKind.HUB)
+                        ProgressPlatform.award(sp, "storage", kind.tank() ? "tank" : "compressor");
                 }
                 return true;
             }

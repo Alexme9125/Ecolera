@@ -8,7 +8,7 @@ import java.util.Locale;
  */
 public enum KineticMachineTier implements KineticTierSpec {
 
-    /** Vanilla IC2 wind/water kinetic generator: 100% KU output, 100% rotor wear. */
+    /** Machinera wind/water kinetic generator: 100% KU output, 100% rotor wear. */
     STANDARD(
             EceraConfigDefaults.STANDARD_KINETIC_OUTPUT_MULT,
             EceraConfigDefaults.STANDARD_KINETIC_WEAR_MULT
@@ -29,15 +29,53 @@ public enum KineticMachineTier implements KineticTierSpec {
     /** Precision variant: 240% KU output (+140%), 50% rotor wear (-50%). */
     PRECISION(
             EceraConfigDefaults.PRECISION_KINETIC_OUTPUT_MULT,
-            EceraConfigDefaults.PRECISION_KINETIC_WEAR_MULT
-    );
+            EceraConfigDefaults.PRECISION_KINETIC_WEAR_MULT),
+
+    /** A magnetic bearing and an integral dynamo rated like the ultimate hybrid solar panel. */
+    MAGLEV(
+            EceraConfigDefaults.MAGLEV_KINETIC_OUTPUT_MULT,
+            EceraConfigDefaults.MAGLEV_KINETIC_WEAR_MULT,
+            EceraConfigDefaults.ULTIMATE_SOLAR_GEN_DAY,
+            EceraConfigDefaults.ULTIMATE_SOLAR_STORAGE),
+
+    /** Eight maglev units share one rotor and an integral quantum dynamo. */
+    QUANTUM(
+            EceraConfigDefaults.QUANTUM_KINETIC_OUTPUT_MULT,
+            EceraConfigDefaults.QUANTUM_KINETIC_WEAR_MULT,
+            EceraConfigDefaults.QUANTUM_SOLAR_GEN_DAY,
+            EceraConfigDefaults.QUANTUM_SOLAR_STORAGE);
 
     private final double outputMultiplier;
     private final double wearMultiplier;
 
+    private final int ratedFe;
+    private final int capacityFe;
+
     KineticMachineTier(double outputMultiplier, double wearMultiplier) {
+        this(outputMultiplier, wearMultiplier, 0, 0);
+    }
+
+    KineticMachineTier(
+            double outputMultiplier, double wearMultiplier, int ratedFe, int capacityFe) {
+        this.ratedFe = ratedFe;
+        this.capacityFe = capacityFe;
         this.outputMultiplier = outputMultiplier;
         this.wearMultiplier = wearMultiplier;
+    }
+
+    /** Whether this model converts shaft power internally instead of exposing KU. */
+    public boolean integrated() {
+        return ratedFe > 0;
+    }
+
+    /** Maximum generation and total extraction in FE/t, zero for mechanical models. */
+    public int ratedFe() {
+        return ratedFe;
+    }
+
+    /** Internal FE storage, zero for mechanical models. */
+    public int capacityFe() {
+        return capacityFe;
     }
 
     /** Returns the unique lowercase identifier for this built-in kinetic tier. */
@@ -63,6 +101,8 @@ public enum KineticMachineTier implements KineticTierSpec {
         return switch (this) {
             case OVERCLOCKED -> 1;
             case PRECISION -> 2;
+            case MAGLEV -> 3;
+            case QUANTUM -> 4;
             default -> 0;
         };
     }

@@ -6,6 +6,7 @@ import com.ecolera.ecera.compat.EceraJeiRecipes.GiantMachineEntry;
 import com.ecolera.ecera.compat.EceraJeiRecipes.SimpleProcessEntry;
 import com.ecolera.ecera.gas.GasRegistry;
 import com.ecolera.ecera.giant.GiantRegistry;
+import com.ecolera.ecera.rules.WorldRules;
 import com.ecolera.ecera.solar.MolecularTransformerRecipe;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.forge.ForgeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -25,6 +27,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -37,6 +40,12 @@ public final class EceraJeiPlugin implements IModPlugin {
     @Override
     public ResourceLocation getPluginUid() {
         return EceraJeiRecipes.UID;
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        var hidden = WorldRules.hiddenStacks();
+        if (!hidden.isEmpty()) runtime.getIngredientManager().removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, hidden);
     }
 
     @Override

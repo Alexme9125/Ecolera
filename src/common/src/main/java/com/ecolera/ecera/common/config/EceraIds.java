@@ -18,7 +18,7 @@ public final class EceraIds {
     /** Vanilla Minecraft namespace. */
     public static final String MINECRAFT_MOD_ID = "minecraft";
 
-    // --- Placeable Block Paths (23) ---
+    // --- Placeable Block Paths (40) ---
 
     public static final String ADVANCED_SOLAR_PANEL = "advanced_solar_panel";
     public static final String HYBRID_SOLAR_PANEL = "hybrid_solar_panel";
@@ -27,12 +27,29 @@ public final class EceraIds {
     public static final String QUANTUM_GENERATOR = "quantum_generator";
     public static final String MOLECULAR_TRANSFORMER = "molecular_transformer";
 
+    public static final String EXTREME_VOLTAGE_CABLE = "extreme_voltage_cable";
+    public static final String SUPERCONDUCTING_CABLE = "superconducting_cable";
+    public static final String IRIDIUM_FLUID_PIPE = "iridium_fluid_pipe";
+    public static final String REINFORCED_IRIDIUM_FLUID_PIPE = "reinforced_iridium_fluid_pipe";
+    public static final String FUSION_CORE = "fusion_core";
+    public static final String ELECTROMAGNETIC_FRAME = "electromagnetic_frame";
+    public static final String FUSION_CASING = "fusion_casing";
+    public static final String FUSION_CONTROL_HUB = "fusion_control_hub";
+    public static final String ADVANCED_LIQUID_HEAT_EXCHANGER = "advanced_liquid_heat_exchanger";
+    public static final String ADVANCED_STEAM_KINETIC_GENERATOR = "advanced_steam_kinetic_generator";
+    public static final String DUAL_KINETIC_GENERATOR = "dual_kinetic_generator";
+    public static final String QUAD_KINETIC_GENERATOR = "quad_kinetic_generator";
+    public static final String QUANTUM_KINETIC_GENERATOR = "quantum_kinetic_generator";
     public static final String DURABLE_WIND_KINETIC_GENERATOR = "durable_wind_kinetic_generator";
     public static final String OVERCLOCKED_WIND_KINETIC_GENERATOR = "overclocked_wind_kinetic_generator";
     public static final String PRECISION_WIND_KINETIC_GENERATOR = "precision_wind_kinetic_generator";
+    public static final String MAGLEV_WIND_KINETIC_GENERATOR = "maglev_wind_kinetic_generator";
+    public static final String QUANTUM_WIND_KINETIC_GENERATOR = "quantum_wind_kinetic_generator";
     public static final String DURABLE_WATER_KINETIC_GENERATOR = "durable_water_kinetic_generator";
     public static final String OVERCLOCKED_WATER_KINETIC_GENERATOR = "overclocked_water_kinetic_generator";
     public static final String PRECISION_WATER_KINETIC_GENERATOR = "precision_water_kinetic_generator";
+    public static final String MAGLEV_WATER_KINETIC_GENERATOR = "maglev_water_kinetic_generator";
+    public static final String QUANTUM_WATER_KINETIC_GENERATOR = "quantum_water_kinetic_generator";
 
     public static final String GIANT_MACERATOR_UNIT = "giant_macerator_unit";
     public static final String GIANT_COMPRESSOR_UNIT = "giant_compressor_unit";
@@ -176,7 +193,7 @@ public final class EceraIds {
     public static final int CULTURE_MEDIUM_LIGHT = 1;
     public static final int CULTURE_MEDIUM_TINT_ARGB = 0xE84CC77A;
 
-    /** Immutable list of all 23 placeable block registry paths. */
+    /** Immutable list of all 40 placeable block registry paths. */
     public static final List<String> PLACEABLE_BLOCKS = List.of(
             ADVANCED_SOLAR_PANEL,
             HYBRID_SOLAR_PANEL,
@@ -184,12 +201,29 @@ public final class EceraIds {
             QUANTUM_SOLAR_PANEL,
             QUANTUM_GENERATOR,
             MOLECULAR_TRANSFORMER,
+            EXTREME_VOLTAGE_CABLE,
+            SUPERCONDUCTING_CABLE,
+            IRIDIUM_FLUID_PIPE,
+            REINFORCED_IRIDIUM_FLUID_PIPE,
+            FUSION_CORE,
+            ELECTROMAGNETIC_FRAME,
+            FUSION_CASING,
+            FUSION_CONTROL_HUB,
+            ADVANCED_LIQUID_HEAT_EXCHANGER,
+            ADVANCED_STEAM_KINETIC_GENERATOR,
+            DUAL_KINETIC_GENERATOR,
+            QUAD_KINETIC_GENERATOR,
+            QUANTUM_KINETIC_GENERATOR,
             DURABLE_WIND_KINETIC_GENERATOR,
             OVERCLOCKED_WIND_KINETIC_GENERATOR,
             PRECISION_WIND_KINETIC_GENERATOR,
+            MAGLEV_WIND_KINETIC_GENERATOR,
+            QUANTUM_WIND_KINETIC_GENERATOR,
             DURABLE_WATER_KINETIC_GENERATOR,
             OVERCLOCKED_WATER_KINETIC_GENERATOR,
             PRECISION_WATER_KINETIC_GENERATOR,
+            MAGLEV_WATER_KINETIC_GENERATOR,
+            QUANTUM_WATER_KINETIC_GENERATOR,
             GIANT_MACERATOR_UNIT,
             GIANT_COMPRESSOR_UNIT,
             GIANT_RECYCLER_UNIT,

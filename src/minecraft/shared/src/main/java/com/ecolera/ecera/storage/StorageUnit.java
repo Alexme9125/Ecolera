@@ -2,6 +2,11 @@ package com.ecolera.ecera.storage;
 
 import static com.ecolera.ecera.storage.StorageBlock.*;
 
+import com.ecolera.ecera.common.giant.BlockFace;
+import com.ecolera.ecera.common.giant.GiantCornerPort;
+import com.ecolera.ecera.common.giant.GiantPortPermissions;
+import com.ecolera.ecera.common.giant.PortAccessMode;
+import com.ecolera.ecera.common.storage.ItemPortSettings;
 import com.ecolera.ecera.common.storage.SingleFluidStore;
 import com.ecolera.ecera.common.storage.StorageKind;
 import com.machinera.mhera.content.TransportSpec;
@@ -26,11 +31,12 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /** One bottom-center ledger and FE balance. The other 26 units only forward live port access. */
-public final class StorageUnit extends StorageAdapter implements MenuProvider, WorldPowerPort {
+public class StorageUnit extends StorageAdapter implements MenuProvider, WorldPowerPort {
     private static final EnergyGraph.Ports NONE = new EnergyGraph.Ports(Set.of(), Set.of(), false);
     private static final EnergyGraph.Ports[] PORTS = makePorts();
     final StorageKind kind;
     ItemLedger ledger;
+    HubInventory hub;
     SingleFluidStore<FluidIdentity> tank;
     int fe;
     boolean powered, ready;
@@ -38,6 +44,12 @@ public final class StorageUnit extends StorageAdapter implements MenuProvider, W
     private int lastAmount = -1, lastFluid;
     int visibleFluid, visibleAmount;
     boolean visibleOccupied;
+
+    static StorageUnit create(BlockPos pos, BlockState state) {
+        return ((StorageBlock) state.getBlock()).kind == StorageKind.HUB
+                ? new EnergyHubUnit(pos, state)
+                : new StorageUnit(pos, state);
+    }
 
     public StorageUnit(BlockPos pos, BlockState state) {
         super(pos, state);
@@ -53,16 +65,51 @@ public final class StorageUnit extends StorageAdapter implements MenuProvider, W
     void prepare() {
         if (kind.tank()) {
             if (tank == null) tank = new SingleFluidStore<>(volume());
+        } else if (kind == StorageKind.HUB) {
+            if (hub == null) hub = new HubInventory();
         } else if (ledger == null) ledger = new ItemLedger();
     }
 
     boolean occupied() {
         return visibleOccupied
+                || (hub != null && hub.occupied())
                 || (tank != null && tank.amount() > 0)
                 || (ledger != null && ledger.entries.capacity() > 0);
     }
 
+    GiantPortPermissions modes() {
+        return kind == StorageKind.HUB ? hub.modes : ledger.ports.modes();
+    }
+
+    boolean hasSettings() {
+        if (hub != null) return hub.modes.packed() != 0;
+        return ledger != null && ledger.ports.configured();
+    }
+
+    GiantCornerPort corner(Direction side) {
+        return kind.tank() || isRemoved() || side == null
+                ? null
+                : ItemPortSettings.at(
+                        getBlockState().getValue(PART), BlockFace.valueOf(side.name()));
+    }
+
+    GiantCornerPort connectedPort(Direction side) {
+        if (kind != StorageKind.ITEMS) return null;
+        var port = corner(side);
+        if (port == null) return null;
+        // The model state also lets client-side pipes discover the eight physical connections.
+        int code = getBlockState().getValue(CompressorBlock.property(port));
+        if (!PortAccessMode.byCode(code).connects()) return null;
+        if (level instanceof ServerLevel) {
+            var c = core();
+            if (c == null || !c.ledger.ports.modes().connects(port)) return null;
+        }
+        return port;
+    }
+
     void moveTo(StorageUnit target) {
+        target.hub = hub;
+        hub = null;
         target.ledger = ledger;
         target.tank = tank;
         target.fe = fe;
@@ -95,11 +142,20 @@ public final class StorageUnit extends StorageAdapter implements MenuProvider, W
         return c != null && c.ready ? c : null;
     }
 
+    // Only the four bottom corners of a hub need to participate in FE route discovery.
+    boolean networkNode() {
+        if (kind != StorageKind.HUB) return !kind.tank();
+        return switch (getBlockState().getValue(PART)) {
+            case 1, 3, 7, 9 -> true;
+            default -> false;
+        };
+    }
+
     @Override
     public void onLoad() {
         super.onLoad();
         if (level instanceof ServerLevel world && getBlockState().getValue(PART) != 0) {
-            if (!kind.tank()) WorldEnergy.connect(this);
+            if (networkNode()) WorldEnergy.connect(this);
             if (getBlockState().getValue(PART) == CORE) prepare();
             else world.scheduleTick(worldPosition, getBlockState().getBlock(), 2);
         }
@@ -107,14 +163,18 @@ public final class StorageUnit extends StorageAdapter implements MenuProvider, W
 
     @Override
     public void onChunkUnloaded() {
-        if (!kind.tank()) WorldEnergy.disconnect(this);
+        if (kind == StorageKind.HUB) {
+            var owner = linked();
+            if (owner != null) owner.ready = false;
+        }
+        if (networkNode()) WorldEnergy.disconnect(this);
         ready = false;
         super.onChunkUnloaded();
     }
 
     @Override
     public void setRemoved() {
-        if (!kind.tank()) WorldEnergy.disconnect(this);
+        if (networkNode()) WorldEnergy.disconnect(this);
         ready = false;
         super.setRemoved();
     }
@@ -123,15 +183,17 @@ public final class StorageUnit extends StorageAdapter implements MenuProvider, W
         int tick = world.getServer().getTickCount();
         if (lastTick == tick) return;
         if (lastTick == Integer.MIN_VALUE || (tick + worldPosition.hashCode()) % 100 == 0) {
-            ready = StorageStructure.intact(world, this);
-            if (!ready) StorageStructure.recover(world, this);
+            if (!StorageStructure.intact(world, this)) {
+                ready = false;
+                StorageStructure.recover(world, this);
+            } else if (!ready) StorageStructure.activate(world, this);
         }
         lastTick = tick;
         if (!ready) return;
         if (kind.tank()) {
             if ((tick & 3) == 0 && (lastAmount != tank.amount() || lastFluid != fluidId()))
                 syncVisual();
-        } else {
+        } else if (kind == StorageKind.ITEMS) {
             powered = fe >= StorageKind.FE_PER_TICK;
             if (powered) {
                 fe -= StorageKind.FE_PER_TICK;
@@ -165,6 +227,7 @@ public final class StorageUnit extends StorageAdapter implements MenuProvider, W
 
     @Override
     public Component getDisplayName() {
+        if (kind == StorageKind.HUB) return StorageScreenText.key("hub.title");
         return Component.translatable(
                 kind.tank() ? "block.ecera." + kind.path : "gui.ecera.storage.title");
     }

@@ -6,6 +6,7 @@ import com.ecolera.ecera.common.solar.MolecularTransformerRecipeDefinition;
 import com.ecolera.ecera.common.solar.MolecularTransformerRegistry;
 import com.ecolera.ecera.common.solar.SolarHelmetSpec;
 import com.ecolera.ecera.kinetic.IridiumRotorItem;
+import com.ecolera.ecera.rules.RuleItems;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachinePorts;
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -146,6 +148,12 @@ public final class SolarPlatform {
         return blocks.registerBlock(path, factory, props);
     }
 
+    /** Applies the same block-item display name convention as the platform registrar. */
+    public static DeferredItem<BlockItem> registerWorldBlockItem(
+            DeferredRegister.Items items, String path, java.util.function.Supplier<? extends Block> block) {
+        return items.registerItem(path, props -> RuleItems.block(path, block.get(), props.useBlockDescriptionPrefix()));
+    }
+
     public static DeferredItem<Item> registerSimpleItem(DeferredRegister.Items items, String path) {
         return items.registerSimpleItem(path, Item.Properties::new);
     }
@@ -232,6 +240,22 @@ public final class SolarPlatform {
         modBus.addListener(
                 RegisterCapabilitiesEvent.class,
                 event -> {
+                    event.registerBlockEntity(
+                            Capabilities.Energy.BLOCK,
+                            SolarKineticModule.KINETIC_GENERATOR_BE.get(),
+                            (be, side) ->
+                                    be
+                                                    instanceof
+                                                    com.ecolera.ecera.kinetic
+                                                                    .IntegratedKineticBlockEntity
+                                                            generator
+                                            ? com.machinera.mhera.access.MachinePorts.energy(
+                                                    generator, side)
+                                            : null);
+                    event.registerBlockEntity(
+                            Capabilities.Energy.BLOCK,
+                            com.ecolera.ecera.dynamo.DynamoRegistry.TYPE.get(),
+                            (be, side) -> com.machinera.mhera.access.MachinePorts.energy(be, side));
                     event.registerBlockEntity(
                             Capabilities.Energy.BLOCK,
                             SolarKineticModule.SOLAR_PANEL_BE.get(),

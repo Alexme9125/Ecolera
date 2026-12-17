@@ -1,5 +1,8 @@
 package com.ecolera.ecera.bridge;
 
+import com.ecolera.ecera.rules.WorldRules;
+import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import net.minecraft.resources.ResourceKey;
 import com.ecolera.ecera.Ecolera;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
 import java.util.Optional;
@@ -30,6 +33,10 @@ import org.jetbrains.annotations.Nullable;
 /** Forge 1.19.2 version-specific compatibility shim consumed by {@code src/forge/shared}. */
 public final class ForgeCompat {
 
+    /** Vanilla loot condition registry for the current Forge generation. */
+    public static final ResourceKey<Registry<LootItemConditionType>> LOOT_CONDITIONS =
+            Registry.LOOT_ITEM_REGISTRY;
+
     public static final String TARGET_LABEL = "Forge 1.19.2";
 
     /** Shared Ecolera creative mode tab populated by all Ecolera items and blocks. */
@@ -43,10 +50,11 @@ public final class ForgeCompat {
                 @Override
                 public void fillItemList(NonNullList<ItemStack> items) {
                     super.fillItemList(items);
+                    items.removeIf(WorldRules::hidden);
                     for (Supplier<ItemStack> supplier : Ecolera.extraCreativeTabItems()) {
                         ItemStack extra = supplier.get();
                         if (extra != null
-                                && !extra.isEmpty()
+                                && !extra.isEmpty() && !WorldRules.hidden(extra)
                                 && items.stream()
                                         .noneMatch(e -> ItemStack.isSameItemSameTags(e, extra))) {
                             items.add(extra);

@@ -1,5 +1,7 @@
 package com.ecolera.ecera.config;
 
+import com.ecolera.ecera.common.kinetic.KineticMachineTier;
+import com.ecolera.ecera.common.kinetic.KineticTierSpec;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -194,6 +196,34 @@ public final class EceraConfig {
         return read(COMMON_SPEC, COMMON.vanillaRotorWearMultiplier);
     }
 
+    /** Configured output multiplier, including the fallback for addon models. */
+    public static double kineticOutputMultiplier(KineticTierSpec spec) {
+        KineticMachineTier tier = spec.legacyTier();
+        if (tier == null) return spec.outputMultiplier();
+        return switch (tier) {
+            case STANDARD -> spec.outputMultiplier();
+            case DURABLE -> read(COMMON_SPEC, COMMON.durableKineticOutputMultiplier);
+            case OVERCLOCKED -> read(COMMON_SPEC, COMMON.overclockedKineticOutputMultiplier);
+            case PRECISION -> read(COMMON_SPEC, COMMON.precisionKineticOutputMultiplier);
+            case MAGLEV -> read(COMMON_SPEC, COMMON.maglevKineticOutputMultiplier);
+            case QUANTUM -> read(COMMON_SPEC, COMMON.quantumKineticOutputMultiplier);
+        };
+    }
+
+    /** Configured wear multiplier, including the fallback for addon models. */
+    public static double kineticWearMultiplier(KineticTierSpec spec) {
+        KineticMachineTier tier = spec.legacyTier();
+        if (tier == null) return spec.wearMultiplier();
+        return switch (tier) {
+            case STANDARD -> spec.wearMultiplier();
+            case DURABLE -> read(COMMON_SPEC, COMMON.durableKineticWearMultiplier);
+            case OVERCLOCKED -> read(COMMON_SPEC, COMMON.overclockedKineticWearMultiplier);
+            case PRECISION -> read(COMMON_SPEC, COMMON.precisionKineticWearMultiplier);
+            case MAGLEV -> read(COMMON_SPEC, COMMON.maglevKineticWearMultiplier);
+            case QUANTUM -> read(COMMON_SPEC, COMMON.quantumKineticWearMultiplier);
+        };
+    }
+
     public static double durableKineticOutputMultiplier() {
         return read(COMMON_SPEC, COMMON.durableKineticOutputMultiplier);
     }
@@ -338,7 +368,11 @@ public final class EceraConfig {
         public final ModConfigSpec.DoubleValue overclockedKineticOutputMultiplier;
         public final ModConfigSpec.DoubleValue overclockedKineticWearMultiplier;
         public final ModConfigSpec.DoubleValue precisionKineticOutputMultiplier;
+        public final ModConfigSpec.DoubleValue maglevKineticOutputMultiplier;
+        public final ModConfigSpec.DoubleValue quantumKineticOutputMultiplier;
         public final ModConfigSpec.DoubleValue precisionKineticWearMultiplier;
+        public final ModConfigSpec.DoubleValue maglevKineticWearMultiplier;
+        public final ModConfigSpec.DoubleValue quantumKineticWearMultiplier;
 
         public final ModConfigSpec.IntValue giantBaseTier;
         public final ModConfigSpec.IntValue giantMaxBatchPerLane;
@@ -477,8 +511,32 @@ public final class EceraConfig {
                     builder.defineInRange("overclockedKineticWearMultiplier", 2.00, 0.0, 100.0);
             precisionKineticOutputMultiplier =
                     builder.defineInRange("precisionKineticOutputMultiplier", 2.40, 0.05, 100.0);
+            maglevKineticOutputMultiplier =
+                    builder.defineInRange(
+                            "maglevKineticOutputMultiplier",
+                            KineticMachineTier.MAGLEV.outputMultiplier(),
+                            0.05,
+                            100.0);
+            quantumKineticOutputMultiplier =
+                    builder.defineInRange(
+                            "quantumKineticOutputMultiplier",
+                            KineticMachineTier.QUANTUM.outputMultiplier(),
+                            0.05,
+                            100.0);
             precisionKineticWearMultiplier =
                     builder.defineInRange("precisionKineticWearMultiplier", 0.50, 0.0, 100.0);
+            maglevKineticWearMultiplier =
+                    builder.defineInRange(
+                            "maglevKineticWearMultiplier",
+                            KineticMachineTier.MAGLEV.wearMultiplier(),
+                            0.0,
+                            100.0);
+            quantumKineticWearMultiplier =
+                    builder.defineInRange(
+                            "quantumKineticWearMultiplier",
+                            KineticMachineTier.QUANTUM.wearMultiplier(),
+                            0.0,
+                            100.0);
             builder.pop();
 
             builder.comment("3x3x3 Giant Machine multiblock balance settings").push("giant");

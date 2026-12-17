@@ -1,0 +1,17 @@
+quantum_core
+quantum_solar_panel
+quantum_kinetic_generator
+maglev_wind_kinetic_generator
+quantum_wind_kinetic_generator
+maglev_water_kinetic_generator
+quantum_water_kinetic_generator
+fusion_core
+fusion_control_hub
+fusion_casing
+electromagnetic_frame
+advanced_liquid_heat_exchanger
+advanced_steam_kinetic_generator
+iridium_fluid_pipe
+reinforced_iridium_fluid_pipe
+extreme_voltage_cable
+superconducting_cable

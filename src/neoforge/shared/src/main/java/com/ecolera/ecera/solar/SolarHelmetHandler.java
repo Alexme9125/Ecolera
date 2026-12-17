@@ -438,7 +438,9 @@ public final class SolarHelmetHandler {
         }
         if (stack.getItem() instanceof BlockItem blockItem) {
             var block = blockItem.getBlock();
-            if (block instanceof SolarPanelBlock solarBlock) {
+            if (block instanceof com.machinera.mhera.power.PowerCable || block instanceof com.machinera.mhera.logistics.TransportBlock) {
+                com.ecolera.ecera.fusion.Conduits.tooltip(com.ecolera.ecera.giant.GiantGasPlatform.blockId(block), tooltip);
+            } else if (block instanceof SolarPanelBlock solarBlock) {
                 var tierSpec = solarBlock.getSolarTierSpec();
                 int day = SolarPanelBlockEntity.configuredDayPower(tierSpec);
                 int night = SolarPanelBlockEntity.configuredNightPower(tierSpec);
@@ -459,6 +461,12 @@ public final class SolarHelmetHandler {
                                                 Math.round(SolarTier.outputLimit(outTier))))
                                 .withStyle(ChatFormatting.AQUA));
 
+            } else if (block instanceof com.ecolera.ecera.fusion.FusionBlock fusion) {
+                tooltip.add(fusion.specification().withStyle(ChatFormatting.AQUA));
+            } else if (block instanceof com.ecolera.ecera.dynamo.DynamoBlock dynamo) {
+                tooltip.add(dynamo.rating().withStyle(ChatFormatting.GRAY));
+            } else if (block instanceof com.ecolera.ecera.storage.StorageBlock storage && storage.isEnergyHub()) {
+                tooltip.add(Component.translatable("tooltip.ecera.energy_hub").withStyle(ChatFormatting.GRAY));
             } else if (block instanceof QuantumGeneratorBlock) {
                 tooltip.add(
                         Component.translatable("tooltip.ecera.electrical.machine", "0–8,388,608")

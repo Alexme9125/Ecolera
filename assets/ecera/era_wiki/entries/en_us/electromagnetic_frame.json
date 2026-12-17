@@ -1,0 +1,44 @@
+{
+  "id": "electromagnetic_frame",
+  "category": "fusion",
+  "order": 20,
+  "title": "Electromagnetic Frame",
+  "summary": "Each reactor needs 36 frames along its twelve edges.",
+  "icon": "ecera:electromagnetic_frame",
+  "tags": [
+    "electromagnetic_frame",
+    "Electromagnetic Frame",
+    "fusion",
+    "steam"
+  ],
+  "item_bindings": [
+    "ecera:electromagnetic_frame"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Operation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Place twelve frames each on the top and bottom layers. Use four per middle layer to join each upper §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> to the one below. The frames need no wiring."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Each magnetizer, paired with coils, advanced alloy and glass fibre cables, yields four frames. Craft nine batches for one reactor."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:electromagnetic_frame",
+          "title": "Electromagnetic Frame"
+        }
+      ]
+    }
+  ]
+}

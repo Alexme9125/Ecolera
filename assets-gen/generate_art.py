@@ -45,6 +45,7 @@ from art_lib import (
     save_png,
     shade,
 )
+from solar_helmets import generate_solar_helmets
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEX_ROOT = REPO_ROOT / "assets" / "ecera" / "textures"
@@ -465,111 +466,6 @@ def draw_orb_sprite(outer: RGBA, mid: RGBA, core: RGBA, radius: float = 5.4, spa
     return add_item_outline(img, shade(outer, 0.45))
 
 
-def draw_helmet_item(
-    shell_hi: RGBA,
-    shell_mid: RGBA,
-    shell_lo: RGBA,
-    visor: RGBA,
-    crest: RGBA,
-    dyeable_base_only: bool = False,
-    overlay_only: bool = False,
-) -> Image.Image:
-    """16x16 sleek sci-fi Machinera solar helmet sprite (supports dyeable layer0 + overlay layer1)."""
-    img = Image.new("RGBA", (16, 16), PAL["transparent"])
-    # Helmet dome silhouette
-    dome = [
-        "................",
-        "....########....",
-        "...##########...",
-        "..############..",
-        "..############..",
-        ".##############.",
-        ".###VVVVVVVV###.",
-        ".###VVVVVVVV###.",
-        ".###VVVVVVVV###.",
-        ".####oooooo####.",
-        ".####..oo..####.",
-        "..###......###..",
-        "..###......###..",
-        "...##......##...",
-        "................",
-        "................",
-    ]
-    crest_pts = {(6, 2), (7, 2), (8, 2), (9, 2), (5, 3), (6, 3), (7, 3), (8, 3), (9, 3), (10, 3)}
-    for y, row in enumerate(dome):
-        for x, ch in enumerate(row):
-            if ch == ".":
-                continue
-            if (x, y) in crest_pts:
-                if not dyeable_base_only:
-                    c = lerp_color(crest, PAL["bevel_white"], 0.35 if y == 2 else 0.0)
-                    px(img, x, y, c)
-                continue
-            if ch == "#":
-                if not overlay_only:
-                    t = ((x - 1) / 14.0) * 0.5 + ((y - 1) / 12.0) * 0.5
-                    c = lerp_color(shell_hi, shell_lo, t) if t > 0.5 else lerp_color(shell_hi, shell_mid, t * 2)
-                    px(img, x, y, c)
-            elif ch == "V":
-                if not dyeable_base_only:
-                    c = lerp_color(PAL["bevel_white"], visor, 0.35 if x in (5, 6) and y == 6 else 0.85)
-                    px(img, x, y, c)
-            elif ch == "o":
-                if not dyeable_base_only:
-                    px(img, x, y, PAL["slot_dark"])
-    if not overlay_only:
-        return add_item_outline(img)
-    return img
-
-
-def draw_armor_layer(
-    shell_hi: RGBA,
-    shell_mid: RGBA,
-    shell_lo: RGBA,
-    visor: RGBA,
-    crest: RGBA,
-    dyeable_base_only: bool = False,
-    overlay_only: bool = False,
-) -> Image.Image:
-    """64x32 Minecraft humanoid layer_1 armor texture (helmet head UV at 0..32, 0..16 + hat at 32..64, 0..16)."""
-    img = Image.new("RGBA", (64, 32), PAL["transparent"])
-
-    # Fill head base faces: top(8,0,8,8), right(0,8,8,8), front(8,8,8,8), left(16,8,8,8), back(24,8,8,8)
-    if not overlay_only:
-        for fx, fy in [(8, 0), (0, 8), (8, 8), (16, 8), (24, 8)]:
-            for y in range(8):
-                for x in range(8):
-                    t = (x + y) / 14.0
-                    c = lerp_color(shell_hi, shell_lo, t) if t > 0.5 else lerp_color(shell_hi, shell_mid, t * 2)
-                    if x in (0, 7) or y in (0, 7):
-                        c = shade(c, 0.82)
-                    px(img, fx + x, fy + y, c)
-
-    if not dyeable_base_only:
-        # Top photovoltaic solar array on helmet top (8,0)-(15,7)
-        for y in range(1, 7):
-            for x in range(1, 7):
-                c = PAL["bevel_white"] if (x == 3 or y == 3) else crest
-                px(img, 8 + x, y, c)
-        # Glowing visor on front (8,8)-(15,15) -> rows y=3..5, cols x=1..6
-        for y in range(3, 6):
-            for x in range(1, 7):
-                px(img, 8 + x, 8 + y, lerp_color(visor, PAL["bevel_white"], 0.4 if (x == 2 and y == 3) else 0.0))
-        # Ear vents on right (0,8) & left (16,8)
-        for ex in (0, 16):
-            fill_rect(img, ex + 2, 11, 4, 3, PAL["slot_dark"])
-            fill_rect(img, ex + 3, 12, 2, 1, visor)
-        # Back energy cell strip (24,8)
-        fill_rect(img, 26, 10, 4, 4, PAL["slot_dark"])
-        fill_rect(img, 27, 11, 2, 2, crest)
-        # Outer Hat layer accent ridge (40,0 top solar bezel & 40,8 front visor rim)
-        draw_rect_border(img, 40, 0, 8, 8, shade(crest, 0.9))
-        for x in range(1, 7):
-            px(img, 40 + x, 10, visor)
-
-    return img
-
-
 def gen_asp_items_and_armor() -> None:
     # 14 solar crafting items
     save_png(draw_orb_sprite((208, 134, 18, 255), PAL["gold_mid"], (255, 252, 200, 255), radius=5.4, sparkles=True),
@@ -760,51 +656,11 @@ def gen_asp_items_and_armor() -> None:
             px(rod, 9, y, (42, 168, 96, 255))
     save_png(add_item_outline(rod), TEX_ROOT / "item" / "irradiant_uranium_rod.png")
 
-    # 3 Solar Helmets (item sprites + armor layer_1 + 26.x equipment/humanoid)
-    # 1) Advanced Solar Helmet (non-dyeable sleek dark nano shell + sapphire solar crest + cyan visor)
-    save_png(
-        draw_helmet_item((92, 102, 118, 255), (54, 62, 74, 255), (30, 36, 44, 255), PAL["cyan_glow"], (56, 128, 236, 255)),
-        TEX_ROOT / "item" / "advanced_solar_helmet.png",
-    )
-    adv_armor = draw_armor_layer((92, 102, 118, 255), (54, 62, 74, 255), (30, 36, 44, 255), PAL["cyan_glow"], (56, 128, 236, 255))
-    save_png(adv_armor, TEX_ROOT / "models" / "armor" / "advanced_solar_layer_1.png")
-    save_png(adv_armor, TEX_ROOT / "entity" / "equipment" / "humanoid" / "advanced_solar.png")
-
-    # 2) Hybrid Solar Helmet (dyeable white/light-gray base + cobalt/gold overlay!)
-    save_png(
-        draw_helmet_item((244, 246, 250, 255), (210, 216, 224, 255), (156, 164, 176, 255), PAL["cyan_glow"], PAL["gold_mid"], dyeable_base_only=True),
-        TEX_ROOT / "item" / "hybrid_solar_helmet.png",
-    )
-    save_png(
-        draw_helmet_item((244, 246, 250, 255), (210, 216, 224, 255), (156, 164, 176, 255), PAL["cyan_glow"], PAL["gold_mid"], overlay_only=True),
-        TEX_ROOT / "item" / "hybrid_solar_helmet_overlay.png",
-    )
-    hyb_base = draw_armor_layer((244, 246, 250, 255), (210, 216, 224, 255), (156, 164, 176, 255), PAL["cyan_glow"], PAL["gold_mid"], dyeable_base_only=True)
-    hyb_over = draw_armor_layer((244, 246, 250, 255), (210, 216, 224, 255), (156, 164, 176, 255), PAL["cyan_glow"], PAL["gold_mid"], overlay_only=True)
-    save_png(hyb_base, TEX_ROOT / "models" / "armor" / "hybrid_solar_layer_1.png")
-    save_png(hyb_over, TEX_ROOT / "models" / "armor" / "hybrid_solar_layer_1_overlay.png")
-    save_png(hyb_base, TEX_ROOT / "entity" / "equipment" / "humanoid" / "hybrid_solar.png")
-    save_png(hyb_over, TEX_ROOT / "entity" / "equipment" / "humanoid" / "hybrid_solar_overlay.png")
-
-    # 3) Ultimate Hybrid Solar Helmet (dyeable white/silver base + violet-iridium overlay!)
-    save_png(
-        draw_helmet_item((248, 250, 255, 255), (218, 222, 232, 255), (164, 170, 184, 255), PAL["purple_hi"], PAL["purple_mid"], dyeable_base_only=True),
-        TEX_ROOT / "item" / "ultimate_hybrid_solar_helmet.png",
-    )
-    save_png(
-        draw_helmet_item((248, 250, 255, 255), (218, 222, 232, 255), (164, 170, 184, 255), PAL["purple_hi"], PAL["purple_mid"], overlay_only=True),
-        TEX_ROOT / "item" / "ultimate_hybrid_solar_helmet_overlay.png",
-    )
-    ult_base = draw_armor_layer((248, 250, 255, 255), (218, 222, 232, 255), (164, 170, 184, 255), PAL["purple_hi"], PAL["purple_mid"], dyeable_base_only=True)
-    ult_over = draw_armor_layer((248, 250, 255, 255), (218, 222, 232, 255), (164, 170, 184, 255), PAL["purple_hi"], PAL["purple_mid"], overlay_only=True)
-    save_png(ult_base, TEX_ROOT / "models" / "armor" / "ultimate_hybrid_solar_layer_1.png")
-    save_png(ult_over, TEX_ROOT / "models" / "armor" / "ultimate_hybrid_solar_layer_1_overlay.png")
-    save_png(ult_base, TEX_ROOT / "entity" / "equipment" / "humanoid" / "ultimate_hybrid_solar.png")
-    save_png(ult_over, TEX_ROOT / "entity" / "equipment" / "humanoid" / "ultimate_hybrid_solar_overlay.png")
+    generate_solar_helmets(TEX_ROOT)
 
 
 # =============================================================================
-# 4. ADVANCED WIND & WATER KINETIC GENERATORS (6 machines x 6 faces = 36 PNGs)
+# 4. ADVANCED WIND & WATER KINETIC GENERATORS (10 machines x 6 faces)
 # =============================================================================
 
 def gen_kinetic_generators() -> None:
@@ -830,6 +686,20 @@ def gen_kinetic_generators() -> None:
             "accent": PAL["cyan_glow"],
             "led_on": PAL["cyan_white"],
         },
+        "maglev": {
+            "base": (180, 199, 204, 255),
+            "ring": PAL["teal_dark"],
+            "ring_hi": PAL["teal_hi"],
+            "accent": PAL["emerald_hi"],
+            "led_on": PAL["cyan_white"],
+        },
+        "quantum": {
+            "base": (62, 58, 94, 255),
+            "ring": PAL["purple_mid"],
+            "ring_hi": PAL["purple_hi"],
+            "accent": PAL["cyan_glow"],
+            "led_on": PAL["cyan_white"],
+        },
     }
 
     seed = 400
@@ -838,6 +708,7 @@ def gen_kinetic_generators() -> None:
             seed += 10
             prefix = f"{tier_name}_{kind}_kinetic_generator"
             is_water = kind == "water"
+            dynamo = tier_name in ("maglev", "quantum")
 
             def draw_front(active: bool) -> Image.Image:
                 img = make_casing_tile(cfg["base"], PAL["bevel_hi"], PAL["slot_dark"], seed=seed, rivets=False)
@@ -859,6 +730,13 @@ def gen_kinetic_generators() -> None:
                             # Central drive shaft hub
                             c = PAL["bevel_hi"] if (x <= 7 and y <= 7) else PAL["slate_dark"]
                             px(img, x, y, c)
+                if dynamo:
+                    # Four stator poles around the axle and an illuminated bearing gap.
+                    for x, y in ((7, 1), (1, 7), (13, 7), (7, 13)):
+                        fill_rect(img, x, y, 2, 2, PAL["outline"])
+                        px(img, x, y, cfg["accent"] if active else cfg["ring_hi"])
+                    for x, y in ((5, 5), (5, 10), (10, 5), (10, 10)):
+                        px(img, x, y, cfg["led_on"] if active else cfg["ring"])
                 # Center shaft keyway
                 px(img, 7, 7, cfg["led_on"] if active else PAL["border_dark"])
                 px(img, 8, 8, PAL["border_dark"])
@@ -888,13 +766,29 @@ def gen_kinetic_generators() -> None:
             # Tier corner markers
             for cx, cy in [(2, 2), (13, 2), (2, 13), (13, 13)]:
                 px(back, cx, cy, cfg["accent"])
+            if dynamo:
+                # Integrated output socket with a gold lightning bolt in place of the shaft.
+                fill_rect(back, 4, 4, 8, 8, PAL["lcd_bg"])
+                for y, (x, w) in enumerate(((8, 2), (7, 2), (6, 3), (5, 6), (7, 3), (7, 2), (6, 2), (6, 1)), 4):
+                    fill_rect(back, x, y, w, 1, PAL["gold_hi"] if y < 8 else PAL["gold_mid"])
             save_png(back, TEX_ROOT / "block" / f"{prefix}_back.png")
 
             # Side face: industrial vents + tier band (overclocked gets cooling fin slats!)
             side = make_casing_tile(cfg["base"], PAL["bevel_hi"], PAL["slot_dark"], seed=seed + 2, rivets=True)
             fill_rect(side, 2, 3, 12, 2, cfg["ring"])
             fill_rect(side, 2, 3, 12, 1, cfg["ring_hi"])
-            if tier_name == "overclocked":
+            if dynamo:
+                fill_rect(side, 2, 5, 12, 7, PAL["lcd_bg"])
+                for x in (3, 7, 11):
+                    if tier_name == "maglev":
+                        fill_rect(side, x, 6, 2, 5, PAL["teal_dark"])
+                        fill_rect(side, x, 6, 1, 4, cfg["ring_hi"])
+                        fill_rect(side, x, 8, 2, 1, PAL["cyan_white"])
+                    else:
+                        for y in range(6, 11):
+                            px(side, x - 1 + abs(y - 8), y, cfg["ring_hi"])
+                            px(side, x + abs(y - 8), y, cfg["accent"] if y == 8 else cfg["ring"])
+            elif tier_name == "overclocked":
                 # Heavy vertical cooling fins
                 for x in range(3, 13, 2):
                     fill_rect(side, x, 6, 1, 7, PAL["border_dark"])
@@ -2177,71 +2071,8 @@ def gen_guis() -> Dict[str, dict]:
         },
     }
 
-    # --- 7.4 kinetic_generator.png (176x166) ---
-    g = draw_gui_panel(176, 166, seed=704)
-    # Turbine housing graphic behind rotor slot
-    make_bevel_box(g, 66, 20, 44, 26, fill=PAL["slate_dark"], raised=False, hi=PAL["bevel_hi"], lo=PAL["border_dark"])
-    draw_slot(g, 79, 24, rim_accent=PAL["cyan_dark"])
-    # Tier badge frame top-right
-    make_bevel_box(g, 134, 18, 34, 12, fill=PAL["lcd_bg"], raised=False, hi=PAL["bevel_hi"], lo=PAL["border_dark"])
-    # Rotor durability bar track (44, 48, 88, 7)
-    make_bevel_box(g, 43, 47, 90, 9, fill=PAL["lcd_bg"], raised=False, hi=PAL["bevel_hi"], lo=PAL["border_dark"])
-    # Bottom LCD readout
-    draw_lcd(g, 16, 59, 144, 20, accent=PAL["cyan_mid"])
-    draw_player_inventory(g, 7, 83)
-    # Sprites at x >= 180 (note: 180 + 74 <= 254! Keep durability bar width 72px so 180+72=252 <= 256!)
-    # Wait: let's make durability bar width 72px centered at x=52 (52+72=124 -> centered in 176px!) so sprite fits inside 256px cleanly!
-    # Re-draw durability bar track at (51, 47, 74, 9) over the clean panel!
-    g = draw_gui_panel(176, 166, seed=704)
-    make_bevel_box(g, 66, 20, 44, 25, fill=PAL["slate_dark"], raised=False, hi=PAL["bevel_hi"], lo=PAL["border_dark"])
-    draw_slot(g, 79, 23, rim_accent=PAL["cyan_dark"])
-    make_bevel_box(g, 134, 18, 34, 12, fill=PAL["lcd_bg"], raised=False, hi=PAL["bevel_hi"], lo=PAL["border_dark"])
-    make_bevel_box(g, 51, 47, 74, 9, fill=PAL["lcd_bg"], raised=False, hi=PAL["bevel_hi"], lo=PAL["border_dark"])
-    draw_lcd(g, 16, 59, 144, 20, accent=PAL["cyan_mid"])
-    draw_player_inventory(g, 7, 83)
-    # Durability bars (72x7 at x=180..252)
-    for row_y, (c_hi, c_lo) in [
-        (0, ((118, 255, 168, 255), (36, 168, 92, 255))),
-        (10, ((255, 238, 112, 255), (218, 152, 28, 255))),
-        (20, ((255, 112, 112, 255), (196, 36, 42, 255))),
-    ]:
-        for xx in range(72):
-            for yy in range(7):
-                c = lerp_color(c_hi, c_lo, yy / 6.0)
-                if xx % 6 == 5:
-                    c = shade(c, 0.72)
-                px(g, 180 + xx, row_y + yy, c)
-    # Tier badges (34x12)
-    make_bevel_box(g, 180, 32, 34, 12, fill=PAL["bronze_dark"], raised=True, hi=PAL["teal_hi"], lo=PAL["outline"])
-    make_bevel_box(g, 180, 46, 34, 12, fill=PAL["orange_dark"], raised=True, hi=PAL["gold_hi"], lo=PAL["outline"])
-    make_bevel_box(g, 180, 60, 34, 12, fill=PAL["slate_dark"], raised=True, hi=PAL["gold_hi"], lo=PAL["cyan_dark"])
-    # Status icons (12x12)
-    fill_rect(g, 182, 78, 8, 8, PAL["cyan_glow"])
-    fill_rect(g, 184, 80, 4, 4, PAL["cyan_white"])
-    fill_rect(g, 196, 78, 8, 8, PAL["orange_port"])
-    fill_rect(g, 199, 79, 2, 4, PAL["outline"])
-    px(g, 199, 84, PAL["outline"])
-    px(g, 200, 84, PAL["outline"])
-    save_png(g, TEX_ROOT / "gui" / "kinetic_generator.png")
-    coords["kinetic_generator"] = {
-        "texture": "ecera:textures/gui/kinetic_generator.png",
-        "panel": [0, 0, 176, 166],
-        "rotor_slot": {"frame": [79, 23, 18, 18], "item": [80, 24]},
-        "tier_badge_pos": [134, 18, 34, 12],
-        "durability_bar_pos": [52, 48, 72, 7],
-        "lcd": [16, 59, 144, 20],
-        "player_inventory": {"top_left_item": [8, 84], "hotbar_item": [8, 142]},
-        "sprites": {
-            "durability_green": [180, 0, 72, 7],
-            "durability_yellow": [180, 10, 72, 7],
-            "durability_red": [180, 20, 72, 7],
-            "badge_durable": [180, 32, 34, 12],
-            "badge_overclocked": [180, 46, 34, 12],
-            "badge_precision": [180, 60, 34, 12],
-            "status_active": [180, 76, 12, 12],
-            "status_overwind": [194, 76, 12, 12],
-        },
-    }
+    from kinetic_art import generate_kinetic_panels
+    coords.update(generate_kinetic_panels(TEX_ROOT))
 
     # --- 7.5 giant_machine.png (256x236 FLAGSHIP SCI-FI Machinera PANEL!) ---
     g = draw_gui_panel(256, 236, seed=705, accent=PAL["cyan_glow"])
@@ -2639,7 +2470,13 @@ def gen_guis() -> Dict[str, dict]:
     }
 
     from storage_art import generate_storage
+    from dynamo_art import generate_dynamos
     coords.update(generate_storage(TEX_ROOT))
+    generate_dynamos(TEX_ROOT)
+    from conduit_art import generate_conduits
+    generate_conduits(TEX_ROOT)
+    from fusion_art import generate_fusion
+    coords.update(generate_fusion(TEX_ROOT))
     GUI_COORDS_PATH.write_text(json.dumps(coords, indent=2) + "\n", encoding="utf-8")
     return coords
 

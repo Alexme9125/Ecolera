@@ -1,0 +1,83 @@
+{
+  "id": "maglev_wind_kinetic_generator",
+  "category": "kinetic_generators",
+  "order": 80,
+  "title": "Maglev Wind Generator",
+  "summary": "Delivers up to 2,048 FE/t directly to cables and stores 4,000,000 FE. Rotor wear is 25% of the standard rate.",
+  "icon": "ecera:maglev_wind_kinetic_generator",
+  "tags": [
+    "maglev_wind_kinetic_generator",
+    "wind",
+    "rotor",
+    "kinetic",
+    "FE",
+    "maglev"
+  ],
+  "item_bindings": [
+    "ecera:maglev_wind_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Generation and placement",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;ecera:maglev_wind_kinetic_generator> converts shaft power to FE internally. Connect a cable directly to the housing. All sides share a 2,048 FE/t output limit. Stored FE remains available when the rotor stops."
+        },
+        {
+          "type": "paragraph",
+          "text": "Mount the machine horizontally and leave the rotor disc clear. Wind increases with altitude, rain and thunderstorms. Above the rotor’s safe wind speed, wear quadruples."
+        },
+        {
+          "type": "paragraph",
+          "text": "With a §<item;mhera:carbon_rotor> and a wind reading of 100 MCW, the generator produces 1,500 FE/t. A §<link;ecera:iridium_rotor#overview;Iridium Rotor> at 110 MCW produces 1,980 FE/t."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Default"
+          ],
+          "rows": [
+            [
+              "Shaft multiplier",
+              "10×"
+            ],
+            [
+              "Peak generation",
+              "2,048 FE/t"
+            ],
+            [
+              "Capacity",
+              "4,000,000 FE"
+            ],
+            [
+              "Rotor wear",
+              "25%"
+            ],
+            [
+              "Carbon rotor life at safe speed",
+              "672 h"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Combine the §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generator> and a §<link;mhera:kinetic_generator#overview;Kinetic Generator> with two each of §<item;ecera:reinforced_iridium_iron_plate>, §<item;ecera:enriched_sunnarium_alloy> and §<item;mhera:advanced_circuit>, plus a §<item;mhera:lapotron_crystal>. Eight of these generators and a Quantum Core make a §<link;ecera:quantum_wind_kinetic_generator#overview;Quantum Wind Generator>."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:maglev_wind_kinetic_generator",
+          "title": "Maglev Wind Generator"
+        }
+      ]
+    }
+  ]
+}

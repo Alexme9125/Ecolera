@@ -2,12 +2,14 @@ package com.ecolera.ecera.solar;
 
 import com.ecolera.ecera.kinetic.AdvancedKineticScreen;
 import com.ecolera.ecera.kinetic.AdvancedRotorRenderer;
+import com.ecolera.ecera.rules.WorldRules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -31,6 +33,7 @@ public final class SolarClientPlatform {
     }
 
     public static void registerClient(IEventBus modBus, IEventBus gameBus) {
+        gameBus.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> WorldRules.syncClient(false));
         modBus.addListener(
                 RegisterMenuScreensEvent.class,
                 event -> {

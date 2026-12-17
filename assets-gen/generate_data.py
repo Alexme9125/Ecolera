@@ -21,8 +21,15 @@ import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from conduit_models import CONDUITS, emit_conduits
+
 TARGETS = ("neoforge-1.21.1", "neoforge-26.1.2", "neoforge-26.2", "forge-1.19.2", "forge-1.20.1")
 MOD_ID = "ecera"
+IMAGINARY_IDS = {
+    f"ecera:{line.strip()}" for line in
+    (Path(__file__).resolve().parents[1] / "src/common/src/main/resources/ecera/imaginary_gameplay.txt")
+    .read_text(encoding="utf-8").splitlines() if line.strip()
+}
 
 SOLAR_PANELS = [
     "advanced_solar_panel",
@@ -31,17 +38,12 @@ SOLAR_PANELS = [
     "quantum_solar_panel",
 ]
 
-WIND_KINETIC_GENERATORS = [
-    "durable_wind_kinetic_generator",
-    "overclocked_wind_kinetic_generator",
-    "precision_wind_kinetic_generator",
-]
-
-WATER_KINETIC_GENERATORS = [
-    "durable_water_kinetic_generator",
-    "overclocked_water_kinetic_generator",
-    "precision_water_kinetic_generator",
-]
+DYNAMOS = ["dual_kinetic_generator", "quad_kinetic_generator", "quantum_kinetic_generator"]
+FUSION = ["fusion_core","electromagnetic_frame","fusion_casing","fusion_control_hub",
+          "advanced_liquid_heat_exchanger","advanced_steam_kinetic_generator"]
+KINETIC_TIERS = ("durable", "overclocked", "precision", "maglev", "quantum")
+WIND_KINETIC_GENERATORS = [f"{tier}_wind_kinetic_generator" for tier in KINETIC_TIERS]
+WATER_KINETIC_GENERATORS = [f"{tier}_water_kinetic_generator" for tier in KINETIC_TIERS]
 
 GIANT_KINDS = [
     "macerator",
@@ -54,7 +56,7 @@ GIANT_KINDS = [
 GIANT_UNIT_BLOCKS = [f"giant_{k}_unit" for k in GIANT_KINDS]
 
 TANK_SOURCES = ["tank", "bronze_tank", "iron_tank", "steel_tank", "iridium_tank"]
-STORAGE_BLOCKS = ["item_compression_frame"] + [f"giant_{name}" for name in TANK_SOURCES]
+STORAGE_BLOCKS = ["item_compression_frame", "energy_hub_component"] + [f"giant_{name}" for name in TANK_SOURCES]
 
 GAS_BIO_MACHINES = [
     "water_gas_machine",
@@ -69,6 +71,9 @@ ALL_PLACEABLE_BLOCKS = (
     + ["quantum_generator", "molecular_transformer"]
     + WIND_KINETIC_GENERATORS
     + WATER_KINETIC_GENERATORS
+    + DYNAMOS
+    + FUSION
+    + list(CONDUITS)
     + GIANT_UNIT_BLOCKS
     + STORAGE_BLOCKS
     + GAS_BIO_MACHINES
@@ -298,6 +303,62 @@ def cube_model(up: str, down: str, north: str, south: str, east: str, west: str,
     }
 
 
+def tank_beams(part: Tuple[int, int, int], formed: bool) -> List[dict]:
+    """Return only the inside faces of the twelve rails, clipped to this block.
+
+    The existing skin supplies the outside. Trim the rails where three of them meet, so
+    the collars are solid and no translucent glass, glare or graduations get duplicated.
+    """
+    size, width = (48, 5) if formed else (16, 3)
+    # The baker pulls UVs slightly towards their centers. Let the outer rim overlap the
+    # inner faces by 1/16 of a model pixel to seal hairline light leaks at grazing angles.
+    width -= 1 / 16
+    origin = [16 * v for v in part]
+    normals = (("east", "west"), ("up", "down"), ("south", "north"))
+    # Vanilla face-local (+u, +v) axes. Negative indices run from the far edge.
+    axes = {"north": (-1, -2), "south": (1, -2), "west": (3, -2),
+            "east": (-3, -2), "up": (1, 3), "down": (1, -3)}
+    beams = []
+    for run in range(3):
+        a, b = (run + 1) % 3, (run + 2) % 3
+        for outer_a in range(2):
+            for outer_b in range(2):
+                lo, hi = [width] * 3, [size - width] * 3
+                for axis, high in ((a, outer_a), (b, outer_b)):
+                    lo[axis] = size - width if high else 0
+                    hi[axis] = lo[axis] + width
+                lo = [max(l, o) for l, o in zip(lo, origin)]
+                hi = [min(h, o + 16) for h, o in zip(hi, origin)]
+                if any(l >= h for l, h in zip(lo, hi)):
+                    continue
+
+                def span(axis):
+                    i = abs(axis) - 1
+                    return (lo[i], hi[i]) if axis > 0 else (size - hi[i], size - lo[i])
+
+                faces = {}
+                for side in (normals[a][outer_a], normals[b][outer_b]):
+                    (u0, u1), (v0, v1) = map(span, axes[side])
+                    faces[side] = {"uv": [round(v * 16 / size, 6) for v in (u0, v0, u1, v1)],
+                                   "texture": "#skin"}
+                beams.append({"from": [l - o for l, o in zip(lo, origin)],
+                              "to": [h - o for h, o in zip(hi, origin)], "faces": faces})
+    return beams
+
+
+def compressor_faces(faces: dict, x_mode: int, z_mode: int) -> dict:
+    """Only the two horizontal faces of a bottom corner use the paired port atlases."""
+    result = dict(faces)
+    for side in ("north", "south", "west", "east"):
+        if side not in faces:
+            continue
+        mode = x_mode if side in ("west", "east") else z_mode
+        u, v = (mode % 2) * 8, (mode // 2) * 8
+        atlas = "#left" if faces[side]["uv"][0] == 0 else "#right"
+        result[side] = {**faces[side], "texture": atlas, "uv": [u, v, u + 8, v + 8]}
+    return result
+
+
 def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
     count = 0
     assets = out_root / "assets" / MOD_ID
@@ -377,7 +438,36 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
     )
     emit("models/item/molecular_transformer.json", {"parent": f"{MOD_ID}:block/molecular_transformer"})
 
-    # --- 1.4 Advanced Wind & Water Kinetic Generators (6) ---
+    emit_conduits(emit, cfg.is_26x)
+
+    for bid in FUSION:
+        inert = bid in ("electromagnetic_frame", "fusion_casing")
+        variants = {}
+        for phase, suffix in enumerate(("",) if inert else ("", "_ignition", "_active", "_paused")):
+            texture = f"{MOD_ID}:block/{bid}{suffix}"
+            model = {"parent": "minecraft:block/cube_all", "textures": {"all": texture}}
+            if bid == "fusion_casing" and not cfg.is_26x:
+                model["render_type"] = "minecraft:translucent"
+            emit(f"models/block/{bid}{suffix}.json", model)
+            variants["" if inert else f"phase={phase}"] = {"model": texture}
+        emit(f"blockstates/{bid}.json", {"variants": variants})
+        emit(f"models/item/{bid}.json", {"parent": f"{MOD_ID}:block/{bid}"})
+
+    # A shaft socket marks each KU input. The dual model rotates as a unit.
+    for bid in DYNAMOS:
+        model = f"{MOD_ID}:block/{bid}"
+        states = d6_variants(model, model + "_active") if bid == DYNAMOS[0] else {
+            "variants": {"active=false": {"model": model}, "active=true": {"model": model + "_active"}}
+        }
+        emit(f"blockstates/{bid}.json", states)
+        for suffix in ("", "_active"):
+            shaft = model + "_shaft" + suffix
+            radial = model + "_vent" + suffix if bid == DYNAMOS[0] else shaft
+            cap = shaft if bid == DYNAMOS[2] else model + "_vent" + suffix
+            emit(f"models/block/{bid}{suffix}.json", cube_model(cap, cap, shaft, shaft, radial, radial, shaft))
+        emit(f"models/item/{bid}.json", {"parent": model})
+
+    # --- 1.4 Wind & Water Generators ---
     for bid in WIND_KINETIC_GENERATORS:
         emit(f"blockstates/{bid}.json", h4_variants(f"{MOD_ID}:block/{bid}", f"{MOD_ID}:block/{bid}_active"))
     for bid in WATER_KINETIC_GENERATORS:
@@ -517,12 +607,21 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
 
     # One continuous outer skin, including top and bottom. No internal glass planes.
     for name in STORAGE_BLOCKS:
-        tank = name != "item_compression_frame"
+        tank = name.startswith("giant_")
         layer = {"render_type": "minecraft:translucent"} if tank and not cfg.is_26x else {}
         texture = f"{MOD_ID}:block/{name}"
-        emit(f"models/block/{name}.json", {
-            "parent": "minecraft:block/cube_all", "textures": {"all": texture}, **layer,
-        })
+        if tank:
+            outer = {side: {"texture": "#skin", "cullface": side}
+                     for side in ("north", "south", "west", "east", "up", "down")}
+            emit(f"models/block/{name}.json", {
+                "parent": "minecraft:block/block", "textures": {"particle": texture, "skin": texture},
+                "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": outer},
+                             *tank_beams((0, 0, 0), False)], **layer,
+            })
+        else:
+            emit(f"models/block/{name}.json", {
+                "parent": "minecraft:block/cube_all", "textures": {"all": texture},
+            })
         emit(f"models/item/{name}.json", {"parent": texture})
         variants = {"part=0": {"model": texture}}
         for i in range(27):
@@ -538,10 +637,24 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
                         "uv": [round(n * 16 / 3, 6) for n in (u, v, u + 1, v + 1)],
                         "texture": "#skin", "cullface": side,
                     }
+            textures = {"particle": texture, "skin": texture + "_formed"}
+            cube = {"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}
+            if not tank and y == 0 and x != 1 and z != 1:
+                textures.update(left=texture + "_left", right=texture + "_right")
+                for xm in range(4):
+                    for zm in range(4):
+                        suffix = f"_{i+1}" + (f"_{xm}_{zm}" if xm or zm else "")
+                        emit(f"models/block/{name}{suffix}.json", {
+                            "textures": textures,
+                            "elements": [{**cube, "faces": compressor_faces(faces, xm, zm)}],
+                        })
+                        variants[f"part={i+1},port_x={xm},port_z={zm}"] = {"model": texture + suffix}
+                continue
+            elements = [cube] if faces else []
+            if tank:
+                elements.extend(tank_beams((x, y, z), True))
             emit(f"models/block/{name}_{i+1}.json", {
-                "textures": {"particle": texture, "skin": texture + "_formed"},
-                "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}] if faces else [],
-                **layer,
+                "textures": textures, "elements": elements, **layer,
             })
             variants[f"part={i+1}"] = {"model": f"{texture}_{i+1}"}
         emit(f"blockstates/{name}.json", {"variants": variants})
@@ -667,6 +780,9 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
 
     def emit(name: str, data: Dict[str, Any]) -> None:
         nonlocal count
+        result = data["result"]["item" if cfg.is_forge else "id"]
+        if result in IMAGINARY_IDS:
+            data.setdefault(cfg.cond_key, []).append(cfg.config_flag_condition("imaginary_gameplay"))
         write_json(rdir / f"{name}.json", data)
         count += 1
 
@@ -846,38 +962,99 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
     helmet_upgrade["type"] = f"{MOD_ID}:solar_helmet_upgrade"
     emit("ultimate_hybrid_solar_helmet_upgrade", helmet_upgrade)
 
-    # --- 6 Advanced Wind & Water Kinetic Generators (8 recipes incl. durable/overclocked -> precision) ---
-    for kind, base_id in [("wind", "mhera:wind_kinetic_generator"), ("water", "mhera:water_kinetic_generator")]:
-        emit(f"durable_{kind}_kinetic_generator", shaped(
-            cfg, ["ASA", "RWR", "ASA"],
-            {"A": "mhera:alloy", "S": cfg.tag("plates/steel"), "R": cfg.tag("rubbers"), "W": base_id},
-            f"ecera:durable_{kind}_kinetic_generator",
+    # The two mechanical entry paths converge at precision. Maglev incorporates the dynamo.
+    for kind in ("wind", "water"):
+        suffix = f"{kind}_kinetic_generator"
+        base_id = f"mhera:{suffix}"
+        emit(f"durable_{suffix}", shaped(
+            cfg, [" I ", "RWR", " I "],
+            {"I": cfg.tag("plates/iron"), "R": cfg.tag("rubbers"), "W": base_id},
+            f"ecera:durable_{suffix}",
         ))
-        emit(f"overclocked_{kind}_kinetic_generator", shaped(
-            cfg, ["OMC", "AWA", "CMO"],
-            {
-                "O": "mhera:overclocker_upgrade",
-                "M": "mhera:electric_motor",
-                "C": "mhera:coil",
-                "A": cfg.tag("circuits/advanced"),
-                "W": base_id,
-            },
-            f"ecera:overclocked_{kind}_kinetic_generator",
+        emit(f"overclocked_{suffix}", shaped(
+            cfg, [" M ", "RWR", " C "],
+            {"M": "mhera:electric_motor", "R": cfg.tag("dusts/redstone"),
+             "C": cfg.tag("circuits/basic"), "W": base_id},
+            f"ecera:overclocked_{suffix}",
         ))
         for src_tier in ("durable", "overclocked"):
-            emit(f"precision_{kind}_kinetic_generator_from_{src_tier}", shaped(
-                cfg, ["ISI", "CWC", "LME"],
-                {
-                    "I": "mhera:iridium",
-                    "S": "ecera:sunnarium_alloy",
-                    "C": "mhera:carbon_plate",
-                    "W": f"ecera:{src_tier}_{kind}_kinetic_generator",
-                    "L": "mhera:lapotron_crystal",
-                    "M": "mhera:advanced_machine",
-                    "E": cfg.tag("circuits/advanced"),
-                },
-                f"ecera:precision_{kind}_kinetic_generator",
+            emit(f"precision_{suffix}_from_{src_tier}", shaped(
+                cfg, [" E ", "CWC", "A A"],
+                {"E": cfg.tag("circuits/advanced"), "C": "mhera:carbon_plate",
+                 "W": f"ecera:{src_tier}_{suffix}", "A": "mhera:alloy"},
+                f"ecera:precision_{suffix}",
             ))
+        emit(f"maglev_{suffix}", shaped(
+            cfg, ["ILI", "SPS", "CGC"],
+            {
+                "I": "ecera:reinforced_iridium_iron_plate",
+                "L": "mhera:lapotron_crystal",
+                "S": "ecera:enriched_sunnarium_alloy",
+                "P": f"ecera:precision_{suffix}",
+                "C": cfg.tag("circuits/advanced"),
+                "G": "mhera:kinetic_generator",
+            },
+            f"ecera:maglev_{suffix}",
+        ))
+        emit(f"quantum_{suffix}", shaped(
+            cfg, ["MMM", "MQM", "MMM"],
+            {"M": f"ecera:maglev_{suffix}", "Q": "ecera:quantum_core"},
+            f"ecera:quantum_{suffix}",
+        ))
+
+    # A complete vessel uses one core, nine frame batches, ten glass batches and eight ports.
+    emit("extreme_voltage_cable", shaped(cfg, ["CIC", "WWW", "CIC"], {
+        "C": "mhera:carbon_plate", "I": "ecera:iridium_iron_plate", "W": "mhera:uhv_cable"},
+        "ecera:extreme_voltage_cable", 3))
+    emit("superconducting_cable", shaped(cfg, ["LIL", "WWW", "HIH"], {
+        "L": "mhera:coil", "H": "mhera:heat_conductor", "I": "ecera:enriched_sunnarium_alloy",
+        "W": "ecera:extreme_voltage_cable"}, "ecera:superconducting_cable", 3))
+    emit("iridium_fluid_pipe", shaped(cfg, ["AIA", "PPP", "AIA"], {
+        "A": "mhera:alloy", "I": "ecera:iridium_iron_plate", "P": "mhera:steel_fluid_pipe_large"},
+        "ecera:iridium_fluid_pipe", 3))
+    emit("reinforced_iridium_fluid_pipe", shaped(cfg, ["CIC", "PPP", "CIC"], {
+        "C": "mhera:carbon_plate", "I": "ecera:reinforced_iridium_iron_plate", "P": "ecera:iridium_fluid_pipe"},
+        "ecera:reinforced_iridium_fluid_pipe", 3))
+
+    emit("fusion_core", shaped(cfg, ["IQI", "LGL", "IQI"], {
+        "I": "ecera:reinforced_iridium_iron_plate", "Q": "ecera:quantum_core",
+        "L": "mhera:lapotron_crystal", "G": "mhera:generator"}, "ecera:fusion_core"))
+    emit("electromagnetic_frame", shaped(cfg, ["ICI", "WMW", "ICI"], {
+        "I": "mhera:alloy", "C": "mhera:coil", "W": "mhera:glass_fibre_cable",
+        "M": "mhera:magnetizer"}, "ecera:electromagnetic_frame", 4))
+    emit("fusion_casing", shaped(cfg, ["GGG", "GIG", "GGG"], {
+        "G": "mhera:reinforced_glass", "I": "ecera:iridium_iron_plate"}, "ecera:fusion_casing", 8))
+    emit("fusion_control_hub", shaped(cfg, ["ICI", "UPU", "AMA"], {
+        "I": "ecera:iridium_iron_plate", "C": cfg.tag("circuits/advanced"), "U": "mhera:uhv_cable",
+        "P": "mhera:reactor_fluid_port", "M": "mhera:advanced_machine", "A": "mhera:alloy"},
+        "ecera:fusion_control_hub"))
+    emit("advanced_liquid_heat_exchanger", shaped(cfg, ["PHP", "HEH", "PCP"], {
+        "P": "mhera:alloy", "H": "mhera:heat_conductor", "E": "mhera:liquid_heat_exchanger",
+        "C": cfg.tag("circuits/advanced")}, "ecera:advanced_liquid_heat_exchanger"))
+    emit("advanced_steam_kinetic_generator", shaped(cfg, ["PCP", "TGT", "PSP"], {
+        "P": "mhera:carbon_plate", "C": cfg.tag("circuits/advanced"), "T": "mhera:steam_turbine",
+        "G": "mhera:steam_kinetic_generator","S":"mhera:steel_shaft"},
+        "ecera:advanced_steam_kinetic_generator"))
+
+    # Each dynamo upgrades the preceding shaft converter and its output wiring.
+    emit(DYNAMOS[0], shaped(
+        cfg, [" C ", "WGW", "AHA"],
+        {"C": cfg.tag("circuits/basic"), "W": "mhera:coil", "G": "mhera:kinetic_generator",
+         "A": "mhera:alloy", "H": "mhera:triple_insulated_iron_cable"},
+        "ecera:" + DYNAMOS[0],
+    ))
+    emit(DYNAMOS[1], shaped(
+        cfg, ["PFP", "DCD", "IFI"],
+        {"P": "mhera:carbon_plate", "F": "mhera:glass_fibre_cable", "D": "ecera:" + DYNAMOS[0],
+         "C": cfg.tag("circuits/advanced"), "I": "ecera:iridium_iron_plate"},
+        "ecera:" + DYNAMOS[1],
+    ))
+    emit(DYNAMOS[2], shaped(
+        cfg, ["IUI", "GQG", "SUS"],
+        {"I": "ecera:reinforced_iridium_iron_plate", "U": "mhera:uhv_cable", "G": "ecera:" + DYNAMOS[1],
+         "Q": "ecera:quantum_core", "S": "ecera:enriched_sunnarium_alloy"},
+        "ecera:" + DYNAMOS[2],
+    ))
 
     # --- L2-2 Iridium Rotor & L2-3 Irradiant Uranium Fuel Rod ---
     emit("iridium_rotor", shaped(
@@ -910,6 +1087,12 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
             "G": "mhera:reinforced_glass",
         },
         "ecera:megastructure_component", 2,
+    ))
+    emit("energy_hub_component", shaped(
+        cfg, ["ACA", "WSW", "MMM"],
+        {"A": "mhera:carbon_plate", "C": cfg.tag("circuits/advanced"),
+         "W": "mhera:uhv_cable", "S": "mhera:uhv_storage", "M": "ecera:megastructure_component"},
+        "ecera:energy_hub_component", 3,
     ))
     emit("item_compression_frame", shaped(
         cfg, [" C ", "UMU", " E "],
@@ -1382,7 +1565,7 @@ def generate_loot_tables(out_root: Path, cfg: TargetConfig) -> int:
     ldir = out_root / "data" / MOD_ID / cfg.loot_dir / "blocks"
     count = 0
     for bid in ALL_PLACEABLE_BLOCKS:
-        # All 23 blocks (including methane_ice_cluster: drops itself with zero fortune bonus!)
+        # All placeable blocks (including methane_ice_cluster: drops itself with zero fortune bonus!)
         doc = {
             "type": "minecraft:block",
             "pools": [
@@ -1393,6 +1576,8 @@ def generate_loot_tables(out_root: Path, cfg: TargetConfig) -> int:
                 }
             ],
         }
+        if f"{MOD_ID}:{bid}" in IMAGINARY_IDS:
+            doc["pools"][0]["conditions"].append({"condition": "ecera:imaginary_gameplay"})
         write_json(ldir / f"{bid}.json", doc)
         count += 1
     return count
@@ -1417,6 +1602,9 @@ def generate_tags(out_root: Path, cfg: TargetConfig) -> int:
         + ["molecular_transformer"]
         + WIND_KINETIC_GENERATORS
         + WATER_KINETIC_GENERATORS
+        + DYNAMOS
+        + FUSION
+        + list(CONDUITS)
         + GIANT_UNIT_BLOCKS
         + STORAGE_BLOCKS
     )
@@ -1579,7 +1767,8 @@ def generate_worldgen(out_root: Path, cfg: TargetConfig) -> int:
 
 def generate_advancements(target: str, write) -> int:
     """Emit the native energy tree. Separate criteria retain progress between visits."""
-    forge = target.startswith("forge-")
+    cfg = TargetConfig(target)
+    forge = cfg.is_forge
     directory = "advancements" if forge else "advancement"
     background = ("minecraft:gui/advancements/backgrounds/husbandry" if target.startswith("neoforge-26.")
                   else "minecraft:textures/gui/advancements/backgrounds/husbandry.png")
@@ -1615,6 +1804,8 @@ def generate_advancements(target: str, write) -> int:
             data["rewards"] = {"experience": {"task": 5, "goal": 15, "challenge": 35}[frame]}
         else:
             display["background"] = background
+        if f"{MOD_ID}:{icon}" in IMAGINARY_IDS:
+            data[cfg.cond_key] = [cfg.config_flag_condition("imaginary_gameplay")]
         write(f"{directory}/energy/{name}", data)
 
     # The creative-only Quantum Generator is deliberately outside the survival tree.
@@ -1638,6 +1829,7 @@ def generate_advancements(target: str, write) -> int:
     add("fermentation", "gas", "organic_fermenter", "goal",
         incubator=placed("culture_incubator"), fermenter=placed("organic_fermenter"))
     add("component", "root", "megastructure_component")
+    add("fusion", "component", "fusion_core", "challenge")
     opened = {"trigger": "minecraft:impossible"}
     add("factory", "component", "giant_macerator_unit", "goal", opened=opened)
     add("storage", "component", "giant_tank", "challenge", compressor=opened, tank=opened)

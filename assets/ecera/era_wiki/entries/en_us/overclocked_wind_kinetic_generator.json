@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;ecera:overclocked_wind_kinetic_generator> uses two motors and overclocker circuitry to boost wind kinetic output to 220% of a standard unit, doubling rotor wear to 200% in return. Its rear face feeds KU/t directly into an adjacent §<link;mhera:kinetic_generator#overview;Kinetic Generator> (1 KU = 1 FE), making it best paired with Steel or Carbon Rotors or automated rotor replacement on mid- to high-altitude towers."
+          "text": "The §<item;ecera:overclocked_wind_kinetic_generator> delivers 2.2 times the output of a standard wind turbine and wears the rotor twice as fast. Face the front of a §<link;mhera:kinetic_generator#overview;Kinetic Generator> toward the rear shaft to convert each KU into 1 FE."
         },
         {
           "type": "table",
@@ -102,7 +102,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Crafted from 1 §<item;mhera:wind_kinetic_generator>, 2 §<item;mhera:overclocker_upgrade>, 2 §<item;mhera:electric_motor>, 2 §<item;mhera:coil>, and 2 §<item;mhera:advanced_circuit>. Like the Durable tier, it can later be upgraded into a §<item;ecera:precision_wind_kinetic_generator>."
+          "text": "Place the §<item;mhera:wind_kinetic_generator> in the center, with an §<item;mhera:electric_motor> above it, a §<item;mhera:circuit> below it, and one §<item;minecraft:redstone> on each side. The next model is the §<link;ecera:precision_wind_kinetic_generator#overview;Precision Wind Kinetic Generator>."
         },
         {
           "type": "recipe",

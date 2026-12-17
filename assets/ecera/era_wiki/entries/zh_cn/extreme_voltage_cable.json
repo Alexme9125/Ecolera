@@ -1,0 +1,48 @@
+{
+  "id": "extreme_voltage_cable",
+  "category": "fusion",
+  "order": 70,
+  "title": "特高压导线",
+  "summary": "每段最多传输 1,048,576 FE/t，可同时满足八个热核反应控制枢纽的额定输入。",
+  "icon": "ecera:extreme_voltage_cable",
+  "tags": [
+    "extreme_voltage_cable",
+    "特高压导线",
+    "聚变",
+    "导线"
+  ],
+  "item_bindings": [
+    "ecera:extreme_voltage_cable"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "用途与连接",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "用一根主线分出八路，分别接到八个§<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>。每个枢纽最多接收 131,072 FE/t。整座反应堆从空电槽开始，理想供电下需 96 刻才能存够点火所需的 100,000,000 FE。"
+        },
+        {
+          "type": "paragraph",
+          "text": "各分支流经同一段导线时共用该段的额度。若主线中接入一段§<link;mhera:uhv_cable#overview;超高压导线>，跨过该段的总电量便受限于 131,072 FE/t。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "每 3 根超高压导线配 4 块碳板和 2 块铱铁合金板，制成 3 根特高压导线。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:extreme_voltage_cable",
+          "title": "特高压导线"
+        }
+      ]
+    }
+  ]
+}

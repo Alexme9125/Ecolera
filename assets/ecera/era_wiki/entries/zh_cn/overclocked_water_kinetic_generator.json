@@ -88,7 +88,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "以 1 台 §<item;mhera:water_kinetic_generator> 为中心，四角放 2 个 §<item;mhera:overclocker_upgrade> 与 2 个 §<item;mhera:coil>，上下放 2 个 §<item;mhera:electric_motor>，左右放 2 块 §<item;mhera:advanced_circuit> 合成。后续可进一步升级为 §<item;ecera:precision_water_kinetic_generator>。"
+          "text": "将 §<item;mhera:water_kinetic_generator> 放在中央，上方放 1 个 §<item;mhera:electric_motor>，下方放 1 块 §<item;mhera:circuit>，左右各放 1 份 §<item;minecraft:redstone>。超频型可以继续升级为 §<link;ecera:precision_water_kinetic_generator#overview;精密流体动能发生机>。"
         },
         {
           "type": "recipe",

@@ -1,0 +1,56 @@
+{
+  "id": "fusion_control_hub",
+  "category": "fusion",
+  "order": 40,
+  "title": "热核反应控制枢纽",
+  "summary": "每个角都能接入电网和流体管道，八个枢纽共用同一套储罐。",
+  "icon": "ecera:fusion_control_hub",
+  "tags": [
+    "fusion_control_hub",
+    "热核反应控制枢纽",
+    "聚变",
+    "蒸汽"
+  ],
+  "item_bindings": [
+    "ecera:fusion_control_hub"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "用途与操作",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "每个枢纽可传输 131,072 FE/t。全堆储电 200,000,000 FE，可装 100,000 mB 燃料、8,000,000 mB 工质和 128,000,000 mB 蒸汽。停机时可将电能输入切换为输出，取回余电。"
+        },
+        {
+          "type": "paragraph",
+          "text": "手持流体容器右键枢纽，或在界面中拿起单个容器点击相应的槽。管道只抽取蒸汽。要更换蒸汽种类，先停机并排空蒸汽槽。"
+        },
+        {
+          "type": "paragraph",
+          "text": "蒸汽可送入§<link;ecera:advanced_steam_kinetic_generator#overview;高级蒸汽动能发生机>发电，也可送入§<link;ecera:advanced_liquid_heat_exchanger#overview;高级流体热交换机>供热。满档需要多台设备分流。"
+        },
+        {
+          "type": "paragraph",
+          "text": "用§<link;ecera:extreme_voltage_cable#overview;特高压导线>给八个角供电。可用多根§<link;ecera:iridium_fluid_pipe#overview;铱合金流体管道>分路排汽，也可直接接§<link;ecera:reinforced_iridium_fluid_pipe#overview;强化铱合金流体管道>。两种管道口径不同，换管径须经储罐中转。供水和燃料管朝向枢纽的一端应装§<link;mhera:pipe_injection_nozzle#overview;管道注入嘴>，防止蒸汽倒灌。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "由§<link;mhera:reactor_fluid_port#overview;反应堆流体接口>、高级机械外壳、高级电路板、超高压导线、高级合金和铱铁合金板制成。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:fusion_control_hub",
+          "title": "热核反应控制枢纽"
+        }
+      ]
+    }
+  ]
+}

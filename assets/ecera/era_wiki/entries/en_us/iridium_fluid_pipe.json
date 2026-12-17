@@ -1,0 +1,48 @@
+{
+  "id": "iridium_fluid_pipe",
+  "category": "fusion",
+  "order": 90,
+  "title": "Iridium Alloy Fluid Pipe",
+  "summary": "Moves 524,288 mB/t and holds 10,485,760 mB per segment.",
+  "icon": "ecera:iridium_fluid_pipe",
+  "tags": [
+    "iridium_fluid_pipe",
+    "Iridium Alloy Fluid Pipe",
+    "fusion",
+    "fluid pipe"
+  ],
+  "item_bindings": [
+    "ecera:iridium_fluid_pipe"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Connections",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Use the three outer faces of each §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> for a cable, water inlet and steam outlet. Fit a §<link;mhera:pipe_injection_nozzle#overview;Pipe injection nozzle> on the water pipe facing the hub so steam cannot enter an empty supply line. One pipe covers the peak demand of 31,419 mB/t of water or distilled water."
+        },
+        {
+          "type": "paragraph",
+          "text": "At full power use at least six outlets for regular steam or three for superheated steam. This pipe fits medium lines. To feed a §<link;ecera:reinforced_iridium_fluid_pipe#overview;Reinforced Iridium Alloy Fluid Pipe>, use an intermediate tank and fit an extraction nozzle to the downstream pipe."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Three large steel fluid pipes, four advanced alloys and two iridium iron plates make three pipes."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:iridium_fluid_pipe",
+          "title": "Iridium Alloy Fluid Pipe"
+        }
+      ]
+    }
+  ]
+}

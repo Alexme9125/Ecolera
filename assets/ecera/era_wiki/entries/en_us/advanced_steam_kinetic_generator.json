@@ -1,0 +1,48 @@
+{
+  "id": "advanced_steam_kinetic_generator",
+  "category": "fusion",
+  "order": 60,
+  "title": "Advanced Steam Turbine",
+  "summary": "Converts steam into up to 1,048,576 KU/t and recovers distilled water.",
+  "icon": "ecera:advanced_steam_kinetic_generator",
+  "tags": [
+    "advanced_steam_kinetic_generator",
+    "Advanced Steam Turbine",
+    "fusion",
+    "steam"
+  ],
+  "item_bindings": [
+    "ecera:advanced_steam_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Operation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Place the turbine next to a §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> or feed it through pipes. Each 100 mB of regular or superheated steam yields 200 or 580 KU respectively and returns 1 mB of distilled water. Both tanks hold 8,000,000 mB each."
+        },
+        {
+          "type": "paragraph",
+          "text": "Attach several §<link;ecera:quantum_kinetic_generator#overview;Quantum Kinetic Generator> units to free faces and run cables from the generators. All faces share the kinetic limit. Steam is processed only on demand. Extract distilled water before the return tank fills. The turbine uses no FE and accepts no upgrades."
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "Crafting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Upgrade a §<link;mhera:steam_kinetic_generator#overview;Steam Turbine> with two turbines, carbon plates, an advanced circuit and a steel shaft."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:advanced_steam_kinetic_generator",
+          "title": "Advanced Steam Turbine"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 package com.ecolera.ecera.storage;
 
 import com.ecolera.ecera.giant.EceraBlockEntityBase;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -16,6 +15,13 @@ import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 
 abstract class StorageSync extends EceraBlockEntityBase {
+    private GoodsHandler.Journal goodsJournal;
+
+    final GoodsHandler.Journal journal() {
+        if (goodsJournal == null) goodsJournal = new GoodsHandler.Journal((StorageUnit) this);
+        return goodsJournal;
+    }
+
     StorageSync(BlockPos pos, BlockState state) {
         super(StorageRegistry.TYPE.get(), pos, state);
     }

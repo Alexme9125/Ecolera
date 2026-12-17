@@ -1,0 +1,101 @@
+{
+  "id": "fusion_core",
+  "category": "fusion",
+  "order": 10,
+  "title": "热核反应堆核心",
+  "summary": "5×5×5 热核反应堆的中心方块。点火后将水或蒸馏水转为蒸汽或过热蒸汽。",
+  "icon": "ecera:fusion_core",
+  "tags": [
+    "fusion_core",
+    "热核反应堆核心",
+    "聚变",
+    "蒸汽"
+  ],
+  "item_bindings": [
+    "ecera:fusion_core"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "用途与操作",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "将核心放在立方体正中央。8 个角各放 1 个§<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>，每条棱在两角之间放 3 个§<link;ecera:electromagnetic_frame#overview;电磁框架>。其余 80 格全部用§<link;ecera:fusion_casing#overview;热核反应堆外壳>填满，核心周围不能留空。"
+        },
+        {
+          "type": "paragraph",
+          "text": "在运行中的§<link;mhera:nuclear_reactor#overview;核反应堆>里用重水作减速剂，收集超重水。分别电解重水和超重水，等量混合氘气和氚气制成§<link;mhera:fusion_fuel#overview;热核反应燃料>。"
+        },
+        {
+          "type": "paragraph",
+          "text": "右键任意枢纽，接入燃料、工质和电力。每次点火消耗 100,000,000 FE，预热 5 秒。右侧选择燃速，左侧显示设定耗量。切换燃速无需停机。每产生 100 mB 蒸汽消耗 1 mB 工质。"
+        },
+        {
+          "type": "paragraph",
+          "text": "下表列出工质充足且出汽通畅时的产量。普通蒸汽按长期平均值取整。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "燃速",
+            "燃料 mB/s",
+            "蒸汽 mB/t",
+            "过热蒸汽 mB/t"
+          ],
+          "rows": [
+            [
+              "100%",
+              "1.0",
+              "3,141,818",
+              "1,152,000"
+            ],
+            [
+              "80%",
+              "0.8",
+              "2,513,455",
+              "921,600"
+            ],
+            [
+              "60%",
+              "0.6",
+              "1,885,091",
+              "691,200"
+            ],
+            [
+              "40%",
+              "0.4",
+              "1,256,727",
+              "460,800"
+            ],
+            [
+              "20%",
+              "0.2",
+              "628,364",
+              "230,400"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "缺料、缺水或排汽受阻时暂停燃烧。10 秒内解除阻塞可继续运行，超时或结构破损则停机。热核反应堆不会爆炸。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "把一台§<link;mhera:generator#overview;火力发电机>放在合成台中央，四角放强化铱铁合金板，上下各放一个量子核心，左右各放一枚兰波顿水晶。获得核心后解锁「向梦进发」。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:fusion_core",
+          "title": "热核反应堆核心"
+        }
+      ]
+    }
+  ]
+}

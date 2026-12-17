@@ -1,0 +1,48 @@
+{
+  "id": "advanced_steam_kinetic_generator",
+  "category": "fusion",
+  "order": 60,
+  "title": "高级蒸汽动能发生机",
+  "summary": "消耗蒸汽产生动能并回收蒸馏水，整机上限 1,048,576 KU/t。",
+  "icon": "ecera:advanced_steam_kinetic_generator",
+  "tags": [
+    "advanced_steam_kinetic_generator",
+    "高级蒸汽动能发生机",
+    "聚变",
+    "蒸汽"
+  ],
+  "item_bindings": [
+    "ecera:advanced_steam_kinetic_generator"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "用途与操作",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "紧贴§<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>或用管道输入蒸汽。每 100 mB 普通蒸汽产生 200 KU，过热蒸汽产生 580 KU，都返回 1 mB 蒸馏水。输入槽和回水槽各容纳 8,000,000 mB。"
+        },
+        {
+          "type": "paragraph",
+          "text": "在空闲面连接多台§<link;ecera:quantum_kinetic_generator#overview;量子动能发电机>，从发电机引出导线。各面共用动能上限，只按发电机的需求消耗蒸汽。及时抽走蒸馏水，回水槽满后不能继续处理蒸汽。无需供电，不接受升级。"
+        }
+      ]
+    },
+    {
+      "id": "crafting_and_placement",
+      "title": "合成",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "以§<link;mhera:steam_kinetic_generator#overview;蒸汽动能发生机>为基础，另需两个蒸汽涡轮、碳板、高级电路板和钢轴。"
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:advanced_steam_kinetic_generator",
+          "title": "高级蒸汽动能发生机"
+        }
+      ]
+    }
+  ]
+}

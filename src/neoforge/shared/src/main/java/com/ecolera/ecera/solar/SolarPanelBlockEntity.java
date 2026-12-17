@@ -9,6 +9,7 @@ import com.ecolera.ecera.common.solar.SolarPanelEngine;
 import com.ecolera.ecera.common.solar.SolarTier;
 import com.ecolera.ecera.common.solar.SolarTierSpec;
 import com.ecolera.ecera.config.EceraConfig;
+import com.ecolera.ecera.rules.WorldRules;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachineAccessTarget;
 import com.machinera.mhera.energy.graph.EnergyGraph;
@@ -182,6 +183,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
 
     /** Runs one server tick: sky evaluation, FE generation, and slot charging before grid draw. */
     public void serverTick(ServerLevel level) {
+        if (WorldRules.blocked(getBlockState())) return;
         lastTickedGameTime = level.getGameTime();
         double beforeStorage = engine.storage();
         SkyCondition beforeSky = engine.skyCondition();
@@ -281,7 +283,7 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
     @Override
     public void onLoad() {
         super.onLoad();
-        WorldEnergy.connect(this);
+        if (!WorldRules.blocked(getBlockState())) WorldEnergy.connect(this);
     }
 
     @Override
@@ -308,17 +310,18 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
 
     @Override
     public boolean source() {
-        return true;
+        return !WorldRules.blocked(getBlockState());
     }
 
     @Override
     public double offer() {
-        return engine.offeredEnergy();
+        return WorldRules.blocked(getBlockState()) ? 0 : engine.offeredEnergy();
     }
 
 
     @Override
     public double draw(double amount) {
+        if (WorldRules.blocked(getBlockState())) return 0;
         double drawn = engine.drawEnergy(amount);
         if (drawn > 0.0) {
             setChanged();
@@ -524,5 +527,5 @@ public class SolarPanelBlockEntity extends EceraSaveBlockEntity
     public long maxReceive() { return 0; }
 
     @Override
-    public long maxExtract() { return (long) engine.outputLimit(); }
+    public long maxExtract() { return WorldRules.blocked(getBlockState()) ? 0 : (long) engine.outputLimit(); }
 }

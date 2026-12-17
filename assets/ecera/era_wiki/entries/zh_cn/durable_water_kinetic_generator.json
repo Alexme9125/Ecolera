@@ -92,7 +92,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "以 1 台 §<item;mhera:water_kinetic_generator> 为中心，配合 4 块 §<item;mhera:alloy>、2 张钢板与 2 份橡胶合成。注意 §<item;mhera:wooden_rotor> 无法放入任何流体动能发生机，最低需使用青铜转子或铁转子。"
+          "text": "在 §<item;mhera:water_kinetic_generator> 上下各放 1 张 §<item;mhera:iron_plate>，左右各放 1 份 §<item;mhera:rubber>。耐用型可以继续升级为 §<link;ecera:precision_water_kinetic_generator#overview;精密流体动能发生机>。"
         },
         {
           "type": "recipe",

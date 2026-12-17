@@ -3,7 +3,7 @@
   "category": "materials_components",
   "order": 130,
   "title": "Quantum Core",
-  "summary": "Endgame photovoltaic core crafted from 1 Nether Star, 4 Enriched Sunnarium Alloys, and 4 Eyes of Ender, used to assemble the Quantum Solar Panel.",
+  "summary": "The central component of Quantum Solar Panels and Quantum Wind and Water Generators.",
   "icon": "ecera:quantum_core",
   "tags": [
     "quantum_core",
@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:quantum_core> sits at the center of the §<item;ecera:quantum_solar_panel> recipe. Combine 1 §<item;minecraft:nether_star> at the center with 4 §<item;ecera:enriched_sunnarium_alloy> at the corners and 4 §<item;minecraft:ender_eye> on the four sides."
+          "text": "§<item;ecera:quantum_core> sits at the center of the §<item;ecera:quantum_solar_panel> recipe. Combine 1 §<item;minecraft:nether_star> at the center with 4 §<item;ecera:enriched_sunnarium_alloy> at the corners and 4 §<item;minecraft:ender_eye> on the four sides. Surround the core with eight matching Maglev units to craft a §<item;ecera:quantum_wind_kinetic_generator> or §<item;ecera:quantum_water_kinetic_generator>."
         },
         {
           "type": "recipe",

@@ -14,6 +14,7 @@ import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.gas.GasRegistry;
 import com.ecolera.ecera.giant.GiantMachineType;
 import com.ecolera.ecera.giant.GiantRegistry;
+import com.ecolera.ecera.rules.WorldRules;
 import com.ecolera.ecera.solar.MolecularTransformerRecipe;
 import com.ecolera.ecera.solar.SolarKineticRegistry;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -46,6 +47,7 @@ public final class EceraEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
+        if (WorldRules.disabled()) registry.removeEmiStacks(stack -> WorldRules.hidden(stack.getItemStack()));
         EmiRecipeCategory mtCategory =
                 new EmiRecipeCategory(
                         EceraBridgePlatform.rl("molecular_transformer"),

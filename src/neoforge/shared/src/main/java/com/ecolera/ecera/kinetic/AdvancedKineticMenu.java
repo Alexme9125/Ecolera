@@ -1,11 +1,16 @@
 package com.ecolera.ecera.kinetic;
 
+import static com.ecolera.ecera.kinetic.RotorReadout.*;
+
 import com.ecolera.ecera.common.kinetic.KineticMachineTier;
 import com.ecolera.ecera.common.kinetic.KineticTierRegistry;
 import com.ecolera.ecera.common.kinetic.KineticTierSpec;
+import com.ecolera.ecera.common.kinetic.RotorWearAccumulator;
+import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.solar.EceraDataSync;
 import com.ecolera.ecera.solar.SolarKineticModule;
 import com.machinera.mhera.gui.DeviceAccessMenu;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -18,12 +23,16 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Container menu for all six Advanced Wind &amp; Water Kinetic Generators, synchronized with KU/t,
+ * Container menu for all Advanced Wind &amp; Water Kinetic Generators, synchronized with KU/t,
  * wind/flow readings, rotor durability, machine tier badge, and Machinera side-access permissions.
  */
 public final class AdvancedKineticMenu extends DeviceAccessMenu {
 
-    private static final int DATA_SLOTS = 9;
+    // Keep the two stored-FE halves in their original positions. Generation tops out at 16,384
+    // FE/t.
+    private static final int GENERATION = 11;
+    private static final int OUTPUT_PERCENT = GENERATION + 1, WEAR_PERCENT = GENERATION + 2;
+    private static final int DATA_SLOTS = WEAR_PERCENT + 1;
 
     private final Container container;
     private final AdvancedKineticBlockEntity blockEntity;
@@ -68,9 +77,9 @@ public final class AdvancedKineticMenu extends DeviceAccessMenu {
                         ? new KineticData(serverEntity)
                         : new SimpleContainerData(DATA_SLOTS);
 
-        // Rotor slot (80, 24) matching assets-gen/gui_coordinates.json
+        // The active rotor well is shared by shaft and integrated models.
         addSlot(
-                new Slot(this.container, AdvancedKineticBlockEntity.SLOT_ROTOR, 80, 24) {
+                new Slot(this.container, AdvancedKineticBlockEntity.SLOT_ROTOR, ROTOR_X, ROTOR_Y) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return filterHint == null || filterHint.acceptsRotor(stack);
@@ -82,18 +91,65 @@ public final class AdvancedKineticMenu extends DeviceAccessMenu {
                     }
                 });
 
-        // Player inventory (8, 84) & hotbar (8, 142)
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(
+                        new Slot(
+                                playerInv,
+                                col + row * 9 + 9,
+                                INVENTORY_X + col * 18,
+                                INVENTORY_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInv, col, 8 + col * 18, 142));
+            addSlot(new Slot(playerInv, col, INVENTORY_X + col * 18, HOTBAR));
         }
 
         addDataSlots(this.data);
         addAccessData();
+    }
+
+    RotorReadout readout() {
+        var state =
+                switch (status()) {
+                    case NO_ROTOR -> State.NO_ROTOR;
+                    case NO_WATER -> State.NO_WATER;
+                    case OBSTRUCTED -> State.OBSTRUCTED;
+                    case RUNNING -> State.RUNNING;
+                    case OVERWIND -> State.OVERWIND;
+                };
+        var spec = kineticTierSpec();
+        double wear = EceraConfig.kineticWearMultiplier(spec);
+        if (state == State.OVERWIND) wear *= RotorWearAccumulator.OVERWIND_BASE_WEAR;
+        double hours = wear > 0 ? rotorRemaining() / wear / 3600.0 : 0;
+        return new RotorReadout(
+                spec,
+                isWaterType(),
+                environmentReading(),
+                rotorPercent(),
+                hours,
+                rotorRemaining(),
+                rotorMax(),
+                state,
+                data.get(GENERATION),
+                data.get(OUTPUT_PERCENT),
+                data.get(WEAR_PERCENT));
+    }
+
+    /** Reassembles both 16-bit halves, including on clients using signed menu data. */
+    public int storedFe() {
+        return (data.get(GENERATION - 2) & 0xffff) | ((data.get(GENERATION - 1) & 0xffff) << 16);
+    }
+
+    /** Filled pixels in the integrated generator's energy gauge. */
+    public int energyWidth() {
+        int capacity = kineticTier().capacityFe();
+        return capacity == 0 || storedFe() <= 0
+                ? 0
+                : (int)
+                        Math.min(
+                                ENERGY_WIDTH,
+                                Math.max(1, (long) ENERGY_WIDTH * storedFe() / capacity));
     }
 
     public int currentKu() {
@@ -107,7 +163,9 @@ public final class AdvancedKineticMenu extends DeviceAccessMenu {
     public AdvancedKineticPhysics.Status status() {
         int ord = data.get(2);
         var values = AdvancedKineticPhysics.Status.values();
-        return ord >= 0 && ord < values.length ? values[ord] : AdvancedKineticPhysics.Status.NO_ROTOR;
+        return ord >= 0 && ord < values.length
+                ? values[ord]
+                : AdvancedKineticPhysics.Status.NO_ROTOR;
     }
 
     public KineticTierSpec kineticTierSpec() {
@@ -198,6 +256,12 @@ public final class AdvancedKineticMenu extends DeviceAccessMenu {
             int max = entity.getRotorMaxDurability();
             return switch (index) {
                 case 0 -> entity.getCurrentKu();
+                case OUTPUT_PERCENT -> (int) Math.round(100 * entity.configuredOutputMultiplier());
+                case WEAR_PERCENT -> (int) Math.round(100 * entity.configuredWearMultiplier());
+                case GENERATION ->
+                        entity instanceof IntegratedKineticBlockEntity generator
+                                ? generator.generation()
+                                : 0;
                 case 1 -> entity.getEnvironmentReading();
                 case 2 -> entity.getStatus().ordinal();
                 case 3 -> {
@@ -209,6 +273,10 @@ public final class AdvancedKineticMenu extends DeviceAccessMenu {
                 case 6 -> EceraDataSync.hi16(rem);
                 case 7 -> EceraDataSync.lo16(max);
                 case 8 -> EceraDataSync.hi16(max);
+                case 9, 10 ->
+                        entity instanceof IntegratedKineticBlockEntity generator
+                                ? (generator.dynamo.stored() >>> (16 * (index - 9))) & 0xffff
+                                : 0;
                 default -> 0;
             };
         }
