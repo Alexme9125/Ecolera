@@ -77,7 +77,7 @@
   "block.ecera.giant_extractor_unit": "Giant Extractor Unit",
   "block.ecera.giant_ore_washer_unit": "Giant Ore Washing Plant Unit",
   "block.ecera.energy_hub_component": "Giant Energy Hub Component",
-  "tooltip.ecera.energy_hub": "1,728 cells · 8 ports · 512–8,388,608 FE/t per port",
+  "tooltip.ecera.energy_hub": "512–8,388,608 FE/t per port",
   "gui.ecera.storage.hub.title": "Giant Energy Hub",
   "gui.ecera.storage.hub.ports": "FE ports",
   "gui.ecera.storage.hub.rate": "%s FE/t per port",

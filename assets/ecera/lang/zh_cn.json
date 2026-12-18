@@ -77,7 +77,7 @@
   "block.ecera.giant_extractor_unit": "巨型提取机元件",
   "block.ecera.giant_ore_washer_unit": "巨型洗矿机元件",
   "block.ecera.energy_hub_component": "巨型能量枢纽元件",
-  "tooltip.ecera.energy_hub": "1,728 枚电池 · 8 个接口 · 每个接口 512～8,388,608 FE/t",
+  "tooltip.ecera.energy_hub": "每个接口 512～8,388,608 FE/t",
   "gui.ecera.storage.hub.title": "巨型能量枢纽",
   "gui.ecera.storage.hub.ports": "电力接口",
   "gui.ecera.storage.hub.rate": "每个接口 %s FE/t",
