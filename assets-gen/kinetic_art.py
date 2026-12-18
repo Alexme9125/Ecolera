@@ -62,9 +62,10 @@ def hub(g, x, y, light):
     disc(g, x, y, 1, light)
 
 
-def shell(w, h, accent=None):
+def shell(w, h, accent=None, inv=None):
     g = draw_gui_panel(w, h, seed=704, accent=None)
-    inv = h - 82
+    if inv is None:
+        inv = h - 82
     bottom = inv - 6
     bevel(g, 7, 20, w - 14, bottom - 20, STEEL, GREY, WHITE)
     bevel(g, 8, 21, w - 16, bottom - 22, BLACK, INK, STEEL)
@@ -319,7 +320,7 @@ def dynamo_panel():
 
 
 def steam_panel():
-    g = shell(250, 246, ICE)
+    g = shell(250, 246, ICE, inv=160)
     for cx, y, light in ((46, 54, GOLD), (204, 72, ICE)):
         left = cx < 125
         x = cx + 10 if left else cx - 71

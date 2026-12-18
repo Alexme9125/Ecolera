@@ -277,8 +277,19 @@ class Verifier:
             self.fail("Shaft inventory does not match DynamoMenu")
         if dynamo.get("ports") != [[11 + 70 * (i % 3), 78 + 17 * (i // 3), 68, 15] for i in range(6)]:
             self.fail("The six shaft readouts must match DynamoScreen")
+        if turbine.get("inventory") != [45, 160] or turbine.get("hotbar_y") != 218:
+            self.fail("Steam turbine inventory must match FusionMenu")
         if turbine.get("tanks") != [[12, 25, 68, 78], [170, 25, 68, 78]]:
             self.fail("Steam and condensate tanks must match the FusionScreen click targets")
+        for panel_name, inv_x, inv_y, hot_y in (
+            ("kinetic_generator", 28, 136, 194),
+            ("shaft_dynamo", 34, 148, 206),
+            ("steam_turbine", 45, 160, 218),
+        ):
+            with Image.open(ASSETS_ROOT / "textures" / "gui" / f"{panel_name}.png") as panel:
+                for row_y in (inv_y, hot_y):
+                    if panel.getpixel((inv_x - 1, row_y - 1))[:3] != (36, 44, 54):
+                        self.fail(f"{panel_name}.png slot frame misaligned at ({inv_x}, {row_y})")
         sheets = [("kinetic_rotors", 72, top, 42, 4) for top in (0, 84)]
         sheets.append(("kinetic_rotors", 0, 168, 44, 5))
         sheets.extend(("shaft_rotors", 0, 48 + 28 * i, 28, 7) for i in range(3))
