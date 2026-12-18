@@ -21,9 +21,10 @@ class EceraConfigAndIdsTest {
     @Test
     void canonicalRegistryCountsAndUniqueness() {
         assertEquals("ecera", EceraIds.MOD_ID);
-        assertEquals(40, EceraIds.PLACEABLE_BLOCKS.size());
+        assertEquals(41, EceraIds.PLACEABLE_BLOCKS.size());
         assertEquals(3, EceraIds.FLUID_BLOCKS.size());
         assertEquals(27, EceraIds.STANDALONE_ITEMS.size());
+        assertTrue(EceraIds.PLACEABLE_BLOCKS.contains(EceraIds.GIANT_FLUID_RECYCLER_UNIT));
 
         Set<String> allBlockPaths = new HashSet<>();
         for (String path : EceraIds.PLACEABLE_BLOCKS) {
@@ -66,6 +67,9 @@ class EceraConfigAndIdsTest {
         assertEquals("pv_power_upgrade", EceraIds.PV_POWER_UPGRADE_PATH);
         assertEquals("ecera:pv_power_upgrade", EceraIds.PV_POWER_UPGRADE_ID);
         assertEquals("mhera:carbon_rotor", EceraIds.MHERA_CARBON_ROTOR);
+        assertEquals("mhera:fluid_recycler", EceraIds.MHERA_FLUID_RECYCLER);
+        assertEquals("mhera:scrap", EceraIds.MHERA_SCRAP);
+        assertEquals("giant_fluid_recycler_unit", EceraIds.GIANT_FLUID_RECYCLER_UNIT);
         assertEquals("ecera:gas_fuel", EceraIds.TAG_GAS_FUEL);
         assertEquals("ecera:culture_nutrients", EceraIds.TAG_CULTURE_NUTRIENTS);
         assertEquals("c:water_gas", EceraIds.commonTag("c", EceraIds.COMMON_TAG_WATER_GAS));
@@ -225,6 +229,10 @@ class EceraConfigAndIdsTest {
         assertEquals(3, EceraConfigDefaults.GIANT_MAX_BATCH_PER_LANE);
         assertEquals(3, EceraConfigDefaults.GIANT_BASE_TIER);
         assertEquals(64_000, EceraConfigDefaults.GIANT_ORE_WASHER_TANK_CAPACITY_MB);
+        assertEquals(4, EceraConfigDefaults.GIANT_FLUID_RECYCLER_FE_PER_UNIT);
+        assertEquals(1_000, EceraConfigDefaults.GIANT_FLUID_RECYCLER_MB_PER_UNIT_PER_TICK);
+        assertEquals(1_080_000, EceraConfigDefaults.GIANT_FLUID_RECYCLER_TANK_CAPACITY_MB);
+        assertEquals(100_000, EceraConfigDefaults.GIANT_FLUID_RECYCLER_SCRAP_MB);
         assertEquals(8, EceraConfigDefaults.WATER_GAS_SOLAR_FE_PER_TICK);
         assertEquals(6.0, EceraConfigDefaults.WATER_GAS_SOLAR_UPGRADE_BONUS_FE_PER_TICK, 1e-12);
         assertEquals(2, EceraConfigDefaults.WATER_GAS_SOLAR_UPGRADE_MAX_EFFECTIVE);

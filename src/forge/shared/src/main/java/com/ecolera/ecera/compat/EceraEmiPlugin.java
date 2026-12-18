@@ -451,28 +451,37 @@ public final class EceraEmiPlugin implements EmiPlugin {
             int lanes = GiantMachineEngine.LANE_COUNT;
             int batch = EceraConfig.giantMaxBatchPerLane();
             Component specLine =
-                    spec.waterPerOperationMb() > 0
+                    spec.isFluidRecycler()
                             ? Component.translatable(
-                                    "jei.ecera.giant.spec_water",
-                                    lanes,
-                                    batch,
-                                    spec.baseFePerTick(),
-                                    spec.baseOperationTicks(),
-                                    spec.waterPerOperationMb())
-                            : spec.scrapChanceDenominator() > 0
+                                    "jei.ecera.giant.spec_fluid_recycler",
+                                    Math.max(
+                                            1L,
+                                            ((long) lanes * batch * spec.waterPerOperationMb())
+                                                    / 1_000L),
+                                    (long) lanes * batch * spec.baseFePerTick(),
+                                    Math.max(1, spec.fluidScrapThresholdMb() / 1_000))
+                            : spec.waterPerOperationMb() > 0
                                     ? Component.translatable(
-                                            "jei.ecera.giant.spec_scrap",
+                                            "jei.ecera.giant.spec_water",
                                             lanes,
                                             batch,
                                             spec.baseFePerTick(),
                                             spec.baseOperationTicks(),
-                                            spec.scrapChanceDenominator())
-                                    : Component.translatable(
-                                            "jei.ecera.giant.spec",
-                                            lanes,
-                                            batch,
-                                            spec.baseFePerTick(),
-                                            spec.baseOperationTicks());
+                                            spec.waterPerOperationMb())
+                                    : spec.scrapChanceDenominator() > 0
+                                            ? Component.translatable(
+                                                    "jei.ecera.giant.spec_scrap",
+                                                    lanes,
+                                                    batch,
+                                                    spec.baseFePerTick(),
+                                                    spec.baseOperationTicks(),
+                                                    spec.scrapChanceDenominator())
+                                            : Component.translatable(
+                                                    "jei.ecera.giant.spec",
+                                                    lanes,
+                                                    batch,
+                                                    spec.baseFePerTick(),
+                                                    spec.baseOperationTicks());
             Component powerLine =
                     Component.translatable(
                             "jei.ecera.giant.power",

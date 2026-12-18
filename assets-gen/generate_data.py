@@ -51,6 +51,7 @@ GIANT_KINDS = [
     "recycler",
     "extractor",
     "ore_washer",
+    "fluid_recycler",
 ]
 
 GIANT_UNIT_BLOCKS = [f"giant_{k}_unit" for k in GIANT_KINDS]
@@ -1111,6 +1112,7 @@ def generate_crafting_recipes(out_root: Path, cfg: TargetConfig) -> int:
         ("recycler", "mhera:recycler"),
         ("extractor", "mhera:extractor"),
         ("ore_washer", "mhera:ore_washing_plant"),
+        ("fluid_recycler", "mhera:fluid_recycler"),
     ]
     for kind, src_machine in giant_sources:
         emit(f"giant_{kind}_unit", shapeless(

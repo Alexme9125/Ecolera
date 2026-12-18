@@ -47,6 +47,8 @@ public final class GiantRegistry {
             registerUnit(EceraIds.GIANT_EXTRACTOR_UNIT, GiantMachineType.EXTRACTOR);
     public static final RegistryObject<Block> GIANT_ORE_WASHER_UNIT =
             registerUnit(EceraIds.GIANT_ORE_WASHER_UNIT, GiantMachineType.ORE_WASHER);
+    public static final RegistryObject<Block> GIANT_FLUID_RECYCLER_UNIT =
+            registerUnit(EceraIds.GIANT_FLUID_RECYCLER_UNIT, GiantMachineType.FLUID_RECYCLER);
 
     public static final RegistryObject<BlockEntityType<GiantMachineBlockEntity>> GIANT_MACHINE_BE =
             EceraRegistries.BLOCK_ENTITIES.register(

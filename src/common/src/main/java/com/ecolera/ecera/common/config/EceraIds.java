@@ -18,7 +18,7 @@ public final class EceraIds {
     /** Vanilla Minecraft namespace. */
     public static final String MINECRAFT_MOD_ID = "minecraft";
 
-    // --- Placeable Block Paths (40) ---
+    // --- Placeable Block Paths (41) ---
 
     public static final String ADVANCED_SOLAR_PANEL = "advanced_solar_panel";
     public static final String HYBRID_SOLAR_PANEL = "hybrid_solar_panel";
@@ -56,6 +56,7 @@ public final class EceraIds {
     public static final String GIANT_RECYCLER_UNIT = "giant_recycler_unit";
     public static final String GIANT_EXTRACTOR_UNIT = "giant_extractor_unit";
     public static final String GIANT_ORE_WASHER_UNIT = "giant_ore_washer_unit";
+    public static final String GIANT_FLUID_RECYCLER_UNIT = "giant_fluid_recycler_unit";
 
     public static final String WATER_GAS_MACHINE = "water_gas_machine";
     public static final String GAS_FURNACE = "gas_furnace";
@@ -151,6 +152,8 @@ public final class EceraIds {
     public static final String MHERA_RECYCLER = mhera("recycler");
     public static final String MHERA_EXTRACTOR = mhera("extractor");
     public static final String MHERA_ORE_WASHING_PLANT = mhera("ore_washing_plant");
+    public static final String MHERA_FLUID_RECYCLER = mhera("fluid_recycler");
+    public static final String MHERA_SCRAP = mhera("scrap");
     public static final String MHERA_KINETIC_GENERATOR = mhera("kinetic_generator");
 
     // --- Recipe Type & Tag IDs / Platform-Neutral Common Tag Paths ---
@@ -193,7 +196,7 @@ public final class EceraIds {
     public static final int CULTURE_MEDIUM_LIGHT = 1;
     public static final int CULTURE_MEDIUM_TINT_ARGB = 0xE84CC77A;
 
-    /** Immutable list of all 40 placeable block registry paths. */
+    /** Immutable list of all 41 placeable block registry paths. */
     public static final List<String> PLACEABLE_BLOCKS = List.of(
             ADVANCED_SOLAR_PANEL,
             HYBRID_SOLAR_PANEL,
@@ -229,6 +232,7 @@ public final class EceraIds {
             GIANT_RECYCLER_UNIT,
             GIANT_EXTRACTOR_UNIT,
             GIANT_ORE_WASHER_UNIT,
+            GIANT_FLUID_RECYCLER_UNIT,
             WATER_GAS_MACHINE,
             GAS_FURNACE,
             GAS_GENERATOR,

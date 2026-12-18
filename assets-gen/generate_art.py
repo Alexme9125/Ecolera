@@ -872,6 +872,16 @@ GIANT_THEMES: Dict[str, Dict[str, RGBA]] = {
         "secondary": (34, 146, 230, 255),
         "led_off": (20, 88, 118, 255),
     },
+    "fluid_recycler": {
+        "base": (54, 88, 92, 255),
+        "hi": (166, 224, 220, 255),
+        "lo": (24, 46, 50, 255),
+        "accent": (34, 214, 184, 255),
+        "accent_hi": (168, 255, 236, 255),
+        "accent_dark": (14, 106, 98, 255),
+        "secondary": (44, 152, 236, 255),
+        "led_off": (18, 92, 86, 255),
+    },
 }
 
 
@@ -1054,6 +1064,52 @@ def draw_giant_emblem(
         for nx, ny in [(0, 0), (9, 0), (0, 9), (9, 9)]:
             px(img, ox + nx, oy + ny, nozzle)
 
+    elif kind == "fluid_recycler":
+        # Aquamarine cyclic 4-arrow recycle loop framing a pressurized hydro-blue fluid droplet/vortex core
+        g_hi = acc_hi if active else acc
+        g_mid = acc if active else acc_dark
+        hydro = theme["secondary"]
+        hydro_hi = PAL["cyan_white"] if active else (112, 210, 255, 255)
+        hydro_lo = (16, 68, 122, 255)
+        arms = [
+            [(2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (5, 0), (5, 2)],  # top ->
+            [(8, 2), (8, 3), (8, 4), (8, 5), (8, 6), (7, 5), (9, 5)],  # right v
+            [(7, 8), (6, 8), (5, 8), (4, 8), (3, 8), (4, 7), (4, 9)],  # bottom <-
+            [(1, 7), (1, 6), (1, 5), (1, 4), (1, 3), (0, 4), (2, 4)],  # left ^
+        ]
+        for a_idx, pts in enumerate(arms):
+            if active:
+                if a_idx == f:
+                    col = PAL["bevel_white"]
+                elif a_idx == (f - 1) % 4:
+                    col = g_hi
+                else:
+                    col = g_mid
+            else:
+                col = g_hi if a_idx in (0, 2) else g_mid
+            for dx, dy in pts:
+                px(img, ox + dx, oy + dy, col)
+        # Central 4x4 pressurized fluid droplet / swirling drain vortex
+        fill_rect(img, ox + 3, oy + 3, 4, 4, PAL["lcd_bg"])
+        drop_pts = [
+            (4, 3), (5, 3),
+            (3, 4), (4, 4), (5, 4), (6, 4),
+            (3, 5), (4, 5), (5, 5), (6, 5),
+            (4, 6), (5, 6),
+        ]
+        for dx, dy in drop_pts:
+            px(img, ox + dx, oy + dy, hydro if active else hydro_lo)
+        if active:
+            swirl = [(4, 4), (5, 4), (5, 5), (4, 5)]
+            sx, sy = swirl[f]
+            tx, ty = swirl[(f + 2) % 4]
+            px(img, ox + sx, oy + sy, hydro_hi)
+            px(img, ox + tx, oy + ty, acc_hi)
+            px(img, ox + 4, oy + 3, PAL["cyan_glow"] if (f % 2 == 0) else hydro_hi)
+        else:
+            px(img, ox + 4, oy + 4, hydro_hi)
+            px(img, ox + 5, oy + 5, hydro)
+
 
 def draw_giant_casing_set(kind: str, seed: int) -> None:
     """Generate distinct top, bottom, and side formed casing textures for one giant machine kind."""
@@ -1215,6 +1271,43 @@ def draw_giant_casing_set(kind: str, seed: int) -> None:
             fill_rect(side, rx, 5, 1, 6, hi)
             px(side, rx, 10, lo)
 
+    elif kind == "fluid_recycler":
+        # Top: Aquamarine perimeter frame + hydro-blue intake manifold over diagonal teal strainer grate
+        draw_rect_border(top, 2, 2, 12, 12, acc)
+        px(top, 2, 2, acc_hi)
+        fill_rect(top, 3, 3, 10, 10, (14, 40, 54, 255))
+        draw_rect_border(top, 3, 3, 10, 10, acc_dark)
+        for i in range(4, 12):
+            px(top, i, i, PAL["slate_light"])
+            if i + 2 < 12:
+                px(top, i + 2, i, acc_dark)
+            if i - 2 >= 4:
+                px(top, i - 2, i, acc_dark)
+        # Crossing hydro-blue intake channels into central seafoam drain throat
+        fill_rect(top, 7, 2, 2, 4, sec)
+        fill_rect(top, 7, 10, 2, 4, sec)
+        fill_rect(top, 2, 7, 4, 2, sec)
+        fill_rect(top, 10, 7, 4, 2, sec)
+        fill_rect(top, 7, 2, 1, 4, acc_hi)
+        fill_rect(top, 2, 7, 4, 1, acc_hi)
+        fill_rect(top, 6, 6, 4, 4, acc_dark)
+        fill_rect(top, 7, 7, 2, 2, acc_hi)
+        # Side: Twin horizontal aquamarine recycle bands + vertical hydro-blue gauge columns + recessed baffle louvers
+        fill_rect(side, 2, 2, 12, 2, acc)
+        fill_rect(side, 2, 2, 12, 1, acc_hi)
+        fill_rect(side, 2, 12, 12, 2, acc_dark)
+        fill_rect(side, 2, 12, 12, 1, acc)
+        for gx in (2, 12):
+            fill_rect(side, gx, 4, 2, 8, PAL["lcd_bg"])
+            for gy in range(4, 12):
+                c = PAL["cyan_white"] if gy in (5, 9) else (sec if gy % 2 == 0 else acc_dark)
+                px(side, gx, gy, c)
+                px(side, gx + 1, gy, acc if gy % 3 == 0 else (20, 68, 108, 255))
+        for y in (5, 7, 9):
+            fill_rect(side, 5, y, 6, 1, PAL["lcd_bg"])
+            fill_rect(side, 5, y + 1, 6, 1, hi)
+            px(side, 5 if (y == 7) else 10, y, acc)
+
     save_png(top, TEX_ROOT / "block" / f"giant_casing_{kind}_top.png")
     save_png(side, TEX_ROOT / "block" / f"giant_casing_{kind}_side.png")
     save_png(bot, TEX_ROOT / "block" / f"giant_casing_{kind}_bottom.png")
@@ -1315,7 +1408,7 @@ def gen_giant_machines() -> None:
         "blocked": (PAL["slate_dark"], PAL["border_dark"], "blocked"),
     }
 
-    kinds = ["macerator", "compressor", "recycler", "extractor", "ore_washer"]
+    kinds = ["macerator", "compressor", "recycler", "extractor", "ore_washer", "fluid_recycler"]
     for idx, kind in enumerate(kinds):
         t = GIANT_THEMES[kind]
         base, hi, lo = t["base"], t["hi"], t["lo"]
@@ -1343,6 +1436,9 @@ def gen_giant_machines() -> None:
             elif kind == "ore_washer":
                 px(unit, 2, i, acc if i % 2 == 0 else t["secondary"])
                 px(unit, 13, i, acc if i % 2 == 0 else t["secondary"])
+            elif kind == "fluid_recycler":
+                px(unit, i, 2, acc if i % 2 == 0 else t["secondary"])
+                px(unit, i, 13, acc_dark if i % 2 == 0 else t["secondary"])
         fill_rect(unit, 3, 3, 10, 10, PAL["lcd_bg"])
         draw_rect_border(unit, 2, 2, 12, 12, acc_dark)
         # Re-apply bold corner modular lock tabs in machine accent color
@@ -2218,6 +2314,186 @@ def gen_guis() -> Dict[str, dict]:
             "tank_scale_overlay": [150, 238, 16, 16],
             "gear_button_bg": [170, 237, 18, 18],
             "gear_button_hover": [190, 237, 18, 18],
+        },
+    }
+
+    # --- 7.5b giant_fluid_recycler.png (256x236 FLAGSHIP GIANT FLUID RECYCLER PANEL) ---
+    fr_acc = GIANT_THEMES["fluid_recycler"]["accent"]
+    fr_acc_hi = GIANT_THEMES["fluid_recycler"]["accent_hi"]
+    fr_acc_dark = GIANT_THEMES["fluid_recycler"]["accent_dark"]
+    gfr = draw_gui_panel(256, 236, seed=715, accent=fr_acc)
+    # Header telemetry status pill (top-right, identical to giant_machine.png)
+    draw_lcd(gfr, 152, 4, 96, 11, accent=None, scanlines=False)
+
+    # Left Fluid Intake Chamber [9, 21, 64, 79]
+    make_bevel_box(
+        gfr, 9, 21, 64, 79,
+        fill=(68, 88, 102, 255), raised=False, hi=PAL["blue_port"], lo=PAL["border_dark"],
+    )
+    # Wide Fluid Tank frame [12, 23, 36, 76] -> inner fluid [14, 25, 32, 72]
+    draw_tank_frame(gfr, 12, 23, 36, 76)
+    # Fluid Container In slot 23 [52, 24, 18, 18] -> item (53, 25) + subtle etched droplet glyph
+    draw_slot(gfr, 52, 24, rim_accent=PAL["blue_port"])
+    droplet_glyph = [
+        "...#...",
+        "..###..",
+        ".#####.",
+        "#######",
+        "#######",
+        ".#####.",
+        "..###..",
+    ]
+    for gy_i, row_s in enumerate(droplet_glyph):
+        for gx_i, ch in enumerate(row_s):
+            if ch == "#":
+                px(gfr, 57 + gx_i, 29 + gy_i, (78, 92, 108, 255))
+    # Subtle feed connector from slot 23 left toward tank (x=48..51, y=31..34)
+    fill_rect(gfr, 48, 32, 3, 2, PAL["blue_dark"])
+    px(gfr, 48, 32, PAL["blue_port"])
+    # Subtle drain chevron [57, 46, 8, 22] guiding container in -> empty container out
+    fill_rect(gfr, 59, 48, 4, 18, (46, 62, 74, 255))
+    draw_rect_border(gfr, 59, 48, 4, 18, PAL["border_dark"])
+    for cy_off in (51, 57, 63):
+        for dx in range(-2, 3):
+            vy = cy_off + (2 - abs(dx))
+            if 48 <= vy < 68:
+                px(gfr, 61 + dx, vy, PAL["cyan_mid"] if abs(dx) <= 1 else PAL["blue_dark"])
+    # Empty Container Out slot 24 [52, 72, 18, 18] -> item (53, 73) + subtle etched empty cell glyph
+    draw_slot(gfr, 52, 72, rim_accent=PAL["slate_dark"])
+    draw_rect_border(gfr, 58, 76, 6, 10, (76, 86, 100, 255))
+    fill_rect(gfr, 59, 75, 4, 1, (76, 86, 100, 255))
+
+    # Center FE Core Column [78, 23, 18, 56] -> inner [80, 25, 14, 52] (identical to giant_machine.png)
+    make_bevel_box(gfr, 78, 23, 18, 56, fill=PAL["lcd_bg"], raised=False, hi=PAL["bevel_hi"], lo=PAL["border_dark"])
+    draw_rect_border(gfr, 79, 24, 16, 54, PAL["cyan_dark"])
+    for gy in range(29, 77, 6):
+        fill_rect(gfr, 80, gy, 14, 1, (18, 42, 56, 255))
+    draw_slot(gfr, 78, 82, rim_accent=PAL["cyan_dark"])
+
+    # Center-Right Processing Column (x=99..148)
+    # Live rate LCD [99, 23, 49, 16]
+    draw_lcd(gfr, 99, 23, 49, 16, accent=PAL["cyan_dark"], scanlines=False)
+    # Main flow arrow [112, 44, 24, 15]
+    draw_arrow_24x15(gfr, 112, 44, PAL["slot_dark"], PAL["slate_mid"])
+    # FE Draw LCD [99, 64, 49, 15]
+    draw_lcd(gfr, 99, 64, 49, 15, accent=None, scanlines=False)
+    # 100 B Scrap Accumulator frame [99, 83, 49, 16] with recessed bar [103, 88, 40, 6]
+    draw_lcd(gfr, 99, 83, 49, 16, accent=fr_acc, scanlines=False)
+    draw_rect_border(gfr, 102, 87, 42, 8, PAL["border_dark"])
+    fill_rect(gfr, 103, 88, 40, 6, PAL["lcd_bg"])
+    for sx in range(107, 143, 4):
+        fill_rect(gfr, sx, 88, 1, 6, (22, 46, 54, 255))
+
+    # Expanded Telemetry LCD [10, 105, 138, 40]
+    draw_lcd(gfr, 10, 105, 138, 40, accent=fr_acc)
+
+    # Right 3x3 Orange-Framed Output Matrix [153, 21, 64, 79] (identical to giant_machine.png)
+    make_bevel_box(gfr, 153, 21, 64, 79, fill=(96, 86, 80, 255), raised=False, hi=PAL["orange_port"], lo=PAL["border_dark"])
+    for row in range(3):
+        for col in range(3):
+            sx = 156 + col * 20
+            sy = 24 + row * 24
+            draw_slot(gfr, sx, sy, rim_accent=PAL["orange_port"])
+
+    # Far-Right 4 Standard Upgrade Slots (identical to giant_machine.png)
+    for i in range(4):
+        draw_slot(gfr, 225, 24 + i * 20, rim_accent=PAL["slate_dark"])
+
+    # Port Summary LCD [153, 105, 64, 40] + Port Access Gear Button dock [224, 114, 20, 20]
+    draw_lcd(gfr, 153, 105, 64, 40, accent=PAL["cyan_mid"], scanlines=False)
+    make_bevel_box(gfr, 224, 114, 20, 20, fill=PAL["slate_mid"], raised=True, hi=PAL["bevel_hi"], lo=PAL["border_dark"])
+
+    # Player Inventory centered at bottom (47, 151 -> items 48, 152 & hotbar 48, 210)
+    draw_player_inventory(gfr, 47, 151)
+
+    # Bottom sprite strip y=237..255 (100% identical sprite UVs to giant_machine.png + scrap_bar_fill at [212,238,40,6])
+    for xx in range(16):
+        c = lerp_color(PAL["cyan_mid"], PAL["cyan_white"], xx / 15.0)
+        px(gfr, 2 + xx, 238, PAL["cyan_white"])
+        px(gfr, 2 + xx, 239, c)
+        px(gfr, 2 + xx, 240, PAL["cyan_dark"])
+    fill_rect(gfr, 2, 243, 16, 3, PAL["lcd_bg"])
+    draw_arrow_24x15(gfr, 24, 238, fr_acc, fr_acc_hi)
+    for yy in range(16):
+        for xx in range(14):
+            d = abs(xx - 6.5) / 6.5
+            c = lerp_color(PAL["cyan_white"], PAL["cyan_mid"], d)
+            if yy % 4 == 3:
+                c = shade(c, 0.72)
+            px(gfr, 52 + xx, 238 + yy, c)
+    for ix, (col, ch) in enumerate([
+        (PAL["cyan_glow"], "F"),
+        (PAL["blue_port"], "I"),
+        (PAL["orange_port"], "O"),
+        (PAL["slate_dark"], "X"),
+    ]):
+        bx = 70 + ix * 14
+        make_bevel_box(gfr, bx, 238, 12, 12, fill=PAL["lcd_bg"], raised=True, hi=col, lo=shade(col, 0.5))
+        fill_rect(gfr, bx + 3, 241, 6, 6, col)
+        if ch == "X":
+            fill_rect(gfr, bx + 4, 242, 4, 4, PAL["red_dark"])
+    fill_rect(gfr, 128, 238, 8, 8, fr_acc)
+    fill_rect(gfr, 130, 240, 4, 4, fr_acc_hi)
+    fill_rect(gfr, 138, 238, 8, 8, PAL["slot_dark"])
+    draw_tank_overlay_sprite(gfr, 150, 238, 16, 16)
+    make_bevel_box(gfr, 170, 237, 18, 18, fill=PAL["slate_mid"], raised=True, hi=PAL["bevel_hi"], lo=PAL["border_dark"])
+    make_bevel_box(gfr, 190, 237, 18, 18, fill=PAL["lcd_bg2"], raised=True, hi=fr_acc, lo=fr_acc_dark)
+    # New sprite: scrap_bar_fill [212, 238, 40, 6] (luminous seafoam-to-emerald segmented bar)
+    for xx in range(40):
+        t_x = xx / 39.0
+        base_c = lerp_color(PAL["cyan_mid"], PAL["emerald_mid"], t_x)
+        hi_c = lerp_color(PAL["cyan_white"], PAL["emerald_hi"], t_x)
+        lo_c = lerp_color(PAL["cyan_dark"], PAL["emerald_dark"], t_x)
+        seg_div = (xx % 4 == 3)
+        for yy in range(6):
+            if yy == 0:
+                col = shade(hi_c, 0.85) if seg_div else hi_c
+            elif yy in (1, 2, 3):
+                col = shade(base_c, 0.78) if seg_div else base_c
+            elif yy == 4:
+                col = shade(lo_c, 0.85) if seg_div else lerp_color(base_c, lo_c, 0.5)
+            else:
+                col = lo_c
+            px(gfr, 212 + xx, 238 + yy, col)
+
+    save_png(gfr, TEX_ROOT / "gui" / "giant_fluid_recycler.png")
+    coords["giant_fluid_recycler"] = {
+        "texture": "ecera:textures/gui/giant_fluid_recycler.png",
+        "panel": [0, 0, 256, 236],
+        "header_status_lcd": [152, 4, 96, 11],
+        "fluid_intake_chamber": [9, 21, 64, 79],
+        "fluid_tank": {"frame": [12, 23, 36, 76], "fluid": [14, 25, 32, 72]},
+        "container_in_slot": {"frame": [52, 24, 18, 18], "item": [53, 25]},
+        "drain_chevron": [57, 46, 8, 22],
+        "container_out_slot": {"frame": [52, 72, 18, 18], "item": [53, 73]},
+        "eu_core_bar": [80, 25, 14, 52],
+        "battery_slot": {"frame": [78, 82, 18, 18], "item": [79, 83]},
+        "rate_lcd": [99, 23, 49, 16],
+        "flow_arrow_pos": [112, 44, 24, 15],
+        "eu_draw_lcd": [99, 64, 49, 15],
+        "scrap_accumulator_frame": [99, 83, 49, 16],
+        "scrap_bar_pos": [103, 88, 40, 6],
+        "telemetry_lcd": [10, 105, 138, 40],
+        "output_slots": output_slots,
+        "upgrade_slots": upgrade_slots,
+        "port_summary_lcd": [153, 105, 64, 40],
+        "port_access_button": [224, 114, 20, 20],
+        "player_inventory": {"top_left_item": [48, 152], "hotbar_item": [48, 210]},
+        "sprites": {
+            "micro_progress_fill": [2, 238, 16, 3],
+            "micro_progress_bg": [2, 243, 16, 3],
+            "flow_arrow_fill": [24, 238, 24, 15],
+            "eu_segment_fill": [52, 238, 14, 16],
+            "port_full_icon": [70, 238, 12, 12],
+            "port_input_icon": [84, 238, 12, 12],
+            "port_output_icon": [98, 238, 12, 12],
+            "port_blocked_icon": [112, 238, 12, 12],
+            "led_active": [128, 238, 8, 8],
+            "led_idle": [138, 238, 8, 8],
+            "tank_scale_overlay": [150, 238, 16, 16],
+            "gear_button_bg": [170, 237, 18, 18],
+            "gear_button_hover": [190, 237, 18, 18],
+            "scrap_bar_fill": [212, 238, 40, 6],
         },
     }
 

@@ -205,6 +205,7 @@ class Verifier:
             "gui/fusion_plant.png",
             "effect/fusion_beam.png",
             "gui/giant_machine.png",
+            "gui/giant_fluid_recycler.png",
             "gui/item_storage.png",
             "gui/storage_ports.png",
             "gui/energy_hub.png",

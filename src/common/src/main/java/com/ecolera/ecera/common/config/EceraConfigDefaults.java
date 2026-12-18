@@ -98,6 +98,10 @@ public final class EceraConfigDefaults {
     public static final int GIANT_ORE_WASHER_TANK_CAPACITY_MB = 64_000;
     public static final int GIANT_ORE_WASHER_WATER_PER_OP_MB = 1_000;
     public static final int GIANT_RECYCLER_SCRAP_DENOMINATOR = 8;
+    public static final int GIANT_FLUID_RECYCLER_FE_PER_UNIT = 4;
+    public static final int GIANT_FLUID_RECYCLER_MB_PER_UNIT_PER_TICK = 1_000;
+    public static final int GIANT_FLUID_RECYCLER_TANK_CAPACITY_MB = 1_080_000;
+    public static final int GIANT_FLUID_RECYCLER_SCRAP_MB = 100_000;
 
     // --- Gas & Biogas Industry Defaults ---
 

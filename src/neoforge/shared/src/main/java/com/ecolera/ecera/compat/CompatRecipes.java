@@ -598,6 +598,16 @@ public final class CompatRecipes {
 
     /** Formats a Giant Machine's compact spec line for JEI/EMI category views. */
     public static Component giantSpecLine(GiantMachineEntry entry) {
+        GiantMachineSpec spec = entry.type().effectiveSpec();
+        if (spec.isFluidRecycler()) {
+            long baseRateMb = (long) entry.lanes() * entry.batchPerLane() * entry.waterPerOpMb();
+            long baseFePerTick = (long) entry.lanes() * entry.batchPerLane() * entry.baseFePerTick();
+            return Component.translatable(
+                    "jei.ecera.giant.spec_fluid_recycler",
+                    EceraDataSync.formatInt(Math.max(1L, baseRateMb / 1_000L)),
+                    EceraDataSync.formatInt(baseFePerTick),
+                    EceraDataSync.formatInt(Math.max(1, spec.fluidScrapThresholdMb() / 1_000)));
+        }
         if (entry.waterPerOpMb() > 0) {
             return Component.translatable(
                     "jei.ecera.giant.spec_water",

@@ -46,6 +46,9 @@ public final class GiantMachineType {
     public static final GiantMachineType ORE_WASHER =
             registerBuiltIn(GiantMachineKind.ORE_WASHER, GiantRecipeAdapter.oreWasher());
 
+    public static final GiantMachineType FLUID_RECYCLER =
+            registerBuiltIn(GiantMachineKind.FLUID_RECYCLER, GiantRecipeAdapter.fluidRecycler());
+
     private final GiantMachineSpec spec;
     private final GiantRecipeAdapter recipeAdapter;
     private final String containerTitleKey;
@@ -174,7 +177,7 @@ public final class GiantMachineType {
 
     /**
      * Returns a {@link GiantMachineSpec} applying live {@link EceraConfig} overrides only for
-     * Ecolera's 5 built-in types; external addon specs are preserved untouched.
+     * Ecolera's built-in types; external addon specs are preserved untouched.
      */
     public GiantMachineSpec effectiveSpec() {
         if (!builtIn) {
@@ -185,10 +188,17 @@ public final class GiantMachineType {
                 spec.usesWater()
                         ? Math.max(spec.waterPerOperationMb(), EceraConfig.giantWasherWaterCapacity())
                         : spec.waterTankCapacityMb();
-        if (baseTier == spec.baseTier() && waterCap == spec.waterTankCapacityMb()) {
+        int fluidRecyclerCap =
+                spec.isFluidRecycler()
+                        ? Math.max(
+                                spec.waterPerOperationMb(),
+                                EceraConfig.giantFluidRecyclerTankCapacity())
+                        : spec.waterTankCapacityMb();
+        int expectedCap = spec.isFluidRecycler() ? fluidRecyclerCap : waterCap;
+        if (baseTier == spec.baseTier() && expectedCap == spec.waterTankCapacityMb()) {
             return spec;
         }
-        return spec.withBuiltInConfigOverrides(baseTier, waterCap);
+        return spec.withBuiltInConfigOverrides(baseTier, waterCap, fluidRecyclerCap);
     }
 
     public GiantRecipeAdapter recipeAdapter() {

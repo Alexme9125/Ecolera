@@ -162,6 +162,8 @@ public final class EceraMachineraExtension implements MachineraExtensionProvider
         MheraRecipeViewerApi.registerCatalyst("extractor", "ecera:" + EceraIds.GIANT_EXTRACTOR_UNIT);
         MheraRecipeViewerApi.registerCatalyst(
                 "ore_washer", "ecera:" + EceraIds.GIANT_ORE_WASHER_UNIT);
+        MheraRecipeViewerApi.registerCatalyst(
+                "fluid_recycler", "ecera:" + EceraIds.GIANT_FLUID_RECYCLER_UNIT);
         MheraRecipeViewerApi.registerCatalyst("smelting", "ecera:" + EceraIds.GAS_FURNACE);
     }
 

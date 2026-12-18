@@ -2,8 +2,11 @@ package com.ecolera.ecera.common.giant;
 
 import com.ecolera.ecera.common.config.EceraConfigDefaults;
 
+import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 import java.util.function.IntUnaryOperator;
 
 /**
@@ -92,6 +95,29 @@ public final class GiantMachineEngine {
         }
     }
 
+    /**
+     * Summary of a single Giant Fluid Recycler tick.
+     *
+     * @param fluidDestroyedMb      exact fluid volume destroyed this tick in mB
+     * @param scrapProduced         number of Scrap items emitted this tick
+     * @param feConsumed            exact FE deducted this tick
+     * @param activeEquivalentUnits equivalent active unit count in {@code [0, LANE_COUNT * maxBatchPerLane]}
+     */
+    public record FluidRecycleSummary(
+            int fluidDestroyedMb,
+            int scrapProduced,
+            long feConsumed,
+            int activeEquivalentUnits
+    ) {
+        /** Idle fluid-recycler tick with zero fluid destroyed, zero FE spent, and zero Scrap emitted. */
+        public static final FluidRecycleSummary IDLE = new FluidRecycleSummary(0, 0, 0L, 0);
+
+        /** Returns {@code true} if fluid was destroyed or Scrap was emitted on this tick. */
+        public boolean isActive() {
+            return fluidDestroyedMb > 0 || scrapProduced > 0;
+        }
+    }
+
     private final GiantMachineSpec spec;
     private final int[] progress = new int[LANE_COUNT];
     private final int[] batchSize = new int[LANE_COUNT];
@@ -108,9 +134,12 @@ public final class GiantMachineEngine {
     private int waterMb;
     private String inputFluidId = "";
     private int outputFluidMb;
+    private long destroyedFluidMb;
     private long lastTickFeConsumed;
     private int lastActiveTotalBatch;
     private int lastTickOutputFluidMb;
+    private int lastTickFluidDestroyedMb;
+    private int lastTickScrapProduced;
     private boolean active;
     private boolean autoSpreadInputs;
 
@@ -178,11 +207,7 @@ public final class GiantMachineEngine {
         Objects.requireNonNull(handler, "handler");
 
         if (!hasResolvedFluids()) {
-            java.util.Arrays.fill(laneActive, false);
-            active = false;
-            lastTickFeConsumed = 0;
-            lastActiveTotalBatch = 0;
-            lastTickOutputFluidMb = 0;
+            idleTick();
             return new TickSummary(0, 0, 0, 0, 0);
         }
         int opTicks = operationTicks();
@@ -317,8 +342,164 @@ public final class GiantMachineEngine {
         this.lastTickFeConsumed = feSpent;
         this.lastActiveTotalBatch = activeBatchSum;
         this.lastTickOutputFluidMb = outputFluidProduced;
+        this.lastTickFluidDestroyedMb = 0;
+        this.lastTickScrapProduced = 0;
         this.active = activeLanesCount > 0 || completedOpsTotal > 0;
         return new TickSummary(activeLanesCount, activeBatchSum, completedOpsTotal, feSpent, waterSpent);
+    }
+
+    /**
+     * Advances a continuous Giant Fluid Recycler by one tick, destroying input fluid up to
+     * {@link #maxFluidDestroyPerTickMb()}, charging proportional FE (or scaling down during
+     * brownout), and emitting one Scrap per {@link GiantMachineSpec#fluidScrapThresholdMb()}
+     * mB actually destroyed.
+     *
+     * @param availableScrapRoom supplies total additional Scrap items that fit in the 3x3 output grid
+     * @param emitScrap          consumer called with the positive Scrap count produced this tick
+     * @return {@link FluidRecycleSummary} of work performed this tick
+     */
+    public FluidRecycleSummary tickFluidRecycler(
+            IntSupplier availableScrapRoom,
+            IntConsumer emitScrap
+    ) {
+        Objects.requireNonNull(availableScrapRoom, "availableScrapRoom");
+        Objects.requireNonNull(emitScrap, "emitScrap");
+        if (!spec.isFluidRecycler() || !hasResolvedFluids()) {
+            idleTick();
+            return FluidRecycleSummary.IDLE;
+        }
+        int threshold = spec.fluidScrapThresholdMb();
+        int scrapRoom = Math.max(0, availableScrapRoom.getAsInt());
+        if (scrapRoom <= 0) {
+            idleTick();
+            return FluidRecycleSummary.IDLE;
+        }
+        if (destroyedFluidMb >= (long) scrapRoom * threshold) {
+            int flushScrap = (int) Math.min(scrapRoom, destroyedFluidMb / threshold);
+            if (flushScrap > 0) {
+                destroyedFluidMb -= (long) flushScrap * threshold;
+                emitScrap.accept(flushScrap);
+                Arrays.fill(laneActive, false);
+                this.lastTickFeConsumed = 0L;
+                this.lastActiveTotalBatch = 0;
+                this.lastTickOutputFluidMb = 0;
+                this.lastTickFluidDestroyedMb = 0;
+                this.lastTickScrapProduced = flushScrap;
+                this.active = true;
+                return new FluidRecycleSummary(0, flushScrap, 0L, 0);
+            }
+            idleTick();
+            return FluidRecycleSummary.IDLE;
+        }
+        if (waterMb <= 0 || storedFe <= 0L) {
+            idleTick();
+            return FluidRecycleSummary.IDLE;
+        }
+        int maxDestroy = maxFluidDestroyPerTickMb();
+        long fullTickFe = fluidRecyclerFullTickFe();
+        if (maxDestroy <= 0 || fullTickFe <= 0L || fullTickFe == Long.MAX_VALUE) {
+            idleTick();
+            return FluidRecycleSummary.IDLE;
+        }
+        long roomCapMb = (long) scrapRoom * threshold - destroyedFluidMb;
+        int targetMb = (int) Math.min(waterMb, Math.min((long) maxDestroy, roomCapMb));
+        if (targetMb <= 0) {
+            idleTick();
+            return FluidRecycleSummary.IDLE;
+        }
+        long requiredFe = proportionalFeCost(fullTickFe, targetMb, maxDestroy);
+        int actualMb;
+        long feCost;
+        if (storedFe >= requiredFe) {
+            actualMb = targetMb;
+            feCost = requiredFe;
+        } else {
+            actualMb = Math.min(targetMb, affordableFluidMb(storedFe, fullTickFe, maxDestroy));
+            if (actualMb <= 0) {
+                idleTick();
+                return FluidRecycleSummary.IDLE;
+            }
+            feCost = Math.min(storedFe, proportionalFeCost(fullTickFe, actualMb, maxDestroy));
+        }
+
+        waterMb -= actualMb;
+        if (waterMb == 0) {
+            inputFluidId = "";
+        }
+        storedFe -= feCost;
+        destroyedFluidMb += actualMb;
+
+        int producedScrap = (int) Math.min(scrapRoom, destroyedFluidMb / threshold);
+        if (producedScrap > 0) {
+            destroyedFluidMb -= (long) producedScrap * threshold;
+            emitScrap.accept(producedScrap);
+        }
+
+        int totalUnits = LANE_COUNT * maxBatchPerLane;
+        int activeUnits = Math.min(
+                totalUnits,
+                Math.max(1, (int) Math.ceil((double) actualMb * totalUnits / maxDestroy))
+        );
+        Arrays.fill(laneActive, false);
+        this.lastTickFeConsumed = feCost;
+        this.lastActiveTotalBatch = activeUnits;
+        this.lastTickOutputFluidMb = 0;
+        this.lastTickFluidDestroyedMb = actualMb;
+        this.lastTickScrapProduced = producedScrap;
+        this.active = true;
+        return new FluidRecycleSummary(actualMb, producedScrap, feCost, activeUnits);
+    }
+
+    /** Clears transient per-tick telemetry when the machine is paused (e.g., redstone inverter). */
+    public void idleTick() {
+        Arrays.fill(laneActive, false);
+        this.active = false;
+        this.lastTickFeConsumed = 0L;
+        this.lastActiveTotalBatch = 0;
+        this.lastTickOutputFluidMb = 0;
+        this.lastTickFluidDestroyedMb = 0;
+        this.lastTickScrapProduced = 0;
+    }
+
+    /**
+     * Returns the maximum fluid destruction rate in mB/t for a fluid recycler giant machine,
+     * scaling with Overclocker Upgrades as {@code baseRate / 0.7^oc} capped by the tank capacity.
+     */
+    public int maxFluidDestroyPerTickMb() {
+        if (!spec.isFluidRecycler() || !spec.usesInputFluid()) {
+            return 0;
+        }
+        long baseRate = (long) LANE_COUNT * maxBatchPerLane * spec.inputFluid().perOperationMb();
+        int cap = Math.max(1, waterTankCapacityMb);
+        int oc = upgrades.overclockers();
+        if (oc == 0) {
+            return (int) Math.min(cap, baseRate);
+        }
+        double divisor = Math.pow(GiantUpgradeProfile.OVERCLOCKER_TIME_FACTOR, oc);
+        if (divisor <= 0.0 || !Double.isFinite(divisor)) {
+            return cap;
+        }
+        double scaled = baseRate / divisor;
+        if (!Double.isFinite(scaled) || scaled >= cap) {
+            return cap;
+        }
+        return Math.max(1, Math.min(cap, (int) Math.round(scaled)));
+    }
+
+    /**
+     * Returns the full-rate FE/t draw for a fluid recycler giant machine at its current upgrade level,
+     * or {@link Long#MAX_VALUE} if overclocker scaling overflows signed 64-bit FE.
+     */
+    public long fluidRecyclerFullTickFe() {
+        if (!spec.isFluidRecycler()) {
+            return 0L;
+        }
+        long totalUnits = (long) LANE_COUNT * maxBatchPerLane;
+        long perUnitFe = upgradedFePerTick();
+        if (perUnitFe == Long.MAX_VALUE || perUnitFe > Long.MAX_VALUE / totalUnits) {
+            return Long.MAX_VALUE;
+        }
+        return totalUnits * perUnitFe;
     }
 
     /**
@@ -354,7 +535,9 @@ public final class GiantMachineEngine {
         long reserve = Math.addExact(Math.max(nominal, EceraConfigDefaults.GIANT_MIN_BASE_STORAGE),
                 Math.multiplyExact((long) upgrades.storageUpgrades(), EceraConfigDefaults.GIANT_STORAGE_UPGRADE_BONUS));
         long power = upgradedFePerTick();
-        long oneBatch = power > Long.MAX_VALUE / maxBatchPerLane ? 0 : maxBatchPerLane * power;
+        long oneBatch = spec.isFluidRecycler()
+                ? (power > Long.MAX_VALUE / batch ? 0 : batch * power)
+                : (power > Long.MAX_VALUE / maxBatchPerLane ? 0 : maxBatchPerLane * power);
         return Math.max(storedFe, Math.max(reserve, oneBatch));
     }
 
@@ -508,6 +691,9 @@ public final class GiantMachineEngine {
         int drained = Math.min(waterMb, maxDrainMb);
         if (!simulate) {
             waterMb -= drained;
+            if (waterMb == 0) {
+                inputFluidId = "";
+            }
         }
         return drained;
     }
@@ -631,6 +817,36 @@ public final class GiantMachineEngine {
         return Math.min(barLength, (progress[lane] * barLength) / opTicks);
     }
 
+    /** Returns cumulative destroyed fluid toward the next Scrap in mB. */
+    public long destroyedFluidMb() {
+        return destroyedFluidMb;
+    }
+
+    /** Restores cumulative destroyed fluid toward the next Scrap in mB (clamped {@code >= 0}). */
+    public void setDestroyedFluidMb(long mb) {
+        this.destroyedFluidMb = Math.max(0L, mb);
+    }
+
+    /** Returns fluid volume actually destroyed on the most recent tick in mB. */
+    public int lastTickFluidDestroyedMb() {
+        return lastTickFluidDestroyedMb;
+    }
+
+    /** Returns Scrap items emitted on the most recent tick. */
+    public int lastTickScrapProduced() {
+        return lastTickScrapProduced;
+    }
+
+    /** Scales the fluid-recycler Scrap accumulator to a GUI bar width in {@code [0, barLength]}. */
+    public int scaledFluidRecyclerProgress(int barLength) {
+        int threshold = spec.fluidScrapThresholdMb();
+        if (barLength <= 0 || threshold <= 0 || destroyedFluidMb <= 0L) {
+            return 0;
+        }
+        long scaled = (destroyedFluidMb * barLength) / threshold;
+        return (int) Math.min(barLength, Math.max(0L, scaled));
+    }
+
     /** Returns total FE consumed across all advancing lanes during the last tick. */
     public long lastTickFeConsumed() {
         return lastTickFeConsumed;
@@ -705,6 +921,38 @@ public final class GiantMachineEngine {
     /** Returns defensive copies of all 9 lane batch sizes. */
     public int[] copyLaneBatchSizes() {
         return Arrays.copyOf(batchSize, LANE_COUNT);
+    }
+
+    private static long proportionalFeCost(long fullTickFe, int actualMb, int maxDestroyMb) {
+        if (actualMb <= 0 || fullTickFe <= 0L || maxDestroyMb <= 0) {
+            return 0L;
+        }
+        if (actualMb >= maxDestroyMb) {
+            return fullTickFe;
+        }
+        BigInteger numerator = BigInteger.valueOf(fullTickFe)
+                .multiply(BigInteger.valueOf(actualMb))
+                .add(BigInteger.valueOf(maxDestroyMb - 1L));
+        BigInteger cost = numerator.divide(BigInteger.valueOf(maxDestroyMb));
+        long result = cost.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) >= 0
+                ? Long.MAX_VALUE
+                : cost.longValueExact();
+        return Math.max(1L, result);
+    }
+
+    private static int affordableFluidMb(long availableFe, long fullTickFe, int maxDestroyMb) {
+        if (availableFe <= 0L || fullTickFe <= 0L || maxDestroyMb <= 0) {
+            return 0;
+        }
+        if (availableFe >= fullTickFe) {
+            return maxDestroyMb;
+        }
+        BigInteger prod = BigInteger.valueOf(availableFe)
+                .multiply(BigInteger.valueOf(maxDestroyMb));
+        BigInteger mb = prod.divide(BigInteger.valueOf(fullTickFe));
+        return mb.compareTo(BigInteger.valueOf(maxDestroyMb)) >= 0
+                ? maxDestroyMb
+                : mb.intValueExact();
     }
 
     private static int clampBatch(int value, int upperBound) {

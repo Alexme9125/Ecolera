@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  MHERA_REF: 031102478655f3d129e9f80f0e6c223105c76c2e
+  MHERA_REF: 408676719076018ceccacc63cc5a407798e75bdb
 
 jobs:
   assets-and-packaging:

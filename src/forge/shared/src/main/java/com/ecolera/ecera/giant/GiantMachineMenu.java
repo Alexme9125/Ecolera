@@ -39,6 +39,7 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
     private final BlockPos pos;
     private final ContainerData data;
     private final boolean hasWaterSlots;
+    private final boolean initialFluidRecycler;
     private final @Nullable GiantMachineBlockEntity serverCore;
 
     public GiantMachineMenu(int id, Inventory playerInv, FriendlyByteBuf buf) {
@@ -51,21 +52,39 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
                 playerInv,
                 pos,
                 createClientHandler(
-                        ForgeCompat.level(playerInv.player).getBlockEntity(pos) instanceof GiantMachineBlockEntity be
-                                ? be
-                                : null),
+                        resolveClientEntity(playerInv, pos),
+                        isClientFluidRecycler(playerInv, pos)),
                 new SimpleContainerData(GiantMachineBlockEntity.SYNC_DATA_COUNT),
                 true,
+                isClientFluidRecycler(playerInv, pos),
                 null);
     }
 
-    private static ItemStackHandler createClientHandler(@Nullable GiantMachineBlockEntity clientBe) {
+    private static @Nullable GiantMachineBlockEntity resolveClientEntity(
+            Inventory playerInv, BlockPos pos) {
+        return ForgeCompat.level(playerInv.player).getBlockEntity(pos)
+                        instanceof GiantMachineBlockEntity be
+                ? be
+                : null;
+    }
+
+    private static boolean isClientFluidRecycler(Inventory playerInv, BlockPos pos) {
+        var lvl = ForgeCompat.level(playerInv.player);
+        if (lvl.getBlockEntity(pos) instanceof GiantMachineBlockEntity be) {
+            return be.isFluidRecycler();
+        }
+        return lvl.getBlockState(pos).getBlock() instanceof GiantMachineBlock block
+                && block.machineType().spec().isFluidRecycler();
+    }
+
+    private static ItemStackHandler createClientHandler(
+            @Nullable GiantMachineBlockEntity clientBe, boolean fluidRecycler) {
         return new ItemStackHandler(GiantMachineBlockEntity.TOTAL_SLOTS) {
             @Override
             public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                 if (slot >= GiantMachineBlockEntity.INPUT_START
                         && slot < GiantMachineBlockEntity.INPUT_START + GiantMachineBlockEntity.INPUT_COUNT) {
-                    return true;
+                    return !fluidRecycler;
                 }
                 if (slot == GiantMachineBlockEntity.BATTERY_SLOT) {
                     return EceraEnergyHelper.canDischarge(stack, 14);
@@ -97,6 +116,7 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
                 core.inventory(),
                 data,
                 core.usesInputFluid(),
+                core.isFluidRecycler(),
                 core);
     }
 
@@ -107,19 +127,38 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
             IItemHandler handler,
             ContainerData data,
             boolean hasWaterSlots,
+            boolean initialFluidRecycler,
             @Nullable GiantMachineBlockEntity serverCore) {
         super(GiantRegistry.GIANT_MACHINE_MENU.get(), id);
         this.pos = pos;
         this.data = data;
         this.hasWaterSlots = hasWaterSlots;
+        this.initialFluidRecycler = initialFluidRecycler;
         this.serverCore = serverCore;
         addDataSlots(data);
 
-        // 0..8: 3x3 input lanes
+        // 0..8: 3x3 input lanes (parked offscreen & inactive on Giant Fluid Recycler)
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 3; c++) {
+                int sx = initialFluidRecycler ? -2000 : INPUT_COL_X[c];
+                int sy = initialFluidRecycler ? -2000 : INPUT_ROW_Y[r];
                 addSlot(
-                        new SlotItemHandler(handler, r * 3 + c, INPUT_COL_X[c], INPUT_ROW_Y[r]) {
+                        new SlotItemHandler(handler, r * 3 + c, sx, sy) {
+                            @Override
+                            public boolean mayPlace(@NotNull ItemStack stack) {
+                                return !isFluidRecycler() && super.mayPlace(stack);
+                            }
+
+                            @Override
+                            public boolean mayPickup(Player playerIn) {
+                                return !isFluidRecycler() && super.mayPickup(playerIn);
+                            }
+
+                            @Override
+                            public boolean isActive() {
+                                return !isFluidRecycler();
+                            }
+
                             @Override
                             public void setChanged() {
                                 super.setChanged();
@@ -150,16 +189,25 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
                     new SlotItemHandler(
                             handler, GiantMachineBlockEntity.UPGRADE_START + i, 226, UPGRADE_Y[i]));
         }
-        // 23..24: Washer water container in/out slots (130, 106 & 130, 126)
+        // 23..24: Fluid container in/out slots (repositioned for Giant Fluid Recycler)
+        int containerInX = initialFluidRecycler ? 53 : 130;
+        int containerInY = initialFluidRecycler ? 25 : 106;
+        int containerOutX = initialFluidRecycler ? 53 : 130;
+        int containerOutY = initialFluidRecycler ? 73 : 126;
         addSlot(
-                new SlotItemHandler(handler, GiantMachineBlockEntity.WASHER_IN_SLOT, 130, 106) {
+                new SlotItemHandler(
+                        handler, GiantMachineBlockEntity.WASHER_IN_SLOT, containerInX, containerInY) {
                     @Override
                     public boolean isActive() {
                         return usesWater();
                     }
                 });
         addSlot(
-                new SlotItemHandler(handler, GiantMachineBlockEntity.WASHER_OUT_SLOT, 130, 126) {
+                new SlotItemHandler(
+                        handler,
+                        GiantMachineBlockEntity.WASHER_OUT_SLOT,
+                        containerOutX,
+                        containerOutY) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return false;
@@ -251,6 +299,24 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
         return (data.get(30) & 2) != 0;
     }
 
+    public boolean isFluidRecycler() {
+        return initialFluidRecycler || (data.get(30) & 4) != 0;
+    }
+
+    public boolean isMachineActive() {
+        return (data.get(30) & 8) != 0;
+    }
+
+    public long destroyedFluidMb() {
+        int raw = (data.get(48) & 0xFFFF) | ((data.get(49) & 0xFFFF) << 16);
+        return Math.max(0L, raw);
+    }
+
+    public int lastTickFluidDestroyedMb() {
+        int raw = (data.get(50) & 0xFFFF) | ((data.get(51) & 0xFFFF) << 16);
+        return Math.max(0, raw);
+    }
+
     @Override
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
         ItemStack[] beforeInputs =
@@ -301,6 +367,9 @@ public final class GiantMachineMenu extends AbstractContainerMenu {
                                             GiantMachineBlockEntity.WASHER_IN_SLOT + 1,
                                             false));
             if (!moved) {
+                if (isFluidRecycler()) {
+                    return ItemStack.EMPTY;
+                }
                 int beforeInputMove = stack.getCount();
                 if (!moveItemStackTo(
                         stack,
