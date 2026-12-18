@@ -116,15 +116,15 @@
 | 1.19.2 | Forge 43.5.0 | 17 | `./gradlew :forge:1.19.2:build :forge:1.19.2:reobfJar` |
 | 1.20.1 | Forge 47.4.28 | 17 | `./gradlew :forge:1.20.1:build :forge:1.20.1:reobfJar` |
 
-## 4.0.0 构建产物
+## 4.1.0 构建产物
 
 各端构建产物如下。请搭配同端的机电纪元 4.x。
 
-- `ecera-neoforge-1.21.1-4.0.0.jar`
-- `ecera-neoforge-26.1.2-4.0.0.jar`
-- `ecera-neoforge-26.2-4.0.0.jar`
-- `ecera-forge-1.19.2-4.0.0.jar`
-- `ecera-forge-1.20.1-4.0.0.jar`
+- `ecera-neoforge-1.21.1-4.1.0.jar`
+- `ecera-neoforge-26.1.2-4.1.0.jar`
+- `ecera-neoforge-26.2-4.1.0.jar`
+- `ecera-forge-1.19.2-4.1.0.jar`
+- `ecera-forge-1.20.1-4.1.0.jar`
 
 ## 授权
 
