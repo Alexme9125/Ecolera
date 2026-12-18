@@ -22,6 +22,7 @@ public final class GiantMachineSpec {
     private final int waterTankCapacityMb;
     private final int waterPerOperationMb;
     private final int scrapChanceDenominator;
+    private final int fluidScrapThresholdMb;
     private final GiantFluidSpec inputFluid;
     private final GiantFluidSpec outputFluid;
 
@@ -50,6 +51,7 @@ public final class GiantMachineSpec {
                 waterTankCapacityMb,
                 waterPerOperationMb,
                 scrapChanceDenominator,
+                0,
                 (waterTankCapacityMb > 0 && waterPerOperationMb > 0)
                         ? GiantFluidSpec.water(waterTankCapacityMb, waterPerOperationMb)
                         : GiantFluidSpec.NONE,
@@ -78,9 +80,40 @@ public final class GiantMachineSpec {
                 baseOperationTicks,
                 baseFePerTick,
                 baseTier,
+                scrapChanceDenominator,
+                0,
+                inputFluid,
+                outputFluid
+        );
+    }
+
+    /**
+     * Full constructor supporting generalized input/output fluid specs and continuous fluid-recycling
+     * machines that emit one Scrap per {@code fluidScrapThresholdMb} mB actually destroyed.
+     */
+    public GiantMachineSpec(
+            String id,
+            String unitBlockPath,
+            String sourceMachineId,
+            int baseOperationTicks,
+            int baseFePerTick,
+            int baseTier,
+            int scrapChanceDenominator,
+            int fluidScrapThresholdMb,
+            GiantFluidSpec inputFluid,
+            GiantFluidSpec outputFluid
+    ) {
+        this(
+                id,
+                unitBlockPath,
+                sourceMachineId,
+                baseOperationTicks,
+                baseFePerTick,
+                baseTier,
                 (inputFluid != null && inputFluid.isPresent()) ? inputFluid.tankCapacityMb() : 0,
                 (inputFluid != null && inputFluid.isPresent()) ? inputFluid.perOperationMb() : 0,
                 scrapChanceDenominator,
+                fluidScrapThresholdMb,
                 inputFluid,
                 outputFluid
         );
@@ -96,6 +129,7 @@ public final class GiantMachineSpec {
             int waterTankCapacityMb,
             int waterPerOperationMb,
             int scrapChanceDenominator,
+            int fluidScrapThresholdMb,
             GiantFluidSpec inputFluid,
             GiantFluidSpec outputFluid
     ) {
@@ -132,6 +166,9 @@ public final class GiantMachineSpec {
         if (scrapChanceDenominator < 0) {
             throw new IllegalArgumentException("scrapChanceDenominator must be >= 0");
         }
+        if (fluidScrapThresholdMb < 0) {
+            throw new IllegalArgumentException("fluidScrapThresholdMb must be >= 0");
+        }
         this.id = id;
         this.unitBlockPath = unitBlockPath;
         this.sourceMachineId = sourceMachineId;
@@ -140,9 +177,13 @@ public final class GiantMachineSpec {
         this.baseTier = baseTier;
         this.inputFluid = inputFluid == null ? GiantFluidSpec.NONE : inputFluid;
         this.outputFluid = outputFluid == null ? GiantFluidSpec.NONE : outputFluid;
+        if (fluidScrapThresholdMb > 0 && !this.inputFluid.isPresent()) {
+            throw new IllegalArgumentException("fluidScrapThresholdMb requires an input fluid spec");
+        }
         this.waterTankCapacityMb = this.inputFluid.isPresent() ? this.inputFluid.tankCapacityMb() : waterTankCapacityMb;
         this.waterPerOperationMb = this.inputFluid.isPresent() ? this.inputFluid.perOperationMb() : waterPerOperationMb;
         this.scrapChanceDenominator = scrapChanceDenominator;
+        this.fluidScrapThresholdMb = fluidScrapThresholdMb;
     }
 
     public String id() {
@@ -186,6 +227,19 @@ public final class GiantMachineSpec {
 
     public int scrapChanceDenominator() {
         return scrapChanceDenominator;
+    }
+
+    /**
+     * Returns the cumulative fluid volume (in mB) required to emit one Scrap for a
+     * continuous fluid-recycling giant machine, or {@code 0} for standard item-lane machines.
+     */
+    public int fluidScrapThresholdMb() {
+        return fluidScrapThresholdMb;
+    }
+
+    /** Returns {@code true} if this giant machine continuously destroys fluid into Scrap. */
+    public boolean isFluidRecycler() {
+        return fluidScrapThresholdMb > 0;
     }
 
     /** Returns the generalized input fluid specification ({@link GiantFluidSpec#NONE} if unused). */
@@ -232,6 +286,7 @@ public final class GiantMachineSpec {
                 baseFePerTick,
                 baseTier,
                 scrapChanceDenominator,
+                fluidScrapThresholdMb,
                 newInputFluid,
                 newOutputFluid);
     }
@@ -241,8 +296,26 @@ public final class GiantMachineSpec {
      * and (for water-using machines only) {@code waterTankCapacityMb}.
      */
     public GiantMachineSpec withBuiltInConfigOverrides(int configuredBaseTier, int configuredWaterCapacity) {
-        GiantFluidSpec effectiveIn =
-                inputFluid.isWater() ? inputFluid.withTankCapacityMb(configuredWaterCapacity) : inputFluid;
+        return withBuiltInConfigOverrides(configuredBaseTier, configuredWaterCapacity, waterTankCapacityMb);
+    }
+
+    /**
+     * Returns a copy of this spec applying built-in global config overrides for {@code baseTier},
+     * water tank capacity (Ore Washer), and fluid recycler tank capacity (Giant Fluid Recycler).
+     */
+    public GiantMachineSpec withBuiltInConfigOverrides(
+            int configuredBaseTier,
+            int configuredWaterCapacity,
+            int configuredFluidRecyclerCapacity
+    ) {
+        GiantFluidSpec effectiveIn;
+        if (inputFluid.isWater()) {
+            effectiveIn = inputFluid.withTankCapacityMb(configuredWaterCapacity);
+        } else if (isFluidRecycler() && inputFluid.isPresent()) {
+            effectiveIn = inputFluid.withTankCapacityMb(configuredFluidRecyclerCapacity);
+        } else {
+            effectiveIn = inputFluid;
+        }
         return new GiantMachineSpec(
                 id,
                 unitBlockPath,
@@ -251,6 +324,7 @@ public final class GiantMachineSpec {
                 baseFePerTick,
                 Math.max(1, configuredBaseTier),
                 scrapChanceDenominator,
+                fluidScrapThresholdMb,
                 effectiveIn,
                 outputFluid);
     }
@@ -285,6 +359,7 @@ public final class GiantMachineSpec {
                 && waterTankCapacityMb == other.waterTankCapacityMb
                 && waterPerOperationMb == other.waterPerOperationMb
                 && scrapChanceDenominator == other.scrapChanceDenominator
+                && fluidScrapThresholdMb == other.fluidScrapThresholdMb
                 && id.equals(other.id)
                 && unitBlockPath.equals(other.unitBlockPath)
                 && sourceMachineId.equals(other.sourceMachineId)
@@ -304,6 +379,7 @@ public final class GiantMachineSpec {
                 waterTankCapacityMb,
                 waterPerOperationMb,
                 scrapChanceDenominator,
+                fluidScrapThresholdMb,
                 inputFluid,
                 outputFluid);
     }
@@ -318,6 +394,7 @@ public final class GiantMachineSpec {
                 + ", baseTier=" + baseTier
                 + ", inputFluid=" + inputFluid
                 + ", outputFluid=" + outputFluid
-                + ", scrapChanceDenominator=" + scrapChanceDenominator + "]";
+                + ", scrapChanceDenominator=" + scrapChanceDenominator
+                + ", fluidScrapThresholdMb=" + fluidScrapThresholdMb + "]";
     }
 }

@@ -48,6 +48,10 @@ public final class GiantMachineType {
     public static final GiantMachineType ORE_WASHER =
             registerBuiltIn(GiantMachineKind.ORE_WASHER.spec(), GiantRecipeAdapter.oreWasher());
 
+    public static final GiantMachineType FLUID_RECYCLER =
+            registerBuiltIn(
+                    GiantMachineKind.FLUID_RECYCLER.spec(), GiantRecipeAdapter.fluidRecycler());
+
     private final GiantMachineSpec spec;
     private final GiantRecipeAdapter recipeAdapter;
     private final String containerTitleKey;
@@ -170,8 +174,8 @@ public final class GiantMachineType {
 
     /**
      * Returns a {@link GiantMachineSpec} reflecting live {@link EceraConfig} balance overrides for
-     * Ecolera's 5 built-in giant machine types. External addon specs are returned untouched so
-     * global built-in config sliders never overwrite custom addon tiers or fluid capacities.
+     * Ecolera's built-in giant machine types. External addon specs are returned untouched so global
+     * built-in config sliders never overwrite custom addon tiers or fluid capacities.
      */
     public GiantMachineSpec effectiveSpec() {
         if (!builtIn) {
@@ -182,10 +186,17 @@ public final class GiantMachineType {
                 spec.usesWater()
                         ? Math.max(spec.waterPerOperationMb(), EceraConfig.giantWasherWaterCapacity())
                         : spec.waterTankCapacityMb();
-        if (baseTier == spec.baseTier() && waterCap == spec.waterTankCapacityMb()) {
+        int fluidRecyclerCap =
+                spec.isFluidRecycler()
+                        ? Math.max(
+                                spec.waterPerOperationMb(),
+                                EceraConfig.giantFluidRecyclerTankCapacity())
+                        : spec.waterTankCapacityMb();
+        int expectedCap = spec.isFluidRecycler() ? fluidRecyclerCap : waterCap;
+        if (baseTier == spec.baseTier() && expectedCap == spec.waterTankCapacityMb()) {
             return spec;
         }
-        return spec.withBuiltInConfigOverrides(baseTier, waterCap);
+        return spec.withBuiltInConfigOverrides(baseTier, waterCap, fluidRecyclerCap);
     }
 
     public boolean isBuiltIn() {

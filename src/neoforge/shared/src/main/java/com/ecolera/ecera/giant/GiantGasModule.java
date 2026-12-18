@@ -96,6 +96,8 @@ public final class GiantGasModule {
             registerGiantUnit(GiantMachineType.EXTRACTOR);
     public static final DeferredBlock<GiantUnitBlock> GIANT_ORE_WASHER_UNIT =
             registerGiantUnit(GiantMachineType.ORE_WASHER);
+    public static final DeferredBlock<GiantUnitBlock> GIANT_FLUID_RECYCLER_UNIT =
+            registerGiantUnit(GiantMachineType.FLUID_RECYCLER);
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GiantUnitBlockEntity>>
             GIANT_UNIT_BE =

@@ -1,0 +1,92 @@
+{
+  "id": "giant_fluid_recycler_unit",
+  "category": "processing_machines",
+  "order": 55,
+  "title": "Giant Fluid Recycler Unit",
+  "summary": "Structural unit block that forms a 3x3x3 Giant Fluid Recycler with a 1,080,000 mB universal fluid tank, destroying any fluid at 27 B/t base rate and producing 1 Scrap per 100 B destroyed.",
+  "icon": "ecera:giant_fluid_recycler_unit",
+  "tags": [
+    "giant_fluid_recycler_unit",
+    "giant",
+    "fluid_recycler",
+    "scrap",
+    "fluid",
+    "multiblock"
+  ],
+  "item_bindings": [
+    "ecera:giant_fluid_recycler_unit"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and fluid recycling output",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Twenty-seven §<item;ecera:giant_fluid_recycler_unit> blocks arranged in a solid 3x3x3 cube form a Giant Fluid Recycler, the 27x industrial multiblock counterpart to Machinera's §<link;mhera:fluid_recycler#overview;Fluid Recycler>. Its internal 1,080,000 mB (1,080 B) intake-only tank accepts any registered fluid and destroys it continuously at a base rate of 27 B/t (27,000 mB/t), emitting 1 §<item;mhera:scrap> into the 3x3 output grid for every 100 B (100,000 mB) actually destroyed."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Multiblock size",
+              "27 Giant Fluid Recycler Units (solid 3x3x3)"
+            ],
+            [
+              "Internal fluid tank",
+              "1,080,000 mB (1,080 B), accepts any fluid (intake only)"
+            ],
+            [
+              "Base destruction rate",
+              "27,000 mB/t (27 B/t, 27x single machine)"
+            ],
+            [
+              "Scrap conversion",
+              "1 Scrap per 100,000 mB (100 B) actually destroyed"
+            ],
+            [
+              "Base power draw",
+              "108 FE/t (27 * 4 FE/t), scaled proportionally on partial fluid or brownout"
+            ],
+            [
+              "Base input and buffer",
+              "6,912 FE/t · 128,000 FE"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The tank holds one fluid type at a time and accepts a new fluid as soon as it empties, preserving the cumulative Scrap progress across fluid changes and world restarts. When the 3x3 output grid has no space for Scrap, the machine pauses cleanly without wasting fluid or FE. All exposed faces share the controller's buffer and default 6,912 FE/t input limit, and each Energy Storage Upgrade adds 40,000 FE."
+        }
+      ]
+    },
+    {
+      "id": "assembly_and_ports",
+      "title": "Crafting, fluid supply, and ports",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Shapelessly combine 1 §<item;mhera:fluid_recycler> with 1 §<item;ecera:megastructure_component> per unit block. Feed fluid through enabled lower-corner ports via pipes, right-click with buckets or fluid cells, insert fluid containers into the left intake slot, or install a §<item;mhera:fluid_pulling_upgrade> to draw from adjacent tanks."
+        },
+        {
+          "type": "recipe",
+          "item": "ecera:giant_fluid_recycler_unit",
+          "title": "Giant Fluid Recycler Unit recipe"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Place 27 identical unit blocks in a solid 3x3x3 cube to form the multiblock. The bottom-center core holds the shared inventory, fluid tank, and upgrades; right-clicking any of the 27 blocks opens the panel, and breaking any block dissolves the cube and drops stored items. Units carry the relocation_not_supported tag and cannot be moved by relocation tools.",
+            "Any outer face of the 3x3x3 cube accepts FE cables. Fluid pipes, item pipes, and hoppers connect only through the 8 outward horizontal faces on the 4 bottom corner blocks; the Port Access button sets each of the 8 ports to Full, Input Only, Output Only, or Blocked. The internal tank is intake-only so pipes cannot drain fluid back out.",
+            "Four upgrade slots accept §<item;mhera:overclocker_upgrade> (each divides the per-tick rate ceiling by 0.7 and multiplies full-rate FE/t by 1.6, supporting multiple Scrap items in one tick above 100 B/t), §<item;mhera:transformer_upgrade> (multiplies the input limit by 4 per upgrade, up to 4 upgrades), and §<item;mhera:energy_storage_upgrade> (+40,000 FE each).",
+            "Also supports §<item;mhera:fluid_pulling_upgrade>, Item Ejector upgrades (ejecting Scrap and empty containers), Item Pulling upgrades (pulling filled fluid containers), and the Redstone Inverter Upgrade."
+          ]
+        }
+      ]
+    }
+  ]
+}

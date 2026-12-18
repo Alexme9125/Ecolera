@@ -179,14 +179,28 @@ public abstract class EceraScreenBase<M extends AbstractContainerMenu> extends D
                                 .getFluidStateModelSet()
                                 .get(state);
                 var tint = model.fluidTintSource();
-                graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
-                        model.stillMaterial().sprite(),
-                        originX + x,
-                        originY + y,
-                        width,
-                        height,
-                        tint == null ? -1 : tint.color(state));
+                int color = tint == null ? -1 : tint.color(state);
+                if (color == 0) {
+                    color = 0xFFFFFFFF;
+                } else if ((color & 0xFF000000) == 0) {
+                    color |= 0xFF000000;
+                }
+                int px = originX + x;
+                int py = originY + y;
+                graphics.enableScissor(px, py, px + width, py + height);
+                for (int drawY = py + height - 16; drawY > py - 16; drawY -= 16) {
+                    for (int drawX = px; drawX < px + width; drawX += 16) {
+                        graphics.blitSprite(
+                                RenderPipelines.GUI_TEXTURED,
+                                model.stillMaterial().sprite(),
+                                drawX,
+                                drawY,
+                                16,
+                                16,
+                                color);
+                    }
+                }
+                graphics.disableScissor();
             }
 
             @Override

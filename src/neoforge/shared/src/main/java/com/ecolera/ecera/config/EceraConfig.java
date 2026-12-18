@@ -262,6 +262,10 @@ public final class EceraConfig {
         return read(COMMON_SPEC, COMMON.giantWasherWaterCapacity);
     }
 
+    public static int giantFluidRecyclerTankCapacity() {
+        return read(COMMON_SPEC, COMMON.giantFluidRecyclerTankCapacity);
+    }
+
     // ---- Gas & Biogas accessors ----
 
     public static int waterGasSolarFePerTick() {
@@ -377,6 +381,7 @@ public final class EceraConfig {
         public final ModConfigSpec.IntValue giantBaseTier;
         public final ModConfigSpec.IntValue giantMaxBatchPerLane;
         public final ModConfigSpec.IntValue giantWasherWaterCapacity;
+        public final ModConfigSpec.IntValue giantFluidRecyclerTankCapacity;
 
         public final ModConfigSpec.IntValue waterGasSolarFePerTick;
         public final ModConfigSpec.IntValue waterGasEnergyPerBucket;
@@ -549,6 +554,13 @@ public final class EceraConfig {
             giantWasherWaterCapacity =
                     builder.comment("Giant Ore Washing Plant internal water tank capacity in mB")
                             .defineInRange("giantWasherWaterCapacity", 64_000, 1_000, 1_000_000);
+            giantFluidRecyclerTankCapacity =
+                    builder.comment("Giant Fluid Recycler internal fluid tank capacity in mB")
+                            .defineInRange(
+                                    "giantFluidRecyclerTankCapacity",
+                                    1_080_000,
+                                    27_000,
+                                    100_000_000);
             builder.pop();
 
             builder.comment("Water Gas, Natural Gas, and Biogas industry settings").push("gas");

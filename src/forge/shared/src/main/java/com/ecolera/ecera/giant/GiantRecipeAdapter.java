@@ -87,6 +87,11 @@ public interface GiantRecipeAdapter {
         return BuiltInAdapters::matchOreWasher;
     }
 
+    /** Fluid-only Giant Fluid Recycler adapter (accepts no item-lane inputs). */
+    static GiantRecipeAdapter fluidRecycler() {
+        return input -> null;
+    }
+
     final class BuiltInAdapters {
 
         private BuiltInAdapters() {}

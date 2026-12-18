@@ -20,7 +20,7 @@ class GiantDomainTest {
     @Test
     void builtInGiantSpecsAndExtensibleRegistry() {
         GiantMachineRegistry registry = new GiantMachineRegistry();
-        assertEquals(5, registry.size());
+        assertEquals(6, registry.size());
 
         GiantMachineSpec macerator = registry.byId("macerator").orElseThrow();
         assertEquals(300, macerator.baseOperationTicks());
@@ -43,6 +43,23 @@ class GiantDomainTest {
         assertEquals(864_000, washer.baseEnergyCapacity()); // 27 * 500 * 64 = 864,000
         assertTrue(washer.usesWater());
 
+        GiantMachineSpec fluidRecycler = registry.byId("fluid_recycler").orElseThrow();
+        assertEquals("giant_fluid_recycler_unit", fluidRecycler.unitBlockPath());
+        assertEquals("mhera:fluid_recycler", fluidRecycler.sourceMachineId());
+        assertEquals(1, fluidRecycler.baseOperationTicks());
+        assertEquals(4, fluidRecycler.baseFePerTick());
+        assertEquals(3, fluidRecycler.baseTier());
+        assertEquals(1_080_000, fluidRecycler.waterTankCapacityMb());
+        assertEquals(1_000, fluidRecycler.waterPerOperationMb());
+        assertEquals(100_000, fluidRecycler.fluidScrapThresholdMb());
+        assertEquals(128_000, fluidRecycler.baseEnergyCapacity());
+        assertTrue(fluidRecycler.isFluidRecycler());
+        assertTrue(fluidRecycler.usesInputFluid());
+        assertTrue(fluidRecycler.inputFluid().isAnyFluid());
+        assertFalse(fluidRecycler.usesWater());
+        assertFalse(fluidRecycler.usesOutputFluid());
+        assertFalse(fluidRecycler.isRecycler());
+
         // Addon expansion works cleanly without touching engine code
         GiantMachineSpec custom = new GiantMachineSpec(
                 "induction_furnace",
@@ -56,7 +73,7 @@ class GiantDomainTest {
                 0
         );
         registry.register(custom);
-        assertEquals(6, registry.size());
+        assertEquals(7, registry.size());
         assertEquals(custom, registry.byId("induction_furnace").orElseThrow());
         assertEquals(custom, registry.byUnitBlockPath("giant_induction_furnace_unit").orElseThrow());
         assertThrows(IllegalArgumentException.class, () -> registry.register(custom));
@@ -803,5 +820,182 @@ class GiantDomainTest {
         reloaded.tick(handler);
         assertEquals(1, reloaded.laneProgress(0));
         assertEquals(13, reloaded.lastTickFeConsumed());
+    }
+
+    // --- Giant Fluid Recycler ---
+
+    @Test
+    void giantFluidRecyclerBaseDestructionRateCarryoverAndFluidSwitch() {
+        var engine = new GiantMachineEngine(GiantMachineKind.FLUID_RECYCLER);
+        assertEquals(3, engine.inputTier());
+        assertEquals(6_912L, engine.inputLimit());
+        assertEquals(128_000L, engine.energyCapacity());
+        assertEquals(1_080_000, engine.inputFluidTankCapacityMb());
+        assertEquals(27_000, engine.maxFluidDestroyPerTickMb());
+        assertEquals(108L, engine.fluidRecyclerFullTickFe());
+
+        // Wildcard accepts any non-empty fluid and locks while non-empty
+        assertTrue(engine.spec().inputFluid().matchesFluid("minecraft:water", "c", t -> false));
+        assertTrue(engine.spec().inputFluid().matchesFluid("minecraft:lava", "c", t -> false));
+        assertTrue(engine.spec().inputFluid().matchesFluid("custom:coolant", "c", t -> false));
+        assertFalse(engine.spec().inputFluid().matchesFluid("", "c", t -> false));
+
+        engine.injectFe(128_000L);
+        assertEquals(81_000, engine.fillInputFluid("minecraft:water", 81_000, false));
+        assertEquals(0, engine.fillInputFluid("minecraft:lava", 1_000, false));
+
+        int[] emitted = {0};
+        // 3 ticks of 27,000 mB water = 81,000 mB destroyed -> 0 scrap, tank now empty & identity cleared
+        for (int t = 0; t < 3; t++) {
+            var sum = engine.tickFluidRecycler(() -> 576, n -> emitted[0] += n);
+            assertTrue(sum.isActive());
+            assertEquals(27_000, sum.fluidDestroyedMb());
+            assertEquals(0, sum.scrapProduced());
+            assertEquals(108L, sum.feConsumed());
+            assertEquals(27, sum.activeEquivalentUnits());
+        }
+        assertEquals(0, emitted[0]);
+        assertEquals(0, engine.inputFluidMb());
+        assertEquals("", engine.inputFluidId());
+        assertEquals(81_000L, engine.destroyedFluidMb());
+
+        // Tank is empty -> immediately accepts a different fluid (lava) and keeps 81,000 mB progress!
+        assertEquals(27_000, engine.fillInputFluid("minecraft:lava", 27_000, false));
+        var tick4 = engine.tickFluidRecycler(() -> 576, n -> emitted[0] += n);
+        assertEquals(27_000, tick4.fluidDestroyedMb());
+        assertEquals(1, tick4.scrapProduced());
+        assertEquals(108L, tick4.feConsumed());
+        assertEquals(1, emitted[0]);
+        assertEquals(8_000L, engine.destroyedFluidMb());
+        assertEquals(0, engine.inputFluidMb());
+        assertEquals("", engine.inputFluidId());
+    }
+
+    @Test
+    void giantFluidRecyclerPartialFluidProportionalFeAndBrownoutScaling() {
+        var engine = new GiantMachineEngine(GiantMachineKind.FLUID_RECYCLER);
+        engine.injectFe(10_000L);
+
+        // Partial fluid: 13,500 mB (exact half of 27,000 mB/t) -> charges exact 54 FE
+        assertEquals(13_500, engine.fillInputFluid("minecraft:water", 13_500, false));
+        var partial = engine.tickFluidRecycler(() -> 64, n -> {});
+        assertEquals(13_500, partial.fluidDestroyedMb());
+        assertEquals(54L, partial.feConsumed());
+        assertEquals(0, engine.inputFluidMb());
+        assertEquals("", engine.inputFluidId());
+        assertEquals(13_500L, engine.destroyedFluidMb());
+
+        // Tiny fluid (1 mB) still charges minimum 1 FE
+        assertEquals(1, engine.fillInputFluid("minecraft:water", 1, false));
+        var tiny = engine.tickFluidRecycler(() -> 64, n -> {});
+        assertEquals(1, tiny.fluidDestroyedMb());
+        assertEquals(1L, tiny.feConsumed());
+
+        // Brownout: only 54 FE stored with 100,000 mB fluid -> destroys exactly 13,500 mB and spends 54 FE
+        engine.setStoredFe(54L);
+        assertEquals(100_000, engine.fillInputFluid("minecraft:water", 100_000, false));
+        var brownout = engine.tickFluidRecycler(() -> 64, n -> {});
+        assertEquals(13_500, brownout.fluidDestroyedMb());
+        assertEquals(54L, brownout.feConsumed());
+        assertEquals(0L, engine.storedFe());
+        assertEquals(86_500, engine.inputFluidMb());
+
+        // Zero FE -> clean idle
+        var dry = engine.tickFluidRecycler(() -> 64, n -> {});
+        assertFalse(dry.isActive());
+        assertEquals(0, dry.fluidDestroyedMb());
+        assertEquals(0L, dry.feConsumed());
+        assertEquals(0, engine.lastTickFluidDestroyedMb());
+    }
+
+    @Test
+    void giantFluidRecyclerOverclockerMultiScrapAndOverflowGuard() {
+        var engine = new GiantMachineEngine(GiantMachineKind.FLUID_RECYCLER);
+        // 6 overclockers: rate = round(27_000 / 0.7^6) = 229_496 mB/t; per-unit FE = round(4 * 1.6^6) = 67 -> 27 * 67 = 1,809 FE/t
+        engine.setUpgrades(new GiantUpgradeProfile(6, 2, 3));
+        assertEquals(6_912L * 16L, engine.inputLimit());
+        assertEquals(128_000L + 120_000L, engine.energyCapacity());
+        assertEquals(229_496, engine.maxFluidDestroyPerTickMb());
+        assertEquals(27L * Math.round(4.0 * Math.pow(1.6, 6)), engine.fluidRecyclerFullTickFe());
+
+        engine.injectFe(engine.energyCapacity());
+        assertEquals(500_000, engine.fillInputFluid("mhera:biogas", 500_000, false));
+        int[] emitted = {0};
+        var ocTick = engine.tickFluidRecycler(() -> 576, n -> emitted[0] += n);
+        assertEquals(229_496, ocTick.fluidDestroyedMb());
+        assertEquals(2, ocTick.scrapProduced());
+        assertEquals(2, emitted[0]);
+        assertEquals(29_496L, engine.destroyedFluidMb());
+
+        // 11 overclockers exceeds 1,080,000 mB tank cap -> rate clamps to 1,080,000 mB/t (10 scrap in one full-tank tick)
+        var maxed = new GiantMachineEngine(GiantMachineKind.FLUID_RECYCLER);
+        maxed.setUpgrades(new GiantUpgradeProfile(11, 4, 0));
+        assertEquals(1_080_000, maxed.maxFluidDestroyPerTickMb());
+        assertTrue(maxed.energyCapacity() >= maxed.fluidRecyclerFullTickFe());
+        maxed.injectFe(maxed.energyCapacity());
+        assertEquals(1_080_000, maxed.fillInputFluid("minecraft:water", 1_080_000, false));
+        int[] maxScrap = {0};
+        var maxTick = maxed.tickFluidRecycler(() -> 576, n -> maxScrap[0] += n);
+        assertEquals(1_080_000, maxTick.fluidDestroyedMb());
+        assertEquals(10, maxTick.scrapProduced());
+        assertEquals(10, maxScrap[0]);
+        assertEquals(80_000L, maxed.destroyedFluidMb());
+        assertEquals(32, maxed.scaledFluidRecyclerProgress(40));
+
+        // 94+ overclockers triggers Long.MAX_VALUE guard and refuses free destruction
+        maxed.setUpgrades(new GiantUpgradeProfile(94, 0, 0));
+        assertEquals(Long.MAX_VALUE, maxed.fluidRecyclerFullTickFe());
+        assertEquals(100_000, maxed.fillInputFluid("minecraft:water", 100_000, false));
+        var overflowTick = maxed.tickFluidRecycler(() -> 576, n -> maxScrap[0] += n);
+        assertFalse(overflowTick.isActive());
+        assertEquals(0, overflowTick.fluidDestroyedMb());
+        assertEquals(100_000, maxed.inputFluidMb());
+    }
+
+    @Test
+    void giantFluidRecyclerOutputBackpressureClampAndIdleReset() {
+        var engine = new GiantMachineEngine(GiantMachineKind.FLUID_RECYCLER);
+        engine.injectFe(128_000L);
+        assertEquals(200_000, engine.fillInputFluid("minecraft:water", 200_000, false));
+
+        // Negative NBT value clamps safely to 0
+        engine.setDestroyedFluidMb(-500L);
+        assertEquals(0L, engine.destroyedFluidMb());
+
+        // Start with 90,000 mB already accumulated and room for only 1 Scrap
+        engine.setDestroyedFluidMb(90_000L);
+        int[] room = {1};
+        int[] emitted = {0};
+        var capped = engine.tickFluidRecycler(() -> room[0], n -> {
+            emitted[0] += n;
+            room[0] -= n;
+        });
+        // Only destroys 10,000 mB to finish the single fitting scrap; proportional FE = ceil(108 * 10_000 / 27_000) = 40
+        assertEquals(10_000, capped.fluidDestroyedMb());
+        assertEquals(1, capped.scrapProduced());
+        assertEquals(40L, capped.feConsumed());
+        assertEquals(0, room[0]);
+        assertEquals(0L, engine.destroyedFluidMb());
+        assertEquals(190_000, engine.inputFluidMb());
+
+        // Next tick with room == 0 pauses cleanly with zero fluid/FE loss
+        long feBefore = engine.storedFe();
+        var paused = engine.tickFluidRecycler(() -> 0, n -> emitted[0] += n);
+        assertFalse(paused.isActive());
+        assertEquals(0, paused.fluidDestroyedMb());
+        assertEquals(0L, paused.feConsumed());
+        assertEquals(feBefore, engine.storedFe());
+        assertEquals(190_000, engine.inputFluidMb());
+
+        // idleTick clears live telemetry (e.g., Redstone Inverter pause)
+        room[0] = 10;
+        engine.tickFluidRecycler(() -> room[0], n -> {});
+        assertTrue(engine.isActive());
+        assertEquals(27_000, engine.lastTickFluidDestroyedMb());
+        engine.idleTick();
+        assertFalse(engine.isActive());
+        assertEquals(0, engine.lastTickFluidDestroyedMb());
+        assertEquals(0L, engine.lastTickFeConsumed());
+        assertEquals(0, engine.lastActiveTotalBatch());
     }
 }

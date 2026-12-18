@@ -52,6 +52,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -99,9 +100,10 @@ public class GiantMachineBlockEntity extends BlockEntity
     public static final int WASHER_OUT_SLOT = 24;
     public static final int TOTAL_SLOTS = 25;
 
-    public static final int SYNC_DATA_COUNT = 48;
+    public static final int SYNC_DATA_COUNT = 52;
 
     private static final int[] INPUT_SLOTS = IntStream.range(INPUT_START, INPUT_START + INPUT_COUNT).toArray();
+    private static final int[] FLUID_RECYCLER_CONTAINER_IN_SLOTS = {WASHER_IN_SLOT};
     private static final int[] OUTPUT_SLOTS_STANDARD =
             IntStream.range(OUTPUT_START, OUTPUT_START + OUTPUT_COUNT).toArray();
     private static final int[] OUTPUT_SLOTS_WASHER = {9, 10, 11, 12, 13, 14, 15, 16, 17, WASHER_OUT_SLOT};
@@ -130,7 +132,7 @@ public class GiantMachineBlockEntity extends BlockEntity
                 @Override
                 public boolean isItemValid(int slot, @NotNull ItemStack stack) {
                     if (slot >= INPUT_START && slot < INPUT_START + INPUT_COUNT) {
-                        return machineType.recipeAdapter().acceptsInput(stack);
+                        return !isFluidRecycler() && machineType.recipeAdapter().acceptsInput(stack);
                     }
                     if (slot == BATTERY_SLOT) {
                         return EceraEnergyHelper.canDischarge(stack, engine.inputTier());
@@ -179,11 +181,22 @@ public class GiantMachineBlockEntity extends BlockEntity
                         case 11 -> engine.portPermissions().packed() & 0xFFFF;
                         case 30 ->
                                 (usesInputFluid() ? 1 : 0)
-                                        | (engine.isAutoSpreadInputs() ? 2 : 0);
+                                        | (engine.isAutoSpreadInputs() ? 2 : 0)
+                                        | (isFluidRecycler() ? 4 : 0)
+                                        | (engine.isActive() ? 8 : 0);
                         case 31 ->
                                 usesInputFluid()
                                         ? EceraBridgePlatform.fluidRegistryId(inputFluidId())
                                         : 0;
+                        case 48 ->
+                                (int) Math.min(Integer.MAX_VALUE, engine.destroyedFluidMb())
+                                        & 0xFFFF;
+                        case 49 ->
+                                ((int) Math.min(Integer.MAX_VALUE, engine.destroyedFluidMb())
+                                                >>> 16)
+                                        & 0xFFFF;
+                        case 50 -> engine.lastTickFluidDestroyedMb() & 0xFFFF;
+                        case 51 -> (engine.lastTickFluidDestroyedMb() >>> 16) & 0xFFFF;
                         default -> 0;
                     };
                 }
@@ -236,6 +249,8 @@ public class GiantMachineBlockEntity extends BlockEntity
             engine.setBaseTier(EceraConfig.giantBaseTier());
             if (machineType.spec().usesWater()) {
                 engine.setWaterTankCapacityMb(EceraConfig.giantWasherWaterCapacity());
+            } else if (machineType.spec().isFluidRecycler()) {
+                engine.setInputFluidTankCapacityMb(EceraConfig.giantFluidRecyclerTankCapacity());
             }
         }
     }
@@ -258,6 +273,10 @@ public class GiantMachineBlockEntity extends BlockEntity
 
     public boolean usesAnyFluid() {
         return usesInputFluid() || usesOutputFluid();
+    }
+
+    public boolean isFluidRecycler() {
+        return machineType.spec().isFluidRecycler();
     }
 
     public String inputFluidId() {
@@ -318,7 +337,12 @@ public class GiantMachineBlockEntity extends BlockEntity
                 : engine.drainInputFluid(maxDrain, action.simulate());
         if (amount <= 0) return FluidStack.EMPTY;
         result.setAmount(amount);
-        if (action.execute()) setChanged();
+        if (action.execute()) {
+            if (!output && engine.inputFluidMb() == 0) {
+                inputTag = null;
+            }
+            setChanged();
+        }
         return result;
     }
 
@@ -905,7 +929,21 @@ public class GiantMachineBlockEntity extends BlockEntity
                 && (!usesOutputFluid() || EceraBridgePlatform.fluidExists(outputFluidId()));
 
         boolean nowActive = false;
-        if (runAllowed) {
+        if (!runAllowed) {
+            engine.idleTick();
+        } else if (isFluidRecycler()) {
+            var summary =
+                    engine.tickFluidRecycler(this::availableScrapRoom, this::emitScrap);
+            if (engine.inputFluidMb() == 0) {
+                inputTag = null;
+            }
+            nowActive = summary.isActive();
+            if (summary.feConsumed() > 0L
+                    || summary.fluidDestroyedMb() > 0
+                    || summary.scrapProduced() > 0) {
+                setChanged();
+            }
+        } else {
             var summary =
                     engine.tick(
                             new GiantMachineEngine.LaneHandler() {
@@ -937,6 +975,9 @@ public class GiantMachineBlockEntity extends BlockEntity
                                     executeLaneCompletion(serverLevel, lane, completedOps);
                                 }
                             });
+            if (engine.inputFluidMb() == 0) {
+                inputTag = null;
+            }
             nowActive = summary.isActive();
             if (summary.feConsumed() > 0.0
                     || summary.completedOps() > 0
@@ -1152,6 +1193,46 @@ public class GiantMachineBlockEntity extends BlockEntity
         return true;
     }
 
+    private int availableScrapRoom() {
+        Item scrap = EceraBridgePlatform.findItem(EceraIds.MHERA_SCRAP);
+        if (scrap == null) {
+            return 0;
+        }
+        ItemStack template = new ItemStack(scrap, 1);
+        int maxStack = Math.max(1, template.getMaxStackSize());
+        int room = 0;
+        for (int i = 0; i < OUTPUT_COUNT; i++) {
+            ItemStack existing = inventory.getStackInSlot(OUTPUT_START + i);
+            if (existing.isEmpty()) {
+                room += maxStack;
+            } else if (ItemStack.isSameItemSameTags(existing, template)
+                    && existing.getCount() < maxStack) {
+                room += maxStack - existing.getCount();
+            }
+        }
+        return room;
+    }
+
+    private void emitScrap(int count) {
+        if (count <= 0) {
+            return;
+        }
+        Item scrap = EceraBridgePlatform.findItem(EceraIds.MHERA_SCRAP);
+        if (scrap == null) {
+            return;
+        }
+        ItemStack template = new ItemStack(scrap, 1);
+        int maxStack = Math.max(1, template.getMaxStackSize());
+        int remaining = count;
+        while (remaining > 0) {
+            int chunk = Math.min(remaining, maxStack);
+            ItemStack drop = template.copy();
+            drop.setCount(chunk);
+            insertIntoOutputGrid(drop, false);
+            remaining -= chunk;
+        }
+    }
+
     private ItemStack insertIntoOutputGrid(ItemStack stack, boolean simulate) {
         if (stack.isEmpty()) {
             return ItemStack.EMPTY;
@@ -1339,14 +1420,20 @@ public class GiantMachineBlockEntity extends BlockEntity
                             neighbor.getCapability(
                                             ForgeCapabilities.ITEM_HANDLER, outDir.getOpposite())
                                     .resolve();
+                    int[] inSlots =
+                            isFluidRecycler() ? FLUID_RECYCLER_CONTAINER_IN_SLOTS : INPUT_SLOTS;
                     if (source.isPresent()
                             && GasUpgradeAutomation.pullItems(
                                     inventory,
-                                    INPUT_SLOTS,
+                                    inSlots,
                                     source.get(),
                                     itemLimit,
-                                    s -> machineType.recipeAdapter().acceptsInput(s))) {
-                        markPendingInputSpread();
+                                    isFluidRecycler()
+                                            ? this::hasMatchingInputFluid
+                                            : s -> machineType.recipeAdapter().acceptsInput(s))) {
+                        if (!isFluidRecycler()) {
+                            markPendingInputSpread();
+                        }
                         setChanged();
                         break;
                     }
@@ -1359,11 +1446,21 @@ public class GiantMachineBlockEntity extends BlockEntity
                     if (fluidCap.isPresent()) {
                         int room = configuredWaterCapacity() - engine.inputFluidMb();
                         if (room > 0) {
-                            FluidStack sim =
-                                    fluidCap.get()
-                                            .drain(
-                                                    Math.min(fluidBudget, room),
-                                                    IFluidHandler.FluidAction.SIMULATE);
+                            int requestAmt = Math.min(fluidBudget, room);
+                            FluidStack sim;
+                            if (engine.inputFluidMb() > 0) {
+                                FluidStack wanted = storedInput();
+                                wanted.setAmount(requestAmt);
+                                sim =
+                                        fluidCap.get()
+                                                .drain(wanted, IFluidHandler.FluidAction.SIMULATE);
+                            } else {
+                                sim =
+                                        fluidCap.get()
+                                                .drain(
+                                                        requestAmt,
+                                                        IFluidHandler.FluidAction.SIMULATE);
+                            }
                             if (!sim.isEmpty() && matchesInputFluid(sim)) {
                                 FluidStack drained =
                                         fluidCap.get()
@@ -1487,6 +1584,7 @@ public class GiantMachineBlockEntity extends BlockEntity
             if (!mode.connects()) {
                 return LazyOptional.empty();
             }
+            boolean allowOut = !core.isFluidRecycler() && mode.allowsOutput();
             return fluidPortCaps
                     .computeIfAbsent(
                             side,
@@ -1494,8 +1592,7 @@ public class GiantMachineBlockEntity extends BlockEntity
                                     LazyOptional.of(
                                             () ->
                                                     core.createPortFluidHandler(
-                                                            mode.allowsInput(),
-                                                            mode.allowsOutput())))
+                                                            mode.allowsInput(), allowOut)))
                     .cast();
         }
         return super.getCapability(cap, side);
@@ -1520,7 +1617,9 @@ public class GiantMachineBlockEntity extends BlockEntity
                     return stack;
                 }
                 boolean legalInput =
-                        (slot >= INPUT_START && slot < INPUT_START + INPUT_COUNT)
+                        (!isFluidRecycler()
+                                        && slot >= INPUT_START
+                                        && slot < INPUT_START + INPUT_COUNT)
                                 || slot == BATTERY_SLOT
                                 || (usesInputFluid() && slot == WASHER_IN_SLOT);
                 if (!legalInput) {
@@ -1777,6 +1876,9 @@ public class GiantMachineBlockEntity extends BlockEntity
             if (usesOutputFluid()) {
                 tag.putInt("OutputFluidMb", engine.outputFluidMb());
             }
+            if (isFluidRecycler()) {
+                tag.putLong("DestroyedFluidMb", engine.destroyedFluidMb());
+            }
             tag.putInt("PortPerms", engine.portPermissions().packed());
             tag.putBoolean("AutoSpread", engine.isAutoSpreadInputs());
             tag.putIntArray("LaneProgress", engine.copyLaneProgress());
@@ -1806,6 +1908,9 @@ public class GiantMachineBlockEntity extends BlockEntity
             inputTag = tag.contains("InputFluidTag") ? tag.getCompound("InputFluidTag").copy() : null;
             if (usesOutputFluid()) {
                 engine.setOutputFluidMb(tag.getInt("OutputFluidMb"));
+            }
+            if (isFluidRecycler()) {
+                engine.setDestroyedFluidMb(tag.getLong("DestroyedFluidMb"));
             }
             if (tag.contains("PortPerms")) {
                 engine.portPermissions().setPacked(tag.getInt("PortPerms"));
@@ -1898,6 +2003,12 @@ public class GiantMachineBlockEntity extends BlockEntity
         tag.putInt("GiantOps", core.engine.lastActiveTotalBatch());
         tag.putLong("GiantDraw", core.engine.lastTickFeConsumed());
         tag.putInt("PortPacked", core.engine.portPermissions().packed());
+        if (core.isFluidRecycler()) {
+            tag.putBoolean("IsFluidRecycler", true);
+            tag.putInt("FluidDestroyedRate", core.engine.lastTickFluidDestroyedMb());
+            tag.putLong("DestroyedAccum", core.engine.destroyedFluidMb());
+            tag.putInt("ScrapThreshold", core.machineType.spec().fluidScrapThresholdMb());
+        }
         if (core.usesInputFluid()) {
             tag.putString("InFluidId", core.inputFluidId());
             tag.putInt("InFluidAmt", core.engine.inputFluidMb());
@@ -1913,38 +2024,53 @@ public class GiantMachineBlockEntity extends BlockEntity
     @Override
     public void appendEceraClientTelemetry(
             CompoundTag tag, @Nullable Direction hitSide, Consumer<Component> out) {
-        if (tag.contains("GiantOps")) {
+        boolean fluidRecycler = tag.getBoolean("IsFluidRecycler");
+        if (fluidRecycler) {
+            out.accept(
+                    Component.translatable(
+                            "jade.ecera.giant_fluid_recycler",
+                            tag.getInt("FluidDestroyedRate"),
+                            tag.getLong("GiantDraw")));
+            out.accept(
+                    Component.translatable(
+                            "jade.ecera.giant_scrap_progress",
+                            tag.getLong("DestroyedAccum"),
+                            tag.getInt("ScrapThreshold")));
+        } else if (tag.contains("GiantOps")) {
             out.accept(
                     Component.translatable(
                             "jade.ecera.giant_lanes",
                             tag.getInt("GiantOps"),
                             tag.getLong("GiantDraw")));
-            if (hitSide != null) {
-                cornerPortForSide(hitSide)
-                        .ifPresent(
-                                port -> {
-                                    PortAccessMode pm =
-                                            new GiantPortPermissions(tag.getInt("PortPacked"))
-                                                    .get(port);
-                                    out.accept(
-                                            Component.translatable(
-                                                    "jade.ecera.giant_port",
-                                                    EceraBridgePlatform.portName(port),
-                                                    EceraBridgePlatform.modeName(pm)));
-                                });
-            }
+        }
+        if (hitSide != null && tag.contains("PortPacked")) {
+            cornerPortForSide(hitSide)
+                    .ifPresent(
+                            port -> {
+                                PortAccessMode pm =
+                                        new GiantPortPermissions(tag.getInt("PortPacked"))
+                                                .get(port);
+                                out.accept(
+                                        Component.translatable(
+                                                "jade.ecera.giant_port",
+                                                EceraBridgePlatform.portName(port),
+                                                EceraBridgePlatform.modeName(pm)));
+                            });
         }
         if (tag.contains("InFluidId")) {
             String fid = tag.getString("InFluidId");
+            int amt = tag.getInt("InFluidAmt");
             Component label =
-                    EceraIds.MINECRAFT_WATER_ID.equals(fid)
-                            ? Component.translatable("gui.ecera.gas.water")
-                            : EceraBridgePlatform.fluidDisplayName(fid);
+                    (fid == null || fid.isEmpty() || (fluidRecycler && amt <= 0))
+                            ? Component.translatable("gui.ecera.gas.empty")
+                            : EceraIds.MINECRAFT_WATER_ID.equals(fid)
+                                    ? Component.translatable("gui.ecera.gas.water")
+                                    : EceraBridgePlatform.fluidDisplayName(fid);
             out.accept(
                     Component.translatable(
                             "jade.ecera.fluid",
                             label,
-                            tag.getInt("InFluidAmt"),
+                            amt,
                             tag.getInt("InFluidCap")));
         }
         if (tag.contains("OutFluidId")) {
@@ -1965,18 +2091,32 @@ public class GiantMachineBlockEntity extends BlockEntity
             return;
         }
         var e = core.engine;
-        out.accept(Component.translatable("top.ecera.giant_lanes", e.lastActiveTotalBatch()));
+        if (core.isFluidRecycler()) {
+            out.accept(
+                    Component.translatable(
+                            "top.ecera.giant_fluid_recycler", e.lastTickFluidDestroyedMb()));
+            out.accept(
+                    Component.translatable(
+                            "top.ecera.giant_scrap_progress",
+                            e.destroyedFluidMb(),
+                            core.machineType.spec().fluidScrapThresholdMb()));
+        } else {
+            out.accept(Component.translatable("top.ecera.giant_lanes", e.lastActiveTotalBatch()));
+        }
         if (core.usesInputFluid()) {
             String fid = core.inputFluidId();
+            int amt = e.inputFluidMb();
             Component label =
-                    EceraIds.MINECRAFT_WATER_ID.equals(fid)
-                            ? Component.translatable("gui.ecera.gas.water")
-                            : EceraBridgePlatform.fluidDisplayName(fid);
+                    (fid == null || fid.isEmpty() || (core.isFluidRecycler() && amt <= 0))
+                            ? Component.translatable("gui.ecera.gas.empty")
+                            : EceraIds.MINECRAFT_WATER_ID.equals(fid)
+                                    ? Component.translatable("gui.ecera.gas.water")
+                                    : EceraBridgePlatform.fluidDisplayName(fid);
             out.accept(
                     Component.translatable(
                             "top.ecera.fluid",
                             label,
-                            e.inputFluidMb(),
+                            amt,
                             core.configuredWaterCapacity()));
         }
         if (core.usesOutputFluid()) {

@@ -1,18 +1,26 @@
 package com.ecolera.ecera.client;
 
 import com.ecolera.ecera.bridge.EceraBridgePlatform;
+import com.ecolera.ecera.common.config.EceraConfigDefaults;
 import com.ecolera.ecera.common.config.EceraIds;
 import com.ecolera.ecera.common.giant.GiantCornerPort;
 import com.ecolera.ecera.common.giant.PortAccessMode;
 import com.ecolera.ecera.config.EceraConfig;
 import com.ecolera.ecera.giant.GiantMachineMenu;
 import com.ecolera.ecera.network.EceraNetwork;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 
 /**
  * Forge 1.20.1 256x236 sci-fi GUI screen for all 5 3x3x3 Giant Machines:
@@ -28,6 +36,8 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
 
     private static final ResourceLocation TEXTURE =
             EceraBridgePlatform.rl("textures/gui/giant_machine.png");
+    private static final ResourceLocation TEXTURE_FLUID_RECYCLER =
+            EceraBridgePlatform.rl("textures/gui/giant_fluid_recycler.png");
     private static final ResourceLocation GEAR_ICON =
             EceraBridgePlatform.rl("textures/gui/icons/port_access_gear.png");
     private static final ResourceLocation SPREAD_ICON =
@@ -100,7 +110,8 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
                         Component.translatable("gui.ecera.giant.port_access_button"),
                         mouseX,
                         mouseY);
-            } else if (isHovering(SPREAD_X, SPREAD_Y, SPREAD_SIZE, SPREAD_SIZE, mouseX, mouseY)) {
+            } else if (!menu.isFluidRecycler()
+                    && isHovering(SPREAD_X, SPREAD_Y, SPREAD_SIZE, SPREAD_SIZE, mouseX, mouseY)) {
                 graphics.renderComponentTooltip(
                         font,
                         List.of(
@@ -112,7 +123,45 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
                                 Component.translatable("gui.ecera.giant.auto_spread.hint")),
                         mouseX,
                         mouseY);
-            } else if (menu.usesWater() && isHovering(130, 25, 16, 72, mouseX, mouseY)) {
+            } else if (menu.isFluidRecycler() && isHovering(12, 23, 36, 76, mouseX, mouseY)) {
+                String fid = menu.inputFluidId();
+                Component label =
+                        (menu.waterMb() <= 0 || fid.isEmpty())
+                                ? Component.translatable("gui.ecera.gas.empty")
+                                : EceraBridgePlatform.fluidDisplayName(fid);
+                graphics.renderTooltip(
+                        font,
+                        Component.empty()
+                                .append(label)
+                                .append(
+                                        ": "
+                                                + formatNumber(menu.waterMb())
+                                                + " / "
+                                                + formatNumber(menu.waterCapacityMb())
+                                                + " mB"),
+                        mouseX,
+                        mouseY);
+            } else if (menu.isFluidRecycler() && isHovering(99, 23, 49, 16, mouseX, mouseY)) {
+                graphics.renderTooltip(
+                        font,
+                        Component.translatable(
+                                "gui.ecera.giant.fluid_rate",
+                                formatNumber(menu.lastTickFluidDestroyedMb())),
+                        mouseX,
+                        mouseY);
+            } else if (menu.isFluidRecycler() && isHovering(99, 83, 49, 16, mouseX, mouseY)) {
+                graphics.renderTooltip(
+                        font,
+                        Component.translatable(
+                                "gui.ecera.giant.scrap_progress",
+                                formatNumber(menu.destroyedFluidMb()),
+                                formatNumber(
+                                        EceraConfigDefaults.GIANT_FLUID_RECYCLER_SCRAP_MB)),
+                        mouseX,
+                        mouseY);
+            } else if (!menu.isFluidRecycler()
+                    && menu.usesWater()
+                    && isHovering(130, 25, 16, 72, mouseX, mouseY)) {
                 String fid = menu.inputFluidId();
                 Component tooltip =
                         (fid.isEmpty() || EceraIds.MINECRAFT_WATER_ID.equals(fid))
@@ -142,19 +191,9 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
-
-        // 9 independent 16x3 cyan micro-progress bars
-        for (int lane = 0; lane < 9; lane++) {
-            int bx = leftPos + BAR_X[lane % 3];
-            int by = topPos + BAR_Y[lane / 3];
-            graphics.blit(TEXTURE, bx, by, 2, 243, 16, 3);
-            int pct = menu.laneProgressPercent(lane);
-            int w = (pct * 16) / 100;
-            if (w > 0) {
-                graphics.blit(TEXTURE, bx, by, 2, 238, w, 3);
-            }
-        }
+        boolean fluidRecycler = menu.isFluidRecycler();
+        ResourceLocation bgTex = fluidRecycler ? TEXTURE_FLUID_RECYCLER : TEXTURE;
+        graphics.blit(bgTex, leftPos, topPos, 0, 0, imageWidth, imageHeight);
 
         // Central FE core column (80, 25, 14x52) filled bottom-up
         int feH = (int) Math.min(52L, (double) menu.storedFe() / menu.capacityFe() * 52.0);
@@ -163,34 +202,116 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
             graphics.fill(leftPos + 80, yBottom - feH, leftPos + 94, yBottom, 0xFF2CE6F5);
         }
 
-        // Active flow arrow at (100, 44, 24x15)
-        if (menu.activeTotalBatch() > 0) {
-            graphics.blit(TEXTURE, leftPos + 100, topPos + 44, 24, 238, 24, 15);
-        }
+        if (fluidRecycler) {
+            // Header active/idle LED inside [152, 4, 96, 11]
+            boolean active = menu.isMachineActive();
+            graphics.blit(bgTex, leftPos + 155, topPos + 6, active ? 128 : 138, 238, 8, 8);
 
-        // Water tank column for Giant Ore Washing Plant (130, 25, 16x72)
-        if (menu.usesWater()) {
+            // Wide fluid intake tank [14, 25, 32, 72]
             int wH =
                     (int)
                             Math.min(
                                     72L,
                                     ((long) menu.waterMb() * 72L) / menu.waterCapacityMb());
             if (wH > 0) {
-                int yBottom = topPos + 25 + 72;
-                graphics.fill(
-                        leftPos + 130,
-                        yBottom - wH,
-                        leftPos + 146,
-                        yBottom,
-                        0xCC2C88E6);
+                int fluidY = topPos + 25 + (72 - wH);
+                drawFluidTankColumn(graphics, menu.inputFluidRegistryId(), leftPos + 14, fluidY, 16, wH);
+                drawFluidTankColumn(graphics, menu.inputFluidRegistryId(), leftPos + 30, fluidY, 16, wH);
             }
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            for (int yOff = 0; yOff < 72; yOff += 16) {
+                int h = Math.min(16, 72 - yOff);
+                graphics.blit(bgTex, leftPos + 14, topPos + 25 + yOff, 150, 238, 4, h);
+                graphics.blit(bgTex, leftPos + 38, topPos + 25 + yOff, 158, 238, 8, h);
+            }
+            RenderSystem.disableBlend();
+
+            // Flow arrow [112, 44, 24, 15] & 100 B Scrap progress bar [103, 88, 40, 6]
+            long threshold = EceraConfigDefaults.GIANT_FLUID_RECYCLER_SCRAP_MB;
+            long accum = menu.destroyedFluidMb();
+            int arrowW =
+                    active ? Math.max(2, Math.min(24, (int) ((accum * 24L) / threshold))) : 0;
+            if (arrowW > 0) {
+                graphics.blit(bgTex, leftPos + 112, topPos + 44, 24, 238, arrowW, 15);
+            }
+            int scrapPx = Math.min(40, (int) ((accum * 40L) / threshold));
+            if (scrapPx > 0) {
+                graphics.blit(bgTex, leftPos + 103, topPos + 88, 212, 238, scrapPx, 6);
+            }
+        } else {
+            // 9 independent 16x3 cyan micro-progress bars
+            for (int lane = 0; lane < 9; lane++) {
+                int bx = leftPos + BAR_X[lane % 3];
+                int by = topPos + BAR_Y[lane / 3];
+                graphics.blit(bgTex, bx, by, 2, 243, 16, 3);
+                int pct = menu.laneProgressPercent(lane);
+                int w = (pct * 16) / 100;
+                if (w > 0) {
+                    graphics.blit(bgTex, bx, by, 2, 238, w, 3);
+                }
+            }
+
+            // Active flow arrow at (100, 44, 24x15)
+            if (menu.activeTotalBatch() > 0) {
+                graphics.blit(bgTex, leftPos + 100, topPos + 44, 24, 238, 24, 15);
+            }
+
+            // Water tank column for Giant Ore Washing Plant (130, 25, 16x72)
+            if (menu.usesWater()) {
+                int wH =
+                        (int)
+                                Math.min(
+                                        72L,
+                                        ((long) menu.waterMb() * 72L) / menu.waterCapacityMb());
+                if (wH > 0) {
+                    int yBottom = topPos + 25 + 72;
+                    graphics.fill(
+                            leftPos + 130,
+                            yBottom - wH,
+                            leftPos + 146,
+                            yBottom,
+                            0xCC2C88E6);
+                }
+            }
+
+            // Auto-spread toggle button at (102, 81)
+            boolean spreadOn = menu.isAutoSpreadEnabled();
+            boolean hoverSpread =
+                    !portPopupOpen
+                            && isHovering(
+                                    SPREAD_X, SPREAD_Y, SPREAD_SIZE, SPREAD_SIZE, mouseX, mouseY);
+            graphics.blit(
+                    bgTex,
+                    leftPos + SPREAD_X + 1,
+                    topPos + SPREAD_Y + 1,
+                    (spreadOn || hoverSpread) ? 190 : 170,
+                    237,
+                    18,
+                    18);
+            graphics.blit(
+                    SPREAD_ICON,
+                    leftPos + SPREAD_X + 2,
+                    topPos + SPREAD_Y + 2,
+                    0.0f,
+                    0.0f,
+                    16,
+                    16,
+                    16,
+                    16);
+            graphics.fill(
+                    leftPos + SPREAD_X + 15,
+                    topPos + SPREAD_Y + 3,
+                    leftPos + SPREAD_X + 18,
+                    topPos + SPREAD_Y + 6,
+                    spreadOn ? 0xFF55FFFF : 0xFF3A4654);
         }
 
         // Gear access button at (224, 114)
         boolean hoverGear =
                 !portPopupOpen && isHovering(GEAR_X, GEAR_Y, GEAR_SIZE, GEAR_SIZE, mouseX, mouseY);
         graphics.blit(
-                TEXTURE,
+                bgTex,
                 leftPos + GEAR_X + 1,
                 topPos + GEAR_Y + 1,
                 hoverGear || portPopupOpen ? 190 : 170,
@@ -199,36 +320,51 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
                 18);
         graphics.blit(
                 GEAR_ICON, leftPos + GEAR_X + 2, topPos + GEAR_Y + 2, 0.0f, 0.0f, 16, 16, 16, 16);
+    }
 
-        // Auto-spread toggle button at (102, 81)
-        boolean spreadOn = menu.isAutoSpreadEnabled();
-        boolean hoverSpread =
-                !portPopupOpen
-                        && isHovering(SPREAD_X, SPREAD_Y, SPREAD_SIZE, SPREAD_SIZE, mouseX, mouseY);
-        graphics.blit(
-                TEXTURE,
-                leftPos + SPREAD_X + 1,
-                topPos + SPREAD_Y + 1,
-                (spreadOn || hoverSpread) ? 190 : 170,
-                237,
-                18,
-                18);
-        graphics.blit(
-                SPREAD_ICON,
-                leftPos + SPREAD_X + 2,
-                topPos + SPREAD_Y + 2,
-                0.0f,
-                0.0f,
-                16,
-                16,
-                16,
-                16);
-        graphics.fill(
-                leftPos + SPREAD_X + 15,
-                topPos + SPREAD_Y + 3,
-                leftPos + SPREAD_X + 18,
-                topPos + SPREAD_Y + 6,
-                spreadOn ? 0xFF55FFFF : 0xFF3A4654);
+    private static void drawFluidTankColumn(
+            GuiGraphics graphics, int fluidRegistryId, int x, int y, int width, int height) {
+        Fluid fluid =
+                fluidRegistryId > 0
+                        ? EceraBridgePlatform.fluidByRegistryId(fluidRegistryId)
+                        : Fluids.EMPTY;
+        if (fluid == null || fluid == Fluids.EMPTY) {
+            return;
+        }
+        var ext = IClientFluidTypeExtensions.of(fluid);
+        ResourceLocation still = ext.getStillTexture();
+        if (still == null) {
+            int tint = ext.getTintColor();
+            graphics.fill(x, y, x + width, y + height, tint == 0 ? 0xCC2C88E6 : tint);
+            return;
+        }
+        var sprite =
+                Minecraft.getInstance()
+                        .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                        .apply(still);
+        int tint = ext.getTintColor();
+        if (tint == 0) {
+            tint = 0xFFFFFFFF;
+        }
+        float a = ((tint >>> 24) & 0xFF) / 255.0f;
+        float r = ((tint >>> 16) & 0xFF) / 255.0f;
+        float g = ((tint >>> 8) & 0xFF) / 255.0f;
+        float b = (tint & 0xFF) / 255.0f;
+        if (a <= 0.0f) {
+            a = 1.0f;
+        }
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        graphics.enableScissor(x, y, x + width, y + height);
+        graphics.setColor(r, g, b, a);
+        for (int drawY = y + height - 16; drawY > y - 16; drawY -= 16) {
+            for (int drawX = x; drawX < x + width; drawX += 16) {
+                graphics.blit(drawX, drawY, 0, 16, 16, sprite);
+            }
+        }
+        graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+        graphics.disableScissor();
+        RenderSystem.disableBlend();
     }
 
     @Override
@@ -238,6 +374,89 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
         graphics.pose().pushPose();
         graphics.pose().scale(0.7f, 0.7f, 1.0f);
         // Header status LCD (152, 4)
+        if (menu.isFluidRecycler()) {
+            graphics.drawString(
+                    font,
+                    menu.inputLimit() + " FE/t",
+                    (int) (166 / 0.7f),
+                    (int) (6 / 0.7f),
+                    0x7BE8FF,
+                    false);
+
+            // Live destruction rate LCD [99, 23, 49, 16] & FE draw LCD [99, 64, 49, 15]
+            graphics.drawString(
+                    font,
+                    formatFluidRate(menu.lastTickFluidDestroyedMb()),
+                    (int) (102 / 0.7f),
+                    (int) (28 / 0.7f),
+                    0x8DF0FF,
+                    false);
+            graphics.drawString(
+                    font,
+                    formatCompact(menu.feDrawPerTick()) + " FE/t",
+                    (int) (102 / 0.7f),
+                    (int) (68 / 0.7f),
+                    0xFFE070,
+                    false);
+
+            // Expanded Telemetry LCD [10, 105, 138, 40]
+            int tx = (int) (13 / 0.7f);
+            graphics.drawString(
+                    font,
+                    "FE: "
+                            + formatCompact(menu.storedFe())
+                            + " / "
+                            + formatCompact(menu.capacityFe()),
+                    tx,
+                    (int) (109 / 0.7f),
+                    0x8DF0FF,
+                    false);
+            String fid = menu.inputFluidId();
+            String fluidLabel =
+                    (menu.waterMb() <= 0 || fid.isEmpty())
+                            ? Component.translatable("gui.ecera.gas.empty").getString()
+                            : EceraBridgePlatform.fluidDisplayName(fid).getString();
+            graphics.drawString(
+                    font,
+                    fluidLabel
+                            + ": "
+                            + formatCompactMb(menu.waterMb())
+                            + " / "
+                            + formatCompactMb(menu.waterCapacityMb()),
+                    tx,
+                    (int) (120 / 0.7f),
+                    0x62C8FF,
+                    false);
+            graphics.drawString(
+                    font,
+                    Component.translatable(
+                            "gui.ecera.giant.scrap_progress",
+                            formatNumber(menu.destroyedFluidMb()),
+                            formatNumber(EceraConfigDefaults.GIANT_FLUID_RECYCLER_SCRAP_MB)),
+                    tx,
+                    (int) (131 / 0.7f),
+                    0x7FFFB0,
+                    false);
+
+            // Port summary LCD (153, 105)
+            int px = (int) (156 / 0.7f);
+            graphics.drawString(
+                    font,
+                    Component.translatable("gui.ecera.giant.port_access_button"),
+                    px,
+                    (int) (109 / 0.7f),
+                    0x8DF0FF,
+                    false);
+            int enabled = 0;
+            for (GiantCornerPort p : GiantCornerPort.values()) {
+                if (menu.portMode(p).connects()) {
+                    enabled++;
+                }
+            }
+            graphics.drawString(font, enabled + " / 8 ON", px, (int) (122 / 0.7f), 0x7FFFB0, false);
+            graphics.pose().popPose();
+            return;
+        }
         graphics.drawString(
                 font,
                 Component.translatable("gui.ecera.giant.formed"),
@@ -443,11 +662,49 @@ public final class GiantMachineScreen extends AbstractContainerScreen<GiantMachi
                 portPopupOpen = true;
                 return true;
             }
-            if (isHovering(SPREAD_X, SPREAD_Y, SPREAD_SIZE, SPREAD_SIZE, mouseX, mouseY)) {
+            if (!menu.isFluidRecycler()
+                    && isHovering(SPREAD_X, SPREAD_Y, SPREAD_SIZE, SPREAD_SIZE, mouseX, mouseY)) {
                 EceraNetwork.sendGiantAutoSpreadToggle(menu.pos());
                 return true;
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private static String formatNumber(long n) {
+        return String.format(Locale.ROOT, "%,d", n);
+    }
+
+    private static String formatCompact(long n) {
+        if (n >= 1_000_000) {
+            return String.format(Locale.ROOT, "%.1fM", n / 1_000_000.0);
+        }
+        if (n >= 10_000) {
+            return String.format(Locale.ROOT, "%.1fk", n / 1_000.0);
+        }
+        return String.valueOf(n);
+    }
+
+    private static String formatFluidRate(int mbPerTick) {
+        if (mbPerTick <= 0) {
+            return "0 B/t";
+        }
+        if (mbPerTick >= 100_000) {
+            return String.format(Locale.ROOT, "%.0f B/t", mbPerTick / 1_000.0);
+        }
+        if (mbPerTick >= 1_000) {
+            return String.format(Locale.ROOT, "%.1f B/t", mbPerTick / 1_000.0);
+        }
+        return mbPerTick + " mB/t";
+    }
+
+    private static String formatCompactMb(int mb) {
+        if (mb >= 10_000) {
+            if (mb % 1_000 == 0) {
+                return formatNumber(mb / 1_000) + " B";
+            }
+            return String.format(Locale.ROOT, "%.1f B", mb / 1_000.0);
+        }
+        return formatNumber(mb) + " mB";
     }
 }

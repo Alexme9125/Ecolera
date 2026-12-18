@@ -12,6 +12,8 @@ import com.ecolera.ecera.rules.WorldRules;
 import com.ecolera.ecera.solar.EceraDataSync;
 import com.ecolera.ecera.solar.MolecularTransformerScreen;
 import com.ecolera.ecera.solar.SolarKineticModule;
+import java.util.Collection;
+import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -20,6 +22,8 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.drawable.IDrawableAnimated;
 import mezz.jei.api.gui.drawable.IDrawableStatic;
+import mezz.jei.api.gui.handlers.IGuiClickableArea;
+import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.neoforge.NeoForgeTypes;
@@ -182,8 +186,20 @@ public final class EceraJeiPlugin implements IModPlugin {
                 CultureIncubatorScreen.class, 64, 46, 24, 15, CULTURE_TYPE);
         registration.addRecipeClickArea(
                 OrganicFermenterScreen.class, 64, 44, 24, 15, FERMENTER_TYPE);
-        registration.addRecipeClickArea(
-                GiantMachineScreen.class, 100, 44, 24, 15, GIANT_MACHINE_TYPE);
+        registration.addGuiContainerHandler(
+                GiantMachineScreen.class,
+                new IGuiContainerHandler<>() {
+                    @Override
+                    public Collection<IGuiClickableArea> getGuiClickableAreas(
+                            GiantMachineScreen screen, double guiMouseX, double guiMouseY) {
+                        return List.of(
+                                screen.getMenu().isFluidRecycler()
+                                        ? IGuiClickableArea.createBasic(
+                                                112, 44, 24, 15, GIANT_MACHINE_TYPE)
+                                        : IGuiClickableArea.createBasic(
+                                                100, 44, 24, 15, GIANT_MACHINE_TYPE));
+                    }
+                });
     }
 
     private static ResourceLocation rl(String path) {

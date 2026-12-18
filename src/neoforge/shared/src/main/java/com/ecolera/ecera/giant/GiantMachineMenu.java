@@ -33,9 +33,11 @@ public final class GiantMachineMenu extends EceraMenuBase {
     // 26..27 : water mB (low16, high16)
     // 28..29 : water capacity mB (low16, high16)
     // 30     : packed 16-bit GiantPortPermissions
-    // 31     : flags bit0=usesInputFluid, bit1=active, bit2=autoSpreadInputs
+    // 31     : flags bit0=usesInputFluid, bit1=active, bit2=autoSpreadInputs, bit3=isFluidRecycler
     // 32     : input fluid registry ID (0 when none)
-    private static final int DATA_COUNT = 50;
+    // 50..51 : fluid recycler destroyedFluidMb (low16, high16)
+    // 52..53 : fluid recycler lastTickFluidDestroyedMb (low16, high16)
+    private static final int DATA_COUNT = 54;
 
     private static final int[][] INPUT_COORDS = {
         {13, 25}, {33, 25}, {53, 25},
@@ -57,6 +59,7 @@ public final class GiantMachineMenu extends EceraMenuBase {
     private final ContainerData data;
     private final BlockPos corePos;
     private final boolean initialUsesWater;
+    private final boolean initialFluidRecycler;
     private final GiantUnitBlockEntity serverCore;
 
     public GiantMachineMenu(int containerId, Inventory playerInventory, GiantUnitBlockEntity core) {
@@ -67,6 +70,7 @@ public final class GiantMachineMenu extends EceraMenuBase {
                 createServerData(core),
                 core.getBlockPos(),
                 core.usesInputFluid(),
+                core.isFluidRecycler(),
                 core);
     }
 
@@ -75,6 +79,7 @@ public final class GiantMachineMenu extends EceraMenuBase {
         BlockPos pos = buf.readBlockPos();
         boolean usesInputFluid = false;
         boolean usesAnyFluid = false;
+        boolean fluidRecycler = false;
 
         GiantUnitBlockEntity clientBe = null;
         if (playerInventory.player.level().getBlockEntity(pos)
@@ -82,10 +87,17 @@ public final class GiantMachineMenu extends EceraMenuBase {
             clientBe = be;
             usesInputFluid = be.usesInputFluid();
             usesAnyFluid = be.usesAnyFluid();
-
+            fluidRecycler = be.isFluidRecycler();
+        } else if (playerInventory.player.level().getBlockState(pos).getBlock()
+                instanceof GiantUnitBlock unit) {
+            var spec = unit.machineType().spec();
+            usesInputFluid = spec.usesInputFluid();
+            usesAnyFluid = spec.usesInputFluid() || spec.usesOutputFluid();
+            fluidRecycler = spec.isFluidRecycler();
         }
         final boolean fluidInFlag = usesInputFluid;
         final boolean anyFluidFlag = usesAnyFluid;
+        final boolean fluidRecyclerFlag = fluidRecycler;
 
         final GiantUnitBlockEntity resolvedClientBe = clientBe;
         SimpleContainer clientContainer =
@@ -99,7 +111,7 @@ public final class GiantMachineMenu extends EceraMenuBase {
                                 && slot
                                         < GiantUnitBlockEntity.INPUT_START
                                                 + GiantUnitBlockEntity.INPUT_COUNT) {
-                            return true;
+                            return !fluidRecyclerFlag;
                         }
                         if (slot == GiantUnitBlockEntity.SLOT_BATTERY) {
                             return FeItems.canDischarge(stack)
@@ -117,7 +129,9 @@ public final class GiantMachineMenu extends EceraMenuBase {
                                             stack,
                                             resolvedClientBe != null
                                                     ? resolvedClientBe::matchesInputFluid
-                                                    : GiantGasPlatform::isWaterFluid);
+                                                    : (fluidRecyclerFlag
+                                                            ? fid -> fid != null && !fid.isEmpty()
+                                                            : GiantGasPlatform::isWaterFluid));
                         }
                         return false;
                     }
@@ -129,6 +143,7 @@ public final class GiantMachineMenu extends EceraMenuBase {
                 new SimpleContainerData(DATA_COUNT),
                 pos,
                 usesInputFluid,
+                fluidRecycler,
                 null);
     }
 
@@ -139,22 +154,36 @@ public final class GiantMachineMenu extends EceraMenuBase {
             ContainerData data,
             BlockPos corePos,
             boolean initialUsesWater,
+            boolean initialFluidRecycler,
             GiantUnitBlockEntity serverCore) {
         super(GiantGasModule.GIANT_MACHINE_MENU.get(), containerId);
         this.container = container;
         this.data = data;
         this.corePos = corePos.immutable();
         this.initialUsesWater = initialUsesWater;
+        this.initialFluidRecycler = initialFluidRecycler;
         this.serverCore = serverCore;
 
-        // 0..8: 3x3 Input slots
+        // 0..8: 3x3 Input slots (hidden & disabled on Giant Fluid Recycler to keep slot indices stable)
         for (int i = 0; i < GiantUnitBlockEntity.INPUT_COUNT; i++) {
             final int slotIdx = GiantUnitBlockEntity.INPUT_START + i;
+            int sx = initialFluidRecycler ? -2000 : INPUT_COORDS[i][0];
+            int sy = initialFluidRecycler ? -2000 : INPUT_COORDS[i][1];
             addSlot(
-                    new Slot(container, slotIdx, INPUT_COORDS[i][0], INPUT_COORDS[i][1]) {
+                    new Slot(container, slotIdx, sx, sy) {
                         @Override
                         public boolean mayPlace(ItemStack stack) {
-                            return container.canPlaceItem(slotIdx, stack);
+                            return !isFluidRecycler() && container.canPlaceItem(slotIdx, stack);
+                        }
+
+                        @Override
+                        public boolean mayPickup(Player player) {
+                            return !isFluidRecycler();
+                        }
+
+                        @Override
+                        public boolean isActive() {
+                            return !isFluidRecycler();
                         }
                     });
         }
@@ -192,9 +221,13 @@ public final class GiantMachineMenu extends EceraMenuBase {
                     });
         }
 
-        // 23..24: Ore Washer water container input & return slots (active only on water-using giant machines)
+        // 23..24: Fluid container input & return slots (repositioned for Giant Fluid Recycler)
+        int containerInX = initialFluidRecycler ? 53 : 130;
+        int containerInY = initialFluidRecycler ? 25 : 106;
+        int containerOutX = initialFluidRecycler ? 53 : 130;
+        int containerOutY = initialFluidRecycler ? 73 : 126;
         addSlot(
-                new Slot(container, GiantUnitBlockEntity.SLOT_WASHER_IN, 130, 106) {
+                new Slot(container, GiantUnitBlockEntity.SLOT_WASHER_IN, containerInX, containerInY) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return usesWater()
@@ -208,7 +241,7 @@ public final class GiantMachineMenu extends EceraMenuBase {
                     }
                 });
         addSlot(
-                new Slot(container, GiantUnitBlockEntity.SLOT_WASHER_OUT, 130, 126) {
+                new Slot(container, GiantUnitBlockEntity.SLOT_WASHER_OUT, containerOutX, containerOutY) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return false;
@@ -257,11 +290,20 @@ public final class GiantMachineMenu extends EceraMenuBase {
                     case 31 ->
                             (core.usesInputFluid() ? 1 : 0)
                                     | (eng.isActive() ? 2 : 0)
-                                    | (eng.isAutoSpreadInputs() ? 4 : 0);
+                                    | (eng.isAutoSpreadInputs() ? 4 : 0)
+                                    | (core.isFluidRecycler() ? 8 : 0);
                     case 32 ->
                             core.usesInputFluid()
                                     ? GiantGasPlatform.fluidRegistryId(core.inputFluidId())
                                     : 0;
+                    case 50 ->
+                            EceraSyncData.low16(
+                                    (int) Math.min(Integer.MAX_VALUE, eng.destroyedFluidMb()));
+                    case 51 ->
+                            EceraSyncData.high16(
+                                    (int) Math.min(Integer.MAX_VALUE, eng.destroyedFluidMb()));
+                    case 52 -> EceraSyncData.low16(eng.lastTickFluidDestroyedMb());
+                    case 53 -> EceraSyncData.high16(eng.lastTickFluidDestroyedMb());
                     default -> 0;
                 };
             }
@@ -342,8 +384,8 @@ public final class GiantMachineMenu extends EceraMenuBase {
                         GiantUnitBlockEntity.SLOT_BATTERY + 1,
                         false);
             }
-            // 4. 3x3 Input lanes
-            if (!stack.isEmpty()) {
+            // 4. 3x3 Input lanes (standard item-processing giant machines only)
+            if (!stack.isEmpty() && !isFluidRecycler()) {
                 int beforeInputMove = stack.getCount();
                 moveItemStackTo(
                         stack,
@@ -449,5 +491,17 @@ public final class GiantMachineMenu extends EceraMenuBase {
 
     public boolean isAutoSpreadEnabled() {
         return (data.get(31) & 4) != 0;
+    }
+
+    public boolean isFluidRecycler() {
+        return initialFluidRecycler || (data.get(31) & 8) != 0;
+    }
+
+    public long destroyedFluidMb() {
+        return Math.max(0L, EceraSyncData.unpack32(data.get(50), data.get(51)));
+    }
+
+    public int lastTickFluidDestroyedMb() {
+        return Math.max(0, EceraSyncData.unpack32(data.get(52), data.get(53)));
     }
 }

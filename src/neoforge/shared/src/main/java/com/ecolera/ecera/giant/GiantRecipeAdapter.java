@@ -116,6 +116,32 @@ public interface GiantRecipeAdapter {
         return OreWasherAdapter.INSTANCE;
     }
 
+    /**
+     * Fluid-only Giant Fluid Recycler adapter: accepts no item-lane inputs because destruction
+     * operates continuously on the internal fluid tank and emits {@code mhera:scrap}.
+     */
+    static GiantRecipeAdapter fluidRecycler() {
+        return FluidRecyclerAdapter.INSTANCE;
+    }
+
+    /** Sentinel adapter for fluid-only giant recyclers that have no item-lane recipes. */
+    final class FluidRecyclerAdapter implements GiantRecipeAdapter {
+
+        static final FluidRecyclerAdapter INSTANCE = new FluidRecyclerAdapter();
+
+        private FluidRecyclerAdapter() {}
+
+        @Override
+        public boolean acceptsInput(ServerLevel level, ItemStack stack) {
+            return false;
+        }
+
+        @Override
+        public Result resolve(ServerLevel level, ItemStack input) {
+            return null;
+        }
+    }
+
     /** Live Machinera Ore Washer recipe resolver backed by {@link WorkshopRecipeRegistry}. */
     final class OreWasherAdapter implements GiantRecipeAdapter {
 

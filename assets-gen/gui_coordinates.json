@@ -1209,6 +1209,406 @@
       ]
     }
   },
+  "giant_fluid_recycler": {
+    "texture": "ecera:textures/gui/giant_fluid_recycler.png",
+    "panel": [
+      0,
+      0,
+      256,
+      236
+    ],
+    "header_status_lcd": [
+      152,
+      4,
+      96,
+      11
+    ],
+    "fluid_intake_chamber": [
+      9,
+      21,
+      64,
+      79
+    ],
+    "fluid_tank": {
+      "frame": [
+        12,
+        23,
+        36,
+        76
+      ],
+      "fluid": [
+        14,
+        25,
+        32,
+        72
+      ]
+    },
+    "container_in_slot": {
+      "frame": [
+        52,
+        24,
+        18,
+        18
+      ],
+      "item": [
+        53,
+        25
+      ]
+    },
+    "drain_chevron": [
+      57,
+      46,
+      8,
+      22
+    ],
+    "container_out_slot": {
+      "frame": [
+        52,
+        72,
+        18,
+        18
+      ],
+      "item": [
+        53,
+        73
+      ]
+    },
+    "eu_core_bar": [
+      80,
+      25,
+      14,
+      52
+    ],
+    "battery_slot": {
+      "frame": [
+        78,
+        82,
+        18,
+        18
+      ],
+      "item": [
+        79,
+        83
+      ]
+    },
+    "rate_lcd": [
+      99,
+      23,
+      49,
+      16
+    ],
+    "flow_arrow_pos": [
+      112,
+      44,
+      24,
+      15
+    ],
+    "eu_draw_lcd": [
+      99,
+      64,
+      49,
+      15
+    ],
+    "scrap_accumulator_frame": [
+      99,
+      83,
+      49,
+      16
+    ],
+    "scrap_bar_pos": [
+      103,
+      88,
+      40,
+      6
+    ],
+    "telemetry_lcd": [
+      10,
+      105,
+      138,
+      40
+    ],
+    "output_slots": [
+      {
+        "index": 0,
+        "frame": [
+          156,
+          24,
+          18,
+          18
+        ],
+        "item": [
+          157,
+          25
+        ]
+      },
+      {
+        "index": 1,
+        "frame": [
+          176,
+          24,
+          18,
+          18
+        ],
+        "item": [
+          177,
+          25
+        ]
+      },
+      {
+        "index": 2,
+        "frame": [
+          196,
+          24,
+          18,
+          18
+        ],
+        "item": [
+          197,
+          25
+        ]
+      },
+      {
+        "index": 3,
+        "frame": [
+          156,
+          48,
+          18,
+          18
+        ],
+        "item": [
+          157,
+          49
+        ]
+      },
+      {
+        "index": 4,
+        "frame": [
+          176,
+          48,
+          18,
+          18
+        ],
+        "item": [
+          177,
+          49
+        ]
+      },
+      {
+        "index": 5,
+        "frame": [
+          196,
+          48,
+          18,
+          18
+        ],
+        "item": [
+          197,
+          49
+        ]
+      },
+      {
+        "index": 6,
+        "frame": [
+          156,
+          72,
+          18,
+          18
+        ],
+        "item": [
+          157,
+          73
+        ]
+      },
+      {
+        "index": 7,
+        "frame": [
+          176,
+          72,
+          18,
+          18
+        ],
+        "item": [
+          177,
+          73
+        ]
+      },
+      {
+        "index": 8,
+        "frame": [
+          196,
+          72,
+          18,
+          18
+        ],
+        "item": [
+          197,
+          73
+        ]
+      }
+    ],
+    "upgrade_slots": [
+      {
+        "index": 0,
+        "frame": [
+          225,
+          24,
+          18,
+          18
+        ],
+        "item": [
+          226,
+          25
+        ]
+      },
+      {
+        "index": 1,
+        "frame": [
+          225,
+          44,
+          18,
+          18
+        ],
+        "item": [
+          226,
+          45
+        ]
+      },
+      {
+        "index": 2,
+        "frame": [
+          225,
+          64,
+          18,
+          18
+        ],
+        "item": [
+          226,
+          65
+        ]
+      },
+      {
+        "index": 3,
+        "frame": [
+          225,
+          84,
+          18,
+          18
+        ],
+        "item": [
+          226,
+          85
+        ]
+      }
+    ],
+    "port_summary_lcd": [
+      153,
+      105,
+      64,
+      40
+    ],
+    "port_access_button": [
+      224,
+      114,
+      20,
+      20
+    ],
+    "player_inventory": {
+      "top_left_item": [
+        48,
+        152
+      ],
+      "hotbar_item": [
+        48,
+        210
+      ]
+    },
+    "sprites": {
+      "micro_progress_fill": [
+        2,
+        238,
+        16,
+        3
+      ],
+      "micro_progress_bg": [
+        2,
+        243,
+        16,
+        3
+      ],
+      "flow_arrow_fill": [
+        24,
+        238,
+        24,
+        15
+      ],
+      "eu_segment_fill": [
+        52,
+        238,
+        14,
+        16
+      ],
+      "port_full_icon": [
+        70,
+        238,
+        12,
+        12
+      ],
+      "port_input_icon": [
+        84,
+        238,
+        12,
+        12
+      ],
+      "port_output_icon": [
+        98,
+        238,
+        12,
+        12
+      ],
+      "port_blocked_icon": [
+        112,
+        238,
+        12,
+        12
+      ],
+      "led_active": [
+        128,
+        238,
+        8,
+        8
+      ],
+      "led_idle": [
+        138,
+        238,
+        8,
+        8
+      ],
+      "tank_scale_overlay": [
+        150,
+        238,
+        16,
+        16
+      ],
+      "gear_button_bg": [
+        170,
+        237,
+        18,
+        18
+      ],
+      "gear_button_hover": [
+        190,
+        237,
+        18,
+        18
+      ],
+      "scrap_bar_fill": [
+        212,
+        238,
+        40,
+        6
+      ]
+    }
+  },
   "water_gas_machine": {
     "texture": "ecera:textures/gui/water_gas_machine.png",
     "panel": [

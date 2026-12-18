@@ -2,6 +2,7 @@ package com.ecolera.ecera.giant;
 
 import com.ecolera.ecera.Ecolera;
 import com.machinera.mhera.gui.DeviceScreen;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -144,6 +145,8 @@ public abstract class EceraScreenBase<M extends AbstractContainerMenu> extends D
                 if (width <= 0 || height <= 0) {
                     return;
                 }
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
                 graphics.blit(
                         texture(texturePath),
                         originX + x,
@@ -154,6 +157,7 @@ public abstract class EceraScreenBase<M extends AbstractContainerMenu> extends D
                         height,
                         textureWidth,
                         textureHeight);
+                RenderSystem.disableBlend();
             }
 
             @Override
@@ -180,6 +184,9 @@ public abstract class EceraScreenBase<M extends AbstractContainerMenu> extends D
                                 .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
                                 .apply(still);
                 int tint = ext.getTintColor();
+                if (tint == 0) {
+                    tint = 0xFFFFFFFF;
+                }
                 float a = ((tint >>> 24) & 0xFF) / 255.0F;
                 float r = ((tint >>> 16) & 0xFF) / 255.0F;
                 float g = ((tint >>> 8) & 0xFF) / 255.0F;
@@ -187,7 +194,18 @@ public abstract class EceraScreenBase<M extends AbstractContainerMenu> extends D
                 if (a <= 0.0F) {
                     a = 1.0F;
                 }
-                graphics.blit(originX + x, originY + y, 0, width, height, sprite, r, g, b, a);
+                int px = originX + x;
+                int py = originY + y;
+                RenderSystem.enableBlend();
+                RenderSystem.defaultBlendFunc();
+                graphics.enableScissor(px, py, px + width, py + height);
+                for (int drawY = py + height - 16; drawY > py - 16; drawY -= 16) {
+                    for (int drawX = px; drawX < px + width; drawX += 16) {
+                        graphics.blit(drawX, drawY, 0, 16, 16, sprite, r, g, b, a);
+                    }
+                }
+                graphics.disableScissor();
+                RenderSystem.disableBlend();
             }
 
             @Override

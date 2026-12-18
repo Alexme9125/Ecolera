@@ -27,6 +27,9 @@ public record GiantFluidSpec(
     /** Sentinel indicating a Giant Machine does not use a fluid tank on this channel. */
     public static final GiantFluidSpec NONE = new GiantFluidSpec("", "", 0, 0);
 
+    /** Wildcard tag token matching any non-empty registered fluid. */
+    public static final String ANY_FLUID_WILDCARD = "*";
+
     public GiantFluidSpec {
         fluidId = fluidId == null ? "" : fluidId.trim();
         fluidTag = normalizeTag(fluidTag);
@@ -49,9 +52,22 @@ public record GiantFluidSpec(
         return new GiantFluidSpec(EceraIds.MINECRAFT_WATER_ID, "minecraft:water", tankCapacityMb, perOperationMb);
     }
 
+    /** Creates a wildcard fluid specification accepting any non-empty fluid (e.g. Giant Fluid Recycler). */
+    public static GiantFluidSpec any(int tankCapacityMb, int perOperationMb) {
+        if (tankCapacityMb <= 0 || perOperationMb <= 0) {
+            return NONE;
+        }
+        return new GiantFluidSpec("", ANY_FLUID_WILDCARD, tankCapacityMb, perOperationMb);
+    }
+
     /** Returns {@code true} if this fluid channel is active. */
     public boolean isPresent() {
         return tankCapacityMb > 0 && perOperationMb > 0 && (!fluidId.isEmpty() || !fluidTag.isEmpty());
+    }
+
+    /** Returns {@code true} if this fluid spec accepts any non-empty registered fluid. */
+    public boolean isAnyFluid() {
+        return isPresent() && ANY_FLUID_WILDCARD.equals(fluidTag);
     }
 
     /** Returns {@code true} if this fluid spec represents vanilla/tagged water. */
@@ -75,6 +91,9 @@ public record GiantFluidSpec(
             String candidateFluidId, String commonTagNamespace, Predicate<String> hasFluidTag) {
         if (!isPresent() || candidateFluidId == null || candidateFluidId.isEmpty()) {
             return false;
+        }
+        if (isAnyFluid()) {
+            return true;
         }
         if (!fluidId.isEmpty() && fluidId.equals(candidateFluidId)) {
             return true;

@@ -71,6 +71,25 @@ public enum GiantMachineKind {
             EceraConfigDefaults.GIANT_ORE_WASHER_TANK_CAPACITY_MB,
             EceraConfigDefaults.GIANT_ORE_WASHER_WATER_PER_OP_MB,
             0
+    )),
+
+    /**
+     * Giant Fluid Recycler: destroys up to 27,000 mB/t (27 B/t) of any fluid at 108 FE/t base
+     * (27 x 4 FE/t), emitting 1 Scrap per 100,000 mB (100 B) actually destroyed.
+     */
+    FLUID_RECYCLER(new GiantMachineSpec(
+            "fluid_recycler",
+            EceraIds.GIANT_FLUID_RECYCLER_UNIT,
+            EceraIds.MHERA_FLUID_RECYCLER,
+            1,
+            EceraConfigDefaults.GIANT_FLUID_RECYCLER_FE_PER_UNIT,
+            EceraConfigDefaults.GIANT_BASE_TIER,
+            0,
+            EceraConfigDefaults.GIANT_FLUID_RECYCLER_SCRAP_MB,
+            GiantFluidSpec.any(
+                    EceraConfigDefaults.GIANT_FLUID_RECYCLER_TANK_CAPACITY_MB,
+                    EceraConfigDefaults.GIANT_FLUID_RECYCLER_MB_PER_UNIT_PER_TICK),
+            GiantFluidSpec.NONE
     ));
 
     private final GiantMachineSpec spec;

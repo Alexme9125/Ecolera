@@ -136,10 +136,15 @@ class MachineraBridgeIntegrationTest {
         MheraRecipeViewerApi.registerCatalyst("recycler", "ecera:" + EceraIds.GIANT_RECYCLER_UNIT);
         MheraRecipeViewerApi.registerCatalyst("extractor", "ecera:" + EceraIds.GIANT_EXTRACTOR_UNIT);
         MheraRecipeViewerApi.registerCatalyst("ore_washer", "ecera:" + EceraIds.GIANT_ORE_WASHER_UNIT);
+        MheraRecipeViewerApi.registerCatalyst(
+                "fluid_recycler", "ecera:" + EceraIds.GIANT_FLUID_RECYCLER_UNIT);
         MheraRecipeViewerApi.registerCatalyst("smelting", "ecera:" + EceraIds.GAS_FURNACE);
 
         assertTrue(MheraRecipeViewerApi.catalystsFor("macerator").contains("ecera:giant_macerator_unit"));
         assertTrue(MheraRecipeViewerApi.catalystsFor("ore_washer").contains("ecera:giant_ore_washer_unit"));
+        assertTrue(
+                MheraRecipeViewerApi.catalystsFor("fluid_recycler")
+                        .contains("ecera:giant_fluid_recycler_unit"));
         assertTrue(MheraRecipeViewerApi.catalystsFor("smelting").contains("ecera:gas_furnace"));
     }
 
