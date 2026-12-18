@@ -86,7 +86,7 @@ The creative quantum generator and giant energy hub remain available. Existing s
 
 ## Fusion reactor
 
-Craft a Fusion Reactor Core with a Generator in the middle of the crafting grid to earn “Toward the Dream”. Build a solid 5×5×5 cube with the core at its center. Place a Fusion Control Hub at each corner and three Electromagnetic Frames between each pair of adjacent corners. Fill the remaining 80 positions with transparent casings, including all 26 spaces around the core.
+Craft a Fusion Reactor Core with a Generator in the middle of the crafting grid to earn “Toward the Dream”. Build a hollow 5×5×5 cube with the core at its center and the 26 spaces around it left empty as air. Place a Fusion Control Hub at each corner and three Electromagnetic Frames between each pair of adjacent corners. Fill the central 3×3 square of each outer face with transparent casings, for 54 casings in total.
 
 1. Process sulfur dust, hydrogen and water in Machinera’s Heated Chemical Reaction Pool for heavy water. Use heavy water as a moderator in a running Nuclear Reactor and collect superheavy water. Electrolyze each water grade separately, then mix equal volumes of deuterium and tritium in a Chemical Reaction Pool at room temperature.
 2. Open any corner hub. All eight share the fuel, water and steam tanks and a 200,000,000 FE buffer. Each hub accepts up to 131,072 FE/t. Supply fusion fuel and water or distilled water, select a steam type and ignite. The five-second ignition pulse costs 100,000,000 FE. A stopped reactor can return unused FE to the grid.

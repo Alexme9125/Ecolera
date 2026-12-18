@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "To assemble a 5x5x5 fusion reactor, place the core at the exact center, one §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> at each of the eight corners, and three §<link;ecera:electromagnetic_frame#overview;Electromagnetic Frame> blocks along each edge between corners. Fill all 80 remaining spaces with §<link;ecera:fusion_casing#overview;Fusion Reactor Casing>, leaving no hollow spaces around the core."
+          "text": "To assemble a hollow 5x5x5 fusion reactor, place the core at the exact center, one §<link;ecera:fusion_control_hub#overview;Fusion Control Hub> at each of the eight corners, three §<link;ecera:electromagnetic_frame#overview;Electromagnetic Frame> blocks along each edge between corners, and a 3x3 square of §<link;ecera:fusion_casing#overview;Fusion Reactor Casing> in the middle of each outer face (54 casings total). Leave all 26 spaces around the core empty as air."
         },
         {
           "type": "paragraph",

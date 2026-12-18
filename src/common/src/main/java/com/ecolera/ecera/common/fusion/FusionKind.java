@@ -14,7 +14,7 @@ public enum FusionKind {
         this.path = path;
     }
 
-    /** Required material at an offset from the core, including the transparent inner volume. */
+    /** Required part at an offset from the core, or null for the 26 air spaces around it. */
     public static FusionKind at(int x, int y, int z) {
         if (Math.abs(x) > 2 || Math.abs(y) > 2 || Math.abs(z) > 2)
             throw new IllegalArgumentException();
@@ -23,7 +23,7 @@ public enum FusionKind {
                 (Math.abs(x) == 2 ? 1 : 0)
                         + (Math.abs(y) == 2 ? 1 : 0)
                         + (Math.abs(z) == 2 ? 1 : 0);
-        return n == 3 ? HUB : n == 2 ? FRAME : SHELL;
+        return n == 3 ? HUB : n == 2 ? FRAME : n == 1 ? SHELL : null;
     }
 
     /** Frames and glass need no ticking entity. */

@@ -391,7 +391,7 @@
   "tooltip.ecera.advanced_steam_kinetic_generator": "1,048,576 KU/t",
   "advancements.ecera.energy.fusion.title": "向梦进发",
   "advancements.ecera.energy.fusion.description": "获得热核反应堆核心。",
-  "gui.ecera.fusion.incomplete": "热核反应堆未成型，请检查核心、框架、外壳和八角枢纽。",
+  "gui.ecera.fusion.incomplete": "热核反应堆未成型，请检查核心、内部留空、框架、外壳和八角枢纽。",
   "gui.ecera.fusion.phase0": "待机",
   "gui.ecera.fusion.phase1": "激光点火",
   "gui.ecera.fusion.phase2": "运行中",

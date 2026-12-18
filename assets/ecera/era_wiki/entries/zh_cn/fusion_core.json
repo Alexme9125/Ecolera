@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "搭建 5×5×5 热核反应堆时，需将热核反应堆核心放在正中央，在 8 个角各放置 1 个 §<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>，并在每条棱的两角之间放置 3 个 §<link;ecera:electromagnetic_frame#overview;电磁框架>。其余 80 格（包括核心四周）必须全部用 §<link;ecera:fusion_casing#overview;热核反应堆外壳> 填实，不能留空。"
+          "text": "搭建中空 5×5×5 热核反应堆时，需将热核反应堆核心放在正中央，在 8 个角各放置 1 个 §<link;ecera:fusion_control_hub#overview;热核反应控制枢纽>，在每条棱的两角之间放置 3 个 §<link;ecera:electromagnetic_frame#overview;电磁框架>，并在六个外表面中央各填入 3×3 块 §<link;ecera:fusion_casing#overview;热核反应堆外壳>（共 54 块）。核心周围的 26 格必须保持为空气，不能填充任何方块。"
         },
         {
           "type": "paragraph",

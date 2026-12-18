@@ -391,7 +391,7 @@
   "tooltip.ecera.advanced_steam_kinetic_generator": "1,048,576 KU/t",
   "advancements.ecera.energy.fusion.title": "Toward the Dream",
   "advancements.ecera.energy.fusion.description": "Obtain a Fusion Reactor Core.",
-  "gui.ecera.fusion.incomplete": "Incomplete fusion reactor. Check the core, edges, casing and eight corners.",
+  "gui.ecera.fusion.incomplete": "Incomplete fusion reactor. Check the core, hollow interior, edges, casing and eight corners.",
   "gui.ecera.fusion.phase0": "Standby",
   "gui.ecera.fusion.phase1": "Igniting",
   "gui.ecera.fusion.phase2": "Online",

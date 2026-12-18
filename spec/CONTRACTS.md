@@ -40,9 +40,9 @@
 | Fusion | `superconducting_cable` | 8,388,608 FE/t · 8 px | Six arms, `waterlogged` |
 | Fusion | `iridium_fluid_pipe` | 524,288 mB/t · 8 px | Six arms, `waterlogged` |
 | Fusion | `reinforced_iridium_fluid_pipe` | 4,194,304 mB/t · 10 px | Six arms, `waterlogged` |
-| Fusion | `fusion_core` | One core per solid 5×5×5 cube, 200,000,000 FE capacity | `phase` (0-3) |
+| Fusion | `fusion_core` | One core per hollow 5×5×5 cube (26 inner air blocks), 200,000,000 FE capacity | `phase` (0-3) |
 | Fusion | `electromagnetic_frame` | 36 edge segments | None |
-| Fusion | `fusion_casing` | 80 transparent blocks | None |
+| Fusion | `fusion_casing` | 54 transparent blocks (six 3×3 outer faces) | None |
 | Fusion | `fusion_control_hub` | 8 shared access points, 131,072 FE/t per hub | `phase` (0-3) |
 | Fusion | `advanced_liquid_heat_exchanger` | Condensing exchanger, 65,536 HU/t | `phase` (0-3) |
 | Fusion | `advanced_steam_kinetic_generator` | Condensing turbine, 1,048,576 KU/t | `phase` (0-3) |

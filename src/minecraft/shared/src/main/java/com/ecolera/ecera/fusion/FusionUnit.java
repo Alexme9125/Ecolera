@@ -96,7 +96,12 @@ public final class FusionUnit extends FusionAdapter
                             worldPosition.getZ() + z);
                     if (!world.hasChunkAt(pos)) return false;
                     var expected = FusionKind.at(x, y, z);
-                    Block b = world.getBlockState(pos).getBlock();
+                    BlockState state = world.getBlockState(pos);
+                    if (expected == null) {
+                        if (!state.isAir()) return false;
+                        continue;
+                    }
+                    Block b = state.getBlock();
                     if (expected.machine()) {
                         if (!(b instanceof FusionBlock machine) || machine.kind != expected)
                             return false;

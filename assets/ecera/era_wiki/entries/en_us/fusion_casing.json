@@ -3,7 +3,7 @@
   "category": "fusion",
   "order": 30,
   "title": "Fusion Reactor Casing",
-  "summary": "Transparent structural casing for the 5x5x5 fusion reactor, requiring 80 blocks per assembly.",
+  "summary": "Transparent structural casing for the 5x5x5 fusion reactor, requiring 54 blocks per assembly.",
   "icon": "ecera:fusion_casing",
   "tags": [
     "fusion_casing",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Each of the reactor's six outer faces takes a central 3x3 square of Fusion Reactor Casings, and the inner 3x3x3 volume takes 26 more casings around the §<link;ecera:fusion_core#overview;Fusion Reactor Core>. Once formed, the transparent casing lets you watch the ignition beams and the rotating rings during operation."
+          "text": "Each of the reactor's six outer faces takes a central 3x3 square of Fusion Reactor Casings, for 54 blocks in total. Leave the 26 spaces surrounding the §<link;ecera:fusion_core#overview;Fusion Reactor Core> inside the 3x3x3 cavity empty as air rather than filling them with casings. Once formed, the transparent casing lets you watch the ignition beams and the rotating rings during operation."
         }
       ]
     },

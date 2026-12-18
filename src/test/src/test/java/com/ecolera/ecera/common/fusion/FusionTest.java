@@ -13,10 +13,26 @@ class FusionTest {
     @Test
     void cube() {
         int[] n = new int[6];
+        int air = 0;
         for (int x = -2; x <= 2; x++)
             for (int y = -2; y <= 2; y++)
-                for (int z = -2; z <= 2; z++) n[FusionKind.at(x, y, z).ordinal()]++;
-        assertArrayEquals(new int[] {1, 36, 80, 8, 0, 0}, n);
+                for (int z = -2; z <= 2; z++) {
+                    FusionKind part = FusionKind.at(x, y, z);
+                    boolean inner =
+                            Math.abs(x) <= 1
+                                    && Math.abs(y) <= 1
+                                    && Math.abs(z) <= 1
+                                    && (x != 0 || y != 0 || z != 0);
+                    if (inner) {
+                        assertNull(part);
+                        air++;
+                    } else {
+                        assertNotNull(part);
+                        n[part.ordinal()]++;
+                    }
+                }
+        assertEquals(26, air);
+        assertArrayEquals(new int[] {1, 36, 54, 8, 0, 0}, n);
     }
 
     private FusionPlant start(boolean high) {
