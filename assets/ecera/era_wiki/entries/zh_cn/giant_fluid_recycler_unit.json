@@ -3,7 +3,7 @@
   "category": "processing_machines",
   "order": 55,
   "title": "巨型流体回收机元件",
-  "summary": "组装 3×3×3 巨型流体回收机的多方块结构元件，内置 1,080,000 mB 通用流体舱，以 27 B/t 基础速率销毁任意流体，每实际销毁 100 B 产出 1 个废料。",
+  "summary": "组装 3×3×3 巨型流体回收机的多方块结构元件，内置 1,080,000 mB 通用流体舱，以 27 B/t 基础速率销毁任意流体，每实际销毁 360 B 产出 1 个废料。",
   "icon": "ecera:giant_fluid_recycler_unit",
   "tags": [
     "giant_fluid_recycler_unit",
@@ -26,7 +26,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;ecera:giant_fluid_recycler_unit> 用于组装 3×3×3 巨型流体回收机，是机电纪元 §<link;mhera:fluid_recycler#overview;流体回收机> 的 27 倍工业化多方块版本。结构内置 1,080,000 mB（1,080 B）通用输入流体舱，可接纳任意注册流体并以 27 B/t（27,000 mB/t）的基础速率连续销毁；每实际销毁 100 B（100,000 mB）流体，便会在 3×3 共享输出区产出 1 个 §<item;mhera:scrap>。"
+          "text": "§<item;ecera:giant_fluid_recycler_unit> 用于组装 3×3×3 巨型流体回收机，是机电纪元 §<link;mhera:fluid_recycler#overview;流体回收机> 的 27 倍工业化多方块版本。结构内置 1,080,000 mB（1,080 B）通用输入流体舱，可接纳任意注册流体并以 27 B/t（27,000 mB/t）的基础速率连续销毁；每实际销毁 360 B（360,000 mB）流体，便会在 3×3 共享输出区产出 1 个 §<item;mhera:scrap>（单废料基础耗电 1,440 FE，与物品回收机期望一致）。"
         },
         {
           "type": "table",
@@ -49,7 +49,7 @@
             ],
             [
               "废料换算比例",
-              "每实际销毁 100,000 mB（100 B）产出 1 个废料"
+              "每实际销毁 360,000 mB（360 B）产出 1 个废料（基础耗电 1,440 FE）"
             ],
             [
               "基础功耗",
@@ -85,7 +85,7 @@
           "items": [
             "将 27 块相同元件摆成实心 3×3×3 立方体即可成型，底层中心块作为核心保存共享物品栏、流体舱与升级。右键结构任意一格都能打开界面，破坏任意一格都会让结构解体并由核心掉出内部物品。元件带有 relocation_not_supported 标签，无法用搬运工具整体移动。",
             "3×3×3 结构的任意外表面都可接 FE 导线供电；流体管道、物品管与漏斗仅通过底层 4 个角块的 8 个朝外水平端口进出。点击界面右侧的“接口权限”齿轮，可为这 8 个端口分别设为双通（输入与输出）、仅输入、仅输出或禁用。内置流体舱为只进不出设计，管道无法抽回已入舱的流体。",
-            "4 个升级槽支持 §<item;mhera:overclocker_upgrade>（每片使每刻最大销毁速率除以 0.7、满速功耗乘 1.6，单刻销毁超过 100 B 时可一次产出多个废料）、§<item;mhera:transformer_upgrade>（每片使输入上限乘 4，最多生效 4 片）和 §<item;mhera:energy_storage_upgrade>（每片增加 40,000 FE 储能）。",
+            "4 个升级槽支持 §<item;mhera:overclocker_upgrade>（每片使每刻最大销毁速率除以 0.7、满速功耗乘 1.6，单刻销毁超过 360 B 时可一次产出多个废料）、§<item;mhera:transformer_upgrade>（每片使输入上限乘 4，最多生效 4 片）和 §<item;mhera:energy_storage_upgrade>（每片增加 40,000 FE 储能）。",
             "同样兼容 §<item;mhera:fluid_pulling_upgrade>、物品弹出升级（自动弹出废料与空容器）、物品抽入升级（自动抽入装液容器）与红石反转升级。"
           ]
         }

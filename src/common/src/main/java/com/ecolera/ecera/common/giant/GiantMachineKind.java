@@ -75,7 +75,8 @@ public enum GiantMachineKind {
 
     /**
      * Giant Fluid Recycler: destroys up to 27,000 mB/t (27 B/t) of any fluid at 108 FE/t base
-     * (27 x 4 FE/t), emitting 1 Scrap per 100,000 mB (100 B) actually destroyed.
+     * (27 x 4 FE/t), emitting 1 Scrap per 360,000 mB (360 B) actually destroyed (1,440 FE base,
+     * matching the Giant Recycler's expected FE per Scrap).
      */
     FLUID_RECYCLER(new GiantMachineSpec(
             "fluid_recycler",
