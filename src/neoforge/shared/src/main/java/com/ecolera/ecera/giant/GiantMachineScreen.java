@@ -178,7 +178,7 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
                 c.blit(bgTex, 38, 25 + yOff, 158, 238, 8, h);
             }
 
-            // Flow arrow [112, 44, 24, 15] filled by 100 B Scrap progress
+            // Flow arrow [112, 44, 24, 15] filled by 360 B Scrap progress
             long threshold = EceraConfigDefaults.GIANT_FLUID_RECYCLER_SCRAP_MB;
             long accum = menu.destroyedFluidMb();
             int arrowW =
@@ -187,7 +187,7 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
                 c.blit(bgTex, 112, 44, 24, 238, arrowW, 15);
             }
 
-            // 100 B Scrap accumulator bar [103, 88, 40, 6], sprite [212, 238, 40, 6]
+            // 360 B Scrap accumulator bar [103, 88, 40, 6], sprite [212, 238, 40, 6]
             int scrapPx = Math.min(40, (int) ((accum * 40L) / threshold));
             if (scrapPx > 0) {
                 c.blit(bgTex, 103, 88, 212, 238, scrapPx, 6);
@@ -594,7 +594,7 @@ public final class GiantMachineScreen extends EceraScreenBase<GiantMachineMenu> 
                         screenY);
                 return;
             }
-            // 100 B Scrap accumulator tooltip [99, 83, 49, 16]
+            // 360 B Scrap accumulator tooltip [99, 83, 49, 16]
             if (inside(relMouseX, relMouseY, 99, 83, 49, 16)) {
                 c.renderTooltip(
                         List.of(

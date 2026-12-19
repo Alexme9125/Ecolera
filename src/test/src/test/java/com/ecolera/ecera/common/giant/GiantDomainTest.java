@@ -51,7 +51,7 @@ class GiantDomainTest {
         assertEquals(3, fluidRecycler.baseTier());
         assertEquals(1_080_000, fluidRecycler.waterTankCapacityMb());
         assertEquals(1_000, fluidRecycler.waterPerOperationMb());
-        assertEquals(100_000, fluidRecycler.fluidScrapThresholdMb());
+        assertEquals(360_000, fluidRecycler.fluidScrapThresholdMb());
         assertEquals(128_000, fluidRecycler.baseEnergyCapacity());
         assertTrue(fluidRecycler.isFluidRecycler());
         assertTrue(fluidRecycler.usesInputFluid());
@@ -841,12 +841,12 @@ class GiantDomainTest {
         assertFalse(engine.spec().inputFluid().matchesFluid("", "c", t -> false));
 
         engine.injectFe(128_000L);
-        assertEquals(81_000, engine.fillInputFluid("minecraft:water", 81_000, false));
+        assertEquals(351_000, engine.fillInputFluid("minecraft:water", 351_000, false));
         assertEquals(0, engine.fillInputFluid("minecraft:lava", 1_000, false));
 
         int[] emitted = {0};
-        // 3 ticks of 27,000 mB water = 81,000 mB destroyed -> 0 scrap, tank now empty & identity cleared
-        for (int t = 0; t < 3; t++) {
+        // 13 ticks of 27,000 mB water = 351,000 mB destroyed -> 0 scrap, tank now empty & identity cleared
+        for (int t = 0; t < 13; t++) {
             var sum = engine.tickFluidRecycler(() -> 576, n -> emitted[0] += n);
             assertTrue(sum.isActive());
             assertEquals(27_000, sum.fluidDestroyedMb());
@@ -857,16 +857,16 @@ class GiantDomainTest {
         assertEquals(0, emitted[0]);
         assertEquals(0, engine.inputFluidMb());
         assertEquals("", engine.inputFluidId());
-        assertEquals(81_000L, engine.destroyedFluidMb());
+        assertEquals(351_000L, engine.destroyedFluidMb());
 
-        // Tank is empty -> immediately accepts a different fluid (lava) and keeps 81,000 mB progress!
+        // Tank is empty -> immediately accepts a different fluid (lava) and keeps 351,000 mB progress!
         assertEquals(27_000, engine.fillInputFluid("minecraft:lava", 27_000, false));
-        var tick4 = engine.tickFluidRecycler(() -> 576, n -> emitted[0] += n);
-        assertEquals(27_000, tick4.fluidDestroyedMb());
-        assertEquals(1, tick4.scrapProduced());
-        assertEquals(108L, tick4.feConsumed());
+        var tick14 = engine.tickFluidRecycler(() -> 576, n -> emitted[0] += n);
+        assertEquals(27_000, tick14.fluidDestroyedMb());
+        assertEquals(1, tick14.scrapProduced());
+        assertEquals(108L, tick14.feConsumed());
         assertEquals(1, emitted[0]);
-        assertEquals(8_000L, engine.destroyedFluidMb());
+        assertEquals(18_000L, engine.destroyedFluidMb());
         assertEquals(0, engine.inputFluidMb());
         assertEquals("", engine.inputFluidId());
     }
@@ -921,13 +921,20 @@ class GiantDomainTest {
         engine.injectFe(engine.energyCapacity());
         assertEquals(500_000, engine.fillInputFluid("mhera:biogas", 500_000, false));
         int[] emitted = {0};
-        var ocTick = engine.tickFluidRecycler(() -> 576, n -> emitted[0] += n);
-        assertEquals(229_496, ocTick.fluidDestroyedMb());
-        assertEquals(2, ocTick.scrapProduced());
-        assertEquals(2, emitted[0]);
-        assertEquals(29_496L, engine.destroyedFluidMb());
+        var ocTick1 = engine.tickFluidRecycler(() -> 576, n -> emitted[0] += n);
+        assertEquals(229_496, ocTick1.fluidDestroyedMb());
+        assertEquals(0, ocTick1.scrapProduced());
+        assertEquals(0, emitted[0]);
+        assertEquals(229_496L, engine.destroyedFluidMb());
 
-        // 11 overclockers exceeds 1,080,000 mB tank cap -> rate clamps to 1,080,000 mB/t (10 scrap in one full-tank tick)
+        var ocTick2 = engine.tickFluidRecycler(() -> 576, n -> emitted[0] += n);
+        assertEquals(229_496, ocTick2.fluidDestroyedMb());
+        assertEquals(1, ocTick2.scrapProduced());
+        assertEquals(1, emitted[0]);
+        assertEquals(98_992L, engine.destroyedFluidMb());
+        assertEquals(10, engine.scaledFluidRecyclerProgress(40));
+
+        // 11 overclockers exceeds 1,080,000 mB tank cap -> rate clamps to 1,080,000 mB/t (3 scrap in one full-tank tick)
         var maxed = new GiantMachineEngine(GiantMachineKind.FLUID_RECYCLER);
         maxed.setUpgrades(new GiantUpgradeProfile(11, 4, 0));
         assertEquals(1_080_000, maxed.maxFluidDestroyPerTickMb());
@@ -937,10 +944,10 @@ class GiantDomainTest {
         int[] maxScrap = {0};
         var maxTick = maxed.tickFluidRecycler(() -> 576, n -> maxScrap[0] += n);
         assertEquals(1_080_000, maxTick.fluidDestroyedMb());
-        assertEquals(10, maxTick.scrapProduced());
-        assertEquals(10, maxScrap[0]);
-        assertEquals(80_000L, maxed.destroyedFluidMb());
-        assertEquals(32, maxed.scaledFluidRecyclerProgress(40));
+        assertEquals(3, maxTick.scrapProduced());
+        assertEquals(3, maxScrap[0]);
+        assertEquals(0L, maxed.destroyedFluidMb());
+        assertEquals(0, maxed.scaledFluidRecyclerProgress(40));
 
         // 94+ overclockers triggers Long.MAX_VALUE guard and refuses free destruction
         maxed.setUpgrades(new GiantUpgradeProfile(94, 0, 0));
@@ -962,8 +969,8 @@ class GiantDomainTest {
         engine.setDestroyedFluidMb(-500L);
         assertEquals(0L, engine.destroyedFluidMb());
 
-        // Start with 90,000 mB already accumulated and room for only 1 Scrap
-        engine.setDestroyedFluidMb(90_000L);
+        // Start with 350,000 mB already accumulated and room for only 1 Scrap
+        engine.setDestroyedFluidMb(350_000L);
         int[] room = {1};
         int[] emitted = {0};
         var capped = engine.tickFluidRecycler(() -> room[0], n -> {

@@ -2377,7 +2377,7 @@ def gen_guis() -> Dict[str, dict]:
     draw_arrow_24x15(gfr, 112, 44, PAL["slot_dark"], PAL["slate_mid"])
     # FE Draw LCD [99, 64, 49, 15]
     draw_lcd(gfr, 99, 64, 49, 15, accent=None, scanlines=False)
-    # 100 B Scrap Accumulator frame [99, 83, 49, 16] with recessed bar [103, 88, 40, 6]
+    # 360 B Scrap Accumulator frame [99, 83, 49, 16] with recessed bar [103, 88, 40, 6]
     draw_lcd(gfr, 99, 83, 49, 16, accent=fr_acc, scanlines=False)
     draw_rect_border(gfr, 102, 87, 42, 8, PAL["border_dark"])
     fill_rect(gfr, 103, 88, 40, 6, PAL["lcd_bg"])

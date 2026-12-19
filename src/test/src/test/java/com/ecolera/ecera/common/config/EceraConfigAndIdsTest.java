@@ -232,7 +232,7 @@ class EceraConfigAndIdsTest {
         assertEquals(4, EceraConfigDefaults.GIANT_FLUID_RECYCLER_FE_PER_UNIT);
         assertEquals(1_000, EceraConfigDefaults.GIANT_FLUID_RECYCLER_MB_PER_UNIT_PER_TICK);
         assertEquals(1_080_000, EceraConfigDefaults.GIANT_FLUID_RECYCLER_TANK_CAPACITY_MB);
-        assertEquals(100_000, EceraConfigDefaults.GIANT_FLUID_RECYCLER_SCRAP_MB);
+        assertEquals(360_000, EceraConfigDefaults.GIANT_FLUID_RECYCLER_SCRAP_MB);
         assertEquals(8, EceraConfigDefaults.WATER_GAS_SOLAR_FE_PER_TICK);
         assertEquals(6.0, EceraConfigDefaults.WATER_GAS_SOLAR_UPGRADE_BONUS_FE_PER_TICK, 1e-12);
         assertEquals(2, EceraConfigDefaults.WATER_GAS_SOLAR_UPGRADE_MAX_EFFECTIVE);
