@@ -1,6 +1,6 @@
 # 环保纪元（Ecolera）设计规格与实施计划
 
-> **项目定位**：面向纪元（Era）科技模组生态的新能源与巨型工业扩展模组（[Ecolera](https://github.com/Alexme9125/Ecolera)，硬前置 [Machinera](https://github.com/spectrum527/Machinera) `mhera` 4.x）。
+> **项目定位**：面向纪元（Era）科技模组生态的新能源与巨型工业扩展模组（[Ecolera](https://github.com/Alexme9125/Ecolera)，硬前置 [Machinera](https://github.com/Alexme9125/Machinera) `mhera` 4.x）。
 > **创作原则**：全部代码与程序化美术均由项目贡献者独立原创编写，风格对齐机电纪元工业蓝灰视觉体系；任何外部二进制依赖均隔离在仓库目录之外，不纳入 Git 仓库。
 
 ---

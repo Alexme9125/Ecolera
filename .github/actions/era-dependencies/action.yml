@@ -15,13 +15,13 @@ runs:
   steps:
     - uses: actions/checkout@v4
       with:
-        repository: spectrum527/Wikiera
+        repository: Alexme9125/Wikiera
         ref: 1476f0b34f5ab3aa2b5740942ea8b9487cba7934
         path: build/dependencies/Wikiera
         persist-credentials: false
     - uses: actions/checkout@v4
       with:
-        repository: spectrum527/Machinera
+        repository: Alexme9125/Machinera
         ref: ${{ inputs.machinera-ref }}
         path: build/dependencies/Machinera
         persist-credentials: false
