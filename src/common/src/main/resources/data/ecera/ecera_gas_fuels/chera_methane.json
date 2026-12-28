@@ -1,0 +1,9 @@
+{
+  "id": "chera:methane",
+  "fluid": "chera:methane",
+  "fe_per_bucket": 40000,
+  "fe_per_tick": 256,
+  "furnace_mb_per_item": 50,
+  "display_name_key": "fluid.chera.methane",
+  "required_mod": "chera"
+}

@@ -25,6 +25,10 @@
           "text": "The §<item;ecera:gas_furnace> smelts standard furnace recipes using #ecera:gas_fuel gases (Water Gas, Natural Gas, Biogas, or Hydrogen) with zero FE input. Every smelted item consumes 50 mB of Water Gas, Natural Gas, or Biogas (20 items per 1,000 mB) or 80 mB of Hydrogen (12.5 items per 1,000 mB) over a 100-tick (5 s) base cycle, twice as fast as a vanilla furnace."
         },
         {
+          "type": "paragraph",
+          "text": "With Chemiera installed, the machine also accepts methane and synthesis gas directly. Both cost 50 mB per item by default, or 20 items per bucket. Empty the tank before switching fuels. Methane cannot mix with natural gas. Synthesis gas cannot mix with water gas."
+        },
+        {
           "type": "table",
           "headers": [
             "Parameter",

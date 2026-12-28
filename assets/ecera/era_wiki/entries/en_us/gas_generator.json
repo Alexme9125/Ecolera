@@ -25,6 +25,10 @@
           "text": "The §<item;ecera:gas_generator> burns #ecera:gas_fuel gases into a 64,000 FE buffer and outputs up to 512 FE/t across all six faces. Fractional fuel consumption is tracked precisely so rates like 3.2 mB/t or 6.4 mB/t lose no energy, and burning pauses automatically once the 64,000 FE buffer is full."
         },
         {
+          "type": "paragraph",
+          "text": "With Chemiera installed, the machine also accepts methane and synthesis gas directly. Both produce 40,000 FE per bucket. Methane supplies 256 FE/t and synthesis gas supplies 128 FE/t. Empty the tank before switching fuels. Methane cannot mix with natural gas. Synthesis gas cannot mix with water gas."
+        },
+        {
           "type": "table",
           "headers": [
             "Fuel gas",

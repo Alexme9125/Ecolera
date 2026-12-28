@@ -255,6 +255,43 @@ class GasDomainTest {
         assertEquals("", furnace.storedFluidId());
     }
 
+    @Test
+    void chemieraFuelsRequireTheirModAndNeverMergeWithNativeGases() {
+        var registry = new GasFuelRegistry();
+        for (String gas : java.util.List.of("methane", "syngas")) {
+            String id = "chera:" + gas;
+            int rate = gas.equals("methane") ? 256 : 128;
+            var entry = new GasFuelDefinition(
+                    id, id, "", 40_000, rate, 50, "fluid.chera." + gas, "chera");
+            registry.replaceDatapackEntries(java.util.List.of(entry), ignored -> false);
+            assertTrue(registry.resolve(id, "forge", ignored -> false).isEmpty());
+            registry.replaceDatapackEntries(java.util.List.of(entry), "chera"::equals);
+            var resolved = registry.resolve(id, "c", ignored -> false).orElseThrow();
+            GasGeneratorEngine generator = new GasGeneratorEngine();
+            assertEquals(1_000, generator.fillGas(resolved, 1_000, false));
+            assertEquals(id, generator.storedFluidId());
+            assertEquals(0, generator.fillGas(GasFuelSpec.WATER_GAS, 1, false));
+            assertEquals(0, generator.fillGas(GasFuelSpec.NATURAL_GAS, 1, false));
+            double total = 0;
+            for (int tick = 0; tick < 400; tick++) {
+                assertTrue(generator.tick() <= rate);
+                total += generator.drawEnergy(generator.offeredEnergy());
+            }
+            assertEquals(40_000, total, 1e-9);
+            assertEquals(0, generator.gasMb());
+            GasFurnaceEngine furnace = new GasFurnaceEngine();
+            assertEquals(50, furnace.fillGas(resolved, 50, false));
+            assertEquals(id, furnace.storedFluidId());
+            for (int tick = 0; tick < furnace.operationTicks(); tick++) {
+                furnace.tick(true, true);
+            }
+            assertEquals(0, furnace.gasMb());
+        }
+        for (String gas : java.util.List.of("chera:carbon_monoxide", "chera:crude_oil")) {
+            assertTrue(registry.resolve(gas, "c", ignored -> false).isEmpty());
+        }
+    }
+
     private void verifyExactGeneratorConservation(GasFuelSpec fuel, int volumeMb, double expectedTotalFe) {
         GasGeneratorEngine gen = new GasGeneratorEngine();
         assertEquals(volumeMb, gen.fillGas(fuel, volumeMb, false));
