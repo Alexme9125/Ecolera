@@ -13,7 +13,27 @@ inputs:
 runs:
   using: composite
   steps:
+    # The action pins Wikiera. The cache also depends on the exact Machinera revision.
+    - uses: actions/cache/restore@v4
+      if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      id: deps
+      with:
+        path: ${{ github.workspace }}/../.mhera-libs
+        key: era-jars-v1-${{ inputs.machinera-ref }}-${{ inputs.loader }}-${{ inputs.target }}-${{ hashFiles('.github/actions/era-dependencies/action.yml', 'gradle.properties') }}
+    - name: Verify the cached API and production JAR
+      if: steps.deps.outputs.cache-hit == 'true'
+      id: verify-deps
+      shell: bash
+      env:
+        LOADER: ${{ inputs.loader }}
+        TARGET: ${{ inputs.target }}
+      run: |
+        version="$(sed -n 's/^mhera_version=//p' gradle.properties)"
+        if (cd ../.mhera-libs && sha256sum "mhera-$LOADER-$TARGET-$version.jar" "wikiera-common-$version.jar" | cmp -s - SHA256SUMS); then
+          echo 'valid=true' >> "$GITHUB_OUTPUT"
+        fi
     - uses: actions/checkout@v4
+      if: steps.verify-deps.outputs.valid != 'true'
       with:
         repository: Alexme9125/Wikiera
         ref: 1476f0b34f5ab3aa2b5740942ea8b9487cba7934
@@ -25,12 +45,14 @@ runs:
         ref: ${{ inputs.machinera-ref }}
         path: build/dependencies/Machinera
         persist-credentials: false
+    # The add-on itself also resolves optional APIs from this repository.
     - name: Stage verified Modrinth dependencies
       shell: bash
       env:
         TARGET: ${{ inputs.target }}
       run: python3 build/dependencies/Machinera/tools/qa/stage_modrinth.py --github "$TARGET"
     - name: Build Wikiera SPI and target-specific Machinera
+      if: steps.verify-deps.outputs.valid != 'true'
       shell: bash
       env:
         LOADER: ${{ inputs.loader }}
@@ -52,4 +74,12 @@ runs:
         if [[ "$LOADER" == forge ]]; then task=reobfJar; fi
         python3 tools/qa/retry_gradle.py -- ./gradlew ":${LOADER}:${TARGET}:$task" --console=plain
         cp "src/$LOADER/$TARGET/build/libs/mhera-$LOADER-$TARGET-$version.jar" "$libs/"
-        sha256sum "$libs/"*.jar
+        cd "$libs"
+        sha256sum "mhera-$LOADER-$TARGET-$version.jar" "wikiera-common-$version.jar" > SHA256SUMS
+    - uses: actions/cache/save@v4
+      if: >-
+        github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+        steps.deps.outputs.cache-primary-key != '' && steps.deps.outputs.cache-hit != 'true'
+      with:
+        path: ${{ github.workspace }}/../.mhera-libs
+        key: ${{ steps.deps.outputs.cache-primary-key }}
