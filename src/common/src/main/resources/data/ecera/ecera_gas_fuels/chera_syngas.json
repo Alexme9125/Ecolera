@@ -1,0 +1,9 @@
+{
+  "id": "chera:syngas",
+  "fluid": "chera:syngas",
+  "fe_per_bucket": 40000,
+  "fe_per_tick": 128,
+  "furnace_mb_per_item": 50,
+  "display_name_key": "fluid.chera.syngas",
+  "required_mod": "chera"
+}
