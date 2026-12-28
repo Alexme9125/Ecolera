@@ -45,11 +45,11 @@
 
 | Minecraft | 加载器 | Java | 构建命令 | 构建产物 |
 | --- | --- | ---: | --- | --- |
-| 1.19.2 | Forge 43.5.0 | 17 | `./gradlew :forge:1.19.2:build :forge:1.19.2:reobfJar` | `ecera-forge-1.19.2-4.1.0.jar` |
-| 1.20.1 | Forge 47.4.28 | 17 | `./gradlew :forge:1.20.1:build :forge:1.20.1:reobfJar` | `ecera-forge-1.20.1-4.1.0.jar` |
-| 1.21.1 | NeoForge 21.1.265 | 21 | `./gradlew :neoforge:1.21.1:jar` | `ecera-neoforge-1.21.1-4.1.0.jar` |
-| 26.1.2 | NeoForge 26.1.2.128 | 25 | `./gradlew :neoforge:26.1.2:jar` | `ecera-neoforge-26.1.2-4.1.0.jar` |
-| 26.2 | NeoForge 26.2.0.95 | 25 | `./gradlew :neoforge:26.2:jar` | `ecera-neoforge-26.2-4.1.0.jar` |
+| 1.19.2 | Forge 43.5.0 | 17 | `./gradlew :forge:1.19.2:build :forge:1.19.2:reobfJar` | `ecera-forge-1.19.2-4.2.0.jar` |
+| 1.20.1 | Forge 47.4.28 | 17 | `./gradlew :forge:1.20.1:build :forge:1.20.1:reobfJar` | `ecera-forge-1.20.1-4.2.0.jar` |
+| 1.21.1 | NeoForge 21.1.265 | 21 | `./gradlew :neoforge:1.21.1:jar` | `ecera-neoforge-1.21.1-4.2.0.jar` |
+| 26.1.2 | NeoForge 26.1.2.128 | 25 | `./gradlew :neoforge:26.1.2:jar` | `ecera-neoforge-26.1.2-4.2.0.jar` |
+| 26.2 | NeoForge 26.2.0.95 | 25 | `./gradlew :neoforge:26.2:jar` | `ecera-neoforge-26.2-4.2.0.jar` |
 
 ## 开源协议与声明
 

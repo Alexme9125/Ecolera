@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  MHERA_REF: 297cc349cabb92c0e47d8d7a4ce553db7637aae8
+  MHERA_REF: ebae45e3e11131c665e2d2e0cc96ab0e747dd2f9
 
 jobs:
   audit:
@@ -149,7 +149,7 @@ jobs:
         run: |
           python3 build/dependencies/Machinera/tools/qa/retry_gradle.py -- ./gradlew :common:build :neoforge:${{ matrix.target }}:jar \
             --no-daemon --console=plain \
-            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-4.1.0.jar" \
+            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-4.2.0.jar" \
             -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }},${{ steps.java25.outputs.path }}"
 
       - name: Audit packaged JAR
@@ -210,7 +210,7 @@ jobs:
             --no-daemon --console=plain \
             -Dorg.gradle.internal.http.connectionTimeout=120000 \
             -Dorg.gradle.internal.http.socketTimeout=120000 \
-            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-4.1.0.jar" \
+            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-4.2.0.jar" \
             -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }}"
 
       - name: Audit packaged Forge ${{ matrix.target }} JAR
@@ -227,7 +227,7 @@ jobs:
           python3 tools/ci/server_smoke.py \
             --version "${{ matrix.target }}" \
             --timeout 360 \
-            --gradle-arg="-Pwikiera_common_jar=../.mhera-libs/wikiera-common-4.1.0.jar" \
+            --gradle-arg="-Pwikiera_common_jar=../.mhera-libs/wikiera-common-4.2.0.jar" \
             --gradle-arg="-Porg.gradle.java.installations.paths=${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }}"
 
       - uses: actions/upload-artifact@v4

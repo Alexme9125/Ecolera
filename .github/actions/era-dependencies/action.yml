@@ -36,7 +36,7 @@ runs:
       if: steps.verify-deps.outputs.valid != 'true'
       with:
         repository: Alexme9125/Wikiera
-        ref: 1476f0b34f5ab3aa2b5740942ea8b9487cba7934
+        ref: f97ef6780fd330ae06941337ecbc9df6177be0f1
         path: build/dependencies/Wikiera
         persist-credentials: false
     - uses: actions/checkout@v4
