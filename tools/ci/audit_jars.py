@@ -235,6 +235,10 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
             errors.append(f"Missing {meta_path} in {jar_path.name}")
         else:
             meta_text = zf.read(meta_path).decode("utf-8")
+            icon_key = "iconFile" if target == "neoforge-26.2" or "-neoforge-26.2-" in jar_path.name else "logoFile"
+            icons = re.findall(r'(?m)^\s*(iconFile|logoFile)\s*=\s*"([^"]*)"', meta_text)
+            if icons != [(icon_key, "logo.png")]:
+                errors.append(f"[{target}] Expected {icon_key} for logo.png, found {icons}")
             if "${" in meta_text:
                 errors.append(f"Unexpanded template placeholder in {meta_path} of {jar_path.name}")
             if 'modId="ecera"' not in meta_text and 'modId = "ecera"' not in meta_text:
